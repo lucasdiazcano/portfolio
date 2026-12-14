@@ -28,7 +28,7 @@ export default function Navigation() {
   ];
 
   return (
-    <nav className="flex flex-wrap justify-center gap-4 mb-12">
+    <nav className="flex flex-wrap justify-center gap-2 sm:gap-4 mb-8 sm:mb-12">
       <LanguageSwitcher />
       {navItems.map((item) => {
         // Para '/' solo activar si estamos exactamente en '/', para otros usar startsWith
@@ -42,7 +42,7 @@ export default function Navigation() {
             href={item.href}
             onClick={item.onClick}
             className={`
-              px-6 py-3 rounded-lg border-2 font-medium transition-all
+              px-3 sm:px-6 py-2.5 min-h-11 rounded-lg border-2 font-medium transition-all
               ${
                 isActive
                   ? 'bg-primary text-primary-foreground border-primary shadow-lg'
@@ -56,10 +56,10 @@ export default function Navigation() {
         );
       })}
       <a
-        href="https://github.com"
+        href="https://github.com/lucasdiazcano"
         target="_blank"
         rel="noopener noreferrer"
-        className="px-6 py-3 rounded-lg border-2 border-primary bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all"
+        className="px-3 sm:px-6 py-2.5 min-h-11 rounded-lg border-2 border-primary bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all"
       >
         <span className="mr-2">🐙</span>
         GitHub

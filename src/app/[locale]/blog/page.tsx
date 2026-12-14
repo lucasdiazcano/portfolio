@@ -30,16 +30,16 @@ function BlogHeader() {
         </p>
         
         {/* Botón para mostrar/ocultar formulario */}
-        <button
+        {process.env.NODE_ENV === 'development' && <button
           onClick={() => setShowForm(!showForm)}
           className="px-6 py-3 bg-card/40 hover:bg-card/60 border border-border rounded-lg font-semibold transition-all duration-300 backdrop-blur-sm"
         >
           {showForm ? '✕ Cancelar' : '✍️ Nueva Entrada'}
-        </button>
+        </button>}
       </div>
 
       {/* Formulario (condicional) */}
-      {showForm && (
+      {process.env.NODE_ENV === 'development' && showForm && (
         <div className="mb-12">
           <BlogForm 
             onCancel={() => setShowForm(false)}

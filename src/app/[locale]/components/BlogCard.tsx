@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { deletePost } from '../actions/blog';
-import { useRouter } from 'next/navigation';
 
 interface BlogCardProps {
   id: number;
@@ -15,7 +14,6 @@ interface BlogCardProps {
 }
 
 export default function BlogCard({ id, title, description, image, date }: BlogCardProps) {
-  const router = useRouter();
   const [deleting, setDeleting] = useState(false);
   
   const formattedDate = new Date(date).toLocaleDateString('es-ES', {
@@ -88,7 +86,7 @@ export default function BlogCard({ id, title, description, image, date }: BlogCa
       </Link>
 
       {/* Botón eliminar (Admin) */}
-      <button
+      {process.env.NODE_ENV === 'development' && <button
         onClick={handleDelete}
         disabled={deleting}
         className="absolute top-4 right-4 p-2 bg-red-500/20 hover:bg-red-500/40 border border-red-500/50 rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50 z-10"
@@ -97,7 +95,7 @@ export default function BlogCard({ id, title, description, image, date }: BlogCa
         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
           <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
         </svg>
-      </button>
+      </button>}
     </article>
   );
 }

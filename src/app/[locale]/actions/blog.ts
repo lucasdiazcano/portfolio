@@ -16,6 +16,9 @@ const postSchema = z.object({
 });
 
 export async function createPost(formData: FormData) {
+  if (process.env.NODE_ENV !== 'development') {
+    return { success: false, error: 'La edición pública está desactivada.' };
+  }
   try {
     // Extraer datos del FormData
     const imageValue = formData.get('image');
@@ -57,6 +60,9 @@ export async function createPost(formData: FormData) {
 
 // Alternativa: aceptar objeto directamente en lugar de FormData
 export async function createPostFromObject(data: { title: string; description: string; image?: string }) {
+  if (process.env.NODE_ENV !== 'development') {
+    return { success: false, error: 'La edición pública está desactivada.' };
+  }
   try {
     // Preparar datos - convertir string vacío a undefined
     const processedData = {
@@ -118,6 +124,9 @@ export async function getPostById(id: number) {
 
 // Función para eliminar un post
 export async function deletePost(id: number) {
+  if (process.env.NODE_ENV !== 'development') {
+    return { success: false, error: 'La edición pública está desactivada.' };
+  }
   try {
     await db.delete(posts).where(eq(posts.id, id));
     revalidatePath('/blog');

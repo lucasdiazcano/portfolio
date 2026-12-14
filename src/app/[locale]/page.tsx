@@ -1,87 +1,82 @@
-'use client';
-
-import Navigation from './components/Navigation';
-import ProjectCard from './components/ProjectCard';
-import Dither from './components/Dither';
 import Image from 'next/image';
-import { ditherConfig } from './config/dither';
-import { useTranslations } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
+import { PortfolioNav } from './components/PortfolioNav';
+import { WielFeature } from './components/WielFeature';
+import styles from './components/Editorial.module.css';
 
-export default function Home() {
-  const t = useTranslations();
-  
-  // Obtener proyectos desde las traducciones
-  const projectsData = t.raw('projects.list');
-  
-  // Mapear los proyectos al formato esperado por ProjectCard
-  const projects = projectsData.map((project: any) => ({
-    id: project.title.toLowerCase().replace(/\s+/g, '-'),
-    title: project.title,
-    location: `📍 ${project.location}${project.context ? ` • ${project.context}` : ''}`,
-    description: project.description,
-    tags: project.technologies.slice(0, 3),
-    highlightBadge: project.englishCommunication ? {
-      text: `🇺🇸 ${t('projects.englishCommunication')}`,
-      variant: 'highlight' as const
-    } : undefined
-  }));
+type Work = { title: string; client: string; description: string; technologies: string[] };
+
+const copy = {
+  en: {
+    location: 'Buenos Aires, Argentina', role: 'Senior Frontend Engineer',
+    lead: 'I build interfaces people can trust, from digital banking to tools that turn a spoken instruction into an action.',
+    selected: 'Selected work', profile: 'About', labs: 'Experiments',
+    heading: 'From banking to data visualization.', label: '02 / Professional work',
+    all: 'Explore all projects', portrait: 'Buenos Aires / AR',
+  },
+  es: {
+    location: 'Buenos Aires, Argentina', role: 'Senior Frontend Engineer',
+    lead: 'Construyo interfaces en las que se puede confiar, desde banca digital hasta herramientas que convierten una instrucción hablada en una acción.',
+    selected: 'Ver proyectos', profile: 'Sobre mí', labs: 'Experimentos',
+    heading: 'De la banca a la visualización de datos.', label: '02 / Experiencia profesional',
+    all: 'Ver todos los proyectos', portrait: 'Buenos Aires / AR',
+  },
+};
+
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: requestedLocale } = await params;
+  const locale = requestedLocale === 'es' ? 'es' : 'en';
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale });
+  const c = copy[locale];
+  const projects = t.raw('projects.list') as Work[];
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative">
-      {/* Fondo animado con Dither */}
-      <Dither {...ditherConfig} />
-      
-      {/* Contenido principal con z-index superior y efecto glass */}
-      <div className="relative z-10 max-w-7xl mx-auto px-8 md:px-12 lg:px-16 py-16 md:py-20">
-        {/* Container con efecto glassmorphism */}
-        <div className="backdrop-blur-md bg-card/40 rounded-3xl p-8 md:p-12 border border-border shadow-2xl">
-          {/* Hero Section */}
-          <div className="text-center mb-16">
-            <div className="flex justify-center mb-6">
-              <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-border">
-                <Image
-                  src="/profile.png"
-                  alt={t('hero.altImage')}
-                  fill
-                  className="object-cover"
-                  priority
-                />
+    <div className={styles.shell}>
+      <div className={styles.wrap}>
+        <PortfolioNav locale={locale} current="/" />
+        <main>
+          <section className={styles.hero} aria-labelledby="home-title">
+            <div>
+              <p className={styles.mono}>{c.role} / {c.location}</p>
+              <h1 id="home-title">Lucas<br />Díaz Cano<span aria-hidden="true">.</span></h1>
+              <p className={styles.lead}>{c.lead}</p>
+              <div className={styles.actions}>
+                <a href="#wiel" className={`${styles.button} ${styles.primary}`}>{c.selected} ↓</a>
+                <Link href="/profile" className={styles.button}>{c.profile} →</Link>
               </div>
             </div>
-            <h1 className="text-5xl md:text-6xl font-bold mb-4">
-              {t('hero.name')}
-            </h1>
-            <p className="text-xl md:text-2xl text-foreground max-w-3xl mx-auto">
-              {t('hero.title')}
-            </p>
-          </div>
-
-          {/* Navigation */}
-          <Navigation />
-
-          {/* Featured Projects Grid */}
-          <div id="projects" className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
-            {projects.slice(0, 3).map((project: any) => (
-              <ProjectCard key={project.id} {...project} />
-            ))}
-            
-            {/* Education Card - caso especial */}
-            <div className="backdrop-blur-md bg-card/40 border border-border rounded-lg p-8 md:p-10 hover:border-primary/50 transition-colors shadow-2xl">
-              <div className="flex items-center gap-3 mb-3">
-                <h3 className="text-2xl md:text-3xl font-bold">{t('education.title')}</h3>
-                <span className="px-3 py-1.5 bg-red-600 text-white text-sm md:text-base font-bold rounded">
-                  P5
-                </span>
-              </div>
-              <p className="text-muted-foreground mb-2 text-base md:text-lg">{t('education.institution')}</p>
-              <p className="text-sm md:text-base text-muted-foreground/80 mb-4">{t('education.period')}</p>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <span className="text-xl">🧠</span>
-                <span className="text-base md:text-lg">{t('education.focus')}</span>
-              </div>
+            <figure>
+              <div className={styles.portrait}><Image src="/profile.png" alt={t('hero.altImage')} fill sizes="(max-width: 650px) 240px, 35vw" preload /></div>
+              <figcaption className={`${styles.caption} ${styles.mono}`}><span>{c.portrait}</span><span>Frontend / UX</span></figcaption>
+            </figure>
+          </section>
+          <WielFeature locale={locale} />
+          <section className={styles.section} id="projects" aria-labelledby="experience-title">
+            <p className={styles.mono}>{c.label}</p>
+            <h2 id="experience-title">{c.heading}</h2>
+            <div className={styles.work}>
+              {projects.slice(0, 3).map((project, i) => (
+                <article className={styles.card} key={project.title}>
+                  <p className={styles.mono}>0{i + 1} / {project.client}</p>
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                  <ul className={styles.tags}>{project.technologies.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}</ul>
+                </article>
+              ))}
             </div>
-          </div>
-        </div>
+            <div className={styles.actions}><Link href="/projects" className={styles.button}>{c.all} →</Link></div>
+          </section>
+        </main>
+        <footer className={styles.footer}>
+          <span className={styles.brand}>Lucas Díaz Cano</span>
+          <nav className={styles.links} aria-label={locale === 'es' ? 'Más enlaces' : 'More links'}>
+            <a href="https://github.com/lucasdiazcano">GitHub ↗</a>
+            <Link href="/profile">{c.profile}</Link>
+            <Link href="/city">{c.labs}</Link>
+          </nav>
+        </footer>
       </div>
     </div>
   );

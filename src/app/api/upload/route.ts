@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { randomUUID } from 'node:crypto';
 
 export async function POST(request: NextRequest) {
+  if (process.env.NODE_ENV !== 'development') {
+    return NextResponse.json({ error: 'La carga pública está desactivada.' }, { status: 403 });
+  }
   try {
     const formData = await request.formData();
-    const file = formData.get('file') as File;
+    const file = formData.get('file');
 
-    if (!file) {
+    if (!(file instanceof File)) {
       return NextResponse.json(
         { error: 'No se proporcionó ningún archivo' },
         { status: 400 }
@@ -37,9 +41,8 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(bytes);
 
     // Crear nombre único para el archivo
-    const timestamp = Date.now();
-    const originalName = file.name.replace(/\s/g, '-');
-    const fileName = `${timestamp}-${originalName}`;
+    const extension = file.type.split('/')[1];
+    const fileName = `${randomUUID()}.${extension}`;
 
     // Crear directorio si no existe
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads');

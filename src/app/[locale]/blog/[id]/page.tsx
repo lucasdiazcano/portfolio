@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
-import parse from 'html-react-parser';
+import { SafePostBody } from '../../components/SafePostBody';
 import { getPostById, deletePost } from '../../actions/blog';
 import Navigation from '../../components/Navigation';
 import Dither from '../../components/Dither';
@@ -135,11 +135,11 @@ export default function BlogPostPage() {
 
             {/* Descripción */}
             <div className="prose prose-invert prose-lg max-w-none prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-em:text-foreground prose-ul:text-foreground prose-ol:text-foreground">
-              {parse(post.description)}
+              <SafePostBody html={post.description} />
             </div>
 
             {/* Botones de admin */}
-            <div className="mt-12 pt-8 border-t border-border flex gap-4">
+            {process.env.NODE_ENV === 'development' && <div className="mt-12 pt-8 border-t border-border flex gap-4">
               <button
                 onClick={handleDelete}
                 disabled={deleting}
@@ -150,7 +150,7 @@ export default function BlogPostPage() {
                 </svg>
                 {deleting ? 'Eliminando...' : 'Eliminar Post'}
               </button>
-            </div>
+            </div>}
           </div>
         </article>
 
