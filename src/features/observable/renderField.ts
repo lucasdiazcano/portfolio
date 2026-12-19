@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping, AmbientLight, Box3, DirectionalLight, Group, HemisphereLight, Mesh,
   MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShaderMaterial, SRGBColorSpace, Vector3, WebGLRenderer, Color,
 } from 'three';
+import { mountObjectOrbit } from './objectOrbit';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
@@ -11,7 +12,7 @@ type Record = { el: HTMLElement; id: ArtifactId };
 type Seat = Record & { r: Frame; pose: Pose; arrival?: number };
 type Handoff = {
   id: ArtifactId; pathname: string; frame: Frame; pose: Pose;
-  captured: number; start: number | null; landing: HTMLElement | null;
+  rotation: { yaw: number; pitch: number } | undefined; captured: number; start: number | null; landing: HTMLElement | null;
 };
 const handoffPaths = {
   documentary: /^\/(es|en)\/projects\/documentary-engine\/?$/,
@@ -77,6 +78,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     activeUntil = Math.max(activeUntil, performance.now() + ms);
     schedule();
   };
+  const controls = mountObjectOrbit(() => wake(260), () => !sleeping && !disposed && !contextLost);
   const loader = new GLTFLoader();
   function load(id: ArtifactId) {
     if (scenes.has(id) || failed.has(id) || pending.has(id)) return;
@@ -165,6 +167,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         if (!clipped(target,w,h)) {
           flight = null;
         } else {
+          if (!flight.landing && flight.rotation) controls.set(arrival.el, flight.rotation);
           flight.landing = arrival.el;
           flight.start ??= now;
           const progress = Math.min(1,(now-flight.start)/FLIGHT_MS);
@@ -243,7 +246,16 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const goalAngle = filteredX * .112 + phase * .32 + pose.turn;
       exhibit.angle = mix(exhibit.angle,goalAngle,arrival !== undefined ? .38 : .12);
       exhibit.key.intensity = 3.15 * pose.key;
-      exhibit.orbit.rotation.set(.045 * filteredY, exhibit.angle, 0);
+      const manual = controls.get(el);
+      exhibit.orbit.rotation.set(manual?.pitch ?? .045 * filteredY,
+        manual ? pose.turn + manual.yaw : exhibit.angle, 0);
+      if (manual) {
+        el.dataset.objectYaw = manual.yaw.toFixed(4);
+        el.dataset.objectPitch = manual.pitch.toFixed(4);
+      } else {
+        delete el.dataset.objectYaw;
+        delete el.dataset.objectPitch;
+      }
       exhibit.halo.material.uniforms.activity.value = view;
       for (const [index, part] of exhibit.parts.entries()) {
         const detail = Math.max(0, 1 - Math.abs(view - index) * .72) * Math.min(1, view);
@@ -279,7 +291,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const source = nearby.find(el => clipped(el.getBoundingClientRect(),canvas.clientWidth,canvas.clientHeight));
     if (!source) return;
     flight = { id, pathname:link.pathname, frame: source.getBoundingClientRect(),
-      pose:poseFor(source.dataset.observableView), captured:performance.now(),start:null,landing:null };
+      pose:poseFor(source.dataset.observableView), rotation:controls.get(source), captured:performance.now(),start:null,landing:null };
     // Never intercept, await, or rewrite the native link.
     wake();
   };
@@ -292,17 +304,24 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   };
   const visibility = () => {
     sleeping = document.hidden;
-    if (sleeping) flight = null;
+    if (sleeping) { flight = null; controls.cancel(); }
     last = 0;
     if (sleeping && frame) { cancelAnimationFrame(frame); frame = 0; }
     if (!sleeping) wake();
   };
   const mutation = new MutationObserver(() => { listDirty = true; wake(); });
   mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage'] });
-  function restorePosters() { for (const { el } of slots) delete el.dataset.observableReady; }
+  function restorePosters() {
+    for (const { el } of slots) {
+      delete el.dataset.observableReady;
+      delete el.dataset.objectYaw;
+      delete el.dataset.objectPitch;
+    }
+  }
   const lost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
+    controls.cancel();
     flight = null;
     delete canvas.dataset.routeFlight;
     delete canvas.dataset.flightProgress;
@@ -322,6 +341,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     disposed = true;
     if (frame) cancelAnimationFrame(frame);
     mutation.disconnect();
+    controls.dispose();
     document.removeEventListener('click',startHandoff,true);
     window.removeEventListener('popstate',cancelHandoff);
     window.removeEventListener('resize', resize);
