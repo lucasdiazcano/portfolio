@@ -25,7 +25,7 @@ const copy = {
     promise: 'Un motor de producción local para documentales y videos de ciencia. En la demo, el motor ensambla y verifica un corto completo sobre cómo el sonido permite medir la profundidad.',
     work: 'El banco de montaje',
     procedure: [
-      ['Material de origen','Tres planos animados originales y una voz en español, preparados por separado. Ésta es la materia prima, no la salida automática de un generador.'],
+      ['Material de origen','Tres planos animados originales y una voz en inglés, preparados por separado. Ésta es la materia prima, no la salida automática de un generador.'],
       ['Montaje reproducible','El motor lee un manifiesto de edición y compone el corte en local. Documentary Studio permite editar un proyecto y ejecutar una vista previa.'],
       ['Revisión y entrega','El flujo comprueba la exportación. Las decisiones editoriales y la aprobación siguen siendo humanas.'],
     ],
@@ -41,7 +41,7 @@ const copy = {
     promise: 'A local-first production engine for documentaries and science explainers. In the demo, the engine assembles and checks a full short film about using sound to measure depth.',
     work: 'Inside the edit',
     procedure: [
-      ['Source material','Three original animated shots and Spanish narration, prepared separately. These are the inputs, not automatically generated footage.'],
+      ['Source material','Three original animated shots and English narration, prepared separately. These are the inputs, not automatically generated footage.'],
       ['Reproducible edit','The engine reads an edit manifest and assembles the cut locally. Documentary Studio lets you edit a project and run a preview.'],
       ['Review and delivery','The workflow verifies the export. Editorial decisions and approval remain human.'],
     ],

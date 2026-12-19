@@ -5,7 +5,7 @@ const copy = {
   en: {
     label: '01 / Live experiment · In development',
     title: 'A documentary engine built in live iterations.',
-    detail: 'A local-first production engine for science explainers and documentaries. Documentary Studio lets you edit a project and run a preview. For the film below, original procedural animation and Spanish narration were prepared separately; the engine assembled them and checked the result locally.',
+    detail: 'A local-first production engine for science explainers and documentaries. Documentary Studio lets you edit a project and run a preview. For the film below, original procedural animation and English narration were prepared separately; the engine assembled them and checked the result locally.',
     agents: 'Different AI agents propose, build and test improvements in hourly and daily rounds. Only changes that pass validation are integrated. The engine itself runs locally.',
     link: 'See Documentary Engine',
     flow: ['Define the shots and prepare the source material', 'Assemble locally from a manifest', 'Validate the finished export'],
@@ -15,7 +15,7 @@ const copy = {
   es: {
     label: '01 / Experimento en vivo · En desarrollo',
     title: 'Un motor documental que se construye en vivo.',
-    detail: 'Un motor de producción local para documentales y videos de ciencia. Documentary Studio te permite editar un proyecto y ejecutar una prueba. Para el corto de abajo, la animación procedural original y la voz en español se prepararon por separado; el motor hizo el montaje y verificó el resultado en local.',
+    detail: 'Un motor de producción local para documentales y videos de ciencia. Documentary Studio te permite editar un proyecto y ejecutar una prueba. Para el corto de abajo, la animación procedural original y la voz en inglés se prepararon por separado; el motor hizo el montaje y verificó el resultado en local.',
     agents: 'Distintos agentes de IA proponen, implementan y prueban mejoras en rondas horarias y diarias. Solo se integran los cambios que pasan la validación. El motor de producción corre en local.',
     link: 'Ver Documentary Engine',
     flow: ['Definir los planos y preparar el material', 'Montar en local desde un manifiesto', 'Verificar la exportación final'],

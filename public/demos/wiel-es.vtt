@@ -1,158 +1,97 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.960
-¿Y si probaras una estrategia de bolsa sin usar
-plata real?
+00:00:00.200 --> 00:00:03.040
+Este es Wiel, un prototipo para explorar el mercado.
 
-00:00:03.280 --> 00:00:04.260
-Para eso nació Wiel.
+00:00:03.400 --> 00:00:07.150
+Así pasamos de buscar una acción a probar
+una decisión, sin arriesgar plata.
 
-00:00:04.580 --> 00:00:07.150
-El equipo la armó para el concurso de Invertir
-Online.
+00:00:07.460 --> 00:00:12.381
+Explorá activos argentinos y estadounidenses,
+ordenados acá por volumen de operaciones.
 
-00:00:07.410 --> 00:00:09.030
-Lo que ves es la demo, acá.
+00:00:13.080 --> 00:00:18.620
+Elegí un símbolo para abrir su gráfico.
+Cada vela resume cómo cambió el precio en un período.
 
-00:00:09.380 --> 00:00:12.700
-En la misma pantalla tenés precios de Argentina
-y Estados Unidos.
+00:00:19.040 --> 00:00:24.580
+El asistente está al lado del gráfico. Podés
+preguntar sobre lo que ves sin salir de la pantalla.
 
-00:00:13.000 --> 00:00:16.030
-Podés ordenar los activos por volumen y abrir
-sus gráficos.
+00:00:24.960 --> 00:00:27.360
+Estoy preguntando por la conexión MCP.
 
-00:00:16.350 --> 00:00:18.700
-Los datos de ejemplo están identificados.
+00:00:27.750 --> 00:00:32.660
+El asistente me indica los pasos. Estos atajos
+me llevan a herramientas como el simulador.
 
-00:00:18.940 --> 00:00:20.900
-Acá abrimos un gráfico de precios.
+00:00:33.070 --> 00:00:36.594
+Podés seguir la charla por escrito o pasar a voz.
 
-00:00:21.230 --> 00:00:24.500
-Las barras verdes y rojas muestran cómo cambió
-el precio en cada tramo.
+00:00:37.280 --> 00:00:39.439
+Preguntá por voz sin emitir una orden.
 
-00:00:24.850 --> 00:00:27.400
-Al acercar el gráfico, podés ver mejor el
-detalle.
+00:00:41.980 --> 00:00:45.889
+Podés volver a la misma conversación
+y seguir preguntando por escrito.
 
-00:00:27.650 --> 00:00:28.720
-Este es el asistente.
+00:00:46.880 --> 00:00:50.738
+La cartera de solo lectura muestra saldos y posiciones.
 
-00:00:29.020 --> 00:00:32.650
-Si no entendés un indicador, podés preguntarle
-con tus propias palabras.
+00:00:51.300 --> 00:00:55.802
+Ahora vamos a un entorno separado: el simulador,
+donde el dinero es virtual.
 
-00:00:32.970 --> 00:00:35.880
-En la demo escribo una pregunta de ejemplo junto
-al gráfico.
+00:00:56.850 --> 00:00:59.574
+Elegí una acción y probá una compra virtual.
 
-00:00:36.210 --> 00:00:36.940
-No se envía.
+00:01:01.400 --> 00:01:06.140
+Al confirmar, cambian la posición y el saldo simulados.
+No se envía nada a una cuenta real.
 
-00:00:37.190 --> 00:00:38.910
-No hace falta limitarse al teclado.
+00:01:06.530 --> 00:01:08.230
+Ahora probemos un conjunto de reglas.
 
-00:00:39.220 --> 00:00:41.510
-Hay un modo de voz para conversar con el
-asistente.
+00:01:08.520 --> 00:01:11.336
+Aplicá tus reglas a precios históricos.
 
-00:00:41.830 --> 00:00:46.550
-La voz y el chat comparten el contexto, así
-podés seguir la misma consulta sin volver a
-explicarla.
+00:01:12.650 --> 00:01:17.700
+Esta prueba perdió un poco más del uno por ciento.
+Es un resultado, no una predicción ni recomendación.
 
-00:00:46.820 --> 00:00:49.030
-La cuenta de Invertir Online va por otro lado.
+00:01:18.040 --> 00:01:23.410
+En la pantalla del bot podés definir las reglas
+de una estrategia y revisar el plan propuesto.
 
-00:00:49.350 --> 00:00:53.430
-Con la terminal local y tu permiso podés ver el
-saldo y las posiciones de tu cuenta.
+00:01:23.800 --> 00:01:28.486
+Acá mostramos la configuración. El bot queda apagado
+y no se envían órdenes reales.
 
-00:00:53.790 --> 00:00:54.790
-Ver no es operar.
+00:01:29.150 --> 00:01:32.991
+MCP permite que un asistente compatible
+use las herramientas de Wiel.
 
-00:00:54.980 --> 00:00:56.500
-La conexión no mueve fondos.
+00:01:33.740 --> 00:01:38.508
+Esta página muestra cómo conectarlo.
+Seguimos usando la demo pública.
 
-00:00:56.730 --> 00:00:59.470
-El laboratorio arranca con cien mil pesos
-virtuales.
+00:01:38.880 --> 00:01:43.560
+La app muestra los datos. El asistente conversa.
+El motor aplica las reglas.
 
-00:00:59.780 --> 00:01:00.980
-Tocamos «Simular compra».
+00:01:43.900 --> 00:01:47.560
+Los números los calcula el motor,
+no el modelo de lenguaje.
 
-00:01:01.310 --> 00:01:04.270
-Aparece una acción en la posición y baja el
-efectivo virtual.
+00:01:47.700 --> 00:01:51.100
+Las operaciones simuladas quedan separadas
+de la cartera de solo lectura.
 
-00:01:04.610 --> 00:01:06.120
-La compra queda en el registro.
+00:01:51.950 --> 00:01:55.650
+Podés abrir la demo pública y hacer
+el recorrido guiado por tu cuenta.
 
-00:01:06.440 --> 00:01:08.200
-No se envió ninguna orden a la bolsa.
-
-00:01:08.440 --> 00:01:10.680
-Acá probamos una regla con precios del pasado.
-
-00:01:11.020 --> 00:01:12.340
-El resultado fue negativo.
-
-00:01:12.550 --> 00:01:14.010
-La regla perdió plata virtual.
-
-00:01:14.300 --> 00:01:16.260
-Sirve para estudiar qué habría pasado.
-
-00:01:16.580 --> 00:01:17.660
-No es un pronóstico.
-
-00:01:17.940 --> 00:01:23.390
-Para usar el programa automático, primero elegís
-los activos, el capital virtual y los límites de
-riesgo.
-
-00:01:23.710 --> 00:01:25.440
-El asistente ayuda a escribir el plan.
-
-00:01:25.790 --> 00:01:27.340
-El programa sigue esas reglas.
-
-00:01:27.660 --> 00:01:28.770
-Lo dejamos apagado.
-
-00:01:29.020 --> 00:01:33.320
-Wiel puede conectarse con otros asistentes
-usando un puente que se llama MCP.
-
-00:01:33.640 --> 00:01:36.150
-Desde otro chat podés consultar datos o simular.
-
-00:01:36.480 --> 00:01:38.520
-El conector público no puede ver tu cuenta.
-
-00:01:38.770 --> 00:01:41.710
-Por debajo, la pantalla muestra el mercado y la
-conversación.
-
-00:01:42.040 --> 00:01:45.860
-El servidor consulta datos, calcula las
-simulaciones y aplica las reglas.
-
-00:01:46.160 --> 00:01:47.370
-Son tareas distintas.
-
-00:01:47.540 --> 00:01:51.050
-Hablar con la inteligencia artificial no le da
-permiso para mover tu plata.
-
-00:01:51.310 --> 00:01:51.840
-Eso es Wiel.
-
-00:01:52.160 --> 00:01:56.630
-Mirás el mercado, preguntás qué significa lo que
-ves y probás una idea con plata virtual.
-
-00:01:56.980 --> 00:02:00.850
-El recorrido público te deja conocer la
-aplicación sin vincular ninguna cuenta.
+00:01:57.090 --> 00:02:01.010
+Con Wiel podés explorar, preguntar y probar ideas
+antes de arriesgar plata real.
