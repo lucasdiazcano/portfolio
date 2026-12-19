@@ -1,28 +1,38 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Documentary Engine: del plan al primer corte.
-Demostración con un ejemplo sintético.
+00:00:00.113 --> 00:00:01.931
+Tres planos y tres tomas de voz.
 
-00:00:04.000 --> 00:00:09.500
-Creá un proyecto y organizá sus escenas
-en la línea de tiempo.
+00:00:02.230 --> 00:00:05.790
+El motor comprueba los archivos,
+sincroniza el sonido
 
-00:00:09.500 --> 00:00:14.000
-Ejecutá el proyecto y seguí el trabajo
-de render en el monitor local.
+00:00:05.790 --> 00:00:07.495
+y exporta el corto. Así quedó.
 
-00:00:14.000 --> 00:00:20.500
-Reproducí el archivo generado
-y revisá el corte en Studio.
+00:00:08.117 --> 00:00:11.097
+Un barco manda un pulso de sonido
+hacia el fondo.
 
-00:00:20.500 --> 00:00:26.800
-Marcá la revisión antes de descargar.
-Sin ella, el servidor rechaza la exportación.
+00:00:11.227 --> 00:00:14.536
+No necesita verlo: el pulso viaja por
+el agua.
 
-00:00:26.800 --> 00:00:30.800
-Resultado del ejemplo de prueba.
-No se usaron APIs de generación.
+00:00:15.113 --> 00:00:18.317
+Al tocar el fondo, parte del sonido
+vuelve como un eco.
 
-00:00:30.800 --> 00:00:34.800
-Documentary Engine es un proyecto en desarrollo.
+00:00:18.441 --> 00:00:21.424
+El tiempo que medimos incluye la ida y
+la vuelta.
+
+00:00:22.130 --> 00:00:24.990
+Con la velocidad del sonido y la mitad
+de ese tiempo,
+
+00:00:24.990 --> 00:00:27.412
+calculamos la profundidad.
+
+00:00:27.663 --> 00:00:31.014
+Al avanzar, el barco dibuja un perfil
+del fondo.

@@ -1,28 +1,39 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Documentary Engine: from plan to rough cut.
-A demonstration with a synthetic example.
+00:00:00.113 --> 00:00:01.931
+Three shots and three voice takes.
 
-00:00:04.000 --> 00:00:09.500
-Create a project and organize its scenes
-on the timeline.
+00:00:02.230 --> 00:00:05.790
+The engine checks the files and
+synchronizes the audio
 
-00:00:09.500 --> 00:00:14.000
-Run the project and follow the render
-in the local job monitor.
+00:00:05.790 --> 00:00:07.495
+then exports the film. Here’s the
+result.
 
-00:00:14.000 --> 00:00:20.500
-Play the generated file and review the cut
-in Documentary Studio.
+00:00:08.117 --> 00:00:11.097
+A ship sends a pulse of sound toward
+the seafloor.
 
-00:00:20.500 --> 00:00:26.800
-Approve the review before downloading.
-Without approval, the server blocks export.
+00:00:11.227 --> 00:00:14.536
+It doesn’t need to see the bottom: the
+pulse travels through water.
 
-00:00:26.800 --> 00:00:30.800
-Output from the synthetic test.
-No generation APIs were used.
+00:00:15.113 --> 00:00:18.317
+When it hits the bottom, some of the
+sound comes back as an echo.
 
-00:00:30.800 --> 00:00:34.800
-Documentary Engine is a work in progress.
+00:00:18.441 --> 00:00:21.424
+The time we measure includes the trip
+down and back.
+
+00:00:22.130 --> 00:00:24.990
+Multiply the speed of sound by half
+that time
+
+00:00:24.990 --> 00:00:27.412
+to calculate the depth.
+
+00:00:27.663 --> 00:00:31.014
+As the ship moves, it traces the shape
+of the seafloor.
