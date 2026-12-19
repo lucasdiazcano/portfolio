@@ -48,3 +48,19 @@ A recognizable personal sculpture needs adequately lit multi-angle reference pho
 The profile ties six skill areas to concrete exhibits and lets visitors select earlier client-work artifacts along the same trajectory without hiding the textual chronology. Archive reads distinguish an empty collection, a missing entry and a failed read; retries reissue the existing query. No write behavior or authorization changes.
 
 For the browser regression matrix, use Playwright from your test environment (no runtime dependency is added), start a local production build, and run `OBS_BASE_URL=http://127.0.0.1:3000 node scripts/observable/check-browser.mjs`. A sandbox with a bundled Chrome can provide `PLAYWRIGHT_MODULE` and `OBS_BROWSER_BINARY` explicitly. Set `OBS_SOFTWARE_WEBGL=1` only for a controlled test host with SwiftShader. The matrix checks editorial routes at ten desktop, tablet, narrow and landscape sizes, and the shared-object handoff with keyboard and touch.
+
+## Interactive orbit and current company marks
+
+Every loaded exhibit supports mouse drag, horizontal finger drag, a tap/Enter
+step, and arrow-key control with Home to restore its original pose. Vertical
+touch scrolling and zoom remain native. The single scissor renderer applies
+an independent transform for each exhibit; same-object route flights carry
+its manual orientation. Posters in Static and reduced-motion modes do not
+present a fake interactive control. The CITY and PIP-BOY applications are
+unmodified; their standalone showcase models are interactive.
+
+The three career marks are geometric reliefs, not raster overlays. See
+[asset provenance and regeneration](../../scripts/observable/marks/README.md)
+and the [image-to-object skill](../../.agents/skills/image-to-object/SKILL.md).
+Run `scripts/observable/check-orbit.mjs` with local Playwright to exercise the
+nine models, mobile touch scrolling and the route handoff.
