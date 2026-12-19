@@ -1,163 +1,75 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
+import { useLocale } from 'next-intl';
 import Image from 'next/image';
-import { SafePostBody } from '../../components/SafePostBody';
+import { Link, useRouter } from '@/i18n/routing';
 import { getPostById, deletePost } from '../../actions/blog';
-import Navigation from '../../components/Navigation';
-import Dither from '../../components/Dither';
-import { ditherConfig } from '../../config/dither';
-
-interface Post {
-  id: number;
-  title: string;
-  description: string;
-  image: string | null;
-  createdAt: Date | null;
-}
+import { PortfolioNav, PortfolioFooter } from '../../components/PortfolioNav';
+import { SafePostBody } from '../../components/SafePostBody';
+import editorial from '../../components/Editorial.module.css';
+import s from '../../components/FieldNotes.module.css';
+import type { BlogEntry } from '../page';
 
 export default function BlogPostPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
-  const params = useParams();
-  const [post, setPost] = useState<Post | null>(null);
-  const [loading, setLoading] = useState(true);
+  const locale = useLocale() === 'es' ? 'es' : 'en';
+  const es = locale === 'es';
+  const [result, setResult] = useState<{ route: string; entry: BlogEntry | null } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const id = parseInt(params.id as string);
-    getPostById(id).then((data) => {
-      setPost(data);
-      setLoading(false);
-    });
+    let cancelled = false;
+    const id = Number(params.id);
+    const route = params.id;
+    if (Number.isSafeInteger(id) && id > 0 && /^\d+$/.test(route)) {
+      getPostById(id).then(
+        (entry) => { if (!cancelled) setResult({ route, entry }); },
+        () => { if (!cancelled) setResult({ route, entry: null }); },
+      );
+    } else {
+      Promise.resolve().then(() => { if (!cancelled) setResult({ route, entry: null }); });
+    }
+    return () => { cancelled = true; };
   }, [params.id]);
 
-  const handleDelete = async () => {
-    if (!post) return;
-    
-    const confirmed = confirm('¿Estás seguro de que quieres eliminar esta entrada?');
-    if (!confirmed) return;
+  const current = result?.route === params.id ? result : null;
+  const post = current?.entry;
+  const date = post?.createdAt ? new Date(post.createdAt) : null;
 
+  async function remove() {
+    if (!post || !window.confirm(es ? '¿Querés eliminar esta entrada?' : 'Delete this entry?')) return;
     setDeleting(true);
-    const result = await deletePost(post.id);
-    
-    if (result.success) {
-      router.push('/blog');
-    } else {
-      alert('Error al eliminar el post');
+    try {
+      const response = await deletePost(post.id);
+      if (response.success) router.push('/blog');
+      else window.alert(es ? 'No se pudo eliminar la entrada.' : 'Could not delete the entry.');
+    } finally {
       setDeleting(false);
     }
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-        <Dither {...ditherConfig} />
-        <div className="relative z-10">
-          <p className="text-xl text-muted-foreground">Cargando...</p>
-        </div>
-      </div>
-    );
   }
-
-  if (!post) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-        <Dither {...ditherConfig} />
-        <div className="relative z-10 text-center">
-          <h1 className="text-4xl font-bold mb-4">Post no encontrado</h1>
-          <button
-            onClick={() => router.push('/blog')}
-            className="px-6 py-3 bg-card/40 hover:bg-card/60 border border-border rounded-lg font-semibold transition-all"
-          >
-            ← Volver al blog
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const formattedDate = post.createdAt 
-    ? new Date(post.createdAt).toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    : 'Fecha desconocida';
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative">
-      {/* Fondo animado */}
-      <Dither {...ditherConfig} />
-      
-      <div className="relative z-10 max-w-4xl mx-auto px-6 md:px-12 py-16 md:py-20">
-        {/* Botón volver */}
-        <button
-          onClick={() => router.push('/blog')}
-          className="mb-8 px-4 py-2 bg-card/40 hover:bg-card/60 border border-border rounded-lg font-semibold transition-all backdrop-blur-sm inline-flex items-center gap-2"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
-          </svg>
-          Volver
-        </button>
-
-        {/* Contenedor principal */}
-        <article className="backdrop-blur-md bg-card/40 rounded-3xl overflow-hidden border border-border shadow-2xl">
-          {/* Imagen destacada */}
-          {post.image && (
-            <div className="relative h-96 w-full">
-              <Image
-                src={post.image}
-                alt={post.title}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 1024px"
-                priority
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-            </div>
-          )}
-
-          {/* Contenido */}
-          <div className="p-8 md:p-12">
-            {/* Fecha */}
-            <time className="text-sm text-muted-foreground/80 mb-4 block">
-              {formattedDate}
-            </time>
-
-            {/* Título */}
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-              {post.title}
-            </h1>
-
-            {/* Descripción */}
-            <div className="prose prose-invert prose-lg max-w-none prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-em:text-foreground prose-ul:text-foreground prose-ol:text-foreground">
-              <SafePostBody html={post.description} />
-            </div>
-
-            {/* Botones de admin */}
-            {process.env.NODE_ENV === 'development' && <div className="mt-12 pt-8 border-t border-border flex gap-4">
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="px-6 py-3 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
-                {deleting ? 'Eliminando...' : 'Eliminar Post'}
-              </button>
-            </div>}
-          </div>
-        </article>
-
-        {/* Navigation */}
-        <div className="mt-12">
-          <Navigation />
-        </div>
+    <div className={`${editorial.shell} ${s.shell}`}>
+      <div className={editorial.wrap}>
+        <PortfolioNav locale={locale} current={`/blog/${params.id}`} />
+        <main id="portfolio-main" className={`${s.content} ${s.reading}`}>
+          <Link className={s.backLink} href="/blog"><span aria-hidden>←</span> {es ? 'Volver al archivo' : 'Back to the archive'}</Link>
+          {!current ? <p className={s.notice} role="status">{es ? 'Cargando entrada…' : 'Loading entry…'}</p> : !post ? <header className={s.articleHeading}><p className={s.kicker}>404 / {es ? 'Archivo' : 'Archive'}</p><h1>{es ? 'Entrada no disponible' : 'Entry unavailable'}</h1></header> : <article>
+            <header className={s.articleHeading}>
+              <p className={s.kicker}>{es ? 'Cuaderno' : 'Field notes'} / {String(post.id).padStart(3, '0')}</p>
+              <h1>{post.title}</h1>
+              <div className={s.byline}><span>{es ? 'Archivo personal' : 'Personal archive'}</span>{date && <time dateTime={date.toISOString()}>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date)}</time>}</div>
+            </header>
+            {post.image && <figure className={s.articleImage}><Image src={post.image} alt="" fill sizes="(max-width: 800px) 90vw, 860px" priority /></figure>}
+            <div className={s.articleBody}><SafePostBody html={post.description} /></div>
+            {process.env.NODE_ENV === 'development' && <div className={s.devPanel}><button type="button" className={s.control} disabled={deleting} onClick={remove}>{deleting ? (es ? 'Eliminando…' : 'Deleting…') : (es ? 'Eliminar entrada' : 'Delete entry')}</button></div>}
+            <footer className={s.articleFooter}><Link className={s.backLink} href="/blog"><span aria-hidden>←</span> {es ? 'Más del cuaderno' : 'More field notes'}</Link></footer>
+          </article>}
+        </main>
+        <PortfolioFooter locale={locale} />
       </div>
     </div>
   );

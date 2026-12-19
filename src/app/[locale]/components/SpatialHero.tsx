@@ -13,15 +13,15 @@ const projects = [
 
 const copy = {
   es: {
-    index: 'Índice de proyectos', role: 'Ingeniero frontend · Buenos Aires',
+    index: 'Elegir objeto de la muestra', role: 'Ingeniería frontend / Buenos Aires',
     text: 'Diseño interfaces para sistemas complejos. Acá pruebo cómo se pueden contar historias, explorar datos y construir mundos con código.',
-    open: 'Abrir proyecto', scroll: 'Explorar el portfolio', visual: 'Vista del proyecto', tags: ['Motor audiovisual', 'Simulación financiera', 'Entorno 3D'],
+    open: 'Abrir proyecto', scroll: 'Bajar a los casos', visual: 'Muestra interactiva', tags: ['Motor audiovisual', 'Simulación financiera', 'Entorno 3D'],
     descriptions: ['Producción documental local y un experimento de desarrollo con agentes de IA.', 'Una terminal de inversión por voz para ensayar decisiones con dinero virtual.', 'Un experimento de navegación y dirección visual dentro de una ciudad 3D.'],
   },
   en: {
-    index: 'Project index', role: 'Frontend engineer · Buenos Aires',
+    index: 'Choose an exhibit object', role: 'Frontend engineering / Buenos Aires',
     text: 'I design interfaces for complex systems. This is where I explore how code can tell stories, make sense of data, and build worlds.',
-    open: 'Open project', scroll: 'Explore the portfolio', visual: 'Project view', tags: ['Audiovisual engine', 'Trading simulator', '3D environment'],
+    open: 'Open project', scroll: 'Browse the work', visual: 'Interactive exhibit', tags: ['Audiovisual engine', 'Trading simulator', '3D environment'],
     descriptions: ['Local documentary production and a live experiment in building with AI agents.', 'A voice-first investing terminal for rehearsing decisions with virtual money.', 'An experiment in navigation and visual direction inside a 3D city.'],
   },
 };
@@ -34,6 +34,7 @@ export function SpatialHero({ locale }: { locale: 'es' | 'en' }) {
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.statement}>
+        <p className={styles.survey} aria-hidden="true">LC / {locale === 'es' ? 'OBRA SELECCIONADA' : 'SELECTED WORK'} <span>01—05</span></p>
         <p className={styles.kicker}><span aria-hidden="true" />{t.role}</p>
         <h1 id="home-title">Lucas<br />Díaz Cano<span aria-hidden="true">.</span></h1>
         <p className={styles.intro}>{t.text}</p>

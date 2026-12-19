@@ -1,25 +1,69 @@
 import { Link } from '@/i18n/routing';
-import styles from './Editorial.module.css';
+import styles from './StationChrome.module.css';
 
-type Destination = '/' | '/projects' | '/projects/wiel' | '/projects/documentary-engine' | '/profile';
+type Locale = 'en' | 'es';
 
-export function PortfolioNav({ locale, current }: { locale: 'en' | 'es'; current: Destination }) {
-  const en = locale === 'en';
+const sections = [
+  { href: '/projects', id: '01', es: 'Proyectos', en: 'Work' },
+  { href: '/profile', id: '02', es: 'Sobre mí', en: 'About' },
+  { href: '/blog', id: '03', es: 'Blog', en: 'Writing' },
+] as const;
+
+function Mark() {
   return (
-    <header className={styles.nav}>
-      {current === '/' && <a className={styles.skip} href="#portfolio-main">{en ? 'Skip to content' : 'Ir al contenido'}</a>}
-      <Link href="/" className={styles.brand} aria-current={current === '/' ? 'page' : undefined}>
-        <span className={styles.navMark} aria-hidden="true">LD<span>.</span></span>
-        <span>Lucas Díaz Cano<small>{en ? 'Personal station' : 'Estación personal'}</small></span>
-      </Link>
-      <nav className={styles.links} aria-label={en ? 'Main navigation' : 'Navegación principal'}>
-        <Link href="/projects" aria-current={current === '/projects' ? 'page' : undefined} data-active={current.startsWith('/projects') || undefined}>{en ? 'Work' : 'Proyectos'}</Link>
-        <Link href="/profile" aria-current={current === '/profile' ? 'page' : undefined}>{en ? 'About' : 'Sobre mí'}</Link>
-        <Link href="/blog">{en ? 'Writing' : 'Blog'}</Link>
-        <Link href="/city">CITY</Link>
-        <Link href="/pipboy">PIP-BOY</Link>
-        <Link href={current} locale={en ? 'es' : 'en'} hrefLang={en ? 'es' : 'en'}>{en ? 'Español' : 'English'}</Link>
+    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className={styles.symbol}>
+      <path d="M9 3h22l6 6v22l-6 6H9l-6-6V9l6-6Z" fill="#102236" stroke="#486682" />
+      <path d="M9 16V9h7m8 22h7v-7M14 13v14h11" stroke="#9fe0ff" strokeWidth="1.5" />
+      <path d="M20 13h5l3 3v6l-3 2h-5V13Z" fill="#edf6ff" fillOpacity=".76" />
+    </svg>
+  );
+}
+
+export function PortfolioNav({ locale, current }: { locale: Locale; current: string }) {
+  const en = locale === 'en';
+  const alternate = en ? 'es' : 'en';
+  return (
+    <header className={styles.chrome}>
+      <a className={styles.skip} href="#portfolio-main">{en ? 'Skip to content' : 'Ir al contenido'}</a>
+      <div className={styles.identification}>
+        <Link href="/" className={styles.brand} aria-current={current === '/' ? 'page' : undefined}>
+          <Mark />
+          <span><strong>Lucas Díaz Cano</strong><small>{en ? 'Personal observatory' : 'Observatorio personal'}</small></span>
+        </Link>
+        <Link className={styles.language} href={current} locale={alternate} hrefLang={alternate} lang={alternate}>
+          <span aria-hidden="true">{alternate.toUpperCase()}</span>{en ? 'Español' : 'English'}
+        </Link>
+      </div>
+      <nav className={styles.nav} aria-label={en ? 'Main navigation' : 'Navegación principal'}>
+        {sections.map(({ href, id, ...label }) => (
+          <Link key={href} href={href} aria-current={current === href ? 'page' : undefined}
+            data-section={current === href || current.startsWith(href + '/') || undefined}>
+            <small aria-hidden="true">{id}</small>{label[locale]}
+          </Link>
+        ))}
+        <div className={styles.side}>
+          <Link href="/city">CITY<span aria-hidden="true">↗</span></Link>
+          <Link href="/pipboy">PIP-BOY<span aria-hidden="true">↗</span></Link>
+        </div>
       </nav>
     </header>
+  );
+}
+
+export function PortfolioFooter({ locale }: { locale: Locale }) {
+  const en = locale === 'en';
+  return (
+    <footer className={styles.footer}>
+      <div>
+        <p className={styles.footerLabel}><span aria-hidden="true" />{en ? 'End of transmission' : 'Fin de la transmisión'}</p>
+        <p className={styles.footerName}>Lucas Díaz Cano</p>
+        <p className={styles.footerCity}>Buenos Aires, Argentina</p>
+      </div>
+      <nav aria-label={en ? 'More links' : 'Más enlaces'}>
+        <Link href="/projects">{en ? 'Projects' : 'Proyectos'}</Link>
+        <Link href="/profile">{en ? 'About and contact' : 'Sobre mí y contacto'}</Link>
+        <a href="https://github.com/lucasdiazcano">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </footer>
   );
 }

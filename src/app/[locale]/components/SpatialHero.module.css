@@ -26,3 +26,17 @@
 .hero :is(a,button):focus-visible{outline:2px solid #a9e1ff;outline-offset:3px;position:relative;z-index:2}
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:2rem}.statement h1{font-size:clamp(3.7rem,10vw,6.4rem)}.view{height:clamp(265px,61vw,390px)}}
 @media(max-width:430px){.statement h1{font-size:clamp(2.75rem,12.2vw,4rem)}.framing{padding:.7rem;font-size:.6rem}.readout{grid-template-columns:1fr;row-gap:.75rem}.description{min-height:0}.open{justify-self:start}.index button{padding:.5rem .48rem;gap:.34rem;font-size:.74rem}.index button>span{font-size:.63rem}}
+
+.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(1rem,3vw,3rem);padding-block:clamp(2.8rem,6vw,7.2rem) clamp(3.2rem,7vw,7rem)}
+.survey{display:flex;gap:1rem;align-items:center;color:#9eb7ce;font:700 .69rem/1.4 ui-monospace,monospace;letter-spacing:.18em;margin:0 0 clamp(1.2rem,3.6vw,3.5rem)}.survey span{color:#9fe0ff;border-left:1px solid #46667f;padding-left:1rem}
+.statement h1{font-size:clamp(4.1rem,8.1vw,8.8rem);letter-spacing:-.08em;line-height:.83;margin-block:1rem 1.55rem}
+.intro{max-width:33ch}.scroll{color:#9fe0ff;border-color:#557893}
+.exhibit{border:none;background:none;box-shadow:none}
+.view{height:clamp(300px,35vw,590px);background:#07111d;margin-left:clamp(-2.8rem,-2.9vw,-1rem);border-top:1px solid #43617d;border-bottom:1px solid #233c55;clip-path:polygon(0 0,100% 0,100% 88%,91% 100%,0 100%)}
+.framing{padding-inline:clamp(1.15rem,2.4vw,2rem)}.framing:after{display:none}
+.readout{position:relative;z-index:2;margin:-1.8rem 1rem 0 0;background:linear-gradient(112deg,#142b42,#0c1929 83%);border:1px solid #4c6a85;border-left:2px solid #9fe0ff;padding:clamp(.9rem,2.1vw,1.45rem);box-shadow:0 1rem 2.2rem #01060e8c}
+.index{margin:.7rem 1rem 0 0;border:0;gap:.35rem}
+.index button{border:1px solid #39556e!important;background:#0b1a2a}
+.index button[aria-pressed=true]{background:#18324a;color:#fff}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:1.55rem}.statement h1{font-size:clamp(3.6rem,10.2vw,6.3rem)}.view{height:clamp(275px,64vw,425px);margin-left:0}.readout,.index{margin-right:0}}
+@media(max-width:430px){.view{height:clamp(250px,67vw,320px)}.statement h1{font-size:clamp(2.8rem,12.3vw,4rem)}.index button{font-size:.68rem}}

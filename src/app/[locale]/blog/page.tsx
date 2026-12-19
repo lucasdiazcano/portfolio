@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
-import Navigation from '../components/Navigation';
-import Dither from '../components/Dither';
-import BlogCard from '../components/BlogCard';
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
+import { PortfolioNav, PortfolioFooter } from '../components/PortfolioNav';
 import BlogForm from '../components/BlogForm';
-import { ditherConfig } from '../config/dither';
-import { getPosts } from '../actions/blog';
+import { deletePost, getPosts } from '../actions/blog';
+import editorial from '../components/Editorial.module.css';
+import s from '../components/FieldNotes.module.css';
 
 export interface BlogEntry {
   id: number;
@@ -17,95 +18,90 @@ export interface BlogEntry {
   createdAt: Date | null;
 }
 
-function BlogHeader() {
-  const t = useTranslations('blog');
-  const [showForm, setShowForm] = useState(false);
+function ArchiveCard({ post, featured, locale, onDelete }: { post: BlogEntry; featured: boolean; locale: 'es' | 'en'; onDelete: (id: number) => void }) {
+  const es = locale === 'es';
+  const [deleting, setDeleting] = useState(false);
+  const when = post.createdAt ? new Date(post.createdAt) : null;
+  const excerpt = post.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const max = featured ? 215 : 130;
+
+  async function remove() {
+    if (!window.confirm(es ? '¿Querés eliminar esta entrada?' : 'Delete this entry?')) return;
+    setDeleting(true);
+    try {
+      const result = await deletePost(post.id);
+      if (result.success) onDelete(post.id);
+      else window.alert(es ? 'No se pudo eliminar la entrada.' : 'Could not delete the entry.');
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
-    <>
-      <div className="mb-12">
-        <h1 className="text-5xl md:text-6xl font-bold mb-4">{t('title')}</h1>
-        <p className="text-xl text-muted-foreground mb-8">
-          {t('description')}
-        </p>
-        
-        {/* Botón para mostrar/ocultar formulario */}
-        {process.env.NODE_ENV === 'development' && <button
-          onClick={() => setShowForm(!showForm)}
-          className="px-6 py-3 bg-card/40 hover:bg-card/60 border border-border rounded-lg font-semibold transition-all duration-300 backdrop-blur-sm"
-        >
-          {showForm ? '✕ Cancelar' : '✍️ Nueva Entrada'}
-        </button>}
-      </div>
-
-      {/* Formulario (condicional) */}
-      {process.env.NODE_ENV === 'development' && showForm && (
-        <div className="mb-12">
-          <BlogForm 
-            onCancel={() => setShowForm(false)}
-            onSuccess={() => setShowForm(false)}
-          />
+    <article className={featured ? s.featurePost : s.archiveRow}>
+      <Link href={`/blog/${post.id}`} className={s.cardLink}>
+        {featured && <div className={s.postArt}>
+          {post.image ? <Image src={post.image} alt="" fill sizes="(max-width: 700px) 90vw, 48vw" /> : <div className={s.cardGlyph} aria-hidden><span>LD / LOG</span><strong>{String(post.id).padStart(3, '0')}</strong></div>}
+        </div>}
+        <div className={s.postCopy}>
+          <p className={s.kicker}>{featured && (es ? 'Última publicación / ' : 'Latest entry / ')}{when ? <time dateTime={when.toISOString()}>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(when)}</time> : es ? 'Sin fecha' : 'Undated'}</p>
+          <h3>{post.title}</h3>
+          {excerpt && <p className={s.excerpt}>{excerpt.slice(0, max)}{excerpt.length > max ? '…' : ''}</p>}
+          <span className={s.readLabel}>{es ? 'Leer entrada' : 'Read entry'} <span aria-hidden>↗</span></span>
         </div>
-      )}
-    </>
+      </Link>
+      {process.env.NODE_ENV === 'development' && <button type="button" className={s.control} onClick={remove} disabled={deleting}>{deleting ? (es ? 'Eliminando…' : 'Deleting…') : (es ? 'Eliminar entrada' : 'Delete entry')}</button>}
+    </article>
   );
 }
 
 export default function BlogPage() {
-  const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const locale = useLocale() === 'es' ? 'es' : 'en';
+  const es = locale === 'es';
+  const t = useTranslations('blog');
+  const [posts, setPosts] = useState<BlogEntry[]>([]);
+  const [state, setState] = useState<'loading' | 'complete' | 'failed'>('loading');
+  const [showForm, setShowForm] = useState(false);
 
-  // Cargar posts al montar
   useEffect(() => {
-    getPosts().then((data) => {
-      setPosts(data);
-      setLoading(false);
-    });
+    let cancelled = false;
+    getPosts().then(
+      (data) => { if (!cancelled) { setPosts(data); setState('complete'); } },
+      () => { if (!cancelled) setState('failed'); },
+    );
+    return () => { cancelled = true; };
   }, []);
 
+  async function refreshAfterCreate() {
+    setShowForm(false);
+    try {
+      const data = await getPosts();
+      setPosts(data);
+      setState('complete');
+    } catch {
+      setState('failed');
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-background text-foreground relative">
-      {/* Fondo animado con Dither */}
-      <Dither {...ditherConfig} />
-      
-      {/* Contenido principal */}
-      <div className="relative z-10 max-w-7xl mx-auto px-8 md:px-12 lg:px-16 py-16 md:py-20">
-        {/* Container con efecto glassmorphism */}
-        <div className="backdrop-blur-md bg-card/40 rounded-3xl p-8 md:p-12 border border-border shadow-2xl">
-          
-          {/* Header */}
-          <BlogHeader />
-
-          {/* Navigation */}
-          <Navigation />
-
-          {/* Lista de entradas */}
-          <div className="space-y-8">
-            {loading ? (
-              <div className="text-center py-20">
-                <p className="text-xl text-muted-foreground">Cargando...</p>
-              </div>
-            ) : posts.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="text-6xl mb-4">📝</div>
-                <p className="text-xl text-muted-foreground">
-                  No hay entradas aún. ¡Crea la primera!
-                </p>
-              </div>
-            ) : (
-              posts.map((post) => (
-                <BlogCard 
-                  key={post.id}
-                  id={post.id}
-                  title={post.title}
-                  description={post.description}
-                  image={post.image}
-                  date={post.createdAt?.toISOString() || new Date().toISOString()}
-                />
-              ))
-            )}
-          </div>
-        </div>
+    <div className={`${editorial.shell} ${s.shell}`}>
+      <div className={editorial.wrap}>
+        <PortfolioNav locale={locale} current="/blog" />
+        <main id="portfolio-main" className={s.content}>
+          <header className={s.archiveIntro}>
+            <div><p className={s.kicker}>02 / {es ? 'Archivo personal' : 'Personal archive'}</p><h1 className={s.title}>{es ? 'Cuaderno' : 'Field notes'}<span>.</span></h1><p className={s.lead}>{t('description')}</p></div>
+            <div className={s.archiveStat}><span>{state === 'complete' ? String(posts.length).padStart(2, '0') : '—'}</span><span className={s.kicker}>{es ? 'Entradas' : 'Entries'}</span></div>
+          </header>
+          {process.env.NODE_ENV === 'development' && <div className={s.devPanel}>
+            <button type="button" className={s.control} onClick={() => setShowForm(!showForm)} aria-expanded={showForm} aria-controls="new-entry-form">{showForm ? (es ? 'Cancelar' : 'Cancel') : (es ? 'Nueva entrada' : 'New entry')}</button>
+            {showForm && <div id="new-entry-form"><BlogForm onCancel={() => setShowForm(false)} onSuccess={refreshAfterCreate} /></div>}
+          </div>}
+          {state === 'loading' ? <p className={s.notice} role="status">{es ? 'Cargando entradas…' : 'Loading entries…'}</p> : state === 'failed' ? <p className={s.notice} role="status">{es ? 'No se pudo abrir el archivo.' : 'The archive couldn’t be loaded.'}</p> : !posts.length ? <p className={s.notice}>{es ? 'No hay entradas disponibles por ahora.' : 'No entries available yet.'}</p> : <>
+            <section aria-labelledby="latest"><h2 id="latest" className={s.sectionLabel}>{es ? 'En portada' : 'On the cover'}</h2><ArchiveCard key={posts[0].id} post={posts[0]} featured locale={locale} onDelete={(id) => setPosts((items) => items.filter((post) => post.id !== id))} /></section>
+            {posts.length > 1 && <section className={s.previous} aria-labelledby="previous"><h2 id="previous" className={s.sectionLabel}>{es ? 'Entradas anteriores' : 'Earlier entries'}</h2><div className={s.archiveRows}>{posts.slice(1).map((post) => <ArchiveCard key={post.id} post={post} featured={false} locale={locale} onDelete={(id) => setPosts((items) => items.filter((item) => item.id !== id))} />)}</div></section>}
+          </>}
+        </main>
+        <PortfolioFooter locale={locale} />
       </div>
     </div>
   );
