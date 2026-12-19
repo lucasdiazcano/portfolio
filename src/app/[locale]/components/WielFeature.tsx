@@ -9,7 +9,7 @@ export const wielLinks = {
 
 const copy = {
   en: {
-    label: '01 / Featured build',
+    label: '02 / Hackathon build',
     meta: 'HackaIOL 2026 / Team Dragonfly',
     title: 'A trading terminal built around voice.',
     body: 'We built Wiel in one hackathon sprint. The terminal lets you explore market data, try rule-based strategies with virtual money, and use voice or text to interact with a paper-trading workflow.',
@@ -24,7 +24,7 @@ const copy = {
     note: 'The diagram describes the intended flow. The public demo may depend on hackathon services. No real orders are placed from this portfolio.',
   },
   es: {
-    label: '01 / Proyecto destacado',
+    label: '02 / Proyecto de hackatón',
     meta: 'HackaIOL 2026 / Equipo Dragonfly',
     title: 'Una terminal de trading pensada para usar por voz.',
     body: 'Construimos Wiel en una jornada de hackatón. La terminal permite explorar datos de mercado, probar estrategias con reglas y dinero virtual, e interactuar con un flujo de órdenes simuladas por voz o texto.',

@@ -59,3 +59,17 @@
 
 .shell{background:radial-gradient(ellipse at 82% 13rem,#1c3657 0%,transparent 57%),var(--paper)}
 :global(.dark) .shell{background:radial-gradient(ellipse at 82% 13rem,#132b4a 0%,transparent 56%),var(--paper)}
+
+.documentaryTitle{font-size:clamp(2rem,5vw,5rem);font-weight:800;line-height:1;letter-spacing:-.065em;overflow-wrap:anywhere;margin:.35rem 0 1rem}
+.documentaryTitle span{color:var(--accent)}
+.demo{border:1px solid var(--line);background:#091424;padding:clamp(1rem,4vw,2.25rem);margin:0 0 clamp(2rem,5vw,4rem)}
+.demoHeading{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.demoHeading h1,.demoHeading h2{font-size:clamp(1.65rem,4vw,3rem);line-height:1.12;font-weight:800;letter-spacing:-.045em;margin-top:.25rem}
+.demoHeading p,.demo>p{color:var(--soft)}
+.demo>p{margin-top:.8rem;font-size:.9rem}
+.demoLanguage{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.9rem;font-weight:700}
+.demoLanguage select{color:var(--ink);background:#101c30;border:1px solid var(--line);padding:.45rem .55rem;min-height:2.7rem}
+.demoLanguage select:focus-visible,.demoVideo:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.demoVideo{display:block;width:100%;aspect-ratio:16/9;background:#060c16;color:var(--ink);border:1px solid var(--line);object-fit:contain}
+.demo>.demoCredits{font-size:.82rem}.demoCredits a{color:var(--accent);text-underline-offset:.2em}
+.documentaryFeature{border-top:3px solid var(--accent);background:radial-gradient(ellipse at 92% 12%,#173653 0%,transparent 62%),#091424}

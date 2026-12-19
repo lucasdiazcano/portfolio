@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Documentary Engine: from plan to rough cut.
+A demonstration with a synthetic example.
+
+00:00:04.000 --> 00:00:09.500
+Create a project and organize its scenes
+on the timeline.
+
+00:00:09.500 --> 00:00:14.000
+Run the project and follow the render
+in the local job monitor.
+
+00:00:14.000 --> 00:00:20.500
+Play the generated file and review the cut
+in Documentary Studio.
+
+00:00:20.500 --> 00:00:26.800
+Approve the review before downloading.
+Without approval, the server blocks export.
+
+00:00:26.800 --> 00:00:30.800
+Output from the synthetic test.
+No generation APIs were used.
+
+00:00:30.800 --> 00:00:34.800
+Documentary Engine is a work in progress.
