@@ -26,9 +26,12 @@ export default function NavigationProgress() {
       const targetUrl = new URL(target.href);
       const currentUrl = new URL(window.location.href);
       
-      if (targetUrl?.href !== currentUrl?.href) {
-        NProgress.start();
-      }
+      const sameDocument = targetUrl.origin === currentUrl.origin
+        && targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search;
+      if (sameDocument || targetUrl.origin !== currentUrl.origin || event.defaultPrevented
+          || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+          || (target.target && target.target !== '_self') || target.hasAttribute('download')) return;
+      NProgress.start();
     };
 
     const handleMutation = () => {

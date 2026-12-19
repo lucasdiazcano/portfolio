@@ -1,31 +1,24 @@
 'use client';
 
-import Navigation from '../components/Navigation';
-import Dither from '../components/Dither';
-import { ditherConfig } from '../config/dither';
+import { PortfolioNav } from '../components/PortfolioNav';
+import styles from '../components/Editorial.module.css';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 export default function Profile() {
   const t = useTranslations();
+  const locale = useLocale() === 'es' ? 'es' : 'en';
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative">
-      {/* Fondo animado con Dither */}
-      <Dither {...ditherConfig} />
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 md:px-12 lg:px-16 py-14 md:py-20">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">{t('profile.title')}</h1>
-          <p className="text-xl text-foreground">
-            {t('profile.subtitle')}
-          </p>
-        </div>
-
-        {/* Navigation */}
-        <Navigation />
-
+    <div className={styles.shell}>
+      <div className={styles.wrap}>
+        <PortfolioNav locale={locale} current="/profile" />
+        <main className={`${styles.subpage} ${styles.profile}`}>
+          <header className={styles.pageIntro}>
+            <p className={styles.mono}>{locale === 'es' ? 'Trayectoria / Lucas Díaz Cano' : 'Background / Lucas Díaz Cano'}</p>
+            <h1>{t('profile.title')}</h1>
+            <p className={styles.lead}>{t('profile.subtitle')}</p>
+          </header>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-12">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-10 md:space-y-12">
@@ -64,7 +57,7 @@ export default function Profile() {
               <div>
                 <div className="flex flex-wrap items-center gap-3 mb-3">
                   <h3 className="text-2xl md:text-3xl font-semibold">{t('education.title')}</h3>
-                  <span className="px-3 py-1.5 bg-destructive text-destructive-foreground text-sm md:text-base font-bold rounded">
+                  <span className="px-3 py-1.5 bg-primary text-primary-foreground text-sm md:text-base font-bold rounded">
                     P5
                   </span>
                 </div>
@@ -183,6 +176,7 @@ export default function Profile() {
             </section>
           </div>
         </div>
+        </main>
       </div>
     </div>
   );
