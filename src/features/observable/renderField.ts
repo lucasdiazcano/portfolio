@@ -39,6 +39,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let filteredY = 0;
   let slots: Record[] = [];
   let listDirty = true;
+  let activeUntil = 0;
 
   const gc = (model: Group) => {
     model.traverse((node) => {
@@ -54,6 +55,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   };
   const schedule = () => {
     if (!frame && !sleeping && !disposed && !contextLost) frame = requestAnimationFrame(draw);
+  };
+  const wake = (ms = 460) => {
+    if (!frame) last = 0;
+    activeUntil = Math.max(activeUntil, performance.now() + ms);
+    schedule();
   };
   const loader = new GLTFLoader();
   function load(id: ArtifactId) {
@@ -111,7 +117,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         parts.push({ node, base: node.position.clone(), delta });
       }
       scenes.set(id, { scene, orbit, model: base, camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0 });
-      schedule();
+      wake(520);
     }, undefined, () => { pending.delete(id); failed.add(id); schedule(); });
   }
 
@@ -179,7 +185,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase) * dist, (base[2] - .18 * view) * dist);
       camera.lookAt(shift, .13, 0);
       camera.updateProjectionMatrix();
-      const goalAngle = filteredX * .112 + phase * .32 + Math.sin(now / 3700) * .037;
+      const goalAngle = filteredX * .112 + phase * .32;
       exhibit.angle += (goalAngle - exhibit.angle) * .08;
       exhibit.orbit.rotation.set(.045 * filteredY, exhibit.angle, 0);
       exhibit.halo.material.uniforms.activity.value = view;
@@ -195,24 +201,25 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     canvas.dataset.drawCalls = String(calls);
     canvas.dataset.triangles = String(triangles);
     canvas.dataset.ratio = String(ratio);
-    if (visible.some(item => scenes.has(item.id))) schedule();
+    canvas.dataset.lastDraw = String(Math.round(now));
+    if (now < activeUntil && visible.some(item => scenes.has(item.id))) schedule();
     else last = 0;
   }
 
-  const resize = () => schedule();
+  const resize = () => wake();
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     px = e.clientX / Math.max(1, innerWidth) * 2 - 1;
     py = e.clientY / Math.max(1, innerHeight) * 2 - 1;
-    schedule();
+    wake(260);
   };
   const visibility = () => {
     sleeping = document.hidden;
     last = 0;
     if (sleeping && frame) { cancelAnimationFrame(frame); frame = 0; }
-    if (!sleeping) schedule();
+    if (!sleeping) wake();
   };
-  const mutation = new MutationObserver(() => { listDirty = true; schedule(); });
+  const mutation = new MutationObserver(() => { listDirty = true; wake(); });
   mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage'] });
   function restorePosters() { for (const { el } of slots) delete el.dataset.observableReady; }
   const lost = (e: Event) => {
@@ -220,14 +227,14 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     contextLost = true;
     restorePosters();
   };
-  const restored = () => { contextLost = false; last = 0; schedule(); };
+  const restored = () => { contextLost = false; last = 0; wake(); };
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', restored);
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', resize, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
   document.addEventListener('visibilitychange', visibility);
-  schedule();
+  wake();
   return () => {
     disposed = true;
     if (frame) cancelAnimationFrame(frame);
