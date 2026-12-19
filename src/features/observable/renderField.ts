@@ -4,9 +4,23 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
+import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
-type Exhibit = { scene: Scene; orbit: Group; camera: PerspectiveCamera; model: Group; halo: Mesh<PlaneGeometry, ShaderMaterial>; angle: number; stage: number; parts: { node: Group; base: Vector3; delta: Vector3 }[] };
+type Exhibit = { scene: Scene; key: DirectionalLight; orbit: Group; camera: PerspectiveCamera; model: Group; halo: Mesh<PlaneGeometry, ShaderMaterial>; angle: number; stage: number; parts: { node: Group; base: Vector3; delta: Vector3 }[] };
 type Record = { el: HTMLElement; id: ArtifactId };
+type Seat = Record & { r: Frame; pose: Pose; arrival?: number };
+type Handoff = {
+  id: ArtifactId; pathname: string; frame: Frame; pose: Pose;
+  captured: number; start: number | null; landing: HTMLElement | null;
+};
+const handoffPaths = {
+  documentary: /^\/(es|en)\/projects\/documentary-engine\/?$/,
+  wiel: /^\/(es|en)\/projects\/wiel\/?$/,
+  identity: /^\/(es|en)\/profile\/?$/,
+} as const;
+type Transferable = keyof typeof handoffPaths;
+const isTransferable = (id: string | undefined): id is Transferable =>
+  id !== undefined && Object.hasOwn(handoffPaths,id);
 const bounded = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 export function mountField(canvas: HTMLCanvasElement): () => void {
@@ -40,6 +54,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let slots: Record[] = [];
   let listDirty = true;
   let activeUntil = 0;
+  let flight: Handoff | null = null;
+  let lastUrl = location.pathname;
 
   const gc = (model: Group) => {
     model.traverse((node) => {
@@ -116,7 +132,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         if (delta.lengthSq() < .0001) delta.set(i % 2 ? .19 : -.19, .11, 0);
         parts.push({ node, base: node.position.clone(), delta });
       }
-      scenes.set(id, { scene, orbit, model: base, camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0 });
+      scenes.set(id, { scene, key, orbit, model: base, camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0 });
       wake(520);
     }, undefined, () => { pending.delete(id); failed.add(id); schedule(); });
   }
@@ -132,9 +148,48 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    const visible = slots.map(slot => ({ ...slot, r: slot.el.getBoundingClientRect() })).filter(({ r }) =>
-      r.bottom > 0 && r.top < h && r.right > 0 && r.left < w && r.width > 1 && r.height > 1).slice(0, 3);
-    const near = slots.find(({ el, id }) => {
+    let visible: Seat[] = slots.map(slot => ({
+      ...slot, r: slot.el.getBoundingClientRect(), pose: poseFor(slot.el.dataset.observableView),
+    })).filter(({r}) => clipped(r,w,h)).slice(0,3);
+    const url = location.pathname;
+    if (flight && flight.start === null && now - flight.captured > DESTINATION_WAIT_MS) flight = null;
+    if (flight && url !== lastUrl && url !== flight.pathname) flight = null;
+    lastUrl = url;
+    if (flight && url === flight.pathname) {
+      const arrival = slots.find(slot => slot.id === flight?.id &&
+        (slot.el.dataset.observableView === 'case' || slot.el.dataset.observableView === 'profile'));
+      if (flight.landing && (!arrival || flight.landing !== arrival.el)) {
+        flight = null;
+      } else if (arrival && flight) {
+        const target = arrival.el.getBoundingClientRect();
+        if (!clipped(target,w,h)) {
+          flight = null;
+        } else {
+          flight.landing = arrival.el;
+          flight.start ??= now;
+          const progress = Math.min(1,(now-flight.start)/FLIGHT_MS);
+          if (progress < 1) {
+            const t = ease(progress);
+            const r = mixFrame(flight.frame,target,t);
+            const pose = mixPose(flight.pose,poseFor(arrival.el.dataset.observableView),t);
+            // The same live object is transported; the destination does not draw a duplicate.
+            visible = visible.filter(slot => slot.id !== arrival.id).slice(0,2);
+            if (clipped(r,w,h)) visible.push({ ...arrival,r,pose,arrival:t });
+            canvas.dataset.routeFlight = arrival.id;
+            canvas.dataset.flightProgress = t.toFixed(3);
+            activeUntil = Math.max(activeUntil,now+FLIGHT_MS+100);
+          } else {
+            flight = null;
+          }
+        }
+      }
+    }
+    if (!flight || flight.start === null) {
+      delete canvas.dataset.routeFlight;
+      delete canvas.dataset.flightProgress;
+    }
+    // Portrait connections have less headroom: don't prefetch offscreen geometry.
+    const near = w < 720 ? undefined : slots.find(({ el, id }) => {
       if (scenes.has(id) || failed.has(id)) return false;
       const r = el.getBoundingClientRect();
       return r.top >= h && r.top < h * 1.36;
@@ -163,13 +218,13 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     filteredY += (py - filteredY) * .075;
     let calls = 0;
     let triangles = 0;
-    for (const { el, id, r } of visible) {
+    for (const { el, id, r, pose, arrival } of visible) {
       const exhibit = scenes.get(id);
       if (!exhibit) continue;
       const canvasLeft = Math.max(0, r.left);
-      const canvasBottom = Math.max(0, h - r.bottom);
-      renderer.setViewport(r.left, h - r.bottom, r.width, r.height);
-      renderer.setScissor(canvasLeft, canvasBottom, Math.min(w, r.right) - canvasLeft, Math.min(h, h - r.top) - canvasBottom);
+      const canvasBottom = Math.max(0, h - (r.top + r.height));
+      renderer.setViewport(r.left, h - (r.top + r.height), r.width, r.height);
+      renderer.setScissor(canvasLeft, canvasBottom, Math.min(w, (r.left + r.width)) - canvasLeft, Math.min(h, h - r.top) - canvasBottom);
       renderer.clearDepth();
       const base = artifacts[id].camera;
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
@@ -181,12 +236,13 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
       const card = el.dataset.composition === 'hero';
       const shift = card && w > 800 ? -1.53 : 0;
-      const dist = w < 680 ? (card ? .86 : .96) : 1.0;
-      camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase) * dist, (base[2] - .18 * view) * dist);
+      const dist = (w < 680 ? (card ? .86 : .96) : 1.0) * pose.dolly;
+      camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase + pose.lift) * dist, (base[2] - .18 * view) * dist);
       camera.lookAt(shift, .13, 0);
       camera.updateProjectionMatrix();
-      const goalAngle = filteredX * .112 + phase * .32;
-      exhibit.angle += (goalAngle - exhibit.angle) * .08;
+      const goalAngle = filteredX * .112 + phase * .32 + pose.turn;
+      exhibit.angle = mix(exhibit.angle,goalAngle,arrival !== undefined ? .38 : .12);
+      exhibit.key.intensity = 3.15 * pose.key;
       exhibit.orbit.rotation.set(.045 * filteredY, exhibit.angle, 0);
       exhibit.halo.material.uniforms.activity.value = view;
       for (const [index, part] of exhibit.parts.entries()) {
@@ -207,6 +263,27 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   }
 
   const resize = () => wake();
+  const startHandoff = (event: MouseEvent) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    if (!link) return;
+    flight = null;  // a second navigation interrupts the visual only
+    const id = link.dataset.artFlight;
+    if (!isTransferable(id) || !scenes.has(id) || link.download || (link.target && link.target !== '_self')) return;
+    if (link.origin !== location.origin || link.pathname === location.pathname || link.hash ||
+        !handoffPaths[id].test(link.pathname) || link.pathname.split('/')[1] !== location.pathname.split('/')[1]) return;
+    const root = link.closest('article, header');
+    const nearby = Array.from((root ?? document).querySelectorAll<HTMLElement>('[data-observable]')).filter(el =>
+      el.dataset.observable === id && el.dataset.observableReady === 'true');
+    const source = nearby.find(el => clipped(el.getBoundingClientRect(),canvas.clientWidth,canvas.clientHeight));
+    if (!source) return;
+    flight = { id, pathname:link.pathname, frame: source.getBoundingClientRect(),
+      pose:poseFor(source.dataset.observableView), captured:performance.now(),start:null,landing:null };
+    // Never intercept, await, or rewrite the native link.
+    wake();
+  };
+  const cancelHandoff = () => { flight = null; wake(); };
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     px = e.clientX / Math.max(1, innerWidth) * 2 - 1;
@@ -215,6 +292,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   };
   const visibility = () => {
     sleeping = document.hidden;
+    if (sleeping) flight = null;
     last = 0;
     if (sleeping && frame) { cancelAnimationFrame(frame); frame = 0; }
     if (!sleeping) wake();
@@ -225,11 +303,16 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   const lost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
+    flight = null;
+    delete canvas.dataset.routeFlight;
+    delete canvas.dataset.flightProgress;
     restorePosters();
   };
   const restored = () => { contextLost = false; last = 0; wake(); };
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', restored);
+  document.addEventListener('click',startHandoff,true);
+  window.addEventListener('popstate',cancelHandoff);
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', resize, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -239,6 +322,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     disposed = true;
     if (frame) cancelAnimationFrame(frame);
     mutation.disconnect();
+    document.removeEventListener('click',startHandoff,true);
+    window.removeEventListener('popstate',cancelHandoff);
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', resize);
     window.removeEventListener('pointermove', onPointer);

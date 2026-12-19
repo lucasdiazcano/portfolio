@@ -72,7 +72,7 @@ export default async function DocumentaryPage({ params }: Props) {
               <h2>{t.thesis}</h2><p className={spatial.body}>{t.promise}</p>
               <a className={spatial.link} href="#product-demo">{locale==='es'?'Ver el corto terminado':'Watch the finished film'} ↓</a>
             </div>
-            <Exhibit id="documentary" priority/>
+            <Exhibit id="documentary" view="case" priority/>
           </header>
           <Explore id="documentary" caption={locale === 'es' ? 'MODELO EXPLICATIVO / PIPELINE LOCAL' : 'EXPLANATORY MODEL / LOCAL PIPELINE'}
             steps={locale === 'es' ? [

@@ -26,7 +26,7 @@ export default async function Home({ params }: { params: Promise<{locale:string}
         <p className={s.codex}>THE OBSERVABLE / BUENOS AIRES</p>
         <h1>Lucas<br />Díaz Cano<span>.</span></h1>
         <p className={s.role}>{c.role}</p>
-        <div className={s.routeList}><a href="#projects" className={s.link}>{c.explore} ↓</a><Link href="/profile" className={s.link}>{c.me} ↗</Link></div>
+        <div className={s.routeList}><a href="#projects" className={s.link}>{c.explore} ↓</a><Link href="/profile" data-art-flight="identity" className={s.link}>{c.me} ↗</Link></div>
       </div></div>
       <p className={s.coordinate}>{c.portrait}</p>
     </header>
@@ -34,11 +34,11 @@ export default async function Home({ params }: { params: Promise<{locale:string}
       <p className={s.sectionTag}>I / {locale==='es'?'EXHIBICIÓN':'EXHIBITION'}</p><h2 id="observable-work">{c.work}</h2>
       <article className={s.feature} id="documentary-engine">
         <Exhibit id="documentary" />
-        <div className={s.bodyCopy}><p className={s.sectionTag}><b>01</b>Documentary Engine</p><h3>{c.science}</h3><p className={s.body}>{c.scienceBody}</p><Link className={s.link} href="/projects/documentary-engine">{c.open} ↗</Link></div>
+        <div className={s.bodyCopy}><p className={s.sectionTag}><b>01</b>Documentary Engine</p><h3>{c.science}</h3><p className={s.body}>{c.scienceBody}</p><Link className={s.link} href="/projects/documentary-engine" data-art-flight="documentary">{c.open} ↗</Link></div>
       </article>
       <article className={s.feature} id="wiel">
         <Exhibit id="wiel" />
-        <div className={s.bodyCopy}><p className={s.sectionTag}><b>02</b>Wiel / Dragonfly</p><h3>{c.wiel}</h3><p className={s.body}>{c.wielBody}</p><Link className={s.link} href="/projects/wiel">{c.open} ↗</Link></div>
+        <div className={s.bodyCopy}><p className={s.sectionTag}><b>02</b>Wiel / Dragonfly</p><h3>{c.wiel}</h3><p className={s.body}>{c.wielBody}</p><Link className={s.link} href="/projects/wiel" data-art-flight="wiel">{c.open} ↗</Link></div>
       </article>
       <Link className={s.link} href="/projects">{c.end} ↗</Link>
     </section>

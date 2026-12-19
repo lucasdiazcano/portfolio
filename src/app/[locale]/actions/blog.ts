@@ -107,7 +107,7 @@ export async function getPosts() {
     return allPosts.reverse(); // Más recientes primero
   } catch (error) {
     console.error('Error al obtener posts:', error);
-    return [];
+    throw new Error('Archive unavailable');
   }
 }
 
@@ -118,7 +118,7 @@ export async function getPostById(id: number) {
     return post || null;
   } catch (error) {
     console.error('Error al obtener post:', error);
-    return null;
+    throw new Error('Entry unavailable');
   }
 }
 

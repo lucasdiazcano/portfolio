@@ -19,8 +19,9 @@ export default function BlogPostPage() {
   const router = useRouter();
   const locale = useLocale() === 'es' ? 'es' : 'en';
   const es = locale === 'es';
-  const [result, setResult] = useState<{ route: string; entry: BlogEntry | null } | null>(null);
+  const [result, setResult] = useState<{ route: string; entry: BlogEntry | null; failed?: true } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,13 +30,13 @@ export default function BlogPostPage() {
     if (Number.isSafeInteger(id) && id > 0 && /^\d+$/.test(route)) {
       getPostById(id).then(
         (entry) => { if (!cancelled) setResult({ route, entry }); },
-        () => { if (!cancelled) setResult({ route, entry: null }); },
+        () => { if (!cancelled) setResult({ route, entry: null, failed: true }); },
       );
     } else {
       Promise.resolve().then(() => { if (!cancelled) setResult({ route, entry: null }); });
     }
     return () => { cancelled = true; };
-  }, [params.id]);
+  }, [params.id, attempt]);
 
   const current = result?.route === params.id ? result : null;
   const post = current?.entry;
@@ -59,8 +60,12 @@ export default function BlogPostPage() {
         <PortfolioNav locale={locale} current={`/blog/${params.id}`} />
         <main id="portfolio-main" className={`${s.content} ${s.reading}`}>
           <Link className={s.backLink} href="/blog"><span aria-hidden>←</span> {es ? 'Volver al archivo' : 'Back to the archive'}</Link>
-          <div className={display.readerBand}><Exhibit id="archive"/></div>
-          {!current ? <p className={s.notice} role="status">{es ? 'Cargando entrada…' : 'Loading entry…'}</p> : !post ? <header className={s.articleHeading}><p className={s.kicker}>404 / {es ? 'Archivo' : 'Archive'}</p><h1>{es ? 'Entrada no disponible' : 'Entry unavailable'}</h1></header> : <article>
+          <div className={display.readerBand}><Exhibit id="archive" view="archive"/></div>
+          {!current ? <p className={s.notice} role="status">{es ? 'Cargando entrada…' : 'Loading entry…'}</p> : current.failed ? <header className={s.articleHeading}>
+            <p className={s.kicker}>{es?'Error de lectura':'Read error'}</p>
+            <h1>{es?'No se pudo abrir la entrada':'Could not load the entry'}</h1>
+            <button type="button" className={s.control} onClick={()=>{ setResult(null); setAttempt(n=>n+1); }}>{es?'Reintentar':'Try again'}</button>
+          </header> : !post ? <header className={s.articleHeading}><p className={s.kicker}>404 / {es ? 'Archivo' : 'Archive'}</p><h1>{es ? 'Entrada no disponible' : 'Entry unavailable'}</h1></header> : <article>
             <header className={s.articleHeading}>
               <p className={s.kicker}>{es ? 'Cuaderno' : 'Field notes'} / {String(post.id).padStart(3, '0')}</p>
               <h1>{post.title}</h1>
