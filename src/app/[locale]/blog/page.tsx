@@ -64,6 +64,7 @@ export default function BlogPage() {
   const [posts, setPosts] = useState<BlogEntry[]>([]);
   const [state, setState] = useState<'loading' | 'complete' | 'failed'>('loading');
   const [showForm, setShowForm] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +73,7 @@ export default function BlogPage() {
       () => { if (!cancelled) setState('failed'); },
     );
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
   async function refreshAfterCreate() {
     setShowForm(false);
@@ -94,12 +95,12 @@ export default function BlogPage() {
             <div><p className={s.kicker}>02 / {es ? 'Archivo personal' : 'Personal archive'}</p><h1 className={s.title}>{es ? 'Cuaderno' : 'Field notes'}<span>.</span></h1><p className={s.lead}>{t('description')}</p></div>
             <div className={s.archiveStat}><span>{state === 'complete' ? String(posts.length).padStart(2, '0') : '—'}</span><span className={s.kicker}>{es ? 'Entradas' : 'Entries'}</span></div>
           </header>
-          <div className={display.readerBand}><Exhibit id="archive"/></div>
+          <div className={display.readerBand}><Exhibit id="archive" view="archive"/></div>
           {process.env.NODE_ENV === 'development' && <div className={s.devPanel}>
             <button type="button" className={s.control} onClick={() => setShowForm(!showForm)} aria-expanded={showForm} aria-controls="new-entry-form">{showForm ? (es ? 'Cancelar' : 'Cancel') : (es ? 'Nueva entrada' : 'New entry')}</button>
             {showForm && <div id="new-entry-form"><BlogForm onCancel={() => setShowForm(false)} onSuccess={refreshAfterCreate} /></div>}
           </div>}
-          {state === 'loading' ? <p className={s.notice} role="status">{es ? 'Cargando entradas…' : 'Loading entries…'}</p> : state === 'failed' ? <p className={s.notice} role="status">{es ? 'No se pudo abrir el archivo.' : 'The archive couldn’t be loaded.'}</p> : !posts.length ? <p className={s.notice}>{es ? 'No hay entradas disponibles por ahora.' : 'No entries available yet.'}</p> : <>
+          {state === 'loading' ? <p className={s.notice} role="status">{es ? 'Cargando entradas…' : 'Loading entries…'}</p> : state === 'failed' ? <div className={s.notice}><p role="status">{es ? 'No se pudo abrir el archivo.' : 'The archive couldn’t be loaded.'}</p><button className={s.control} type="button" onClick={() => { setState('loading'); setAttempt(value=>value+1); }}>{es ? 'Reintentar' : 'Try again'}</button></div> : !posts.length ? <p className={s.notice}>{es ? 'No hay entradas disponibles por ahora.' : 'No entries available yet.'}</p> : <>
             <section aria-labelledby="latest"><h2 id="latest" className={s.sectionLabel}>{es ? 'En portada' : 'On the cover'}</h2><ArchiveCard key={posts[0].id} post={posts[0]} featured locale={locale} onDelete={(id) => setPosts((items) => items.filter((post) => post.id !== id))} /></section>
             {posts.length > 1 && <section className={s.previous} aria-labelledby="previous"><h2 id="previous" className={s.sectionLabel}>{es ? 'Entradas anteriores' : 'Earlier entries'}</h2><div className={s.archiveRows}>{posts.slice(1).map((post) => <ArchiveCard key={post.id} post={post} featured={false} locale={locale} onDelete={(id) => setPosts((items) => items.filter((item) => item.id !== id))} />)}</div></section>}
           </>}

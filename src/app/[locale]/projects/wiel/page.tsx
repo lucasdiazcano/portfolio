@@ -67,7 +67,7 @@ export default async function WielPage({ params }: Props) {
               <h1>Wiel<span>.</span></h1>
               <h2>{t.title}</h2><p className={spatial.body}>{t.premise}</p>
             </div>
-            <Exhibit id="wiel" priority/>
+            <Exhibit id="wiel" view="case" priority/>
             <p className={spatial.signalNote}>{t.simulation}</p>
           </header>
           <section className={styles.signalPath} aria-labelledby="intention-flow">

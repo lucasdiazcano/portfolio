@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import GraphicsControl from '@/features/observable/GraphicsControl';
 import styles from './StationChrome.module.css';
 
 type Locale = 'en' | 'es';
@@ -63,6 +64,7 @@ export function PortfolioFooter({ locale }: { locale: Locale }) {
         <Link href="/projects">{en ? 'Projects' : 'Proyectos'}</Link>
         <Link href="/profile">{en ? 'About and contact' : 'Sobre mí y contacto'}</Link>
         <a href="https://github.com/lucasdiazcano">GitHub <span aria-hidden="true">↗</span></a>
+        <GraphicsControl locale={locale} />
       </nav>
     </footer>
   );

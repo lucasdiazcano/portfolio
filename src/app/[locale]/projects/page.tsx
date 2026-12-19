@@ -44,7 +44,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
           <section className={styles.deck} aria-label={es ? 'Productos destacados' : 'Featured products'}>
             {cases.map((project,i) => (
               <article key={project.id} className={styles.deckItem}>
-                <Link href={project.id === 'wiel' ? '/projects/wiel' : '/projects/documentary-engine'} className={styles.deckLink}>
+                <Link data-art-flight={project.id === "wiel" ? "wiel" : "documentary"} href={project.id === 'wiel' ? '/projects/wiel' : '/projects/documentary-engine'} className={styles.deckLink}>
                   <Exhibit id={project.id === 'wiel' ? 'wiel' : 'documentary'} />
                   <div className={styles.deckCopy}>
                     <span className={styles.deckNumber} aria-hidden="true">0{i+1}</span>
@@ -65,7 +65,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             </header>
             <div>
               {projects.map((project, index) => (
-                <article className={styles.clientRow} key={project.title}>
+                <article id={`client-${(['bbva','johnson','hipotecario'] as const)[index] ?? index}`} className={styles.clientRow} key={project.title}>
                   {index < 3 && <Exhibit id={index === 0 ? "bbva" : index === 1 ? "johnson" : "hipotecario"} />}
                   <p className={styles.mono}>{project.client}{project.context ? ` / ${project.context}` : ''}</p>
                   <h3>{project.title}</h3>

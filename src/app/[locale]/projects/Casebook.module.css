@@ -55,12 +55,12 @@
 .demo .demoCredits{font-size:.84rem}
 .demoCredits a,.resources a,.next{color:var(--ice);text-decoration:underline;text-underline-offset:.3rem}
 .cutBench{display:grid;grid-template-columns:.63fr 1.37fr;gap:clamp(1.25rem,7vw,6rem);margin-top:clamp(2.5rem,8vw,6rem);border-top:1px solid var(--rule);padding-top:clamp(1.25rem,4vw,3rem)}
-.cutBench ol,.signalPath ol{padding:0;margin:0;list-style:none}
+.cutBench ol,.signalPath>ol{padding:0;margin:0;list-style:none}
 .cutBench li{display:grid;grid-template-columns:3rem 1fr;gap:1rem;border-bottom:1px solid var(--rule);padding:1.2rem 0}
 .cutBench li:first-child{padding-top:.15rem}
 .cutBench li>span{font:500 1.2rem/1.8 ui-monospace,Consolas,monospace;color:var(--ice)}
 .cutBench h3,.signalPath h3{margin:.22rem 0 .3rem;font-size:clamp(1.13rem,1.8vw,1.55rem);line-height:1.18;letter-spacing:-.023em}
-.cutBench li p,.signalPath li p{margin:0;color:var(--copy);line-height:1.54}
+.cutBench li p,.signalPath>ol>li p{margin:0;color:var(--copy);line-height:1.54}
 .wielHeader{display:grid;grid-template-columns:minmax(0,.62fr) minmax(14rem,1fr);gap:1rem clamp(1rem,6vw,5rem);align-items:end}
 .wielHeader>.back,.wielTape{grid-column:1/-1;justify-self:start}
 .wielHeader h1{font-size:clamp(5.2rem,14vw,12rem)}
@@ -68,9 +68,9 @@
 .wielTape i{flex:1;border-top:1px dashed var(--rule)}
 .signalPath{padding:0 0 2rem}
 .signalPath h2{font-size:clamp(1.4rem,3vw,2.35rem);margin-top:0}
-.signalPath ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:.95rem}
-.signalPath li{display:flex;gap:.85rem;min-width:0;margin:0;padding:1.15rem clamp(.7rem,1.6vw,1.35rem);background:linear-gradient(140deg,#122942,#0b1a2a);border:1px solid var(--rule)}
-.signalPath li+li{border-left:none}
+.signalPath>ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:.95rem}
+.signalPath>ol>li{display:flex;gap:.85rem;min-width:0;margin:0;padding:1.15rem clamp(.7rem,1.6vw,1.35rem);background:linear-gradient(140deg,#122942,#0b1a2a);border:1px solid var(--rule)}
+.signalPath>ol>li+li{border-left:none}
 .stepSign{width:2rem;min-width:2rem;color:var(--ice);font-size:1.5rem;line-height:1.05;font-family:ui-monospace,Consolas,monospace}
 .caveat{margin-top:clamp(2rem,5vw,4rem);padding:clamp(1.2rem,3.5vw,2.6rem);background:#102236;border-left:2px solid var(--ice)}
 .caveat h2{font-size:clamp(1.4rem,3.2vw,2.65rem);margin:0 0 .55rem}
@@ -88,7 +88,7 @@
   .caseHeader .caseThesis{margin-top:1.5rem;max-width:34rem}
   .docHeader h1{font-size:clamp(3.0rem,10.95vw,5.4rem)}
   .wielHeader h1{font-size:clamp(4.3rem,22vw,8rem)}
-  .signalPath ol{grid-template-columns:1fr}
-  .signalPath li+li{border-left:1px solid var(--rule);border-top:none}
+  .signalPath>ol{grid-template-columns:1fr}
+  .signalPath>ol>li+li{border-left:1px solid var(--rule);border-top:none}
 }
 @media(prefers-reduced-motion:reduce){.deckPoster img{transition:none}}

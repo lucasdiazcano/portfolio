@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { Exhibit } from '@/features/observable/Exhibit';
+import CareerTimeline from '@/features/observable/CareerTimeline';
 import Explore from '@/features/observable/Explore';
 import display from '@/features/observable/Observable.module.css';
 import { useLocale, useTranslations } from 'next-intl';
@@ -30,7 +31,7 @@ export default function Profile() {
               </div>
             </div>
             <figure>
-              <Exhibit id="identity" priority />
+              <Exhibit id="identity" view="profile" priority />
               <figcaption className={display.codex}>{es ? 'Instrumento de percepción · estudio abstracto, no retrato' : 'Perception instrument · abstract study, not a portrait'}</figcaption>
             </figure>
           </header>
@@ -65,12 +66,26 @@ export default function Profile() {
               <li><p className={s.kicker}>{t('education.period')}</p><h3>{t('education.title')} · {t('education.institution')}</h3><p>{t('education.focus')}</p></li>
             </ol>
           </section>
+          <CareerTimeline locale={locale} />
           <section className={s.split} aria-labelledby="toolkit-heading">
             <header><p className={s.kicker}>04 / {es ? 'Herramientas' : 'Toolkit'}</p><h2 id="toolkit-heading">{t('profile.skills.title')}</h2></header>
-            <div className={s.skillGrid}>
-              <div><h3>{t('profile.skills.core')}</h3><ul>{['React', 'TypeScript', 'JavaScript', 'Node.js', 'CSS/Sass', 'Redux'].map((skill) => <li key={skill}>{skill}</li>)}</ul></div>
-              <div><h3>{t('profile.skills.soft')}</h3><ul>{(es ? ['Agile/Scrum', 'Escritura técnica', 'I+D'] : ['Agile/Scrum', 'Technical writing', 'R&D']).map((skill) => <li key={skill}>{skill}</li>)}</ul></div>
-            </div>
+            <ol className={display.skillMap}>
+              {(es ? [
+                ['Frontend e interfaces','React, TypeScript, JavaScript, CSS/Sass','/projects#client-bbva'],
+                ['Arquitectura de sistemas','Microfrontends, integración de interfaces y servicios','/projects#client-hipotecario'],
+                ['Visualización de datos','Recharts, composición de datos y estados','/projects#client-johnson'],
+                ['Testing y calidad','Jest, Cypress, verificación de interfaces','/projects#client-johnson'],
+                ['Inteligencia artificial','Orquestación y pruebas reproducibles','/projects/documentary-engine'],
+                ['Investigación y experimentación','Percepción, simulación y producción audiovisual','/projects/documentary-engine'],
+              ] : [
+                ['Frontend and interfaces','React, TypeScript, JavaScript, CSS/Sass','/projects#client-bbva'],
+                ['Systems architecture','Microfrontends and interface-to-service integration','/projects#client-hipotecario'],
+                ['Data visualization','Recharts, composing data and UI states','/projects#client-johnson'],
+                ['Testing and quality','Jest, Cypress, interface verification','/projects#client-johnson'],
+                ['Artificial intelligence','Orchestration and reproducible testing','/projects/documentary-engine'],
+                ['Research and experimentation','Perception, simulation and audiovisual production','/projects/documentary-engine'],
+              ]).map(([label,detail,route])=><li key={label}><h3>{label}</h3><p>{detail}</p><Link className={display.link} href={route}>{es?'En contexto':'In context'} ↗</Link></li>)}
+            </ol>
           </section>
           <section className={s.contact}>
             <div><p className={s.kicker}>05 / {t('profile.contact.title')}</p><h2>{es ? 'Hablemos.' : 'Let’s talk.'}</h2></div>
