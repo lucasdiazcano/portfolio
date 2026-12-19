@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
-import { PortfolioNav } from '../../components/PortfolioNav';
+import Explore from '@/features/observable/Explore';
+import { Exhibit } from '@/features/observable/Exhibit';
+import spatial from '@/features/observable/Observable.module.css';
+import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
 import { CaseDemo } from '../CaseDemo';
 import styles from '../Casebook.module.css';
 
@@ -61,12 +64,28 @@ export default async function DocumentaryPage({ params }: Props) {
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects/documentary-engine" />
         <main id="portfolio-main">
-          <header className={`${styles.caseHeader} ${styles.docHeader}`}>
-            <Link href="/projects" className={styles.back}>← {t.back}</Link>
-            <p className={styles.mono}>{t.status}</p>
-            <h1>Documentary<br />Engine<span>.</span></h1>
-            <div className={styles.caseThesis}><h2>{t.thesis}</h2><p>{t.promise}</p></div>
+          <header className={`${spatial.detailHero} ${spatial.filmHero}`}>
+            <div className={spatial.detailCopy}>
+              <Link className={styles.back} href="/projects">← {t.back}</Link>
+              <p className={spatial.sectionTag}>{t.status}</p>
+              <h1>Documentary<br />Engine<span>.</span></h1>
+              <h2>{t.thesis}</h2><p className={spatial.body}>{t.promise}</p>
+              <a className={spatial.link} href="#product-demo">{locale==='es'?'Ver el corto terminado':'Watch the finished film'} ↓</a>
+            </div>
+            <Exhibit id="documentary" priority/>
           </header>
+          <Explore id="documentary" caption={locale === 'es' ? 'MODELO EXPLICATIVO / PIPELINE LOCAL' : 'EXPLANATORY MODEL / LOCAL PIPELINE'}
+            steps={locale === 'es' ? [
+              ['Material de origen', 'Tres planos animados originales y una locución preparados como fuentes.'],
+              ['Manifiesto', 'El montaje usa instrucciones versionables que fijan qué material entra y en qué orden.'],
+              ['Montaje', 'El motor sincroniza imágenes y sonido y ensambla la película en local.'],
+              ['Control y exportación', 'El flujo verifica la salida; el criterio editorial sigue siendo humano. Mirá el corto terminado abajo.'],
+            ] : [
+              ['Source material', 'Three original animated shots and a voice track are prepared as inputs.'],
+              ['Manifest', 'Versionable edit instructions determine what goes into the film and in what order.'],
+              ['Assembly', 'The engine syncs picture and sound and assembles the film locally.'],
+              ['Verification and export', 'The workflow validates the output; editorial approval is human. Watch the finished film below.'],
+            ]}/>
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
           <section className={styles.cutBench} aria-labelledby="edit-bench">
             <div className={styles.benchHeading}>
@@ -78,6 +97,7 @@ export default async function DocumentaryPage({ params }: Props) {
           <aside className={styles.caveat}><h2>{t.role}</h2><p>{t.agent}</p><p>{t.limits}</p></aside>
           <Link className={styles.next} href="/projects/wiel">{t.next} <span aria-hidden="true">↗</span></Link>
         </main>
+        <PortfolioFooter locale={locale} />
       </div>
     </div>
   );

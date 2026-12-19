@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { Exhibit } from '@/features/observable/Exhibit';
+import display from '@/features/observable/Observable.module.css';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { PortfolioNav, PortfolioFooter } from '../components/PortfolioNav';
@@ -92,6 +94,7 @@ export default function BlogPage() {
             <div><p className={s.kicker}>02 / {es ? 'Archivo personal' : 'Personal archive'}</p><h1 className={s.title}>{es ? 'Cuaderno' : 'Field notes'}<span>.</span></h1><p className={s.lead}>{t('description')}</p></div>
             <div className={s.archiveStat}><span>{state === 'complete' ? String(posts.length).padStart(2, '0') : '—'}</span><span className={s.kicker}>{es ? 'Entradas' : 'Entries'}</span></div>
           </header>
+          <div className={display.readerBand}><Exhibit id="archive"/></div>
           {process.env.NODE_ENV === 'development' && <div className={s.devPanel}>
             <button type="button" className={s.control} onClick={() => setShowForm(!showForm)} aria-expanded={showForm} aria-controls="new-entry-form">{showForm ? (es ? 'Cancelar' : 'Cancel') : (es ? 'Nueva entrada' : 'New entry')}</button>
             {showForm && <div id="new-entry-form"><BlogForm onCancel={() => setShowForm(false)} onSuccess={refreshAfterCreate} /></div>}

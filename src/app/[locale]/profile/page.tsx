@@ -1,6 +1,9 @@
 'use client';
 
 import Image from 'next/image';
+import { Exhibit } from '@/features/observable/Exhibit';
+import Explore from '@/features/observable/Explore';
+import display from '@/features/observable/Observable.module.css';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { PortfolioNav, PortfolioFooter } from '../components/PortfolioNav';
@@ -26,9 +29,9 @@ export default function Profile() {
                 <a className={s.secondary} href="mailto:lucasdiazcanoup@gmail.com">{es ? 'Escribime' : 'Email me'}</a>
               </div>
             </div>
-            <figure className={s.photo}>
-              <div className={s.photoFrame}><Image src="/profile.png" alt={t('hero.altImage')} fill sizes="(max-width: 700px) 90vw, 440px" priority /></div>
-              <figcaption><span>{es ? 'Retrato / 01' : 'Portrait / 01'}</span><span>Buenos Aires, Argentina</span></figcaption>
+            <figure>
+              <Exhibit id="identity" priority />
+              <figcaption className={display.codex}>{es ? 'Instrumento de percepción · estudio abstracto, no retrato' : 'Perception instrument · abstract study, not a portrait'}</figcaption>
             </figure>
           </header>
           <section className={s.split} aria-labelledby="bio-heading">
@@ -38,6 +41,23 @@ export default function Profile() {
               <p className={s.body}>{es ? 'Me interesa cómo se cruzan la ingeniería y la percepción. En mis proyectos personales pruebo formas de explicar sistemas complejos con interfaces, simulaciones y video.' : 'I’m interested in where engineering meets perception. In personal projects, I use interfaces, simulations and video to explore ways to explain complex systems.'}</p>
             </div>
           </section>
+          <div className={display.profileInstrument}>
+            <figure className={s.photo}>
+              <div className={s.photoFrame}><Image src="/profile.png" alt={t('hero.altImage')} fill sizes="(max-width: 700px) 90vw, 400px" /></div>
+              <figcaption>{es ? 'Retrato fotográfico' : 'Photographic portrait'}</figcaption>
+            </figure>
+            <div className={display.profileCopy}><p className={display.sectionTag}>02 / {es ? 'DE LA PERCEPCIÓN A LA INTERFAZ' : 'FROM PERCEPTION TO INTERFACE'}</p><p className={display.body}>{es ? 'Cómo orientamos la atención cambia cómo entendemos un sistema. Uso esa pregunta para diseñar interfaces y hacer visible lo que normalmente queda detrás de pantalla.' : 'How we direct attention changes how we understand a system. I use that question to design interfaces and make the processes behind the screen visible.'}</p></div>
+          </div>
+          <Explore id="identity" caption={es ? 'PERCEPCIÓN / INTERFACES' : 'PERCEPTION / INTERFACES'}
+            steps={es ? [
+              ['Percibir', 'Una interfaz decide qué destaca y qué queda en segundo plano.'],
+              ['Entender', 'Agrupar señales y mostrar relaciones ayuda a explicar qué está pasando.'],
+              ['Actuar', 'Un sistema usable hace visibles las consecuencias antes de la acción.'],
+            ] : [
+              ['Perceive', 'An interface decides what stands out and what stays in the background.'],
+              ['Understand', 'Grouping signals and showing relationships helps explain what is happening.'],
+              ['Act', 'A usable system makes the consequences visible before the action.'],
+            ]}/>
           <section className={s.split} aria-labelledby="career-heading">
             <header><p className={s.kicker}>03 / {es ? 'Trayectoria' : 'Background'}</p><h2 id="career-heading">{es ? 'Trabajo y formación' : 'Work and education'}</h2></header>
             <ol className={s.timeline}>

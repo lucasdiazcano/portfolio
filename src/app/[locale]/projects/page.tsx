@@ -1,4 +1,6 @@
-import Image from 'next/image';
+import { Exhibit } from '@/features/observable/Exhibit';
+import display from '@/features/observable/Observable.module.css';
+import { PortfolioFooter } from '../components/PortfolioNav';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { PortfolioNav } from '../components/PortfolioNav';
@@ -31,7 +33,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects" />
         <main id="portfolio-main">
-          <header className={styles.indexIntro}>
+          <header className={`${styles.indexIntro} ${display.intro}`}>
             <p className={styles.mono}>{es ? 'Archivo de proyectos / Lucas Díaz Cano' : 'Case archive / Lucas Díaz Cano'}</p>
             <h1>{es ? <>Proyectos.<br /><span>Por dentro.</span></> : <>Projects.<br /><span>From the inside.</span></>}</h1>
             <div>
@@ -43,10 +45,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             {cases.map((project,i) => (
               <article key={project.id} className={styles.deckItem}>
                 <Link href={project.id === 'wiel' ? '/projects/wiel' : '/projects/documentary-engine'} className={styles.deckLink}>
-                  <div className={styles.deckPoster}>
-                    <Image src={`/demos/${project.id}.jpg`} alt={project.alt} fill sizes="(max-width: 700px) 94vw, 52vw" unoptimized />
-                    <span className={styles.posterStamp}>{es ? 'Artefacto del producto' : 'Product artifact'}</span>
-                  </div>
+                  <Exhibit id={project.id === 'wiel' ? 'wiel' : 'documentary'} />
                   <div className={styles.deckCopy}>
                     <span className={styles.deckNumber} aria-hidden="true">0{i+1}</span>
                     <p className={styles.mono}>{project.type}</p>
@@ -65,8 +64,9 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               <p>{t('description')}</p>
             </header>
             <div>
-              {projects.map(project => (
+              {projects.map((project, index) => (
                 <article className={styles.clientRow} key={project.title}>
+                  {index < 3 && <Exhibit id={index === 0 ? "bbva" : index === 1 ? "johnson" : "hipotecario"} />}
                   <p className={styles.mono}>{project.client}{project.context ? ` / ${project.context}` : ''}</p>
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
@@ -75,7 +75,15 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               ))}
             </div>
           </section>
+          <section className={display.gallery} aria-labelledby="archive-labs">
+            <p className={display.sectionTag}>03 / LAB</p><h2 id="archive-labs">{es ? 'Experimentos independientes' : 'Independent experiments'}</h2>
+            <div className={display.minor}>
+              <article><Exhibit id="city"/><Link href="/city" className={display.link}>CITY ↗</Link></article>
+              <article><Exhibit id="pipboy"/><Link href="/pipboy" className={display.link}>PIP-BOY ↗</Link></article>
+            </div>
+          </section>
         </main>
+        <PortfolioFooter locale={locale}/>
       </div>
     </div>
   );
