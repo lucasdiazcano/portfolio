@@ -58,7 +58,7 @@
  .heroField .poster{object-position:50% 47%;width:100%!important;left:0!important}
  .heroCopy{width:100%;padding:18rem 0 4rem}
  .hero h1{font-size:clamp(3.5rem,13vw,6rem);margin:.35em 0 .25em}
- .hero .coordinate{bottom:.8rem}
+ .hero .coordinate{bottom:.8rem;left:1rem;right:1rem}
  .role{margin:1rem 0 0;max-width:30ch}
  .routeList,.links{margin-top:.8rem;gap:.3rem 1.25rem}
  .gallery{padding-block:4rem}
@@ -104,3 +104,7 @@
 .readerBand{width:100%;min-width:0}
 .readerBand .field{width:100%;max-width:100%}
 @media(max-width:680px){.readerBand .field{aspect-ratio:1.8;min-height:8rem}}
+@media(max-width:680px){
+ .minor{grid-template-columns:minmax(0,1fr)}
+ .minor .field{width:100%;max-width:100%;min-height:0;aspect-ratio:1.45}
+}

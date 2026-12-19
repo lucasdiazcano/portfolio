@@ -175,7 +175,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
       const card = el.dataset.composition === 'hero';
       const shift = card && w > 800 ? -1.53 : 0;
-      const dist = w < 680 ? 1.17 : 1.0;
+      const dist = w < 680 ? (card ? .86 : .96) : 1.0;
       camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase) * dist, (base[2] - .18 * view) * dist);
       camera.lookAt(shift, .13, 0);
       camera.updateProjectionMatrix();
