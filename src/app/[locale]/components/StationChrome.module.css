@@ -33,3 +33,8 @@
 :global(body):has(.chrome) :global(button[aria-label="Toggle theme"]),:global(body):has(.chrome) :global(.gradual-blur-page){display:none}
 @media(max-width:950px){.chrome{display:block;padding:.7rem 0 .42rem}.identification{display:flex;justify-content:space-between;align-items:center}.language{position:static}.nav{justify-content:flex-start;padding-inline-end:0;flex-wrap:wrap;gap:0 clamp(.55rem,2vw,1rem)}.side{margin-inline-start:0}.brand small{letter-spacing:.09em}}
 @media(max-width:460px){.nav a{min-height:2.75rem;font-size:.75rem;gap:.23rem}.nav small{display:none}.nav{gap:0 .62rem}.side{gap:.52rem;padding-inline-start:.48rem}.side a{font-size:.68rem}.side a span{display:none}.footer nav{gap:0 .8rem}}
+
+.chrome{border-block-end-color:#7aa7c24d}
+.symbol{filter:drop-shadow(0 3px 12px #69a8d242)}
+.nav a[data-section=true]{color:#c4e9ff}
+.footer{background:linear-gradient(145deg,#08172577,transparent);border-top-color:#8babca54}

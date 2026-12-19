@@ -16,7 +16,7 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
         </div>
         <p className={styles.mono}>{es ? 'Narración en inglés' : 'English narration'}</p>
       </div>
-      <video className={styles.demoVideo} aria-label={label} controls playsInline preload="metadata" poster={`/demos/${project}.jpg`}>
+      <video className={styles.demoVideo} aria-label={label} controls playsInline preload="none" poster={`/demos/${project}.jpg`}>
         <source src={`${src}.mp4`} type="video/mp4" />
         <track kind="captions" src={`${src}.vtt`} srcLang="en" label="English" default={!es} />
         <track kind="subtitles" src={`/demos/${project}-es.vtt`} srcLang="es" label="Español" default={es} />

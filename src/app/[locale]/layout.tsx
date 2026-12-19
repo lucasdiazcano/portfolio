@@ -8,6 +8,7 @@ import "../globals.css";
 import GradualBlur from "@/components/GradualBlur";
 import NavigationProgress from "./components/NavigationProgress";
 import ThemeSwitcher from "./components/ThemeSwitcher";
+import SpatialRuntime from "@/features/observable/SpatialRuntime";
 
 // Configuración de Mulish Local
 // Asumiendo que pusiste los archivos en public/fonts/mulish/
@@ -55,7 +56,7 @@ export default async function RootLayout({
 }>) {
   const { locale } = await params;
 
-  if (!routing.locales.includes(locale as any)) {
+  if (!routing.locales.some((availableLocale) => availableLocale === locale)) {
     notFound();
   }
 
@@ -70,6 +71,7 @@ export default async function RootLayout({
           <ThemeSwitcher />
           <NavigationProgress />
           {children}
+          <SpatialRuntime />
           <GradualBlur 
             target="page"
             position="bottom"

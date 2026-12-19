@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
+import { Exhibit } from '@/features/observable/Exhibit';
+import display from '@/features/observable/Observable.module.css';
 import { Link, useRouter } from '@/i18n/routing';
 import { getPostById, deletePost } from '../../actions/blog';
 import { PortfolioNav, PortfolioFooter } from '../../components/PortfolioNav';
@@ -57,6 +59,7 @@ export default function BlogPostPage() {
         <PortfolioNav locale={locale} current={`/blog/${params.id}`} />
         <main id="portfolio-main" className={`${s.content} ${s.reading}`}>
           <Link className={s.backLink} href="/blog"><span aria-hidden>←</span> {es ? 'Volver al archivo' : 'Back to the archive'}</Link>
+          <div className={display.readerBand}><Exhibit id="archive"/></div>
           {!current ? <p className={s.notice} role="status">{es ? 'Cargando entrada…' : 'Loading entry…'}</p> : !post ? <header className={s.articleHeading}><p className={s.kicker}>404 / {es ? 'Archivo' : 'Archive'}</p><h1>{es ? 'Entrada no disponible' : 'Entry unavailable'}</h1></header> : <article>
             <header className={s.articleHeading}>
               <p className={s.kicker}>{es ? 'Cuaderno' : 'Field notes'} / {String(post.id).padStart(3, '0')}</p>
