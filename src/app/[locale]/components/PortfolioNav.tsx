@@ -1,7 +1,7 @@
 import { Link } from '@/i18n/routing';
 import styles from './Editorial.module.css';
 
-type Destination = '/' | '/projects' | '/projects/wiel' | '/profile';
+type Destination = '/' | '/projects' | '/projects/wiel' | '/projects/documentary-engine' | '/profile';
 
 export function PortfolioNav({ locale, current }: { locale: 'en' | 'es'; current: Destination }) {
   const en = locale === 'en';

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PortfolioNav } from '../components/PortfolioNav';
+import { DocumentaryFeature } from '../components/DocumentaryFeature';
 import { WielFeature } from '../components/WielFeature';
 import styles from '../components/Editorial.module.css';
 
@@ -28,9 +29,10 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             <h1>{t('title')}</h1>
             <p className={styles.lead}>{t('description')}</p>
           </header>
+          <DocumentaryFeature locale={locale} />
           <WielFeature locale={locale} />
           <section className={styles.section} aria-labelledby="client-work">
-            <p className={styles.mono}>02 / Globant</p>
+            <p className={styles.mono}>03 / Globant</p>
             <h2 id="client-work">{locale === 'en' ? 'Client work' : 'Proyectos para clientes'}</h2>
             <div className={styles.detailList}>
               {projects.map(project => (
