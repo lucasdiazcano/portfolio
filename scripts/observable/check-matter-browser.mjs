@@ -63,11 +63,11 @@ try {
       await page.evaluate(()=>scrollTo(0,0));
       await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/prism-${mobile?'mobile':'desktop'}.png`});
     }
-    if (!mobile && process.env.OBS_VALIDATE_LIQUID==="1") {
+    if (process.env.OBS_VALIDATE_LIQUID==="1") {
       await page.waitForFunction(()=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage==='liquid',null,{timeout:100000});
       assert.equal(await canvas.getAttribute('data-matter-backdrop'),'ink');
-      if(process.env.OBS_CAPTURE_DIR)await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/liquid-desktop.png`});
-      console.log('The actual portfolio entered the advected liquid scene');
+      if(process.env.OBS_CAPTURE_DIR)await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/liquid-${mobile?'mobile':'desktop'}.png`});
+      console.log('The actual portfolio entered the closed-surface liquid scene');
     }
     if (!mobile) {
       const recovery = await page.evaluate(() => {

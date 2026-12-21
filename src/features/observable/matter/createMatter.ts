@@ -6,7 +6,7 @@ import { createMatterPlasma } from './plasma';
 import { matterAt } from './cycle';
 import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
-import {createPigmentVeil} from './pigmentVeil';
+import {createClosedLiquid} from './closedLiquid';
 import {HOME_MATTER_DURATION, homeMatterAt} from './homeMatter';
 import {createBackgroundInk} from './backgroundInk';
 export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean};
@@ -20,7 +20,7 @@ export function createMatter(){
   cloud:createMatterNebula(),plasma:createMatterPlasma(),ink:createMatterInk()
  });
  let legacy:ReturnType<typeof newLegacy>|null=null;
- let header:ReturnType<typeof createMatterInk>|null=null, veil:ReturnType<typeof createPigmentVeil>|null=null;
+ let header:ReturnType<typeof createMatterInk>|null=null, veil:ReturnType<typeof createClosedLiquid>|null=null;
  let homeTime=0, beat=0;
  let elapsed=0,previous:number|undefined,wasPaused=false;
  let stage='membrane',done=false;
@@ -54,8 +54,9 @@ export function createMatter(){
   header.root.scale.setScalar(compact?.89:1.04);
   header.root.position.set(0,-.035,0);
   if(cue.veil>.003){
-   if(!veil){veil=createPigmentVeil();root.add(veil.root);}
-   veil.root.scale.setScalar(compact?.90:1.06);
+   if(!veil){veil=createClosedLiquid();root.add(veil.root);}
+   veil.root.scale.setScalar(compact?1.02:1.28);
+   veil.root.rotation.x=.19;
    veil.update(cue.veilTime,cue.veil,compact?0:q);
   }else if(veil)veil.root.visible=false;
   beat=cue.intent;
