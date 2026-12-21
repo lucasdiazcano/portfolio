@@ -27,7 +27,7 @@ import {
   Vector3,
 } from 'three';
 import type { ArtifactId } from './artifacts';
-import { createPrisma, type PhaseControls } from './prisma/createPrisma';
+import { createMatter, type MatterControls } from './matter/createMatter';
 
 export type ExhibitPart = {
   node: Object3D;
@@ -38,8 +38,8 @@ export type ExhibitPart = {
 export type ProceduralExhibit = {
   root: Group;
   parts: ExhibitPart[];
-  update: (tSec: number, activity: number, phase?: PhaseControls) => void;
-  variant?: () => number;
+  update: (tSec: number, activity: number, matter?: MatterControls) => void;
+  matterStage?: () => string;
   dispose: () => void;
 };
 
@@ -2127,7 +2127,10 @@ function buildArchive(scope: ResourceScope, pal: Palette): ProceduralExhibit {
 /* -------------------------------------------------------------------------- */
 
 export function buildProceduralExhibit(id: ArtifactId): ProceduralExhibit {
-  if (id === 'identity') return createPrisma();
+  if (id === 'identity') {
+    const matter=createMatter();
+    return {...matter,matterStage:matter.stage};
+  }
   const scope = new ResourceScope();
   const pal = createPalette(scope);
 

@@ -8,7 +8,7 @@ import { mountObjectOrbit } from './objectOrbit';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit } from './proceduralExhibits';
-import type { PhaseControls } from './prisma/createPrisma';
+import type { MatterControls } from './matter/createMatter';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
 type Exhibit = {
@@ -24,8 +24,8 @@ type Exhibit = {
   angle: number;
   stage: number;
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
-  update: (tSec: number, activity: number, phase?: PhaseControls) => void;
-  variant?: () => number;
+  update: (tSec: number, activity: number, matter?: MatterControls) => void;
+  matterStage?: () => string;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -136,8 +136,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const length = Math.max(size.x, size.y, size.z);
       if (!Number.isFinite(length) || length < 0.0001) { built.dispose(); failed.add(id); return; }
       const base = new Group();
-      const baseScale = 4.25 / length;
-      built.root.position.sub(b.getCenter(new Vector3()));
+      const baseScale = id === 'identity' ? 1.58 : 4.25 / length;
+      if (id !== 'identity') built.root.position.sub(b.getCenter(new Vector3()));
       base.scale.setScalar(baseScale);
       base.add(built.root);
       const orbit = new Group();
@@ -257,7 +257,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         angle: 0,
         stage: 0,
         update: built.update,
-        variant: built.variant,
+        matterStage: built.matterStage,
         dispose: built.dispose,
       });
       wake(520);
@@ -465,14 +465,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
           pause: prismControl?.getAttribute('aria-pressed') === 'true' || controls.isDragging(el),
           quality: prismQuality,
           engagement: nextHover,
-          // Only the desktop hero's leading optical surface uses the extra
-          // capture. On smaller/slow devices, use its PMREM finish instead.
-          transmission: card && w >= 900 && prismQuality === 1 && arrival === undefined,
+          viewport: r.height*dpr,
         });
-        const phase = String((exhibit.variant?.() ?? 0)+1).padStart(2,'0');
-        if (canvas.dataset.prismVariant !== phase) canvas.dataset.prismVariant = phase;
-        const label = prismControl?.querySelector<HTMLElement>('[data-prism-counter]')?.firstChild;
-        if (label && label.nodeValue !== `${phase} / 20`) label.nodeValue = `${phase} / 20`;
+        const state=exhibit.matterStage?.();
+        if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
       } else exhibit.update(tSec, view);
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
@@ -482,14 +478,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         const focus = Math.max(0, 1 - Math.abs(view - index) * .68) * active;
         part.node.position.copy(part.base).addScaledVector(part.delta, .42 * active + .95 * focus);
       }
-      if (card && id === 'identity') {
-        // The built-in transmission target captures a single scene, not the
-        // HTML or the earlier monument. Its clear is dark rather than white.
-        // No clear() here: existing backdrop pixels outside the mesh survive.
-        renderer.setClearColor(0x071122, 1);
-        try { renderer.render(exhibit.scene, camera); }
-        finally { renderer.setClearColor(0x000000, 0); }
-      } else renderer.render(exhibit.scene, camera);
+      renderer.render(exhibit.scene, camera);
       calls += renderer.info.render.calls;
       triangles += renderer.info.render.triangles;
       el.dataset.observableReady = 'true';

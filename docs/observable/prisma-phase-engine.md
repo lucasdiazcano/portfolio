@@ -1,4 +1,7 @@
-# PRISMA — Phase Engine
+# PRISMA — Phase Engine (archived hero revision)
+
+The interactive hero has since moved to [Prisma / Matter](prisma-matter.md).
+This document records the original Phase Engine build; its former application smoke test now targets Matter.
 
 This draft supersedes the radial low-poly study in PR #9. The shared concept
 board is a reference, not an input, texture, or imitation asset. The object
@@ -66,7 +69,7 @@ node scripts/observable/prisma-lab/capture.mjs
 # Optional no-audio clip assembled from actual browser renders:
 ffmpeg -framerate 24 -i "$PRISMA_LAB_DIR/motion-%03d.png" -c:v libx264 -pix_fmt yuv420p "$PRISMA_LAB_DIR/prisma.mp4"
 # Test the exact app served by npm start, with OBS_BASE_URL pointing to it:
-node scripts/observable/check-prisma-phase-browser.mjs
+node scripts/observable/check-matter-browser.mjs
 ```
 
 Convert the generated `poster.png` and `poster-narrow.png` to WebP with

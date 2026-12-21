@@ -21,13 +21,15 @@ try {
     const orbit = page.locator('[data-observable="identity"][data-composition="hero"] [data-object-orbit]');
     await page.goto(new URL(mobile?'/en':'/es',base).href,{waitUntil:'domcontentloaded'});
     await button.waitFor({state:'visible',timeout:30000});
-    await page.waitForFunction(() => Number(document.querySelector('[data-observable-canvas]')?.dataset.prismVariant) >= 2, null, {timeout:30000});
+    await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'droplets', null, {timeout:30000});
+    assert.equal(await page.locator('[data-prism-counter]').count(),0);
+    assert.equal(await button.innerText().then(t=>/\d/.test(t)),false);
     assert.match(await button.getAttribute('aria-label'),mobile?/Pause Prisma/:/Pausar la metamorfosis/);
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'true');
-    const frozen=await canvas.getAttribute('data-prism-variant');
+    const frozen=await canvas.getAttribute('data-matter-stage');
     await page.waitForTimeout(3600);
-    assert.equal(await canvas.getAttribute('data-prism-variant'),frozen);
+    assert.equal(await canvas.getAttribute('data-matter-stage'),frozen);
     await orbit.focus();
     await orbit.press('ArrowRight');
     await page.waitForFunction(() => +(document.querySelector('[data-observable="identity"][data-composition="hero"]')?.dataset.objectYaw || 0) > .3);
@@ -47,7 +49,7 @@ try {
     }
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'false');
-    await page.waitForFunction(i => document.querySelector('[data-observable-canvas]')?.dataset.prismVariant !== i, frozen,{timeout:30000});
+    await page.waitForFunction(i => document.querySelector('[data-observable-canvas]')?.dataset.matterStage !== i, frozen,{timeout:30000});
     const rect = await button.boundingBox();
     const viewport = page.viewportSize();
     assert.ok(rect && rect.x >= 0 && rect.x+rect.width <= viewport.width);
