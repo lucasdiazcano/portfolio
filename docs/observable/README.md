@@ -64,3 +64,23 @@ The three career marks are geometric reliefs, not raster overlays. See
 and the [image-to-object skill](../../.agents/skills/image-to-object/SKILL.md).
 Run `scripts/observable/check-orbit.mjs` with local Playwright to exercise the
 nine models, mobile touch scrolling and the route handoff.
+
+### Identity Prism: procedural collection
+
+The identity keeps a single deforming mesh and shader. Twenty authored profiles
+share topology, so geometry and each material response blend in place. Local
+coordinates drive the material patterns; there are no downloaded textures or
+environment maps specific to this object. Refraction-like coloring is analytic
+shading, not a physically traced view through the exhibit. The sequence
+holds for 2.35 s and morphs for 0.90 s, including 20 → 01. Manual orbit still
+works. Dragging or choosing the prism's pause button pauses the sequence.
+Reduced-motion mode and failed WebGL initialization keep the existing poster.
+
+With Node 24, check `node scripts/observable/check-prism-cycle.mjs` and
+`node scripts/observable/check-prism-forms.mjs`. The browser smoke
+`scripts/observable/check-prism-browser.mjs` runs against the production build
+and uses the same `PLAYWRIGHT_MODULE`, `OBS_BASE_URL`, and
+`OBS_BROWSER_BINARY` options as the shared exhibit smoke. No package added.
+
+Technical references: [Three.js BufferGeometry](https://threejs.org/docs/pages/BufferGeometry.html)
+and [Physically Based Shading at Disney](https://www.disneyanimation.com/publications/physically-based-shading-at-disney/).

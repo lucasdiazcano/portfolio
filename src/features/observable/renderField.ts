@@ -23,7 +23,8 @@ type Exhibit = {
   angle: number;
   stage: number;
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
-  update: (tSec: number, activity: number) => void;
+  update: (tSec: number, activity: number, pauseCycle?: boolean) => void;
+  variant?: () => number;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -253,6 +254,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         angle: 0,
         stage: 0,
         update: built.update,
+        variant: built.variant,
         dispose: built.dispose,
       });
       wake(520);
@@ -448,7 +450,17 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       haloUniforms.uActivity.value = view * 1.35;
       haloUniforms.uHover.value = nextHover;
       haloUniforms.uEntrance.value = ent;
-      exhibit.update(tSec, view);
+      const prismControl = id === 'identity' ? el.querySelector<HTMLButtonElement>('[data-prism-pause]') : null;
+      exhibit.update(tSec, view, prismControl?.getAttribute('aria-pressed') === 'true' || controls.isDragging(el));
+      const prismIndex = exhibit.variant?.();
+      if (prismIndex !== undefined) {
+        const state = String(prismIndex + 1).padStart(2, '0');
+        if (canvas.dataset.prismVariant !== state) {
+          canvas.dataset.prismVariant = state;
+        }
+        const label = prismControl?.querySelector<HTMLElement>('[data-prism-counter]');
+        if (label && label.textContent !== `${state} / 20`) label.textContent = `${state} / 20`;
+      }
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
       shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);
@@ -489,6 +501,13 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     flight = { id, pathname:link.pathname, frame: source.getBoundingClientRect(),
       pose:poseFor(source.dataset.observableView), rotation:controls.get(source), captured:performance.now(),start:null,landing:null };
     // Never intercept, await, or rewrite the native link.
+    wake();
+  };
+  const pausePrism = (event: MouseEvent) => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-prism-pause]') : null;
+    if (!button) return;
+    const paused = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(paused));
     wake();
   };
   const cancelHandoff = () => { flight = null; wake(); };
@@ -540,6 +559,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', restored);
   document.addEventListener('click',startHandoff,true);
+  document.addEventListener('click',pausePrism);
   window.addEventListener('popstate',cancelHandoff);
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', resize, { passive: true });
@@ -552,6 +572,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     mutation.disconnect();
     controls.dispose();
     document.removeEventListener('click',startHandoff,true);
+    document.removeEventListener('click',pausePrism);
     window.removeEventListener('popstate',cancelHandoff);
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', resize);
