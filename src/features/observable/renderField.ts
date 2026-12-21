@@ -355,8 +355,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
+    const headerMatter=Boolean(heroSlot);
+    if(!headerMatter)delete canvas.dataset.matterHeader;
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
-    monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet });
+    monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet, headerMatter });
     renderer.setViewport(0, 0, w, h);
     renderer.render(monument.scene, monument.camera);
     let calls = renderer.info.render.calls;
@@ -466,8 +468,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
           quality: prismQuality,
           engagement: nextHover,
           viewport: r.height*dpr,
+          header:card, compact:w<680, fullyVisible:scissorH>r.height*.65,
         });
         const state=exhibit.matterStage?.();
+        if(card)canvas.dataset.matterHeader="live";else delete canvas.dataset.matterHeader;
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
       } else exhibit.update(tSec, view);
       const shadowUniforms = exhibit.shadow.material.uniforms;

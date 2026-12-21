@@ -57,3 +57,20 @@ for(let i=0;i<2060;i++){
  assert.ok(Math.max(old.film*(1-old.tear),old.drops*v.grains,v.paint,old.cloud*v.gas,old.charge)>.10,'Intentional overlap with no blank beat');
 }
 console.log('Two grid tiers: closed flux, separate dyes, reset/seek deterministic; 2060 nonblank periodic ink cues');
+
+import {createHeaderVolumes} from '../../../src/features/observable/matter/headerVolumes';
+const header=createHeaderVolumes();
+assert.equal(header.root.children.length,2);
+header.update(1,0,1);
+assert.equal(header.root.visible,false);
+header.update(1,1,1);
+assert.equal(header.root.visible,true);
+const wide=header.root.children.map(x=>x.position.toArray());
+header.update(1,1,0,true);
+assert.notDeepEqual(header.root.children.map(x=>x.position.toArray()),wide);
+assert.ok(header.root.children[0].position.y>0 && header.root.children[1].position.y<0);
+header.dispose();header.dispose();
+header.update(2,1,1);
+assert.equal(header.root.children.length,0);
+assert.equal(header.root.visible,false);
+console.log('Header Matter: distinct desktop/mobile framing, visibility, idempotent disposal');

@@ -16,7 +16,16 @@ try{
   logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
  }
- if(process.env.MATTER_EXHIBIT==="ink"){
+ if(process.env.MATTER_EXHIBIT==="header"){
+  for(const q of [1,0]){
+   const w=q?700:410,h=q?520:520;
+   for(const [i,t] of [.60,3.55,8.7,10.1,14.2,16.8].entries()){
+    await paint(t,q,w,h,false,.13,`header-q${q}-t${i}`,"header");
+   }
+   await paint(8.7,q,w,h,false,.59,`header-q${q}-orbit`,"header");
+   await paint(8.7,q,q?780:520,q?620:640,true,.16,`poster-header-q${q}`,"header");
+  }
+ }else if(process.env.MATTER_EXHIBIT==="ink"){
   for(const q of [1,0]){
    for(const [i,t] of [.24,1.1,2.1,3.9,5.7].entries()){
     await paint(t,q,q?540:390,q?430:460,false,.13,`ink-q${q}-t${i}`,"ink");
