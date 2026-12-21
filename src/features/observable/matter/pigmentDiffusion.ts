@@ -1,505 +1,599 @@
 import {
   AdditiveBlending,
+  BackSide,
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  DoubleSide,
+  ClampToEdgeWrapping,
+  Data3DTexture,
+  GLSL3,
   Group,
+  LinearFilter,
   LineSegments,
   Mesh,
   NormalBlending,
   PlaneGeometry,
   Points,
+  RGBAFormat,
   ShaderMaterial,
   Sphere,
+  UnsignedByteType,
   Vector3,
 } from 'three';
+import { createFluidSolver, type FluidSolver } from './fluidSolver';
 
 const TAU = Math.PI * 2;
 const PHI = 0.618033988749895;
 const fract = (x: number) => x - Math.floor(x);
 
-const MAX_STRANDS = 320;
-const MOBILE_STRANDS = 140;
-const STRAND_SEGS = 28;
+const MAX_STRANDS = 420;
+const MOBILE_STRANDS = 180;
+const FILAMENT_STEPS = 6;
 
-const MAX_MIST = 10500;
-const MOBILE_MIST = 4200;
+const MAX_MIST = 6400;
+const MOBILE_MIST = 2400;
 
-const MAX_FLANK_DROPS = 1400;
-const MOBILE_FLANK_DROPS = 560;
+interface VolumeResources {
+  hi: boolean;
+  n: number;
+  solver: FluidSolver;
+  fieldBytes: Uint8Array;
+  velBytes: Uint8Array;
+  fieldTex: Data3DTexture;
+  velTex: Data3DTexture;
+}
 
-/**
- * Shared analytical buoyant-plume advection GLSL (Kelvin-Helmholtz / Rayleigh-Taylor
- * inspired):
- *  - One dominant broad central column rising slightly off-axis
- *  - Two flanking asymmetric secondary plumes curling outward and upward
- *  - Toroidal vortex-ring fold-back at the crown (soft billowing ink caps, never flat disks)
- *  - Multi-frequency divergence-free-like trigonometric curl eddies along height
- */
-const PLUME_FIELD_GLSL = /* glsl */ `
-  vec3 plumeCurl(vec3 p, float t) {
-    float x = sin(p.y * 3.1 + p.z * 2.2 - t * 0.72) + 0.45 * cos(p.z * 5.6 - p.x * 3.4 + t * 0.95);
-    float y = sin(p.z * 2.8 + p.x * 2.5 + t * 0.58) + 0.40 * sin(p.x * 5.1 - p.y * 3.7 - t * 0.82);
-    float z = cos(p.x * 3.0 + p.y * 2.4 - t * 0.66) + 0.45 * sin(p.y * 5.4 - p.z * 3.2 + t * 0.88);
-    return vec3(x, y, z);
-  }
+function createVolumeResources(hi: boolean): VolumeResources {
+  const n = hi ? 18 : 12;
+  const solver = createFluidSolver({
+    n,
+    pressureIterations: hi ? 14 : 8,
+    vorticityEpsilon: hi ? 2.6 : 2.1,
+  });
 
-  /**
-   * Computes a point along one rising liquid pigment filament/plume.
-   * h in [0..1] from glowing magenta pool (y = -0.68) to billowing crown (y ≈ +0.76).
-   * family in [0..1]: <0.54 main broad column, 0.54..0.79 left sweeping wing, >0.79 right curling plume.
-   */
-  void evalPlumePoint(
-    float h,
-    float angle,
-    float radSeed,
-    float family,
-    float phase,
-    float t,
-    out vec3 outPos,
-    out float outCap,
-    out float outEdge
-  ) {
-    float isMain = step(family, 0.54);
-    float isLeft = step(0.54, family) * step(family, 0.79);
-    float isRight = step(0.79, family);
+  const byteLength = n * n * n * 4;
+  const fieldBytes = new Uint8Array(byteLength);
+  const velBytes = new Uint8Array(byteLength);
 
-    // Base origin tightly nestled inside the luminous magenta backlit pool
-    float baseR = mix(0.05, 0.34, pow(radSeed, 0.78));
-    vec2 centerOffset =
-      isMain  * vec2(0.02, 0.0) +
-      isLeft  * vec2(-0.18, 0.04) +
-      isRight * vec2(0.20, -0.04);
+  solver.packField(fieldBytes);
+  solver.packVelocity(velBytes);
 
-    // Variable plume heights create an organic staggered skyline (no uniform ceiling)
-    float maxH =
-      isMain  * (1.16 + 0.34 * sin(phase * 3.1 + 0.6) + 0.16 * radSeed) +
-      isLeft  * (0.78 + 0.24 * sin(phase * 2.7 + 1.9)) +
-      isRight * (0.94 + 0.28 * cos(phase * 2.9 + 0.4));
+  const makeTex = (data: Uint8Array) => {
+    const tex = new Data3DTexture(data, n, n, n);
+    tex.format = RGBAFormat;
+    tex.type = UnsignedByteType;
+    tex.minFilter = LinearFilter;
+    tex.magFilter = LinearFilter;
+    tex.wrapS = ClampToEdgeWrapping;
+    tex.wrapT = ClampToEdgeWrapping;
+    tex.wrapR = ClampToEdgeWrapping;
+    tex.generateMipmaps = false;
+    tex.unpackAlignment = 1;
+    tex.needsUpdate = true;
+    return tex;
+  };
 
-    float y = -0.67 + h * maxH;
+  return {
+    hi,
+    n,
+    solver,
+    fieldBytes,
+    velBytes,
+    fieldTex: makeTex(fieldBytes),
+    velTex: makeTex(velBytes),
+  };
+}
 
-    // Classic fluid waist pinch near the pool followed by sweeping mushroom/wing flare
-    float pinch = mix(0.92, 0.72, smoothstep(0.02, 0.24, h));
-    float flare =
-      isMain  * (0.28 * pow(h, 1.35) + 0.22 * smoothstep(0.58, 0.96, h)) +
-      isLeft  * (0.42 * pow(h, 1.15) + 0.16 * smoothstep(0.52, 0.95, h)) +
-      isRight * (0.38 * pow(h, 1.25) + 0.18 * smoothstep(0.55, 0.96, h));
-
-    // Lateral sweeping curve (main column leans gently, flanks sweep outward like silk fins)
-    vec2 drift =
-      isMain  * vec2(0.11 * sin(h * 2.6 - t * 0.28 + 0.3) - 0.06 * h, 0.06 * cos(h * 2.2 + t * 0.24)) +
-      isLeft  * vec2(-0.34 * pow(h, 1.08) + 0.07 * sin(h * 4.1 - t * 0.35), 0.10 * sin(h * 3.0)) +
-      isRight * vec2(0.29 * pow(h, 1.12) - 0.06 * cos(h * 3.8 + t * 0.32), -0.09 * sin(h * 2.8));
-
-    // Radial position with subtle azimuthal billowing
-    float ripple = 0.075 * sin(angle * 4.0 + h * 6.5 - t * 0.65) + 0.045 * cos(angle * 7.0 - h * 9.0 + t * 0.5);
-    float r = (baseR * pinch + flare * (0.48 + 0.52 * radSeed)) * (1.0 + ripple * smoothstep(0.10, 0.65, h));
-
-    vec2 xz = centerOffset + drift + vec2(cos(angle), sin(angle)) * r;
-
-    // Toroidal vortex-ring fold-back at the crown (soft curling billowing caps, NOT flat plates)
-    float capMask = smoothstep(0.68, 1.0, h);
-    float curlAng = capMask * (1.15 + 0.65 * radSeed) * (0.65 + 0.35 * sin(angle * 3.0 + phase));
-    vec2 outDir = normalize(xz - (centerOffset + drift) + vec2(1e-4, 0.0));
-    xz += outDir * sin(curlAng) * (0.14 + 0.10 * radSeed) * capMask;
-    y -= (1.0 - cos(curlAng)) * (0.16 + 0.09 * radSeed) * capMask;
-
-    // Fine Kelvin-Helmholtz liquid curl eddies (stronger higher up, anchored at pool base)
-    vec3 pRaw = vec3(xz.x, y, xz.y);
-    float eddyGain = smoothstep(0.03, 0.38, h) * (0.048 + 0.068 * h + 0.038 * capMask);
-    vec3 eddy = plumeCurl(pRaw * 1.45 + vec3(phase * 0.37, 0.0, phase * 0.23), t);
-    pRaw += eddy * eddyGain;
-
-    // Soft wave-shear along filaments so neighboring strands interweave organically
-    float weave = 0.032 * sin(h * 11.5 - t * 0.85 + phase * 6.2831);
-    pRaw.x += weave;
-    pRaw.z += 0.028 * cos(h * 9.5 + t * 0.72 + phase * 4.1);
-
-    outPos = pRaw;
-    outCap = capMask;
-    outEdge = clamp(radSeed, 0.0, 1.0);
+const GLSL_TONE_HELPERS = /* glsl */ `
+  vec3 toDisplay(vec3 linearColor) {
+    vec3 mapped = linearColor / (linearColor + vec3(0.88));
+    mapped *= 1.12;
+    return pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
   }
 `;
 
-const POOL_VERT = /* glsl */ `
-  varying vec2 vUv;
+// Layer 1: Volumetric raymarched fluid body inside [-1, 1]^3
+const VOLUME_VERT = /* glsl */ `
+  precision highp float;
+
+  out vec3 vObjPos;
+  out vec3 vRayOrigin;
+
   void main() {
-    vUv = uv * 2.0 - 1.0;
+    vObjPos = position;
+    vRayOrigin = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
-const POOL_FRAG = /* glsl */ `
-  precision mediump float;
+const VOLUME_FRAG = /* glsl */ `
+  precision highp float;
+  precision highp sampler3D;
+
+  uniform sampler3D uFieldTex;
+  uniform float uAmount;
+  uniform int uSteps;
+
+  in vec3 vObjPos;
+  in vec3 vRayOrigin;
+
+  out vec4 fragColor;
+
+  ${GLSL_TONE_HELPERS}
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float henyeyGreenstein(float cosTheta, float g) {
+    float g2 = g * g;
+    float denom = max(0.001, 1.0 + g2 - 2.0 * g * cosTheta);
+    return (1.0 - g2) / (4.0 * 3.14159265 * denom * sqrt(denom));
+  }
+
+  void main() {
+    vec3 rd = normalize(vObjPos - vRayOrigin);
+    vec3 ro = vRayOrigin;
+
+    vec3 safeRd = vec3(
+      abs(rd.x) < 1e-6 ? (rd.x < 0.0 ? -1e-6 : 1e-6) : rd.x,
+      abs(rd.y) < 1e-6 ? (rd.y < 0.0 ? -1e-6 : 1e-6) : rd.y,
+      abs(rd.z) < 1e-6 ? (rd.z < 0.0 ? -1e-6 : 1e-6) : rd.z
+    );
+    vec3 invD = 1.0 / safeRd;
+    vec3 t0 = (-vec3(1.0) - ro) * invD;
+    vec3 t1 = (vec3(1.0) - ro) * invD;
+    vec3 tMinV = min(t0, t1);
+    vec3 tMaxV = max(t0, t1);
+    float tNear = max(max(tMinV.x, tMinV.y), max(tMinV.z, 0.0));
+    float tFar = min(min(tMaxV.x, tMaxV.y), tMaxV.z);
+    if (tFar <= tNear) discard;
+
+    int steps = max(uSteps, 1);
+    float dt = (tFar - tNear) / float(steps);
+    float jitter = hash12(gl_FragCoord.xy);
+    float t = tNear + dt * jitter;
+
+    vec3 lightDir = normalize(vec3(0.25, 0.78, -0.55));
+    float phase = henyeyGreenstein(dot(rd, lightDir), 0.38);
+    float scatterGain = mix(0.76, 1.72, clamp(phase * 2.1, 0.0, 1.0));
+
+    // Linear approximations for the violet pigment organism palette:
+    // #4a1d6b base, #a98fd1 mid, #e8d9fa highlight, #ff2e7d hot core, #87dbff shear rim
+    vec3 deepPlum = vec3(0.068, 0.012, 0.147);
+    vec3 lavenderMid = vec3(0.397, 0.275, 0.638);
+    vec3 pearlLilac = vec3(0.807, 0.694, 0.956);
+    vec3 hotMagenta = vec3(1.000, 0.027, 0.205);
+    vec3 iceCyan = vec3(0.242, 0.708, 1.000);
+
+    vec3 accum = vec3(0.0);
+    float transmittance = 1.0;
+
+    for (int i = 0; i < 32; i++) {
+      if (i >= steps) break;
+
+      vec3 p = ro + rd * t;
+      float radial = length(p);
+      float edgeFade = 1.0 - smoothstep(0.66, 0.96, radial);
+
+      if (edgeFade > 0.001) {
+        vec3 uvw = clamp(p * 0.5 + 0.5, 0.0, 1.0);
+        vec4 field = texture(uFieldTex, uvw);
+        float c = field.r;
+        float w = field.g;
+        float temp = field.b * 2.0 - 1.0;
+        float spd = field.a;
+
+        float density = smoothstep(0.025, 0.70, c) * edgeFade;
+        if (density > 0.003) {
+          // Single fast directional shadow tap toward the upper-rear key light
+          vec3 sp = p + lightDir * 0.19;
+          float sFade = 1.0 - smoothstep(0.68, 0.98, length(sp));
+          float sDens = texture(uFieldTex, clamp(sp * 0.5 + 0.5, 0.0, 1.0)).r * sFade;
+          float lightTrans = exp(-sDens * 2.35);
+
+          vec3 col = mix(deepPlum, lavenderMid, smoothstep(0.08, 0.56, c));
+          col = mix(col, pearlLilac, smoothstep(0.50, 0.92, c) * 0.72 + lightTrans * 0.22);
+
+          float hot = smoothstep(0.25, 0.85, temp);
+          col = mix(col, hotMagenta, hot * 0.65);
+
+          float shearRim = smoothstep(0.55, 0.92, w);
+          col = mix(col, iceCyan, shearRim * 0.48);
+
+          vec3 lit = col * (0.40 + 0.95 * lightTrans * scatterGain + 0.28 * spd);
+          float stepAlpha = 1.0 - exp(-density * 2.65 * dt);
+
+          accum += transmittance * lit * stepAlpha;
+          transmittance *= 1.0 - stepAlpha;
+          if (transmittance < 0.015) break;
+        }
+      }
+
+      t += dt;
+    }
+
+    float coverage = 1.0 - transmittance;
+    float alpha = clamp(coverage * uAmount, 0.0, 0.96);
+    if (alpha < 0.003) discard;
+
+    vec3 linearCol = accum / max(coverage, 0.001);
+    fragColor = vec4(toDisplay(linearCol), alpha);
+  }
+`;
+
+// Layer 2: Floating camera-facing radial energy halo (replaces flat puddle)
+const HALO_VERT = /* glsl */ `
+  precision highp float;
+
+  out vec2 vUv;
+
+  void main() {
+    vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+    mvCenter.xy += position.xy;
+    vUv = uv * 2.0 - 1.0;
+    gl_Position = projectionMatrix * mvCenter;
+  }
+`;
+
+const HALO_FRAG = /* glsl */ `
+  precision highp float;
+
   uniform float uTime;
   uniform float uAmount;
-  varying vec2 vUv;
+
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  ${GLSL_TONE_HELPERS}
 
   void main() {
     float r = length(vUv);
     if (r > 1.0) discard;
 
-    // Luminous hot-magenta backlit surface pool inspired by macro ink photography
-    float ring1 = exp(-pow((r - (0.34 + 0.015 * sin(uTime * 0.9))) / 0.055, 2.0));
-    float ring2 = exp(-pow((r - (0.50 + 0.020 * cos(uTime * 0.7))) / 0.095, 2.0)) * 0.55;
-    float core = exp(-r * r * 6.8);
-    float wash = exp(-r * r * 2.35) * (1.0 - smoothstep(0.68, 0.99, r));
+    float pulse = 0.92 + 0.08 * sin(uTime * 0.85);
+    float core = exp(-r * r * 5.2) * pulse;
+    float aura = exp(-r * r * 2.15) * (1.0 - smoothstep(0.55, 0.99, r));
 
-    // Subtle concentric thermal ripples radiating under the rising ink column
-    float ripple = 0.5 + 0.5 * sin(r * 28.0 - uTime * 1.9);
-    float rippleMask = smoothstep(0.08, 0.25, r) * (1.0 - smoothstep(0.45, 0.85, r));
+    vec3 plum = vec3(0.095, 0.024, 0.210);
+    vec3 violet = vec3(0.420, 0.250, 0.720);
+    vec3 magentaBreath = vec3(0.880, 0.060, 0.340);
 
-    vec3 deepRose = vec3(0.48, 0.018, 0.22);
-    vec3 hotMagenta = vec3(1.0, 0.14, 0.48);
-    vec3 whitePink = vec3(1.0, 0.84, 0.93);
+    vec3 col = plum * aura + violet * core * 0.75 + magentaBreath * pow(core, 2.2) * 0.42;
+    float alpha = clamp((aura * 0.14 + core * 0.12) * uAmount, 0.0, 0.24);
+    if (alpha < 0.002) discard;
 
-    vec3 col = deepRose * wash
-             + hotMagenta * (core * 0.85 + ring1 * 0.95 + ring2 * 0.42 + ripple * rippleMask * 0.16)
-             + whitePink * (pow(core, 2.2) * 0.92 + ring1 * 0.52);
-
-    float alpha = clamp((wash * 0.78 + core * 0.92 + ring1 * 0.85 + ring2 * 0.35) * uAmount, 0.0, 0.96);
-    if (alpha < 0.004) discard;
-    gl_FragColor = vec4(col, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
+    fragColor = vec4(toDisplay(col), alpha);
   }
 `;
 
-const BODY_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv * 2.0 - 1.0;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const BODY_FRAG = /* glsl */ `
-  precision mediump float;
-  uniform float uTime;
-  uniform float uAmount;
-  uniform float uPlaneBias;
-  varying vec2 vUv;
-
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
-      f.y
-    );
-  }
-
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
-      v += a * vnoise(p);
-      p = rot * p * 2.05 + vec2(13.7, 29.3);
-      a *= 0.5;
-    }
-    return v;
-  }
-
-  void main() {
-    // Rising asymmetrical smoky violet silhouette inside the filament column
-    float h = clamp((vUv.y + 1.0) * 0.5, 0.0, 1.0);
-    float width = 0.36 + 0.30 * pow(h, 1.1) + 0.12 * sin(h * 4.5 + uPlaneBias);
-    float center = 0.08 * sin(h * 3.1 - uTime * 0.25 + uPlaneBias);
-    float dx = abs(vUv.x - center) / max(0.05, width);
-    float envX = 1.0 - smoothstep(0.25, 1.0, dx);
-    float envY = smoothstep(0.0, 0.12, h) * (1.0 - smoothstep(0.76, 1.0, h));
-
-    vec2 np = vec2(vUv.x * 3.1, vUv.y * 2.4 - uTime * 0.20) + uPlaneBias;
-    float warp = fbm(np);
-    float cloud = fbm(np * 1.35 + vec2(warp * 0.9, -warp * 0.5));
-    float density = smoothstep(0.24, 0.84, cloud) * envX * envY;
-
-    // Hot magenta bounce illumination strictly near the backlit pool base
-    float baseBounce = exp(-h * h * 14.0);
-    vec3 deepViolet = vec3(0.24, 0.12, 0.36);
-    vec3 lilac = vec3(0.64, 0.50, 0.82);
-    vec3 magenta = vec3(0.95, 0.24, 0.58);
-
-    vec3 col = mix(deepViolet, lilac, smoothstep(0.32, 0.88, cloud));
-    col = mix(col, magenta, baseBounce * 0.72);
-
-    float alpha = clamp(density * 0.26 * uAmount, 0.0, 0.24);
-    if (alpha < 0.003) discard;
-    gl_FragColor = vec4(col, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
+// Layer 3: Silky continuous filaments via GPU RK2 integration in uVelTex
 const STRAND_VERT = /* glsl */ `
   precision highp float;
+  precision highp sampler3D;
 
-  attribute float aU;       // 0 at pool -> 1 at curling tip
-  attribute vec4 aStrand;   // x: angle, y: radSeed, z: family, w: phase
+  in vec3 aSeed;    // initial anchor inside r < 0.55
+  in float aStep;   // 0..FILAMENT_STEPS
+  in float aPhase;  // per-strand phase
 
+  uniform sampler3D uFieldTex;
+  uniform sampler3D uVelTex;
   uniform float uTime;
+  uniform float uUScale;
 
-  varying float vU;
-  varying float vCap;
-  varying float vEdge;
-  varying float vPhase;
-  varying float vDepth;
+  out float vT;
+  out float vDensity;
+  out float vVort;
+  out float vStrain;
+  out float vEdge;
+  out float vPhase;
 
-  ${PLUME_FIELD_GLSL}
+  vec3 rotateY(vec3 v, float a) {
+    float s = sin(a);
+    float c = cos(a);
+    return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
+  }
+
+  vec3 rotateX(vec3 v, float a) {
+    float s = sin(a);
+    float c = cos(a);
+    return vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z);
+  }
+
+  vec3 sampleVel(vec3 p) {
+    vec3 uvw = clamp(p * 0.5 + 0.5, 0.0, 1.0);
+    return (texture(uVelTex, uvw).rgb * 2.0 - 1.0) * uUScale;
+  }
 
   void main() {
-    vec3 pos;
-    float cap;
-    float edge;
-    evalPlumePoint(aU, aStrand.x, aStrand.y, aStrand.z, aStrand.w, uTime, pos, cap, edge);
+    float drift = uTime * 0.16 + aPhase * 6.2831853;
+    vec3 p = rotateY(aSeed, uTime * 0.13 + sin(drift * 0.35) * 0.22);
+    p = rotateX(p, 0.18 * sin(uTime * 0.11 + aPhase * 4.0));
 
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-    vU = aU;
-    vCap = cap;
-    vEdge = edge;
-    vPhase = aStrand.w;
-    vDepth = smoothstep(5.5, 1.8, -mv.z);
-    gl_Position = projectionMatrix * mv;
+    float stepLen = 0.078;
+    int targetStep = int(aStep + 0.5);
+
+    for (int i = 0; i < ${FILAMENT_STEPS}; i++) {
+      if (i >= targetStep) break;
+      vec3 k1 = sampleVel(p);
+      float k1Len = length(k1);
+      if (k1Len > 1.8) k1 *= 1.8 / k1Len;
+
+      vec3 mid = p + k1 * (stepLen * 0.5);
+      vec3 k2 = sampleVel(mid);
+      float k2Len = length(k2);
+      if (k2Len > 1.8) k2 *= 1.8 / k2Len;
+
+      p += k2 * stepLen;
+    }
+
+    vec3 uvw = clamp(p * 0.5 + 0.5, 0.0, 1.0);
+    vec4 field = texture(uFieldTex, uvw);
+    vec4 velData = texture(uVelTex, uvw);
+
+    vT = aStep / float(${FILAMENT_STEPS});
+    vDensity = field.r;
+    vVort = field.g;
+    vStrain = velData.a;
+    vEdge = 1.0 - smoothstep(0.68, 0.96, length(p));
+    vPhase = aPhase;
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
 
 const STRAND_FRAG = /* glsl */ `
-  precision mediump float;
+  precision highp float;
 
   uniform float uAmount;
 
-  varying float vU;
-  varying float vCap;
-  varying float vEdge;
-  varying float vPhase;
-  varying float vDepth;
+  in float vT;
+  in float vDensity;
+  in float vVort;
+  in float vStrain;
+  in float vEdge;
+  in float vPhase;
+
+  out vec4 fragColor;
+
+  ${GLSL_TONE_HELPERS}
 
   void main() {
-    // Smooth fade at the backlit pool root and delicate feathered vanish at curling tips
-    float rootFade = smoothstep(0.0, 0.07, vU);
-    float tipFade = 1.0 - smoothstep(0.76, 1.0, vU);
-    // Subtle luminous pulse traveling up individual liquid strands
-    float shimmer = 0.78 + 0.22 * sin(vU * 14.0 + vPhase * 12.0);
-
-    vec3 poolRose = vec3(1.0, 0.28, 0.62);
-    vec3 violetMid = vec3(0.56, 0.40, 0.72);
-    vec3 pearlLilac = vec3(0.84, 0.76, 0.96);
-
-    float bounce = exp(-vU * vU * 18.0);
-    vec3 col = mix(violetMid, pearlLilac, smoothstep(0.35, 0.95, vEdge * 0.7 + vCap * 0.45));
-    col = mix(col, poolRose, bounce * 0.85);
-    col *= shimmer;
-
-    // Fine translucent ink thread density (layered ribbons read silky, never neon sticks)
-    float alpha = rootFade * tipFade * (0.14 + 0.14 * vEdge + 0.10 * vCap) * mix(0.62, 1.0, vDepth) * uAmount;
+    float ends = smoothstep(0.0, 0.18, vT) * (1.0 - smoothstep(0.72, 1.0, vT));
+    float energy = smoothstep(0.04, 0.65, vDensity) * 0.72 + vVort * 0.42 + vStrain * 0.36;
+    float alpha = ends * vEdge * energy * (0.14 + 0.16 * vVort + 0.10 * vStrain) * uAmount;
     alpha = clamp(alpha, 0.0, 0.36);
-    if (alpha < 0.004) discard;
-    gl_FragColor = vec4(col, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
+    if (alpha < 0.003) discard;
+
+    vec3 lavender = vec3(0.397, 0.275, 0.638);
+    vec3 pearl = vec3(0.807, 0.694, 0.956);
+    vec3 hotMagenta = vec3(1.000, 0.027, 0.205);
+    vec3 iceCyan = vec3(0.242, 0.708, 1.000);
+
+    vec3 col = mix(lavender, pearl, smoothstep(0.18, 0.85, vDensity * 0.65 + vStrain * 0.45));
+    col = mix(col, hotMagenta, smoothstep(0.45, 0.90, vDensity * (0.5 + 0.5 * sin(vPhase * 12.56))) * 0.32);
+    col = mix(col, iceCyan, smoothstep(0.50, 0.92, vVort) * 0.55);
+
+    fragColor = vec4(toDisplay(col), alpha);
   }
 `;
 
+// Layer 4: Mist & micro-droplets advected by uVelTex over cyclic life
 const MIST_VERT = /* glsl */ `
   precision highp float;
+  precision highp sampler3D;
 
-  attribute vec4 aMeta;  // x: angle, y: radSeed, z: family, w: phase
-  attribute vec3 aExtra; // x: baseH, y: sizeMul, z: speed
+  in vec3 aSeed;   // seed inside r < 0.65
+  in vec3 aExtra;  // x: baseLife, y: sizeMul, z: speed
 
+  uniform sampler3D uFieldTex;
+  uniform sampler3D uVelTex;
   uniform float uTime;
+  uniform float uUScale;
   uniform float uPixelRatio;
 
-  varying float vH;
-  varying float vCap;
-  varying float vEdge;
-  varying float vTint;
-  varying float vLife;
+  out float vLife;
+  out float vDensity;
+  out float vVort;
+  out float vTemp;
+  out float vEdge;
 
-  ${PLUME_FIELD_GLSL}
+  vec3 sampleVel(vec3 p) {
+    vec3 uvw = clamp(p * 0.5 + 0.5, 0.0, 1.0);
+    return (texture(uVelTex, uvw).rgb * 2.0 - 1.0) * uUScale;
+  }
 
   void main() {
-    // Continuous upward buoyant advection cycling seamlessly through the plume
-    float h = fract(aExtra.x + uTime * aExtra.z);
-    float life = smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(0.80, 1.0, h));
+    float life = fract(aExtra.x + uTime * aExtra.z);
+    float lifeEnv = smoothstep(0.0, 0.14, life) * (1.0 - smoothstep(0.76, 1.0, life));
 
-    vec3 pos;
-    float cap;
-    float edge;
-    evalPlumePoint(h, aMeta.x, aMeta.y, aMeta.z, aMeta.w, uTime, pos, cap, edge);
+    // Gentle swirl on spawn anchor so the cloud stays volumetric
+    float ang = uTime * 0.08 + aExtra.x * 6.2831853;
+    float cs = cos(ang);
+    float sn = sin(ang);
+    vec3 p = vec3(cs * aSeed.x + sn * aSeed.z, aSeed.y, -sn * aSeed.x + cs * aSeed.z);
 
-    // Extra billowing puffiness in the curling mushroom caps
-    float puff = (0.015 + 0.045 * cap) * (aExtra.y - 0.5);
-    pos.x += puff * cos(aMeta.w * 11.0 + uTime * 0.7);
-    pos.z += puff * sin(aMeta.w * 11.0 + uTime * 0.7);
+    // Lightweight 3-step midpoint advection along fluid velocity
+    float dt = 0.085 * life;
+    for (int i = 0; i < 3; i++) {
+      vec3 k1 = sampleVel(p);
+      vec3 mid = p + k1 * (dt * 0.5);
+      vec3 k2 = sampleVel(mid);
+      p += k2 * dt;
+    }
 
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    vec3 uvw = clamp(p * 0.5 + 0.5, 0.0, 1.0);
+    vec4 field = texture(uFieldTex, uvw);
+
+    // Subtle curl puffing modulated by local vorticity
+    float vort = field.g;
+    p += normalize(aSeed + vec3(1e-4)) * (vort * 0.045 * sin(life * 6.2831853));
+
+    float edge = 1.0 - smoothstep(0.68, 0.96, length(p));
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float dist = max(0.8, -mv.z);
-    float pt = (1.8 + aExtra.y * 5.2 + cap * 4.8) * uPixelRatio * (3.2 / dist);
-    gl_PointSize = clamp(pt, 1.1 * uPixelRatio, 18.0 * uPixelRatio);
+    float pt = (1.6 + aExtra.y * 4.4 + vort * 4.2) * uPixelRatio * (3.1 / dist);
+    gl_PointSize = clamp(pt, 1.1 * uPixelRatio, 15.0 * uPixelRatio);
 
-    vH = h;
-    vCap = cap;
+    vLife = lifeEnv;
+    vDensity = field.r;
+    vVort = vort;
+    vTemp = field.b * 2.0 - 1.0;
     vEdge = edge;
-    vTint = fract(aMeta.w * 3.17);
-    vLife = life;
+
     gl_Position = projectionMatrix * mv;
   }
 `;
 
 const MIST_FRAG = /* glsl */ `
-  precision mediump float;
+  precision highp float;
 
   uniform float uAmount;
   uniform float uDensityComp;
 
-  varying float vH;
-  varying float vCap;
-  varying float vEdge;
-  varying float vTint;
-  varying float vLife;
+  in float vLife;
+  in float vDensity;
+  in float vVort;
+  in float vTemp;
+  in float vEdge;
+
+  out vec4 fragColor;
+
+  ${GLSL_TONE_HELPERS}
 
   void main() {
     vec2 uv = gl_PointCoord - 0.5;
     float r2 = dot(uv, uv);
     if (r2 > 0.25) discard;
 
-    float core = exp(-r2 * 18.0);
-    float puff = exp(-r2 * 5.6);
-    float shape = mix(core * 0.72 + puff * 0.42, puff * 0.78, vCap);
-
-    vec3 deepPlum = vec3(0.32, 0.18, 0.46);
-    vec3 softViolet = vec3(0.62, 0.48, 0.80);
-    vec3 pearlMist = vec3(0.86, 0.79, 0.96);
-    vec3 poolRose = vec3(1.0, 0.24, 0.56);
-
-    float bounce = exp(-vH * vH * 15.0);
-    vec3 col = mix(deepPlum, softViolet, smoothstep(0.18, 0.85, vEdge * 0.7 + vTint * 0.35));
-    col = mix(col, pearlMist, vCap * 0.48 + smoothstep(0.68, 0.98, vTint) * 0.25);
-    col = mix(col, poolRose, bounce * 0.82);
-
-    float rawAlpha = shape * vLife * (0.048 + 0.055 * vCap + 0.035 * vEdge) * uDensityComp * uAmount;
-    float alpha = rawAlpha / (1.0 + rawAlpha * 1.35);
+    float densityMask = smoothstep(0.03, 0.45, vDensity);
+    float rawAlpha =
+      exp(-r2 * 10.5) * vLife * vEdge * (densityMask * 0.72 + vVort * 0.38) *
+      0.082 * uDensityComp * uAmount;
+    float alpha = rawAlpha / (1.0 + rawAlpha * 1.25);
     if (alpha < 0.002) discard;
 
-    gl_FragColor = vec4(col, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
+    vec3 deepPlum = vec3(0.068, 0.012, 0.147);
+    vec3 lavender = vec3(0.397, 0.275, 0.638);
+    vec3 pearl = vec3(0.807, 0.694, 0.956);
+    vec3 hotMagenta = vec3(1.000, 0.027, 0.205);
+    vec3 iceCyan = vec3(0.242, 0.708, 1.000);
+
+    vec3 col = mix(deepPlum, lavender, smoothstep(0.08, 0.65, vDensity));
+    col = mix(col, pearl, vVort * 0.42 + smoothstep(0.55, 0.92, vDensity) * 0.25);
+    col = mix(col, hotMagenta, smoothstep(0.25, 0.85, vTemp) * 0.55);
+    col = mix(col, iceCyan, smoothstep(0.55, 0.92, vVort) * 0.48);
+
+    fragColor = vec4(toDisplay(col), alpha);
   }
 `;
 
-export function createPigmentDiffusion() {
+export function createPigmentDiffusion(): {
+  root: Group;
+  update: (time: number, amount: number, quality: 0 | 1) => void;
+  dispose: () => void;
+} {
   const root = new Group();
   root.name = 'Matter / living violet pigment diffusion';
   root.visible = false;
 
   const disposables: { dispose: () => void }[] = [];
 
-  // 1. Hot-magenta backlit pool
-  const poolGeo = new PlaneGeometry(1.96, 1.96);
-  const poolMat = new ShaderMaterial({
+  // Layer 1: Volumetric raymarched fluid body
+  const volumeGeo = new BoxGeometry(2, 2, 2);
+  const volumeMat = new ShaderMaterial({
+    glslVersion: GLSL3,
+    side: BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: NormalBlending,
+    uniforms: {
+      uFieldTex: { value: null },
+      uAmount: { value: 0 },
+      uSteps: { value: 24 },
+    },
+    vertexShader: VOLUME_VERT,
+    fragmentShader: VOLUME_FRAG,
+  });
+  const volumeMesh = new Mesh(volumeGeo, volumeMat);
+  volumeMesh.renderOrder = 13;
+  root.add(volumeMesh);
+  disposables.push(volumeGeo, volumeMat);
+
+  // Layer 2: Subtle camera-facing radial energy halo (no flat puddle)
+  const haloGeo = new PlaneGeometry(2.35, 2.35);
+  const haloMat = new ShaderMaterial({
+    glslVersion: GLSL3,
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
-    side: DoubleSide,
     uniforms: {
       uTime: { value: 0 },
       uAmount: { value: 0 },
     },
-    vertexShader: POOL_VERT,
-    fragmentShader: POOL_FRAG,
+    vertexShader: HALO_VERT,
+    fragmentShader: HALO_FRAG,
   });
-  const poolMesh = new Mesh(poolGeo, poolMat);
-  poolMesh.rotation.x = -Math.PI / 2;
-  poolMesh.position.y = -0.68;
-  poolMesh.renderOrder = 12;
-  root.add(poolMesh);
-  disposables.push(poolGeo, poolMat);
+  const haloMesh = new Mesh(haloGeo, haloMat);
+  haloMesh.frustumCulled = false;
+  haloMesh.renderOrder = 12;
+  root.add(haloMesh);
+  disposables.push(haloGeo, haloMat);
 
-  // 2. Subtle internal smoky violet volumetric mist body (crossed FBM planes)
-  const bodyGeo = new PlaneGeometry(1.38, 1.56);
-  const bodyUniformsA = {
-    uTime: { value: 0 },
-    uAmount: { value: 0 },
-    uPlaneBias: { value: 0.0 },
-  };
-  const bodyMatA = new ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: NormalBlending,
-    side: DoubleSide,
-    uniforms: bodyUniformsA,
-    vertexShader: BODY_VERT,
-    fragmentShader: BODY_FRAG,
-  });
-  const bodyA = new Mesh(bodyGeo, bodyMatA);
-  bodyA.position.set(0, 0.08, 0);
-  bodyA.renderOrder = 13;
-
-  const bodyMatB = bodyMatA.clone();
-  bodyMatB.uniforms = {
-    uTime: { value: 0 },
-    uAmount: { value: 0 },
-    uPlaneBias: { value: 2.3 },
-  };
-  const bodyB = new Mesh(bodyGeo, bodyMatB);
-  bodyB.position.set(0, 0.08, 0);
-  bodyB.rotation.y = Math.PI * 0.42;
-  bodyB.renderOrder = 13;
-  root.add(bodyA, bodyB);
-  disposables.push(bodyGeo, bodyMatA, bodyMatB);
-
-  // 3. Continuous silky liquid filament ribbons (GPU-advected curves, zero sticks)
-  const strandVerts = MAX_STRANDS * STRAND_SEGS * 2;
-  const strandDummyPos = new Float32Array(strandVerts * 3);
-  const strandU = new Float32Array(strandVerts);
-  const strandData = new Float32Array(strandVerts * 4);
+  // Layer 3: Silky continuous filaments (GPU RK2 integration in uVelTex)
+  const strandVerts = MAX_STRANDS * FILAMENT_STEPS * 2;
+  const strandPos = new Float32Array(strandVerts * 3);
+  const strandSeed = new Float32Array(strandVerts * 3);
+  const strandStep = new Float32Array(strandVerts);
+  const strandPhase = new Float32Array(strandVerts);
 
   for (let s = 0; s < MAX_STRANDS; s++) {
-    const angle = fract(s * PHI + 0.09) * TAU;
-    const radSeed = fract(s * 0.7548776662466927 + 0.17);
-    const family = fract(s * 0.5698402909980532 + 0.31);
-    const phase = fract(s * 0.276393202250021 + 0.47);
-    for (let seg = 0; seg < STRAND_SEGS; seg++) {
-      const u0 = seg / STRAND_SEGS;
-      const u1 = (seg + 1) / STRAND_SEGS;
-      const v0 = (s * STRAND_SEGS + seg) * 2;
+    const u = fract(s * 0.7548776662466927 + 0.13);
+    const theta = fract(s * PHI + 0.07) * TAU;
+    const cosPhi = 1 - 2 * fract(s * 0.5698402909980532 + 0.29);
+    const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+    const r = Math.cbrt(u) * 0.54;
+    const sx = r * sinPhi * Math.cos(theta);
+    const sy = r * cosPhi;
+    const sz = r * sinPhi * Math.sin(theta);
+    const phase = fract(s * 0.276393202250021 + 0.41);
+
+    for (let seg = 0; seg < FILAMENT_STEPS; seg++) {
+      const v0 = (s * FILAMENT_STEPS + seg) * 2;
       const v1 = v0 + 1;
-      strandU[v0] = u0;
-      strandU[v1] = u1;
-      strandData[v0 * 4] = angle;
-      strandData[v0 * 4 + 1] = radSeed;
-      strandData[v0 * 4 + 2] = family;
-      strandData[v0 * 4 + 3] = phase;
-      strandData[v1 * 4] = angle;
-      strandData[v1 * 4 + 1] = radSeed;
-      strandData[v1 * 4 + 2] = family;
-      strandData[v1 * 4 + 3] = phase;
+      strandSeed[v0 * 3] = sx;
+      strandSeed[v0 * 3 + 1] = sy;
+      strandSeed[v0 * 3 + 2] = sz;
+      strandSeed[v1 * 3] = sx;
+      strandSeed[v1 * 3 + 1] = sy;
+      strandSeed[v1 * 3 + 2] = sz;
+      strandStep[v0] = seg;
+      strandStep[v1] = seg + 1;
+      strandPhase[v0] = phase;
+      strandPhase[v1] = phase;
     }
   }
 
   const strandGeo = new BufferGeometry();
-  strandGeo.setAttribute('position', new BufferAttribute(strandDummyPos, 3));
-  strandGeo.setAttribute('aU', new BufferAttribute(strandU, 1));
-  strandGeo.setAttribute('aStrand', new BufferAttribute(strandData, 4));
-  strandGeo.boundingSphere = new Sphere(new Vector3(0, 0.05, 0), 1.6);
+  strandGeo.setAttribute('position', new BufferAttribute(strandPos, 3));
+  strandGeo.setAttribute('aSeed', new BufferAttribute(strandSeed, 3));
+  strandGeo.setAttribute('aStep', new BufferAttribute(strandStep, 1));
+  strandGeo.setAttribute('aPhase', new BufferAttribute(strandPhase, 1));
+  strandGeo.boundingSphere = new Sphere(new Vector3(0, 0, 0), 1.5);
 
   const strandMat = new ShaderMaterial({
+    glslVersion: GLSL3,
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
     uniforms: {
+      uFieldTex: { value: null },
+      uVelTex: { value: null },
       uTime: { value: 0 },
       uAmount: { value: 0 },
+      uUScale: { value: 1 },
     },
     vertexShader: STRAND_VERT,
     fragmentShader: STRAND_FRAG,
@@ -510,42 +604,44 @@ export function createPigmentDiffusion() {
   root.add(strands);
   disposables.push(strandGeo, strandMat);
 
-  // 4. Dense GPU-advected pigment mist & billowing vortex cap particles
+  // Layer 4: Mist & micro-droplets advected by uVelTex
   const mistPos = new Float32Array(MAX_MIST * 3);
-  const mistMeta = new Float32Array(MAX_MIST * 4);
+  const mistSeed = new Float32Array(MAX_MIST * 3);
   const mistExtra = new Float32Array(MAX_MIST * 3);
 
   for (let i = 0; i < MAX_MIST; i++) {
-    const angle = fract(i * PHI + 0.13) * TAU;
-    const radSeed = fract(i * 0.7548776662466927 + 0.29);
-    const family = fract(i * 0.5698402909980532 + 0.61);
-    const phase = fract(i * 0.276393202250021 + 0.07);
-    const baseH = fract(i * 0.38196601125 + 0.19);
-    const sizeMul = 0.45 + Math.pow(fract(i * 0.67891), 1.3) * 1.15;
-    const speed = 0.032 + fract(i * 0.41421356) * 0.048;
+    const u = fract(i * 0.7548776662466927 + 0.37);
+    const theta = fract(i * PHI + 0.19) * TAU;
+    const cosPhi = 1 - 2 * fract(i * 0.5698402909980532 + 0.53);
+    const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+    const r = Math.cbrt(u) * 0.64;
 
-    mistMeta[i * 4] = angle;
-    mistMeta[i * 4 + 1] = radSeed;
-    mistMeta[i * 4 + 2] = family;
-    mistMeta[i * 4 + 3] = phase;
-    mistExtra[i * 3] = baseH;
-    mistExtra[i * 3 + 1] = sizeMul;
-    mistExtra[i * 3 + 2] = speed;
+    mistSeed[i * 3] = r * sinPhi * Math.cos(theta);
+    mistSeed[i * 3 + 1] = r * cosPhi;
+    mistSeed[i * 3 + 2] = r * sinPhi * Math.sin(theta);
+
+    mistExtra[i * 3] = fract(i * 0.38196601125 + 0.11);
+    mistExtra[i * 3 + 1] = 0.4 + Math.pow(fract(i * 0.67891), 1.3) * 1.1;
+    mistExtra[i * 3 + 2] = 0.12 + fract(i * 0.41421356) * 0.22;
   }
 
   const mistGeo = new BufferGeometry();
   mistGeo.setAttribute('position', new BufferAttribute(mistPos, 3));
-  mistGeo.setAttribute('aMeta', new BufferAttribute(mistMeta, 4));
+  mistGeo.setAttribute('aSeed', new BufferAttribute(mistSeed, 3));
   mistGeo.setAttribute('aExtra', new BufferAttribute(mistExtra, 3));
-  mistGeo.boundingSphere = new Sphere(new Vector3(0, 0.05, 0), 1.6);
+  mistGeo.boundingSphere = new Sphere(new Vector3(0, 0, 0), 1.6);
 
   const mistMat = new ShaderMaterial({
+    glslVersion: GLSL3,
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
     uniforms: {
+      uFieldTex: { value: null },
+      uVelTex: { value: null },
       uTime: { value: 0 },
       uAmount: { value: 0 },
+      uUScale: { value: 1 },
       uPixelRatio: { value: 1 },
       uDensityComp: { value: 1 },
     },
@@ -558,50 +654,30 @@ export function createPigmentDiffusion() {
   root.add(mist);
   disposables.push(mistGeo, mistMat);
 
-  // 5. Detached delicate floating micro-droplets & flank curls
-  const dropPos = new Float32Array(MAX_FLANK_DROPS * 3);
-  const dropMeta = new Float32Array(MAX_FLANK_DROPS * 4);
-  const dropExtra = new Float32Array(MAX_FLANK_DROPS * 3);
-
-  for (let i = 0; i < MAX_FLANK_DROPS; i++) {
-    const side = i % 2 === 0 ? 1 : -1;
-    const angle = (side > 0 ? 0 : Math.PI) + (fract(i * PHI) - 0.5) * 1.45;
-    const radSeed = 0.86 + fract(i * 0.7548776662466927) * 0.42;
-    const family = i % 3 === 0 ? 0.65 : i % 3 === 1 ? 0.90 : 0.35;
-    const phase = fract(i * 0.276393202250021 + 0.73);
-    const baseH = 0.14 + fract(i * 0.38196601125) * 0.82;
-    const sizeMul = 0.35 + fract(i * 0.67891) * 0.95;
-    const speed = 0.022 + fract(i * 0.41421356) * 0.036;
-
-    dropMeta[i * 4] = angle;
-    dropMeta[i * 4 + 1] = radSeed;
-    dropMeta[i * 4 + 2] = family;
-    dropMeta[i * 4 + 3] = phase;
-    dropExtra[i * 3] = baseH;
-    dropExtra[i * 3 + 1] = sizeMul;
-    dropExtra[i * 3 + 2] = speed;
-  }
-
-  const dropGeo = new BufferGeometry();
-  dropGeo.setAttribute('position', new BufferAttribute(dropPos, 3));
-  dropGeo.setAttribute('aMeta', new BufferAttribute(dropMeta, 4));
-  dropGeo.setAttribute('aExtra', new BufferAttribute(dropExtra, 3));
-  dropGeo.boundingSphere = new Sphere(new Vector3(0, 0.05, 0), 1.8);
-
-  const dropMat = mistMat.clone();
-  dropMat.uniforms = {
-    uTime: { value: 0 },
-    uAmount: { value: 0 },
-    uPixelRatio: { value: 1 },
-    uDensityComp: { value: 1.35 },
-  };
-  const flankDrops = new Points(dropGeo, dropMat);
-  flankDrops.frustumCulled = false;
-  flankDrops.renderOrder = 16;
-  root.add(flankDrops);
-  disposables.push(dropGeo, dropMat);
-
+  let volume: VolumeResources | null = null;
+  let lastTime: number | null = null;
   let disposed = false;
+
+  function ensureVolume(hi: boolean): VolumeResources {
+    if (volume && volume.hi === hi) return volume;
+    if (volume) {
+      volume.fieldTex.dispose();
+      volume.velTex.dispose();
+    }
+    volume = createVolumeResources(hi);
+    volumeMat.uniforms.uFieldTex.value = volume.fieldTex;
+    volumeMat.uniforms.uSteps.value = hi ? 24 : 12;
+
+    strandMat.uniforms.uFieldTex.value = volume.fieldTex;
+    strandMat.uniforms.uVelTex.value = volume.velTex;
+    strandMat.uniforms.uUScale.value = volume.solver.uScale;
+
+    mistMat.uniforms.uFieldTex.value = volume.fieldTex;
+    mistMat.uniforms.uVelTex.value = volume.velTex;
+    mistMat.uniforms.uUScale.value = volume.solver.uScale;
+
+    return volume;
+  }
 
   return {
     root,
@@ -612,23 +688,34 @@ export function createPigmentDiffusion() {
       if (!root.visible) return;
 
       const t = Number.isFinite(time) ? time : 0;
-      const hi = quality === 1;
+      const hi = quality >= 0.5;
+      const vol = ensureVolume(hi);
+
+      let dt = 1 / 60;
+      if (lastTime !== null) {
+        const delta = t - lastTime;
+        if (delta > 0 && delta <= 0.25) dt = delta;
+      }
+      lastTime = t;
+
+      vol.solver.step(dt);
+      vol.solver.packField(vol.fieldBytes);
+      vol.solver.packVelocity(vol.velBytes);
+      vol.fieldTex.needsUpdate = true;
+      vol.velTex.needsUpdate = true;
+
       const dpr = Math.min(
         typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
         hi ? 1.65 : 1.15,
       );
 
-      strandGeo.setDrawRange(0, (hi ? MAX_STRANDS : MOBILE_STRANDS) * STRAND_SEGS * 2);
+      strandGeo.setDrawRange(0, (hi ? MAX_STRANDS : MOBILE_STRANDS) * FILAMENT_STEPS * 2);
       mistGeo.setDrawRange(0, hi ? MAX_MIST : MOBILE_MIST);
-      dropGeo.setDrawRange(0, hi ? MAX_FLANK_DROPS : MOBILE_FLANK_DROPS);
 
-      poolMat.uniforms.uTime.value = t;
-      poolMat.uniforms.uAmount.value = amt;
+      volumeMat.uniforms.uAmount.value = amt;
 
-      bodyMatA.uniforms.uTime.value = t;
-      bodyMatA.uniforms.uAmount.value = amt;
-      bodyMatB.uniforms.uTime.value = t;
-      bodyMatB.uniforms.uAmount.value = amt;
+      haloMat.uniforms.uTime.value = t;
+      haloMat.uniforms.uAmount.value = amt;
 
       strandMat.uniforms.uTime.value = t;
       strandMat.uniforms.uAmount.value = amt;
@@ -637,17 +724,17 @@ export function createPigmentDiffusion() {
       mistMat.uniforms.uAmount.value = amt;
       mistMat.uniforms.uPixelRatio.value = dpr;
       mistMat.uniforms.uDensityComp.value = hi ? 1.0 : 1.48;
-
-      dropMat.uniforms.uTime.value = t;
-      dropMat.uniforms.uAmount.value = amt;
-      dropMat.uniforms.uPixelRatio.value = dpr;
-      dropMat.uniforms.uDensityComp.value = hi ? 1.35 : 1.75;
     },
     dispose() {
       if (disposed) return;
       disposed = true;
       root.visible = false;
       root.clear();
+      if (volume) {
+        volume.fieldTex.dispose();
+        volume.velTex.dispose();
+        volume = null;
+      }
       for (const d of disposables) d.dispose();
       disposables.length = 0;
     },
