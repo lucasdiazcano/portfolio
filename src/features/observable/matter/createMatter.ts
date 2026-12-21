@@ -1,0 +1,41 @@
+import { Group, Vector3 } from 'three';
+import { createMatterCloud } from './cloud';
+import { createMatterDroplets } from './droplets';
+import { createMatterMembrane } from './membrane';
+import { createMatterPlasma } from './plasma';
+import { MATTER_DURATION, matterAt } from './cycle';
+export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number};
+
+export function createMatter(){
+ const root=new Group();root.name='Prisma / field of matter';
+ const film=createMatterMembrane(),drops=createMatterDroplets(new Vector3(.4,.06,.025));
+ const cloud=createMatterCloud(),plasma=createMatterPlasma();
+ root.add(film.root,drops.root,cloud.root,plasma.root);
+ let elapsed=0,previous:number|undefined,wasPaused=false;
+ let stage='membrane',done=false;
+ function show(seconds:number, q:0|1,viewport:number, engagement=0){
+  const k=matterAt(seconds);
+  film.update(seconds,k.tear,k.film,q);
+  drops.update(k.t,k.drops,k.granulize,q,viewport,k.tear);
+  cloud.update(k.t,k.cloud,k.charge,q);
+  plasma.update(k.t,k.charge);
+  cloud.root.scale.setScalar(.67+.33*k.cloud);
+  cloud.root.position.set(.18*(1-k.cloud),.06,-.03);
+  stage=k.t<2.45||k.t>14.5?'membrane':k.t<6.36?'droplets':k.t<10.76?'cloud':'plasma';
+  root.rotation.set(.055*Math.sin(k.t*2*Math.PI/MATTER_DURATION),.18+.29*Math.sin(k.t*2*Math.PI/MATTER_DURATION),.045*engagement);
+ }
+ show(0,1,540);
+ return {root,parts:[],stage:()=>stage,
+  inspect(t:number,q:0|1,viewport:number){if(!done)show(t,q,viewport)},
+  update(t:number,activity:number,c:MatterControls={}){
+   if(done)return;
+   const dt=previous===undefined?0:t-previous;
+   previous=t;const paused=!!c.pause;
+   // Hidden tabs and a scrolled-away specimen resume where they left off.
+   if(!paused&&!wasPaused&&dt>0&&dt<.26)elapsed+=dt;
+   wasPaused=paused;
+   show(elapsed,c.quality??1,c.viewport??540,Math.min(1,c.engagement??activity));
+  },
+  dispose(){if(done)return;done=true;film.dispose();drops.dispose();cloud.dispose();plasma.dispose();root.clear();}
+ };
+}

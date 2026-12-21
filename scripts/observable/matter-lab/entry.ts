@@ -1,0 +1,32 @@
+import {ACESFilmicToneMapping,Color,DirectionalLight,Mesh,MeshBasicMaterial,PerspectiveCamera,PlaneGeometry,PMREMGenerator,Scene,WebGLRenderer} from 'three';
+import {createMatter} from '../../../src/features/observable/matter/createMatter';
+const canvas=document.querySelector<HTMLCanvasElement>('canvas')!;
+const renderer=new WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+const scene=new Scene(), lightStage=new Scene(), camera=new PerspectiveCamera(31,4/3,.1,20);
+lightStage.background=new Color('#0d1427');
+const panels:Mesh<PlaneGeometry,MeshBasicMaterial>[]=[];
+for(const [x,y,z,c] of [[4,3,5,'#d8f6ff'],[-4,1,4,'#ff9a80'],[0,-2,3,'#765cff']] as const){
+ const m=new Mesh(new PlaneGeometry(5,7),new MeshBasicMaterial({color:c}));
+ m.position.set(x,y,z);m.lookAt(0,0,0);lightStage.add(m);panels.push(m);
+}
+const pmrem=new PMREMGenerator(renderer);
+const rt=pmrem.fromScene(lightStage,.028,.1,100,{size:128});scene.environment=rt.texture;
+for(const m of panels){m.geometry.dispose();m.material.dispose();}pmrem.dispose();
+const l=new DirectionalLight('#def3ff',2);l.position.set(2,4,6);scene.add(l);
+const engine=createMatter();scene.add(engine.root);
+let w0=0,h0=0;
+function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13){
+ const start=performance.now();
+ if(w!==w0||h!==h0){renderer.setSize(w,h,false);w0=w;h0=h;}
+ camera.aspect=w/h;camera.position.set(5.5*Math.sin(yaw),.22,5.5*Math.cos(yaw));camera.lookAt(0,0,0);
+ camera.updateProjectionMatrix();renderer.setClearColor(0x080c18,alpha?0:1);
+ engine.inspect(t,q,h);renderer.render(scene,camera);
+ return {state:engine.stage(),ms:performance.now()-start,
+   calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,points:renderer.info.render.points};
+}
+Object.assign(window,{paintMatter:paint});
+const t=document.querySelector<HTMLInputElement>('input[type="range"]')!,mobile=document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+const o=document.querySelector('output')!;
+const show=()=>{o.textContent=JSON.stringify(paint(Number(t.value),mobile.checked?0:1));};
+document.querySelector('form')!.addEventListener('input',show);show();

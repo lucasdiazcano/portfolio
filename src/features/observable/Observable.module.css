@@ -1131,14 +1131,14 @@
   z-index: 4;
   top: 3.6rem;
   right: .75rem;
-  min-width: 6.2rem;
+  min-width: 44px;
   min-height: 44px;
-  padding: .2rem .75rem;
+  padding: .2rem .55rem;
   border: 1px solid rgba(159, 224, 255, .37);
   border-radius: 999px;
   background: rgba(6, 15, 26, .88);
   color: #d7edfa;
-  font: 600 .68rem / 1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 600 .8rem / 1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
   letter-spacing: .09em;
   cursor: pointer;
   pointer-events: auto;
