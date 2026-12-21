@@ -67,8 +67,13 @@ export function createMatter(){
    if(done)return;
    const dt=previous===undefined?0:t-previous;
    previous=t;const paused=!!c.pause;
-   // Hidden tabs and a scrolled-away specimen resume where they left off.
-   if(!paused&&!wasPaused&&dt>0&&dt<.26){if(c.header)homeTime+=dt;else elapsed+=dt;}
+   // Advance active slow frames in bounded increments instead of freezing
+   // when software WebGL or a small GPU cannot complete a frame in 260 ms.
+   // Big discontinuities from a hidden/scrolled-away surface still do not seek.
+   if(!paused&&!wasPaused&&dt>0){
+    if(c.header&&dt<4)homeTime+=Math.min(dt,.18);
+    else if(!c.header&&dt<.26)elapsed+=dt;
+   }
    wasPaused=paused;
    const q=c.quality??1;
    if(c.header)showHome(homeTime,q,c.compact===true);
