@@ -11,17 +11,31 @@ try{
  p.on('console',m=>{if(m.type()==='error'&&/WebGL|shader|GL_INVALID/i.test(m.text()))errors.push(m.text())});
  await p.goto(pathToFileURL(dir+'/index.html').href);
  await p.waitForFunction(()=>typeof window.paintMatter==='function');
- async function paint(t,q,w,h,alpha,yaw,name){
-  const r=await p.evaluate(args=>({metrics:window.paintMatter(...args),src:document.querySelector('canvas').toDataURL()}),[t,q,w,h,alpha,yaw]);
-  logs.push({t,q,w,h,...r.metrics});
+ async function paint(t,q,w,h,alpha,yaw,name,exhibit="cycle",debug="beauty"){
+  const r=await p.evaluate(args=>({metrics:window.paintMatter(...args),src:document.querySelector('canvas').toDataURL()}),[t,q,w,h,alpha,yaw,exhibit,debug]);
+  logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
  }
+ if(process.env.MATTER_EXHIBIT==="nebula"){
+  for(const q of [1,0]){
+   for(const [i,yaw] of [-.42,.13,.48].entries()){
+    await paint(8.82,q,q?540:390,q?430:460,false,yaw,`nebula-q${q}-yaw${i}`,"nebula");
+   }
+   for(const mode of ['density','shadow','depth']){
+    await paint(8.82,q,320,320,false,.13,`nebula-q${q}-${mode}`,"nebula",mode);
+   }
+  }
+  if(!process.env.MATTER_STILLS_ONLY){
+   for(let i=0;i<120;i++) await paint(6+i/24,1,420,336,false,.13,`vf-${String(i).padStart(3,'0')}`,"nebula");
+  }
+ }else{
  const checkpoints=[.55,2.95,3.49,4.68,6.91,8.82,11.04,12.12,14.52,15.68];
  for(const q of [1,0])for(let i=0;i<checkpoints.length;i++)await paint(checkpoints[i],q,q?540:380,q?430:460,false,.16,`q${q}-${i}`);
  await paint(.55,1,720,630,true,.16,'poster');
  await paint(.55,0,540,650,true,.16,'poster-phone');
  if(!process.env.MATTER_STILLS_ONLY){
   for(let i=0;i<380;i++)await paint(i/24,1,420,336,false,.14,`vf-${String(i).padStart(3,'0')}`);
+ }
  }
  fs.writeFileSync(dir+'/report.json',JSON.stringify({logs,errors},null,2));if(errors.length)throw Error(errors.join('\n'));
  console.log(logs.length,'browser captures, no GPU errors');

@@ -1,5 +1,5 @@
 import { Group, Vector3 } from 'three';
-import { createMatterCloud } from './cloud';
+import { createMatterNebula } from './nebula';
 import { createMatterDroplets } from './droplets';
 import { createMatterMembrane } from './membrane';
 import { createMatterPlasma } from './plasma';
@@ -9,7 +9,7 @@ export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewp
 export function createMatter(){
  const root=new Group();root.name='Prisma / field of matter';
  const film=createMatterMembrane(),drops=createMatterDroplets(new Vector3(.4,.06,.025));
- const cloud=createMatterCloud(),plasma=createMatterPlasma();
+ const cloud=createMatterNebula(),plasma=createMatterPlasma();
  root.add(film.root,drops.root,cloud.root,plasma.root);
  let elapsed=0,previous:number|undefined,wasPaused=false;
  let stage='membrane',done=false;
@@ -19,8 +19,8 @@ export function createMatter(){
   drops.update(k.t,k.drops,k.granulize,q,viewport,k.tear);
   cloud.update(k.t,k.cloud,k.charge,q);
   plasma.update(k.t,k.charge);
-  cloud.root.scale.setScalar(.67+.33*k.cloud);
-  cloud.root.position.set(.18*(1-k.cloud),.06,-.03);
+  // Keep the nebula full-size; opacity and turbulent density drive the handoff.
+  cloud.root.position.set(.07*(1-k.cloud),.06,-.03);
   stage=k.t<2.45||k.t>14.5?'membrane':k.t<6.36?'droplets':k.t<10.76?'cloud':'plasma';
   root.rotation.set(.055*Math.sin(k.t*2*Math.PI/MATTER_DURATION),.18+.29*Math.sin(k.t*2*Math.PI/MATTER_DURATION),.045*engagement);
  }
