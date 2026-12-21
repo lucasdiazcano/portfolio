@@ -16,7 +16,7 @@ try{
   logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
  }
- if(process.env.MATTER_EXHIBIT==="pigment-veil"){
+ if(process.env.MATTER_EXHIBIT==="liquid"){
   for(const q of [1,0]){
    const w=q?620:390,h=q?450:460;
    for(const [i,t] of [26.3,27.8,29.2,30.7,32.0].entries())

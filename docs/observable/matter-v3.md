@@ -283,3 +283,40 @@ Use `MATTER_EXHIBIT=pigment-veil` for those five matched desktop and compact
 stills, alternate yaw, integrated background and fixed-camera 144-frame
 sequence. `OBS_VALIDATE_LIQUID=1` also waits for the live app to enter this
 phase in the Playwright regression.
+
+### Closed liquid: revised home showcase
+
+The violet phase replaces the translucent ribbon meshes with a closed procedural
+surface. The moving shape starts from a shallow irregular pool. A descending drop
+and asymmetric impact crown give way to a recoil lobe, neck, detached droplets
+and expanding ripples. The pool is part of the same implicit field instead of
+an independent luminous disk. It is deliberately **not** a Navier–Stokes or
+volume-conserving solver. The user can rotate it in 3D; beat timing, the
+ten ink palettes, background cloud, pause, and reduced-motion poster are unchanged.
+
+The WebGL2 renderer clips rays to an object-space box and detects entry and
+first exit using bounded sign brackets and bisection with a secant finish. This
+does not assume the composed field is a true signed distance. It still can
+miss sheets smaller than the chosen step. Desktop and compact quality use at
+most 76 and 54 scan intervals. Surface gradients drive water-index Fresnel
+and Snell transmission; RGB extinction approximates the dyed water's optical
+thickness. Studio windows are a local procedural environment. Exit normals
+come from the straight incident chord, not a bent second ray, and there are
+no scene refractions or physically simulated caustics. One bounded proxy, no
+textures or new dependencies.
+
+Design references: [Michon, Josserand and Séon, *Jet dynamics post drop impact*
+(2017)](https://www.ida.upmc.fr/~seon/paper/JetPostDropImpact.pdf) for the
+crown/recoil/ejection sequence, and [Pharr et al., *Specular Reflection and
+Transmission*](https://pbr-book.org/3ed-2018/Reflection_Models/Specular_Reflection_and_Transmission)
+for dielectric optics. The motion is an artistic model, not a replay of the
+experimental conditions.
+
+Alternatives compared at the same fixed camera: the ribbon baseline looked
+like hanging veils; the initial recoil left too many empty frames; a continuous
+impact crown looked solid and attached to a rigid base; hard reflections alone
+made it look like lacquer. The selected recoil combines rounded meniscus,
+damped traveling waves, transient crown, and softer studio transmission.
+Check both viewports in the browser with `MATTER_EXHIBIT=liquid`; the exact
+local phase can also be inspected by orbiting after the ink cycle. Software
+Chromium tests show draw and motion, not iPhone/Safari performance.

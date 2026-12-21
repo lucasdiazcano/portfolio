@@ -104,31 +104,17 @@ for(const [i,k] of [8,4,6].entries()){
 }
 console.log('Occupied bounds contain trilinear filter support around isolated dye');
 
-import {createVeilMotion,VEIL_POOL_Y} from '../../../src/features/observable/matter/veilMotion';
-import {createVeilSurface} from '../../../src/features/observable/matter/veilSurface';
-const jets=[{x:-.41,z:-.15,height:1.05,phase:.3,twist:.6},{x:.37,z:.24,height:.67,phase:2.1,twist:-.4}];
-const rows=28,flow=createVeilMotion(jets,rows);
-const baseline=flow.sample(1.1).slice(),second=flow.sample(4.9).slice();
-assert.equal(baseline.length,jets.length*rows*4);
-for(const values of [baseline,second]){
- assert.ok(values.every(Number.isFinite));
- for(let j=0;j<jets.length;j++){
-   const i=j*rows*4;
-   assert.ok(Math.abs(values[i+1]-VEIL_POOL_Y)<1e-5,'Base remains pinned at pool');
- }
-}
-assert.deepEqual(flow.sample(1.1),baseline,'Absolute time replays the same trajectories');
-const tip=(j:number)=>(j*rows+(rows-1))*4;
-const spacing=(xs:Float32Array)=>Math.hypot(xs[tip(0)]-xs[tip(1)],xs[tip(0)+1]-xs[tip(1)+1],xs[tip(0)+2]-xs[tip(1)+2]);
-assert.ok(Math.abs(spacing(baseline)-spacing(second))>.012,'Tip motion is not a rigid turn');
-for(const q of [0,1] as const){
- const mesh=createVeilSurface(q);mesh.update(.91);
- const coords=mesh.geometry.getAttribute('position'), initial=Float32Array.from(coords.array);
- mesh.update(5.31);
- assert.ok(coords.array.some((x,i)=>Math.abs(x-initial[i])>.075));
- assert.ok(coords.count<9000);
- for(const attr of ['uv','aKind','aWeight','aSeed'])
-   assert.equal(mesh.geometry.getAttribute(attr).count,coords.count);
- mesh.dispose();
-}
-console.log('Violet liquid: anchored deterministic streaks, non-rigid cap spacing, fixed indices and moving surface in both tiers');
+import {createClosedLiquid} from '../../../src/features/observable/matter/closedLiquid';
+const liquid=createClosedLiquid();
+assert.equal(liquid.root.visible,false);
+assert.equal(liquid.root.children.length,1,'One bounded proxy, no translucent sheet layers');
+assert.equal(liquid.root.children[0].name,'Refractive surface, meniscus and droplets');
+liquid.update(1.1,1,1);
+assert.equal(liquid.root.visible,true);
+liquid.update(1.5,0,0);
+assert.equal(liquid.root.visible,false);
+liquid.dispose();
+liquid.update(2,1,1);
+assert.equal(liquid.root.visible,false);
+assert.equal(liquid.root.children.length,0);
+console.log('Closed liquid stage: one proxy, independent cue opacity and clean disposal');
