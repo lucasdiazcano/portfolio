@@ -28,6 +28,7 @@ export type CelestialMonument = {
     h: number;
     dpr?: number;
     quality?: number;
+    heroQuiet?: number;
     scrollProgress: number;
     filteredX: number;
     filteredY: number;
@@ -1252,6 +1253,7 @@ export function createCelestialMonument(): CelestialMonument {
     h,
     dpr: inputDpr,
     quality = 1,
+    heroQuiet = 0,
     scrollProgress,
     filteredX,
     filteredY,
@@ -1371,7 +1373,7 @@ export function createCelestialMonument(): CelestialMonument {
     dustMat.uniforms.uPointerStrength.value = isMobile ? 0.0 : mix(1.0, 0.35, scrollT);
     dustMat.uniforms.uPixelRatio.value = dpr;
     dustMat.uniforms.uViewportH.value = Math.max(1, h);
-    dustMat.uniforms.uFade.value = bgFade;
+    dustMat.uniforms.uFade.value = bgFade * (1 - .84 * heroQuiet);
     dustMat.uniforms.uDensityComp.value = isMobile ? 1.45 : mix(1.0, 1.24, 1.0 - qScale);
     dustMat.uniforms.uFocusDist.value = camera.position.z - rootZ;
     dustMat.uniforms.uSpread.value = 1.0 + scrollT * 0.16;
@@ -1380,7 +1382,7 @@ export function createCelestialMonument(): CelestialMonument {
     silkMat.uniforms.uMorph.value = uMorph;
     silkMat.uniforms.uSpread.value = 1.0 + scrollT * 0.16;
     silkMat.uniforms.uTextBias.value = textBias;
-    silkMat.uniforms.uFade.value = bgFade;
+    silkMat.uniforms.uFade.value = bgFade * (1 - .84 * heroQuiet);
     silkMat.uniforms.uDensityComp.value = isMobile ? 0.85 : 1.0;
 
     deepNebulaMat.uniforms.uTime.value = wrappedTime;

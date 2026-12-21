@@ -1124,3 +1124,34 @@
     display: none;
   }
 }
+
+.prismControl {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  top: 3.6rem;
+  right: .75rem;
+  min-width: 6.2rem;
+  min-height: 44px;
+  padding: .2rem .75rem;
+  border: 1px solid rgba(159, 224, 255, .37);
+  border-radius: 999px;
+  background: rgba(6, 15, 26, .88);
+  color: #d7edfa;
+  font: 600 .68rem / 1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .09em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.field[data-observable-ready="true"] .prismControl { display: block; }
+.prismControl:hover { border-color: #a7e8ff; }
+.prismControl:focus-visible { outline: 2px solid #87dbff; outline-offset: 3px; }
+.prismControl b, .prismControl i { color: #96e0ff; font-style: normal; }
+.prismControl i, .prismControl[aria-pressed="true"] b { display: none; }
+.prismControl[aria-pressed="true"] i { display: inline; }
+@media (min-width: 801px) {
+  .prismControl { top: 4.1rem; right: clamp(1rem, 4vw, 5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field[data-observable-ready="true"] .prismControl { display: none; }
+}
