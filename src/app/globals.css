@@ -57,6 +57,18 @@ body {
 
 :root {
   --radius: 0.625rem;
+  /* Observatory Spatial Palette Tokens */
+  --obs-void: #04080f;
+  --obs-indigo: #081322;
+  --obs-indigo-elevated: #0d1d33;
+  --obs-starlight: #f1f7fe;
+  --obs-silver: #b8cde0;
+  --obs-cyan: #87dbff;
+  --obs-cyan-bright: #b6ebff;
+  --obs-brass: #e8c48b;
+  --obs-brass-bright: #f5dbb0;
+  --obs-hairline: rgba(142, 194, 228, 0.18);
+  --obs-sheen: rgba(216, 242, 255, 0.28);
   /* Light mode colors - neutral grayscale palette */
   --background: oklch(0.98 0 0);
   --foreground: oklch(0.09 0 0);
@@ -240,9 +252,9 @@ html[data-spatial-motion="on"] main :is(
   backdrop-filter: blur(10px) saturate(118%);
   -webkit-backdrop-filter: blur(10px) saturate(118%);
   box-shadow:
-    inset 0 1px 0 rgba(206, 236, 255, 0.14),
-    inset 0 0 0 1px rgba(134, 182, 213, 0.12),
-    0 18px 46px -22px rgba(0, 6, 14, 0.85);
+    inset 0 1px 0 rgba(216, 242, 255, 0.22),
+    inset 0 0 0 1px rgba(142, 194, 228, 0.14),
+    0 20px 50px -24px rgba(0, 5, 13, 0.88);
 }
 
 /* Cards that host a live 3D exhibit must stay behind the z-index:2 WebGL canvas
@@ -263,9 +275,9 @@ html[data-spatial-motion="on"] main :is(
   -webkit-backdrop-filter: none;
   transition: border-color 0.25s ease, box-shadow 0.28s ease;
   box-shadow:
-    inset 0 1px 0 rgba(206, 236, 255, 0.14),
-    inset 0 0 0 1px rgba(134, 182, 213, 0.12),
-    0 18px 46px -22px rgba(0, 6, 14, 0.85);
+    inset 0 1px 0 rgba(216, 242, 255, 0.22),
+    inset 0 0 0 1px rgba(142, 194, 228, 0.14),
+    0 20px 50px -24px rgba(0, 5, 13, 0.88);
 }
 
 html[data-spatial-motion="on"] main :is([class*="minor"] article, [class*="clientRow"], [class*="labGrid"] article) > :not([data-observable]) {
@@ -287,12 +299,12 @@ html[data-spatial-motion="on"] main :is([class*="minor"] article, [class*="clien
       rotateY(var(--tilt-y, 0deg))
       translateZ(var(--tilt-z, 0px));
     transition: transform 0.08s linear, box-shadow 0.2s ease, border-color 0.2s ease;
-    border-color: rgba(159, 224, 255, 0.45);
+    border-color: rgba(159, 224, 255, 0.48);
     box-shadow:
-      inset 0 1px 0 rgba(226, 245, 255, 0.32),
+      inset 0 1px 0 rgba(226, 245, 255, 0.34),
       inset 0 0 0 1px rgba(159, 224, 255, 0.28),
-      0 28px 70px -24px rgba(0, 10, 24, 0.92),
-      0 0 36px -14px rgba(125, 206, 255, 0.28);
+      0 28px 72px -24px rgba(0, 9, 22, 0.94),
+      0 0 40px -14px rgba(135, 219, 255, 0.3);
   }
 
   html[data-spatial-motion="on"] main [data-spatial-hover="true"]::after {
@@ -303,10 +315,11 @@ html[data-spatial-motion="on"] main :is([class*="minor"] article, [class*="clien
     z-index: 4;
     border-radius: inherit;
     background: radial-gradient(
-      420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-      rgba(184, 233, 255, 0.14),
-      rgba(225, 189, 133, 0.04) 28%,
-      transparent 60%
+      440px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      rgba(182, 235, 255, 0.16),
+      rgba(232, 196, 139, 0.085) 28%,
+      rgba(135, 219, 255, 0.03) 48%,
+      transparent 66%
     );
     opacity: var(--glare-a, 0);
     transition: opacity 0.22s ease;

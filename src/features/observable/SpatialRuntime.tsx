@@ -40,7 +40,7 @@ export default function SpatialRuntime() {
       }).catch(() => { /* SSR artwork remains in place */ });
     };
     // Delegated zero-rerender 3D tilt + specular sheen for cards (pointer-fine only).
-    const cardSelector = '[data-spatial-card], main [class*="feature"], main [class*="minor"] article, main [class*="panel"], main [class*="deckItem"], main [class*="clientRow"], main [class*="caveat"], main [class*="photo"], main [class*="contact"], main [class*="featurePost"], main [class*="archiveRow"], main [class*="signalPath"] > ol > li, main [class*="skillMap"] > li';
+    const cardSelector = '[data-spatial-card], main [class*="feature"], main [class*="minor"] article, main [class*="labGrid"] article, main [class*="panel"], main [class*="deckItem"], main [class*="clientRow"], main [class*="caveat"], main [class*="photo"], main [class*="contact"], main [class*="featurePost"], main [class*="archiveRow"], main [class*="signalPath"] > ol > li, main [class*="skillMap"] > li';
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     let activeCard: HTMLElement | null = null;
     let tiltRaf = 0;
@@ -48,6 +48,9 @@ export default function SpatialRuntime() {
     let targetRy = 0;
     let glareX = 50;
     let glareY = 50;
+    let cursorPctX = 50;
+    let cursorPctY = 50;
+    let cursorDirty = false;
     const clearCard = (el: HTMLElement | null) => {
       if (!el) return;
       el.style.removeProperty('--tilt-x');
@@ -60,6 +63,11 @@ export default function SpatialRuntime() {
     };
     const applyTilt = () => {
       tiltRaf = 0;
+      if (cursorDirty) {
+        cursorDirty = false;
+        document.documentElement.style.setProperty('--cursor-x', `${cursorPctX.toFixed(1)}%`);
+        document.documentElement.style.setProperty('--cursor-y', `${cursorPctY.toFixed(1)}%`);
+      }
       if (!activeCard) return;
       activeCard.style.setProperty('--tilt-x', `${targetRx.toFixed(2)}deg`);
       activeCard.style.setProperty('--tilt-y', `${targetRy.toFixed(2)}deg`);
@@ -71,21 +79,26 @@ export default function SpatialRuntime() {
     };
     const onCardMove = (e: PointerEvent) => {
       if (!fine.matches || e.pointerType !== 'mouse' || !(e.target instanceof Element)) return;
+      cursorPctX = Math.max(0, Math.min(100, (e.clientX / Math.max(1, window.innerWidth)) * 100));
+      cursorPctY = Math.max(0, Math.min(100, (e.clientY / Math.max(1, window.innerHeight)) * 100));
+      cursorDirty = true;
       const card = e.target.closest<HTMLElement>(cardSelector);
       if (card !== activeCard) {
         clearCard(activeCard);
         activeCard = card;
       }
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
-      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
-      const maxDeg = r.width > 520 ? 3.5 : 7;
-      targetRy = nx * maxDeg * 2;
-      targetRx = -ny * maxDeg * 2;
-      glareX = (nx + 0.5) * 100;
-      glareY = (ny + 0.5) * 100;
+      if (card) {
+        const r = card.getBoundingClientRect();
+        if (r.width && r.height) {
+          const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+          const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+          const maxDeg = r.width > 520 ? 3.5 : 7;
+          targetRy = nx * maxDeg * 2;
+          targetRx = -ny * maxDeg * 2;
+          glareX = (nx + 0.5) * 100;
+          glareY = (ny + 0.5) * 100;
+        }
+      }
       if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
     };
     const onCardLeave = () => {
@@ -114,6 +127,8 @@ export default function SpatialRuntime() {
     return () => {
       stopped = true;
       delete document.documentElement.dataset.spatialMotion;
+      document.documentElement.style.removeProperty('--cursor-x');
+      document.documentElement.style.removeProperty('--cursor-y');
       if (tiltRaf) cancelAnimationFrame(tiltRaf);
       clearCard(activeCard);
       window.removeEventListener('pointermove', onCardMove);

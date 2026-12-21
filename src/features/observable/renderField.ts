@@ -1,16 +1,28 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3, BufferAttribute, BufferGeometry,
-  DirectionalLight, EdgesGeometry, Group, HemisphereLight, IcosahedronGeometry, LineBasicMaterial,
-  LineSegments, Mesh, MeshStandardMaterial, Object3D, OctahedronGeometry, PerspectiveCamera, PlaneGeometry,
-  PointLight, Points, PointsMaterial, Scene, ShaderMaterial, SRGBColorSpace, TorusGeometry, Vector3,
-  WebGLRenderer, Color,
+  DirectionalLight, EdgesGeometry, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh,
+  LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, Object3D, OctahedronGeometry,
+  PerspectiveCamera, PlaneGeometry, PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace,
+  TorusGeometry, Vector3, WebGLRenderer, Color,
 } from 'three';
 import { mountObjectOrbit } from './objectOrbit';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
-type Exhibit = { scene: Scene; key: DirectionalLight; orbit: Group; camera: PerspectiveCamera; model: Group; halo: Mesh<PlaneGeometry, ShaderMaterial>; angle: number; stage: number; parts: { node: Object3D; base: Vector3; delta: Vector3 }[] };
+type Exhibit = {
+  scene: Scene;
+  key: DirectionalLight;
+  cursorLight: PointLight;
+  orbit: Group;
+  camera: PerspectiveCamera;
+  model: Group;
+  baseScale: number;
+  halo: Mesh<PlaneGeometry, ShaderMaterial>;
+  angle: number;
+  stage: number;
+  parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
+};
 type Record = { el: HTMLElement; id: ArtifactId };
 type Seat = Record & { r: Frame; pose: Pose; arrival?: number };
 type Handoff = {
@@ -53,8 +65,13 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let quality = 1;
   let px = 0;
   let py = 0;
+  let clientX = -9999;
+  let clientY = -9999;
+  let hasPointer = false;
   let filteredX = 0;
   let filteredY = 0;
+  const revealStart = new WeakMap<HTMLElement, number>();
+  const hoverLevel = new WeakMap<HTMLElement, number>();
   let slots: Record[] = [];
   let listDirty = true;
   let activeUntil = 0;
@@ -107,13 +124,23 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       void main() {
         vec3 N = normalize(vNormalW);
         vec3 V = normalize(vViewPos);
-        float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.6);
-        float lat = 1.0 - smoothstep(0.0, 0.09, abs(fract(vObjPos.y * 1.15 - uTime * 0.06) - 0.5));
-        float lon = 1.0 - smoothstep(0.0, 0.06, abs(fract(atan(vObjPos.z, vObjPos.x) * 1.909859) - 0.5));
+        float ndv = 1.0 - max(0.0, dot(N, V));
+        float fCyan = pow(ndv, 2.4);
+        float fWhite = pow(ndv, 2.9);
+        float fBrass = pow(ndv, 3.5);
+        vec3 fresnelCol = uCyan * fCyan * 0.24 + vec3(0.92, 0.97, 1.0) * fWhite * 0.14 + uBrass * fBrass * 0.18;
+        float lonAngle = atan(vObjPos.z, vObjPos.x);
+        float lat = 1.0 - smoothstep(0.0, 0.085, abs(fract(vObjPos.y * 1.15 - uTime * 0.06) - 0.5));
+        float lon = 1.0 - smoothstep(0.0, 0.055, abs(fract(lonAngle * 1.909859) - 0.5));
+        float energyPulse = smoothstep(0.92, 1.0, sin(vObjPos.y * 2.4 - uTime * 1.1));
+        float lonPulse = smoothstep(0.94, 1.0, sin(lonAngle * 3.0 + uTime * 0.75));
         float sweep = 0.5 + 0.5 * sin(vObjPos.y * 0.8 - uTime * 0.48);
-        vec3 col = mix(uCyan, uBrass, smoothstep(0.55, 1.0, sweep) * 0.42);
-        float alpha = fresnel * 0.24 + (lat * 0.09 + lon * 0.055) * (0.35 + fresnel * 0.85);
-        gl_FragColor = vec4(col, alpha * 0.72 * uFade);
+        vec3 gridCol = mix(uCyan, uBrass, smoothstep(0.55, 1.0, sweep) * 0.45);
+        vec3 filamentCol = mix(uCyan, uBrass, 0.55) * (energyPulse * 0.28 + lonPulse * 0.16) * (0.4 + fCyan * 0.9);
+        float gridAlpha = (lat * 0.085 + lon * 0.05) * (0.35 + fCyan * 0.85);
+        vec3 col = fresnelCol + gridCol * gridAlpha + filamentCol;
+        float alpha = clamp(length(col) * 0.76, 0.0, 0.92) * uFade;
+        gl_FragColor = vec4(col, alpha);
       }
     `,
   });
@@ -135,9 +162,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   bgDisposables.push(coreGeo, coreEdgesGeo, coreMat, coreEdgesMat);
 
   const ringSpecs = [
-    { r: 4.55, tube: 0.032, color: '#e1bd85', opacity: 0.36, tiltX: 1.18, tiltZ: 0.22 },
-    { r: 3.98, tube: 0.022, color: '#8bd7ff', opacity: 0.30, tiltX: 0.62, tiltZ: -0.45 },
+    { r: 4.55, tube: 0.032, color: '#e8c48b', opacity: 0.36, tiltX: 1.18, tiltZ: 0.22 },
+    { r: 3.98, tube: 0.022, color: '#87dbff', opacity: 0.30, tiltX: 0.62, tiltZ: -0.45 },
     { r: 2.85, tube: 0.018, color: '#a8e3ff', opacity: 0.24, tiltX: -0.78, tiltZ: 0.68 },
+    { r: 5.25, tube: 0.012, color: '#e8c48b', opacity: 0.26, tiltX: 0.18, tiltZ: 1.38 },
   ];
   const bgRings = ringSpecs.map((spec) => {
     const g = new TorusGeometry(spec.r, spec.tube, 10, 96);
@@ -152,22 +180,101 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     return { mesh, mat: m, ...spec };
   });
 
-  // Ambient orbital dust motes (single draw call)
-  const moteCount = 220;
+  // 6 glowing orbital satellite nodes riding the 3 primary torus rings (single instanced draw call)
+  const satSpecs = [
+    { ring: 0, speed: 0.42, phase: 0.4, color: '#87dbff' },
+    { ring: 0, speed: 0.42, phase: 3.54, color: '#f2cf97' },
+    { ring: 1, speed: -0.58, phase: 1.1, color: '#f2cf97' },
+    { ring: 1, speed: -0.58, phase: 4.24, color: '#b6ebff' },
+    { ring: 2, speed: 0.76, phase: 2.0, color: '#87dbff' },
+    { ring: 2, speed: 0.76, phase: 5.14, color: '#e8c48b' },
+  ];
+  const satGeo = new IcosahedronGeometry(0.085, 0);
+  const satMat = new MeshStandardMaterial({
+    color: '#ffffff', emissive: '#b6ebff', emissiveIntensity: 0.9,
+    metalness: 0.35, roughness: 0.18, transparent: true, opacity: 0.88, depthWrite: false,
+  });
+  const satellites = new InstancedMesh(satGeo, satMat, satSpecs.length);
+  const satColor = new Color();
+  for (let i = 0; i < satSpecs.length; i++) {
+    satellites.setColorAt(i, satColor.set(satSpecs[i].color));
+  }
+  if (satellites.instanceColor) satellites.instanceColor.needsUpdate = true;
+  bgRoot.add(satellites);
+  bgDisposables.push(satGeo, satMat, satellites);
+  const satDummy = new Object3D();
+  const satPos = new Vector3();
+
+  // Custom-shader twinkling depth starfield (single draw call)
+  const moteCount = 320;
   const motePositions = new Float32Array(moteCount * 3);
+  const moteScales = new Float32Array(moteCount);
+  const motePhases = new Float32Array(moteCount);
   for (let i = 0; i < moteCount; i++) {
     const u = ((i * 0.61803398875) % 1);
     const v = ((i * 0.38196601125 + 0.13) % 1);
     const theta = u * Math.PI * 2;
     const phi = Math.acos(2 * v - 1);
-    const radius = 3.2 + (i % 9) * 0.78;
+    const radius = 3.2 + (i % 11) * 0.82;
     motePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
     motePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.78;
     motePositions[i * 3 + 2] = radius * Math.cos(phi);
+    moteScales[i] = 0.65 + ((i * 17) % 10) * 0.14;
+    motePhases[i] = ((i * 0.754877666) % 1) * Math.PI * 2;
   }
   const moteGeo = new BufferGeometry();
   moteGeo.setAttribute('position', new BufferAttribute(motePositions, 3));
-  const moteMat = new PointsMaterial({ color: '#9fe0ff', size: 0.065, transparent: true, opacity: 0.42, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true });
+  moteGeo.setAttribute('aScale', new BufferAttribute(moteScales, 1));
+  moteGeo.setAttribute('aPhase', new BufferAttribute(motePhases, 1));
+  const moteMat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uFade: { value: 1 },
+      uPixelRatio: { value: 1 },
+      uCyan: { value: new Color('#b6ebff') },
+      uGold: { value: new Color('#f3d9a8') },
+    },
+    vertexShader: `
+      attribute float aScale;
+      attribute float aPhase;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vTwinkle;
+      varying float vTint;
+      varying float vDepth;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float dist = max(1.0, -mv.z);
+        float scint = 0.55 + 0.45 * sin(uTime * (1.1 + fract(aPhase) * 1.4) + aPhase * 3.0);
+        vTwinkle = scint;
+        vTint = fract(aPhase * 1.73);
+        vDepth = smoothstep(28.0, 7.0, dist);
+        gl_PointSize = clamp(aScale * uPixelRatio * (48.0 / dist) * (0.85 + scint * 0.3), 1.5, 13.0);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float uFade;
+      uniform vec3 uCyan;
+      uniform vec3 uGold;
+      varying float vTwinkle;
+      varying float vTint;
+      varying float vDepth;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float disc = smoothstep(0.5, 0.05, d);
+        float core = smoothstep(0.22, 0.0, d);
+        vec3 col = mix(uCyan, uGold, smoothstep(0.55, 0.95, vTint));
+        col += vec3(0.35) * core;
+        float alpha = disc * (0.28 + 0.52 * vTwinkle) * vDepth * 0.65 * uFade;
+        if (alpha < 0.004) discard;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
   const motes = new Points(moteGeo, moteMat);
   bgScene.add(motes);
   bgDisposables.push(moteGeo, moteMat);
@@ -216,8 +323,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const length = Math.max(size.x, size.y, size.z);
       if (!Number.isFinite(length) || length < 0.0001) { gc(gltf.scene); failed.add(id); return; }
       const base = new Group();
+      const baseScale = 4.25 / length;
       gltf.scene.position.sub(b.getCenter(new Vector3()));
-      base.scale.setScalar(4.25 / length);
+      base.scale.setScalar(baseScale);
       base.add(gltf.scene);
       const orbit = new Group();
       orbit.add(base);
@@ -228,21 +336,72 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       key.position.set(2.8, 5.4, 5);
       const rim = new DirectionalLight(spec.light, 3.1);
       rim.position.set(-3.2, 2.5, -4.5);
-      const edge = new PointLight('#f4d6a7', 5.5, 12, 2);
+      const edge = new PointLight('#f2cf97', 6.2, 12, 2);
       edge.position.set(4, -.7, -1);
-      scene.add(key, rim, edge);
-      const halo = new Mesh(new PlaneGeometry(7.4, 7.4), new ShaderMaterial({
-        transparent: true, depthWrite: false,
-        uniforms: { ink: { value: new Color(spec.light) }, activity: { value: 0 } },
+      const cursorLight = new PointLight('#c6ecff', 4.2, 14, 1.8);
+      cursorLight.position.set(0, 1.4, 4.2);
+      scene.add(key, rim, edge, cursorLight);
+      const halo = new Mesh(new PlaneGeometry(7.8, 7.8), new ShaderMaterial({
+        transparent: true, depthWrite: false, blending: AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uInk: { value: new Color(spec.light) },
+          uBrass: { value: new Color('#e8c48b') },
+          uActivity: { value: 0 },
+          uHover: { value: 0 },
+          uEntrance: { value: 0 },
+        },
         vertexShader: `varying vec2 p; void main(){p=uv*2.0-1.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-        fragmentShader: `uniform vec3 ink;uniform float activity;varying vec2 p;void main(){
-          float d=length(p);
-          float rings=(1.0-smoothstep(.002,.008,abs(d-.49)))+.45*(1.0-smoothstep(.002,.007,abs(d-.64)));
-          vec2 dots=abs(fract(p*22.0)-.5);
-          float grid=(1.0-smoothstep(.035,.085,length(dots)))*(1.0-smoothstep(.3,.78,d));
-          float ghost=(1.0-smoothstep(.05,.68,d))*.08;
-          gl_FragColor=vec4(ink,(ghost+rings*.23+grid*.155)*(1.0+activity*.17));
-        }`,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uInk;
+          uniform vec3 uBrass;
+          uniform float uActivity;
+          uniform float uHover;
+          uniform float uEntrance;
+          varying vec2 p;
+          void main(){
+            float ent = clamp(uEntrance, 0.001, 1.0);
+            float d = length(p);
+            float dr = d / mix(0.68, 1.0, ent);
+            float angle = atan(p.y, p.x);
+
+            // 1. Concentric precision rings
+            float primaryRing = 1.0 - smoothstep(0.002, 0.009, abs(dr - 0.50));
+            float innerRing = (1.0 - smoothstep(0.0015, 0.007, abs(dr - 0.34))) * 0.65;
+            float dashMask = smoothstep(-0.08, 0.08, sin(angle * 24.0 + uTime * 0.25));
+            float outerRing = (1.0 - smoothstep(0.002, 0.008, abs(dr - 0.68))) * dashMask * 0.72;
+
+            // 2. 36 rotating vernier degree ticks + 4 cardinal brass crosshairs
+            float tickBand = smoothstep(0.495, 0.505, dr) * (1.0 - smoothstep(0.555, 0.565, dr));
+            float ticks = smoothstep(0.84, 0.96, cos(angle * 36.0 - uTime * 0.18)) * tickBand * 0.55;
+            float crossBand = smoothstep(0.42, 0.44, dr) * (1.0 - smoothstep(0.70, 0.72, dr));
+            float crossHair = smoothstep(0.992, 0.999, abs(cos(angle * 2.0 + uTime * 0.08))) * crossBand * 0.85;
+
+            // 3. Rotating radar telemetry sweep wedge
+            float sweepAngle = mod(angle + uTime * 0.65, 6.2831853);
+            float insideDial = smoothstep(0.08, 0.16, dr) * (1.0 - smoothstep(0.64, 0.70, dr));
+            float wedge = (1.0 - smoothstep(0.0, 1.35, sweepAngle)) * insideDial * 0.16;
+            float lead = (1.0 - smoothstep(0.0, 0.032, sweepAngle)) * insideDial * 0.42;
+
+            // 4. Expanding pulse wave
+            float pulsePhase = fract(uTime * 0.22);
+            float pulseR = mix(0.12, 0.78, pulsePhase);
+            float pulseFade = sin(pulsePhase * 3.1415926);
+            float pulse = (1.0 - smoothstep(0.002, 0.022, abs(dr - pulseR))) * pulseFade * (0.24 + uActivity * 0.26 + uHover * 0.34);
+
+            // 5. Soft volumetric core floor bounce
+            float coreGlow = exp(-dr * dr * 7.5) * (0.14 + uHover * 0.07);
+
+            float boost = 1.0 + uActivity * 0.18 + uHover * 0.26;
+            vec3 cyanPart = uInk * (coreGlow + (primaryRing * 0.30 + innerRing * 0.22 + outerRing * 0.20 + ticks * 0.24 + wedge + pulse * 0.45) * boost);
+            vec3 brassPart = uBrass * ((crossHair * 0.36 + lead * 0.30 + wedge * 0.42) * boost);
+            vec3 col = cyanPart + brassPart;
+            float vignette = 1.0 - smoothstep(0.76, 0.98, d);
+            float alpha = clamp(length(col) * 0.95, 0.0, 0.95) * vignette * ent;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
       }));
       halo.rotation.x = -Math.PI / 2;
       halo.position.y = -1.45;
@@ -258,7 +417,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         if (delta.lengthSq() < .0001) delta.set(i % 2 ? .28 : -.28, .16, 0);
         parts.push({ node, base: node.position.clone(), delta });
       }
-      scenes.set(id, { scene, key, orbit, model: base, camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0 });
+      scenes.set(id, {
+        scene, key, cursorLight, orbit, model: base, baseScale,
+        camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0,
+      });
       wake(520);
     }, undefined, () => { pending.delete(id); failed.add(id); schedule(); });
   }
@@ -353,14 +515,14 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const targetBgX = w < 680 ? 0 : isProjects ? -2.2 : isProfile ? 2.1 : isBlog ? -1.4 : 2.35;
     const targetBgY = (scrollProgress - 0.35) * -1.8 + Math.sin(tSec * 0.36) * 0.16;
     const targetBgScale = (w < 680 ? 0.88 : 1.12) + Math.sin(tSec * 0.42) * 0.018 - scrollProgress * 0.12;
-    const targetBgFade = scrollProgress <= 0.08 ? 1 : mix(1, 0.38, ease((scrollProgress - 0.08) / 0.18));
+    const targetBgFade = scrollProgress <= 0.08 ? 1 : mix(1, 0.32, ease((scrollProgress - 0.08) / 0.18));
     bgX += (targetBgX + filteredX * 0.55 - bgX) * 0.045;
     bgY += (targetBgY - filteredY * 0.35 - bgY) * 0.045;
     bgScale += (targetBgScale - bgScale) * 0.045;
     bgFade += (targetBgFade - bgFade) * 0.08;
     bgCamera.aspect = w / h;
     bgCamera.updateProjectionMatrix();
-    bgRoot.position.set(bgX, bgY, -1.5);
+    bgRoot.position.set(bgX, bgY, -1.5 - scrollProgress * 1.6);
     bgRoot.scale.setScalar(bgScale);
     bgRoot.rotation.set(
       0.16 + Math.sin(tSec * 0.21) * 0.08 + filteredY * 0.14 + scrollProgress * 0.45,
@@ -374,6 +536,23 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     bgRings[1].mesh.rotation.y = -tSec * 0.15;
     bgRings[1].mesh.rotation.z = bgRings[1].tiltZ + Math.cos(tSec * 0.23) * 0.09;
     bgRings[2].mesh.rotation.x = bgRings[2].tiltX + tSec * 0.19;
+    bgRings[3].mesh.rotation.y = tSec * 0.065;
+    bgRings[3].mesh.rotation.x = bgRings[3].tiltX + Math.cos(tSec * 0.14) * 0.12;
+    for (let i = 0; i < 3; i++) bgRings[i].mesh.updateMatrix();
+    for (let i = 0; i < satSpecs.length; i++) {
+      const s = satSpecs[i];
+      const ring = bgRings[s.ring];
+      const theta = tSec * s.speed + s.phase;
+      satPos.set(Math.cos(theta) * ring.r, Math.sin(theta) * ring.r, 0).applyMatrix4(ring.mesh.matrix);
+      satDummy.position.copy(satPos);
+      satDummy.rotation.set(tSec * 0.9 + s.phase, tSec * 1.2, 0);
+      satDummy.scale.setScalar(0.85 + 0.25 * Math.sin(tSec * 2.2 + s.phase));
+      satDummy.updateMatrix();
+      satellites.setMatrixAt(i, satDummy.matrix);
+    }
+    satellites.instanceMatrix.needsUpdate = true;
+    satMat.opacity = 0.88 * bgFade;
+    satMat.emissiveIntensity = 0.9 * bgFade;
     motes.rotation.set(tSec * 0.018 + scrollProgress * 0.3, -tSec * 0.032 + filteredX * 0.08, 0);
     shellMat.uniforms.uTime.value = tSec;
     shellMat.uniforms.uFade.value = bgFade;
@@ -385,7 +564,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       ring.mat.opacity = ring.opacity * bgFade;
       ring.mat.emissiveIntensity = 0.25 * bgFade;
     }
-    moteMat.opacity = 0.42 * bgFade;
+    moteMat.uniforms.uTime.value = tSec;
+    moteMat.uniforms.uFade.value = bgFade;
+    moteMat.uniforms.uPixelRatio.value = dpr;
     renderer.setViewport(0, 0, w, h);
     renderer.render(bgScene, bgCamera);
     let calls = renderer.info.render.calls;
@@ -437,11 +618,43 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const goalAngle = filteredX * .112 + phase * .32 + pose.turn + stageYaw;
       exhibit.angle = mix(exhibit.angle, goalAngle, arrival !== undefined ? .38 : .14);
       exhibit.key.intensity = 3.55 * Math.max(.95, pose.key);
-      const manual = controls.get(el);
+
+      // Entrance choreography (0 -> 1 over ~900ms, skipped during route flight)
+      let ent = 1;
+      if (arrival === undefined) {
+        let started = revealStart.get(el);
+        if (started === undefined) {
+          started = now;
+          revealStart.set(el, started);
+        }
+        ent = ease(bounded((now - started) / 900, 0, 1));
+      } else {
+        revealStart.set(el, now - 900);
+      }
+      exhibit.model.scale.setScalar(exhibit.baseScale * mix(0.78, 1.0, ent));
+
+      // Weightless levitation & micro-tilt
+      const seed = id.charCodeAt(0) * 0.73 + id.length * 0.31;
+      exhibit.orbit.position.y = Math.sin(tSec * 1.15 + seed) * 0.085 + (1 - ent) * -0.35;
+      const microTiltZ = Math.cos(tSec * 0.85 + seed) * 0.025 + filteredX * 0.03;
+
+      // Cursor-tracking dynamic specular sweep light & hover telemetry
+      const isHovered = hasPointer && clientX >= r.left && clientX <= r.left + r.width && clientY >= r.top && clientY <= r.top + r.height;
+      const localX = hasPointer ? bounded(((clientX - r.left) / Math.max(1, r.width)) * 2 - 1, -1.35, 1.35) : filteredX;
+      const localY = hasPointer ? bounded(((clientY - r.top) / Math.max(1, r.height)) * 2 - 1, -1.35, 1.35) : filteredY;
+      exhibit.cursorLight.position.set(localX * 4.5, 1.4 - localY * 3.2, 4.2);
+
+      const prevHover = hoverLevel.get(el) ?? 0;
+      const hoverGoal = isHovered || controls.isDragging(el) ? 1 : 0;
+      const nextHover = prevHover + (hoverGoal - prevHover) * (1 - Math.exp(-bounded(dt, 1, 64) * 0.01));
+      hoverLevel.set(el, nextHover);
+
+      const manual = controls.step(el, dt);
+      const entranceYaw = (1 - ent) * 0.65;
       exhibit.orbit.rotation.set(
         (manual?.pitch ?? .045 * filteredY) + stagePitch,
-        manual ? pose.turn + manual.yaw + stageYaw : exhibit.angle,
-        0,
+        (manual ? pose.turn + manual.yaw + stageYaw : exhibit.angle) + entranceYaw,
+        microTiltZ,
       );
       if (manual) {
         el.dataset.objectYaw = manual.yaw.toFixed(4);
@@ -450,7 +663,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         delete el.dataset.objectYaw;
         delete el.dataset.objectPitch;
       }
-      exhibit.halo.material.uniforms.activity.value = view * 1.35;
+      const haloUniforms = exhibit.halo.material.uniforms;
+      haloUniforms.uTime.value = tSec;
+      haloUniforms.uActivity.value = view * 1.35;
+      haloUniforms.uHover.value = nextHover;
+      haloUniforms.uEntrance.value = ent;
       for (const [index, part] of exhibit.parts.entries()) {
         const active = Math.min(1, view);
         const focus = Math.max(0, 1 - Math.abs(view - index) * .68) * active;
@@ -493,6 +710,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   const cancelHandoff = () => { flight = null; wake(); };
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
+    clientX = e.clientX;
+    clientY = e.clientY;
+    hasPointer = true;
     px = e.clientX / Math.max(1, innerWidth) * 2 - 1;
     py = e.clientY / Math.max(1, innerHeight) * 2 - 1;
     wake(260);
