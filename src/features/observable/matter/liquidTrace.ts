@@ -1,6 +1,7 @@
 /** GLSL for a negative-inside implicit liquid field in object space.
  * Insert after liquidField(vec3, float). rd must have unit local length.
- * Uniform brackets (rather than sphere tracing) do not assume a unit-Lipschitz SDF.
+ * Steps shrink near the free surface, but a minimum step deliberately crosses it.
+ * Sign brackets refine each hit; an approximate field is not a sphere-tracing guarantee.
  * Each ray uses at most budget+1 scan samples and 8 refinements.
  */
 export function liquidTraceGLSL(): string {
@@ -30,8 +31,7 @@ bool traceLiquid(vec3 ro, vec3 rd, float time, int budget,
   float end=min(hi.x,min(hi.y,hi.z));
   if (end <= start) return false;
 
-  int count=clamp(budget,1,80);
-  float dt=(end-start)/float(count);
+  int count=clamp(budget,1,96);
   float lastT=start;
   float lastF=liquidField(ro+rd*start,time);
   bool entered=lastF<0.;
@@ -39,9 +39,10 @@ bool traceLiquid(vec3 ro, vec3 rd, float time, int budget,
   bool cameraInside=entered && start==0.;
   if (entered) hitT=start;
 
-  for (int i=0; i<80; ++i) {
-    if (i>=count) break;
-    float s=i==count-1 ? end : start+float(i+1)*dt;
+  for (int i=0; i<96; ++i) {
+    if (i>=count || lastT>=end) break;
+    float stepSize=clamp(.55*abs(lastF),.006,.075);
+    float s=min(end,lastT+stepSize);
     float f=liquidField(ro+rd*s,time);
     if (!entered && f<0.) {
       hitT=liquidTraceBoundary(ro,rd,time,lastT,s,lastF,f);
@@ -56,10 +57,10 @@ bool traceLiquid(vec3 ro, vec3 rd, float time, int budget,
     lastT=s;
   }
 
-  // If the supplied field crosses a proxy boundary, treat the measured
-  // optical length as a lower bound, rather than evaluating outside the box.
+  // If we exhaust the step budget before exit, only use the traversed
+  // chord prefix, not the unobserved remainder of the bounding box.
   if (entered && !cameraInside) {
-    insideLen=max(0.,end-hitT);
+    insideLen=max(0.,lastT-hitT);
     return true;
   }
   return false;

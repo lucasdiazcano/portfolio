@@ -320,3 +320,42 @@ damped traveling waves, transient crown, and softer studio transmission.
 Check both viewports in the browser with `MATTER_EXHIBIT=liquid`; the exact
 local phase can also be inspected by orbiting after the ink cycle. Software
 Chromium tests show draw and motion, not iPhone/Safari performance.
+
+### Gravity–capillary revision
+
+The pool now uses a finite-depth modal **surface** model instead of three
+imposed Gaussian rings. Each impact projects onto five radially symmetric,
+windowed Bessel modes. With wave number `k`, water depth `h`, density
+`rho` and surface tension `sigma`, the mode frequencies satisfy
+`omega^2=(g k + sigma k^3/rho) tanh(k h)`. The amplitudes damp at a rate
+proportional to `k^2`; the effective viscosity is an art control above the
+molecular viscosity of water. The modes are windowed approximations, not
+exact eigenfunctions of the visible pool boundary. The second hit excites
+a smaller separate packet. First-order zero displaced area is projected
+for each sampled mode and maintained to the byte after quantization.
+This does not prove global mass conservation of the 3D splash.
+
+The CPU evaluates each 48²/64² single-channel texture once for a changed
+visible time. The lookup replaces repeated wave transcendental evaluations
+inside the ray march; no new libraries, GPU compute, or assets. The base is
+thinner, with a separately modeled transient capillary crown and recoil
+ligament. The neck uses a capillary–inertial 2/3 power-law cue and feeds a
+ballistic ellipsoid whose nominal volume stays invariant under stretch.
+The handoff and thin-sheet shape are approximations, not a pressure solve.
+Tracing reduces sample spacing near the surface with a bounded shader loop
+to limit holes in the thinner geometry.
+
+References and scope: [Jeschke and Wojtan, Water Wave Packets, SIGGRAPH
+2017](https://visualcomputing.ist.ac.at/publications/2017/WWP/);
+[Jeschke et al., Dispersive Surface Waves, SIGGRAPH
+2023](https://research.nvidia.com/publication/2023-08_generalizing-shallow-water-simulations-dispersive-surface-waves);
+[NIST DLMF §10.22](https://dlmf.nist.gov/10.22.E19) for the Bessel integral;
+[viscosity-dependent pinch-off regimes, Phys. Rev. Research
+2024](https://doi.org/10.1103/PhysRevResearch.6.043131). The references inform
+the reduced model, not an assertion that this replicates the papers' solvers
+or laboratory splash conditions.
+
+The existing GPU violet pigment phase stays in front of the splash. At
+32.75–33.60 seconds the two hand off; the capillary splash then gets its own
+segment in the 42-second home loop. Earlier ink palettes and background are
+unchanged. Neither phase creates its GPU resources before first use.
