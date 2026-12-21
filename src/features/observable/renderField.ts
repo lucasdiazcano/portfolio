@@ -382,7 +382,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const canvasBottom = Math.max(0, h - (r.top + r.height));
       renderer.setViewport(r.left, h - (r.top + r.height), r.width, r.height);
       renderer.setScissor(canvasLeft, canvasBottom, Math.min(w, (r.left + r.width)) - canvasLeft, Math.min(h, h - r.top) - canvasBottom);
-      renderer.clearDepth();
+      const card = el.dataset.composition === 'hero';
+      if (!card) renderer.clear(true, true, false);
+      else renderer.clearDepth();
       const base = artifacts[id].camera;
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
       exhibit.stage += (goal - exhibit.stage) * .13;
@@ -391,7 +393,6 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const camera = exhibit.camera;
       camera.aspect = r.width / r.height;
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
-      const card = el.dataset.composition === 'hero';
       const desktopHero = card && w > 800;
       const dist = (w < 680 ? (card ? .86 : .96) : 1.0) * pose.dolly;
       camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase + pose.lift) * dist, (base[2] - .18 * view) * dist);

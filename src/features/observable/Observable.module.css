@@ -25,7 +25,7 @@
 .gallery h2,.title{font-size:clamp(2.5rem,6.4vw,7.5rem);font-weight:800;line-height:.94;letter-spacing:-.07em;margin:.3em 0 .2em;color:#edf6ff;text-wrap:balance}
 .intro{padding:6rem 0 2rem;border-bottom:1px solid #a0c8e142}
 .intro p,.body{color:#bfced9;max-width:57ch;font-size:clamp(.99rem,1.6vw,1.18rem);line-height:1.6}
-.feature{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;min-height:min(42vw,700px);border:1px solid #90b8d32e;background:linear-gradient(125deg,#0714229e,#0b1d2e7a 55%,#050d178f);padding:.8rem 1.2rem 1.4rem;position:relative;margin-block:1rem;border-radius:6px}
+.feature{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;min-height:min(42vw,700px);border:1px solid #90b8d338;background:linear-gradient(125deg,#071422eb,#0b1d2ee0 55%,#050d17eb);padding:.8rem 1.2rem 1.4rem;position:relative;margin-block:1rem;border-radius:6px}
 .feature:nth-of-type(2n){grid-template-columns:1fr 1.35fr}
 .feature:nth-of-type(2n) .field{grid-column:2;grid-row:1}
 .feature:nth-of-type(2n) .bodyCopy{grid-column:1;grid-row:1}
@@ -35,10 +35,10 @@
 .feature .sectionTag{color:#98c8e6}
 .sectionTag b{color:#e7c797;margin-right:.9em;font-weight:400}
 .minor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,3.6rem);margin-top:2.6rem}
-.minor article{min-width:0;border:1px solid #a2c2d738;background:linear-gradient(145deg,#081726a6,#050e1988);padding:.8rem .95rem 1.15rem;border-radius:6px}
+.minor article{min-width:0;border:1px solid #a2c2d742;background:linear-gradient(145deg,#081726eb,#050e19e0);padding:.8rem .95rem 1.15rem;border-radius:6px}
 .minor h3{font-size:clamp(1.4rem,2.4vw,2.6rem);line-height:1.05;letter-spacing:-.04em;margin:.4em 0}
 .minor .field{aspect-ratio:1/1}
-.panel{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,1fr);align-items:center;gap:1.3rem;border:1px solid #7fa9c34d;margin:2.6rem 0 4.5rem;background:linear-gradient(113deg,#07121eb8,#0c192599 50%,#0a131cb8);border-radius:6px}
+.panel{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,1fr);align-items:center;gap:1.3rem;border:1px solid #7fa9c352;margin:2.6rem 0 4.5rem;background:linear-gradient(113deg,#07121eed,#0c1925e3 50%,#0a131ced);border-radius:6px}
 .deck{position:relative;z-index:3;padding:1rem clamp(1rem,3vw,3rem) 1.5rem 0}
 .controls{list-style:none;margin:1.2rem 0 0;padding:0}
 .controls li{border-top:1px solid #8aacc34d;padding:.45rem 0 .5rem}

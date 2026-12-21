@@ -218,9 +218,6 @@ body {
 /* Spatial 3D glass & bezel cards (driven via rAF CSS vars in SpatialRuntime) */
 html[data-spatial-motion="on"] main :is(
   [data-spatial-card],
-  [class*="feature"],
-  [class*="minor"] article,
-  [class*="panel"],
   [class*="deckItem"],
   [class*="clientRow"],
   [class*="caveat"],
@@ -245,8 +242,29 @@ html[data-spatial-motion="on"] main :is(
     0 18px 46px -22px rgba(0, 6, 14, 0.85);
 }
 
+/* Cards that host a live 3D exhibit must stay behind the z-index:2 WebGL canvas
+   without backdrop-filter, otherwise mobile Safari blurs the 3D model itself
+   and opaque card backgrounds would cover it. */
+html[data-spatial-motion="on"] main :is([class*="feature"], [class*="minor"] article, [class*="panel"]) {
+  position: relative;
+  z-index: auto;
+  transform-style: flat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: border-color 0.25s ease, box-shadow 0.28s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(206, 236, 255, 0.14),
+    inset 0 0 0 1px rgba(134, 182, 213, 0.12),
+    0 18px 46px -22px rgba(0, 6, 14, 0.85);
+}
+
+html[data-spatial-motion="on"] main [class*="minor"] article > :not([data-observable]) {
+  position: relative;
+  z-index: 3;
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html[data-spatial-motion="on"] main [data-spatial-hover="true"] {
+  html[data-spatial-motion="on"] main [data-spatial-hover="true"]:not([class*="feature"], [class*="minor"] article, [class*="panel"]) {
     transform: perspective(980px)
       rotateX(var(--tilt-x, 0deg))
       rotateY(var(--tilt-y, 0deg))

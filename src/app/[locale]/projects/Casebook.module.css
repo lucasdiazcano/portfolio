@@ -9,7 +9,7 @@
 .indexIntro h1 span{color:var(--ice)}
 .introAside{font-size:clamp(1.05rem,1.6vw,1.28rem);line-height:1.5;color:var(--copy);margin:0 0 1.2rem}
 .deck{display:grid;grid-template-columns:1.27fr .83fr;gap:clamp(1.2rem,2.6vw,2rem);align-items:start}
-.deckItem{border:1px solid #5c89ab52;min-width:0;background:linear-gradient(145deg,#12263cb8,#07101ca6 82%);box-shadow:0 22px 55px #030a13;border-radius:6px}
+.deckItem{border:1px solid #5c89ab52;min-width:0;background:linear-gradient(145deg,#12263ceb,#07101ce6 82%);box-shadow:0 22px 55px #030a13;border-radius:6px}
 .deckItem:nth-child(2){margin-top:clamp(0rem,5vw,4rem)}
 .deckLink{display:block;text-decoration:none;color:inherit;height:100%}
 .deckPoster{isolation:isolate;position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--rule)}
@@ -25,7 +25,7 @@
 .clients{margin:clamp(4rem,10vw,9rem) 0 0;padding:clamp(1.75rem,5vw,4rem) 0 4rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(12rem,.65fr) 1.35fr;gap:clamp(1rem,5vw,6rem)}
 .clients h2,.benchHeading h2,.signalPath h2,.caveat h2{font-size:clamp(2rem,4.6vw,4.25rem);line-height:.98;letter-spacing:-.06em;margin:.6rem 0}
 .clients header>p:last-child{color:var(--copy);line-height:1.55}
-.clientRow{border:1px solid #5c89ab3d;background:#0a192a8c;padding:1.4rem 1.25rem;margin-bottom:.8rem;border-radius:6px}
+.clientRow{border:1px solid #5c89ab3d;background:#0a192ae6;padding:1.4rem 1.25rem;margin-bottom:.8rem;border-radius:6px}
 .clientRow:first-child{padding-top:.1rem}
 .clientRow h3{font-size:clamp(1.3rem,2.4vw,2.2rem);letter-spacing:-.03em;margin:.4rem 0}
 .tags{list-style:none;display:flex;gap:.45rem;flex-wrap:wrap;padding:0;margin:.8rem 0}
@@ -72,7 +72,7 @@
 .signalPath>ol>li{display:flex;gap:.85rem;min-width:0;margin:0;padding:1.15rem clamp(.7rem,1.6vw,1.35rem);background:linear-gradient(140deg,#122942,#0b1a2a);border:1px solid var(--rule)}
 .signalPath>ol>li+li{border-left:none}
 .stepSign{width:2rem;min-width:2rem;color:var(--ice);font-size:1.5rem;line-height:1.05;font-family:ui-monospace,Consolas,monospace}
-.caveat{margin-top:clamp(2rem,5vw,4rem);padding:clamp(1.2rem,3.5vw,2.6rem);background:#102236b0;border:1px solid #5c89ab47;border-left:2px solid var(--ice);border-radius:6px}
+.caveat{margin-top:clamp(2rem,5vw,4rem);padding:clamp(1.2rem,3.5vw,2.6rem);background:#102236eb;border:1px solid #5c89ab47;border-left:2px solid var(--ice);border-radius:6px}
 .caveat h2{font-size:clamp(1.4rem,3.2vw,2.65rem);margin:0 0 .55rem}
 .caveat p{max-width:72ch}
 .resources{display:flex;flex-wrap:wrap;gap:.8rem 1.7rem;font-weight:700}
