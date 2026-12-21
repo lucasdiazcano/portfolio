@@ -50,6 +50,8 @@ try {
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'false');
     await page.waitForFunction(i => document.querySelector('[data-observable-canvas]')?.dataset.matterStage !== i, frozen,{timeout:30000});
+    // The inserted phase must actually draw through the existing canvas.
+    await page.waitForFunction(()=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'ink',null,{timeout:40000});
     const rect = await button.boundingBox();
     const viewport = page.viewportSize();
     assert.ok(rect && rect.x >= 0 && rect.x+rect.width <= viewport.width);

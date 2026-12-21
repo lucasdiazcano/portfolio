@@ -16,3 +16,44 @@ for(let i=0;i<=1580;i++){
 const r=seededMatter(96),q=seededMatter(96);
 for(let i=0;i<512;i++)assert.equal(r(),q());
 console.log('Four stage witnesses, 1,581 continuous/periodic cues, seeded particles reproducible');
+
+import {INK_DT,createInkTransport} from '../../../src/features/observable/matter/inkTransport';
+import {inkCue,MATTER_WITH_INK_DURATION} from '../../../src/features/observable/matter/inkCue';
+assert.ok(Math.abs(INK_DT-1/24)<1e-12);
+function testInk(n:number){
+ const s=createInkTransport(n),start=s.mass(),a=new Uint8Array(n**3*4),b=new Uint8Array(a.length);
+ s.pack(a);
+ for(let j=0;j<60;j++)s.step(false);
+ assert.equal(s.tick,60);
+ for(const [i,m] of s.mass().entries()) assert.ok(Math.abs(m/start[i]-1)<1e-6);
+ s.reset();
+ for(let j=0;j<60;j++)s.step();
+ for(const [i,m] of s.mass().entries()) assert.ok(m-start[i]>.025);
+ assert.ok(s.maxDivergence<.00001,'Float32 closed curl faces should be divergence-free');
+ const v=new Float32Array(3);
+ s.velocityAt(.26,.31,.02,v);assert.ok([...v].every(Number.isFinite));assert.ok(Math.hypot(...v)>.01);
+ s.velocityAt(1,.31,.02,v);assert.equal(Math.abs(v[0]),0);
+ s.velocityAt(2,.31,.02,v);assert.deepEqual([...v],[0,0,0]);
+ s.pack(b);
+ assert.notDeepEqual(a,b);
+ const count=[0,0];
+ for(let j=0;j<b.length;j+=4){if(b[j]>30)count[0]++;if(b[j+1]>30)count[1]++;assert.equal(b[j+2],0);assert.equal(b[j+3],255);}
+ assert.ok(count.every(c=>c>32));
+ s.reset();assert.equal(s.tick,0);
+ const afterReset=new Uint8Array(b.length);
+ for(let j=0;j<60;j++)s.step();
+ s.pack(afterReset);
+ assert.deepEqual(afterReset,b);
+ assert.throws(()=>s.pack(new Uint8Array(7)),RangeError);
+}
+testInk(20);testInk(28);
+assert.throws(()=>createInkTransport(96),RangeError);
+let prev=-1;
+for(let i=0;i<2060;i++){
+ const t=i/100,v=inkCue(t),next=inkCue(t+MATTER_WITH_INK_DURATION),old=matterAt(v.oldTime);
+ assert.ok(v.oldTime>=prev-1e-12);
+ prev=v.oldTime;
+ for(const key of ["inkTime","oldTime","paint","gas","grains"] as const)assert.ok(Math.abs(v[key]-next[key])<1e-10);
+ assert.ok(Math.max(old.film*(1-old.tear),old.drops*v.grains,v.paint,old.cloud*v.gas,old.charge)>.10,'Intentional overlap with no blank beat');
+}
+console.log('Two grid tiers: closed flux, separate dyes, reset/seek deterministic; 2060 nonblank periodic ink cues');

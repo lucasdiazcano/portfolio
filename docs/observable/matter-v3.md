@@ -91,3 +91,46 @@ Reproduce with the existing lab bundle command from
 [`prisma-matter.md`](prisma-matter.md), then set `MATTER_EXHIBIT=nebula`
 when running `capture.mjs`. Set `MATTER_STILLS_ONLY=1` for diagnostics
 without the fixed-camera motion witness.
+
+## Increment 02: two transported inks
+
+Two dye concentrations live on the same closed 3D cell grid. A discrete
+curl of compact edge potentials creates paired face fluxes in x, y, and z.
+A bounded minmod reconstruction and SSP-RK2 transport the concentrations
+at 24 numerical ticks per second. Face fluxes are equal and opposite;
+pulsed injectors are explicit sources. This is a **prescribed** 3D velocity
+field, not a pressure projection or a coupled Navier–Stokes solve. A
+trilinear velocity witness uses the same scaled face field and vanishes
+normally at the domain walls.
+
+The renderer uploads two adjacent RGBA8 3D textures only when simulation
+ticks change and interpolates in linear concentration. No float framebuffer,
+asset download or new runtime dependency is needed. At 28³/20³, the two
+textures account for 175,616/64,000 bytes of pixel storage, excluding drivers
+and CPU solver arrays. Tier changes adjust ray samples during a beat without
+rebuilding the running field. A closed-domain test disables injection and
+requires each tracer’s mass drift below one part per million after 60 ticks.
+A second run verifies channel-specific injection and byte-identical replay.
+
+A separate offline rotation benchmark on a 32³ grid rejected the tested
+bounded MacCormack variants (they falsely increased dye mass on the coarse
+test). Face-paired MUSCL + SSP-RK2 reduced relative L2 error and retained far
+more mass accuracy than the first-order semi-Lagrangian witness. That fixture
+rotates in x/y on a 3D grid; it is not proof of arbitrary flow accuracy.
+
+Visual iterations:
+1. Continuous sources made two uniform-looking colored columns; discarded.
+2. Pulsed sources, axial and tilted eddies and separate cyan veils produced
+   intersecting curls and a descending pink mass.
+3. Strong microdetail gave a grainy result at small scale; moderated.
+4. Tested RK2 line trails using the actual solver velocity; they read as
+   wires across the pigment and were removed rather than included as decoration.
+   The delivered view uses only composited volume, absorption, and internal
+   shading. Fine details are optical modulation, not additional simulated dye.
+
+The first source reference has finer clean ribbons and brighter highlights;
+the current material still reads soft in parts. No claim of a photo match.
+Ink enters after dense grains and overlaps the opening nebula at the handoff;
+complex physical transfer between all fields is future work. The sequence
+runs 20.6 s and uses no new production controls. In the isolated lab, set
+`MATTER_EXHIBIT=ink`; `MATTER_STILLS_ONLY=1` skips the temporal witnesses.
