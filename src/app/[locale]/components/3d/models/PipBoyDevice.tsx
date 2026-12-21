@@ -1,6 +1,5 @@
 'use client';
 
-import { ReactNode } from 'react';
 import { useTexture, Text3D, Center } from '@react-three/drei';
 import { PIPBOY_COLORS, PipBoyDeviceProps } from '../types';
 
@@ -159,14 +158,20 @@ export default function PipBoyDevice({
       {showScrews && [
         [-1.8, 1.2], [1.8, 1.2], [-1.8, -1.2], [1.8, -1.2]
       ].map(([x, y], i) => (
-        <mesh key={i} position={[x, y, 0.06]}>
-          <cylinderGeometry args={[0.05, 0.05, 0.05, 8]} />
-          <meshStandardMaterial 
-            color={PIPBOY_COLORS.deviceScrew} 
-            metalness={0.3} 
-            roughness={0.6} 
-          />
-        </mesh>
+        <group key={i} position={[x, y, 0.065]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.055, 0.055, 0.04, 16]} />
+            <meshStandardMaterial
+              color={PIPBOY_COLORS.deviceScrew}
+              metalness={0.65}
+              roughness={0.35}
+            />
+          </mesh>
+          <mesh position={[0, 0, 0.022]} rotation={[0, 0, i * 0.7]}>
+            <boxGeometry args={[0.075, 0.014, 0.01]} />
+            <meshStandardMaterial color="#1a1a1a" roughness={0.8} />
+          </mesh>
+        </group>
       ))}
 
       {/* LED indicador */}
@@ -192,13 +197,20 @@ export default function PipBoyDevice({
       {/* Pantalla (children = el mesh con la textura) */}
       {children}
 
-      {/* Vidrio protector de la pantalla */}
-      <mesh position={[0, 0, 0.03]}>
+      {/* Vidrio protector CRT por delante de la pantalla (z=0.175 > z=0.15) */}
+      <mesh position={[0, 0, 0.175]}>
         <planeGeometry args={[3.5, 2.2]} />
-        <meshBasicMaterial 
-          color="#ffffff" 
-          transparent 
-          opacity={0.03}
+        <meshPhysicalMaterial
+          color="#d8f5e5"
+          transparent
+          opacity={0.075}
+          roughness={0.08}
+          metalness={0.0}
+          ior={1.5}
+          reflectivity={0.65}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+          depthWrite={false}
         />
       </mesh>
     </group>

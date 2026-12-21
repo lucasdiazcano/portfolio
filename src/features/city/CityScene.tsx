@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
-import { Html, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
+import { Environment, Html, Lightformer, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
 import { findPath, followPath, type Waypoint } from './navigation';
 import styles from './city.module.css';
 import Avatar from './Avatar';
@@ -67,20 +67,56 @@ function Windows({ x, z, width, depth, height }: typeof BUILDINGS[number]) {
   </instancedMesh>;
 }
 
+/** Instances repeating scenery blocks (road markings, crosswalks, skyline) into one draw call. */
+function InstancedBlocks({ items, color, castShadow = false, receiveShadow = false }: {
+  items: { at: [number, number, number]; size: [number, number, number] }[];
+  color: string;
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const dummy = new THREE.Object3D();
+    items.forEach((item, index) => {
+      dummy.position.set(item.at[0], item.at[1], item.at[2]);
+      dummy.scale.set(item.size[0], item.size[1], item.size[2]);
+      dummy.updateMatrix();
+      ref.current?.setMatrixAt(index, dummy.matrix);
+    });
+    if (ref.current) {
+      ref.current.instanceMatrix.needsUpdate = true;
+      ref.current.computeBoundingSphere();
+    }
+  }, [items]);
+  return <instancedMesh ref={ref} args={[undefined, undefined, items.length]} castShadow={castShadow} receiveShadow={receiveShadow}>
+    <boxGeometry args={[1, 1, 1]} />
+    <meshStandardMaterial color={color} roughness={0.85} metalness={0.05} />
+  </instancedMesh>;
+}
+
+const ROAD_DASHES = Array.from({ length: 8 }, (_, i) => ({ at: [0, 0.005, 23 - i * 4] as [number, number, number], size: [0.13, 0.015, 1.8] as [number, number, number] }));
+const CROSSWALK = Array.from({ length: 7 }, (_, i) => ({ at: [-5.4 + i * 1.8, 0.015, 3] as [number, number, number], size: [0.85, 0.02, 3.2] as [number, number, number] }));
+const SKYLINE = Array.from({ length: 16 }, (_, i) => ({ at: [-65 + i * 9, 8 + (i % 4) * 3, -75] as [number, number, number], size: [7, 16 + (i % 4) * 6, 8] as [number, number, number] }));
+
 /** Provides a readable, walkable district and a walkable museum of the owner’s career. */
 function District({ rooms, spanish, view, cutaway }: Pick<SceneProps, 'rooms' | 'spanish' | 'view'> & { cutaway: boolean }) {
   return <>
-    <color attach="background" args={['#a3b1b4']} />
-    <fog attach="fog" args={['#a3b1b4', 28, 105]} />
-    <hemisphereLight args={['#d4e1e3', '#625446', 1.6]} />
-    <directionalLight position={[-15, 25, 18]} intensity={2.8} color="#ffd8ae" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-normalBias={0.04} />
+    <color attach="background" args={['#b8bfc0']} />
+    <fog attach="fog" args={['#c2c4be', 30, 112]} />
+    <Environment resolution={128} frames={1} environmentIntensity={0.38}>
+      <Lightformer form="ring" intensity={1.8} position={[0, 14, 0]} rotation={[Math.PI / 2, 0, 0]} scale={22} color="#dceaf2" />
+      <Lightformer form="rect" intensity={2.4} position={[-18, 9, 14]} scale={[14, 6, 1]} color="#ffd5a6" />
+      <Lightformer form="rect" intensity={1.1} position={[16, 4, -12]} scale={[18, 5, 1]} color="#89adc0" />
+    </Environment>
+    <hemisphereLight args={['#e4eaec', '#6c5a49', 1.55]} />
+    <directionalLight position={[-15, 25, 18]} intensity={2.9} color="#ffd4a3" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-normalBias={0.04} shadow-bias={-0.0005} shadow-radius={2.5} />
     <Block at={[0, -0.22, -5]} size={[100, 0.4, 120]} color="#464e53" />
     <Block at={[-16, -0.02, -5]} size={[14, 0.3, 70]} color="#8a8d89" />
     <Block at={[16, -0.02, -5]} size={[14, 0.3, 70]} color="#8a8d89" />
     <Block at={[0, -0.02, GALLERY.z]} size={[GALLERY.width, 0.22, GALLERY.depth]} color="#cec7b6" />
-    {Array.from({ length: 8 }, (_, i) => <Block key={`road-${i}`} at={[0, 0.005, 23 - i * 4]} size={[0.13, 0.015, 1.8]} color="#cdc2a2" />)}
+    <InstancedBlocks items={ROAD_DASHES} color="#cdc2a2" receiveShadow />
     {[-1, 1].map((side) => <Block key={side} at={[side * 8.8, 0.04, 7]} size={[0.08, 0.03, 30]} color="#d6bb88" />)}
-    {Array.from({ length: 7 }, (_, i) => <Block key={`cross-${i}`} at={[-5.4 + i * 1.8, 0.015, 3]} size={[0.85, 0.02, 3.2]} color="#e1dccb" />)}
+    <InstancedBlocks items={CROSSWALK} color="#e1dccb" receiveShadow />
     {BUILDINGS.map((building, index) => {
       const b = { ...building, height: view === 'isometric' ? Math.min(building.height, 6) : building.height };
       return <group key={index}>
@@ -100,8 +136,8 @@ function District({ rooms, spanish, view, cutaway }: Pick<SceneProps, 'rooms' | 
       <Block at={[x, 0.4, z]} size={[1.8, 0.8, 4]} color="#747f78" />
       {[0, 1, 2].map((n) => <mesh key={n} position={[x, 1.2, z - 1.2 + n * 1.2]} castShadow><icosahedronGeometry args={[0.85, 0]} /><meshStandardMaterial color="#586d55" /></mesh>)}
     </group>)}
-    {/* Distant silhouettes are scenery outside the accessible district. */}
-    {Array.from({ length: 16 }, (_, i) => <Block key={`sky-${i}`} at={[-65 + i * 9, 8 + (i % 4) * 3, -75]} size={[7, 16 + (i % 4) * 6, 8]} color="#747e85" />)}
+    {/* Distant silhouettes are scenery outside the accessible district (instanced, no shadows). */}
+    <InstancedBlocks items={SKYLINE} color="#7e8589" />
   </>;
 }
 
@@ -181,7 +217,11 @@ function Player({ input, onExhibit, marker, rooms, onReadRoom, onNavigate, onNav
     if (inMuseum !== inside.current) { inside.current = inMuseum; onInside(inMuseum); }
     if (destination.current) {
       destination.current.visible = control.view === 'isometric' && control.command !== null;
-      if (control.command) destination.current.position.set(control.command.x, groundHeight(control.command.x, control.command.z) + 0.04, control.command.z);
+      if (control.command) {
+        destination.current.position.set(control.command.x, groundHeight(control.command.x, control.command.z) + 0.04, control.command.z);
+        const pulse = 1 + Math.sin(performance.now() * 0.006) * 0.14;
+        destination.current.scale.set(pulse, 1, pulse);
+      }
     }
     if (control.view === 'isometric') {
       if (camera instanceof THREE.OrthographicCamera) {

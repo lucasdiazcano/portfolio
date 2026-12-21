@@ -26,10 +26,7 @@ export default function ScreenDroplets({ intensity = 0 }: ScreenDropletsProps) {
   
   // Generar nuevas gotas cuando llueve
   useEffect(() => {
-    if (intensity === 0) {
-      setDroplets([]);
-      return;
-    }
+    if (intensity === 0) return;
     
     const interval = setInterval(() => {
       if (Math.random() < intensity * 0.3) {
@@ -51,10 +48,13 @@ export default function ScreenDroplets({ intensity = 0 }: ScreenDropletsProps) {
   }, [intensity]);
   
   useFrame((_, delta) => {
-    setDroplets(prev => 
-      prev
-        .map(d => ({ ...d, y: d.y - d.speed * delta }))
-        .filter(d => d.y > -1.2)
+    if (intensity === 0) return;
+    setDroplets(prev =>
+      prev.length === 0
+        ? prev
+        : prev
+            .map(d => ({ ...d, y: d.y - d.speed * delta }))
+            .filter(d => d.y > -1.2)
     );
   });
   

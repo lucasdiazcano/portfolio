@@ -2,16 +2,11 @@
 
 import { Canvas } from '@react-three/fiber';
 import { Suspense, useState } from 'react';
-import { 
-  EffectComposer, 
-  Bloom, 
-  Vignette, 
-  ChromaticAberration,
-  Noise,
-  Scanline,
+import {
+  EffectComposer,
+  Bloom,
+  Vignette,
 } from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
-import { Vector2 } from 'three';
 
 import {
   Scene3DContent,
@@ -66,6 +61,7 @@ export default function Scene3DFullscreen() {
       {/* Controles UI */}
       <BackButton />
       <TimeControl timeIndex={timeIndex} onTimeChange={setTimeIndex} />
+      <RainControl isRaining={isRaining} onToggle={() => setIsRaining(prev => !prev)} />
       <Instructions />
       
       {/* Panel de debug para ajustar layout - Presiona D para mostrar */}

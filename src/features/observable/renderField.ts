@@ -1,6 +1,9 @@
 import {
-  ACESFilmicToneMapping, AmbientLight, Box3, DirectionalLight, Group, HemisphereLight, Mesh,
-  MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShaderMaterial, SRGBColorSpace, Vector3, WebGLRenderer, Color,
+  ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3, BufferAttribute, BufferGeometry,
+  DirectionalLight, EdgesGeometry, Group, HemisphereLight, IcosahedronGeometry, LineBasicMaterial,
+  LineSegments, Mesh, MeshStandardMaterial, OctahedronGeometry, PerspectiveCamera, PlaneGeometry,
+  PointLight, Points, PointsMaterial, Scene, ShaderMaterial, SRGBColorSpace, TorusGeometry, Vector3,
+  WebGLRenderer, Color,
 } from 'three';
 import { mountObjectOrbit } from './objectOrbit';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -57,6 +60,124 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let activeUntil = 0;
   let flight: Handoff | null = null;
   let lastUrl = location.pathname;
+
+  // Giant living 3D background sculpture (Orbital Astrolabe / Geodesic Beacon)
+  // rendered in the same WebGL context behind every route and exhibit.
+  const bgScene = new Scene();
+  const bgCamera = new PerspectiveCamera(42, 1, 0.1, 80);
+  bgCamera.position.set(0, 0, 14.5);
+  const bgRoot = new Group();
+  bgScene.add(bgRoot);
+  const bgDisposables: { dispose: () => void }[] = [];
+
+  const shellGeo = new IcosahedronGeometry(3.45, 2);
+  const shellMat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uCyan: { value: new Color('#7fd3ff') },
+      uBrass: { value: new Color('#e1bd85') },
+    },
+    vertexShader: `
+      uniform float uTime;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying vec3 vObjPos;
+      void main() {
+        float pulse = 1.0 + sin(uTime * 0.55 + position.y * 0.9) * 0.012;
+        vec3 displaced = position * pulse;
+        vObjPos = position;
+        vec4 mv = modelViewMatrix * vec4(displaced, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uCyan;
+      uniform vec3 uBrass;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying vec3 vObjPos;
+      void main() {
+        vec3 N = normalize(vNormalW);
+        vec3 V = normalize(vViewPos);
+        float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.6);
+        float lat = 1.0 - smoothstep(0.0, 0.09, abs(fract(vObjPos.y * 1.15 - uTime * 0.06) - 0.5));
+        float lon = 1.0 - smoothstep(0.0, 0.06, abs(fract(atan(vObjPos.z, vObjPos.x) * 1.909859) - 0.5));
+        float sweep = 0.5 + 0.5 * sin(vObjPos.y * 0.8 - uTime * 0.48);
+        vec3 col = mix(uCyan, uBrass, smoothstep(0.55, 1.0, sweep) * 0.42);
+        float alpha = fresnel * 0.24 + (lat * 0.09 + lon * 0.055) * (0.35 + fresnel * 0.85);
+        gl_FragColor = vec4(col, alpha * 0.72);
+      }
+    `,
+  });
+  const shellMesh = new Mesh(shellGeo, shellMat);
+  bgRoot.add(shellMesh);
+  const shellEdgesGeo = new EdgesGeometry(shellGeo, 12);
+  const shellEdgesMat = new LineBasicMaterial({ color: '#7ccbf4', transparent: true, opacity: 0.16, depthWrite: false, blending: AdditiveBlending });
+  const shellEdges = new LineSegments(shellEdgesGeo, shellEdgesMat);
+  bgRoot.add(shellEdges);
+  bgDisposables.push(shellGeo, shellMat, shellEdgesGeo, shellEdgesMat);
+
+  const coreGeo = new OctahedronGeometry(1.45, 1);
+  const coreEdgesGeo = new EdgesGeometry(coreGeo, 1);
+  const coreMat = new MeshStandardMaterial({ color: '#0e2234', emissive: '#3b82b8', emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.28, flatShading: true, transparent: true, opacity: 0.58 });
+  const coreMesh = new Mesh(coreGeo, coreMat);
+  const coreEdgesMat = new LineBasicMaterial({ color: '#e1bd85', transparent: true, opacity: 0.26, depthWrite: false, blending: AdditiveBlending });
+  coreMesh.add(new LineSegments(coreEdgesGeo, coreEdgesMat));
+  bgRoot.add(coreMesh);
+  bgDisposables.push(coreGeo, coreEdgesGeo, coreMat, coreEdgesMat);
+
+  const ringSpecs = [
+    { r: 4.55, tube: 0.032, color: '#e1bd85', opacity: 0.36, tiltX: 1.18, tiltZ: 0.22 },
+    { r: 3.98, tube: 0.022, color: '#8bd7ff', opacity: 0.30, tiltX: 0.62, tiltZ: -0.45 },
+    { r: 2.85, tube: 0.018, color: '#a8e3ff', opacity: 0.24, tiltX: -0.78, tiltZ: 0.68 },
+  ];
+  const bgRings = ringSpecs.map((spec) => {
+    const g = new TorusGeometry(spec.r, spec.tube, 10, 96);
+    const m = new MeshStandardMaterial({
+      color: spec.color, emissive: spec.color, emissiveIntensity: 0.25,
+      metalness: 0.72, roughness: 0.24, transparent: true, opacity: spec.opacity, depthWrite: false,
+    });
+    const mesh = new Mesh(g, m);
+    mesh.rotation.set(spec.tiltX, 0, spec.tiltZ);
+    bgRoot.add(mesh);
+    bgDisposables.push(g, m);
+    return { mesh, ...spec };
+  });
+
+  // Ambient orbital dust motes (single draw call)
+  const moteCount = 220;
+  const motePositions = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
+    const u = ((i * 0.61803398875) % 1);
+    const v = ((i * 0.38196601125 + 0.13) % 1);
+    const theta = u * Math.PI * 2;
+    const phi = Math.acos(2 * v - 1);
+    const radius = 3.2 + (i % 9) * 0.78;
+    motePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    motePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.78;
+    motePositions[i * 3 + 2] = radius * Math.cos(phi);
+  }
+  const moteGeo = new BufferGeometry();
+  moteGeo.setAttribute('position', new BufferAttribute(motePositions, 3));
+  const moteMat = new PointsMaterial({ color: '#9fe0ff', size: 0.065, transparent: true, opacity: 0.42, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true });
+  const motes = new Points(moteGeo, moteMat);
+  bgScene.add(motes);
+  bgDisposables.push(moteGeo, moteMat);
+
+  const bgKey = new DirectionalLight('#dcefff', 2.0);
+  bgKey.position.set(5, 6, 8);
+  const bgRim = new DirectionalLight('#e1bd85', 1.4);
+  bgRim.position.set(-6, -3, -5);
+  bgScene.add(new AmbientLight('#7ea8c4', 0.5), bgKey, bgRim);
+  let bgX = 2.4;
+  let bgY = 0.0;
+  let bgScale = 1.0;
 
   const gc = (model: Group) => {
     model.traverse((node) => {
@@ -216,11 +337,44 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     }
     renderer.setScissorTest(false);
     renderer.clear();
-    renderer.setScissorTest(true);
     filteredX += (px - filteredX) * .075;
     filteredY += (py - filteredY) * .075;
-    let calls = 0;
-    let triangles = 0;
+    // Render giant living 3D background monument full-viewport behind exhibits
+    const tSec = now * 0.001;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
+    const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
+    const isProjects = url.includes('/projects');
+    const isProfile = url.includes('/profile');
+    const isBlog = url.includes('/blog');
+    const targetBgX = w < 680 ? 0 : isProjects ? -2.2 : isProfile ? 2.1 : isBlog ? -1.4 : 2.35;
+    const targetBgY = (scrollProgress - 0.35) * -1.8 + Math.sin(tSec * 0.36) * 0.16;
+    const targetBgScale = (w < 680 ? 0.88 : 1.12) + Math.sin(tSec * 0.42) * 0.018 - scrollProgress * 0.12;
+    bgX += (targetBgX + filteredX * 0.55 - bgX) * 0.045;
+    bgY += (targetBgY - filteredY * 0.35 - bgY) * 0.045;
+    bgScale += (targetBgScale - bgScale) * 0.045;
+    bgCamera.aspect = w / h;
+    bgCamera.updateProjectionMatrix();
+    bgRoot.position.set(bgX, bgY, -1.5);
+    bgRoot.scale.setScalar(bgScale);
+    bgRoot.rotation.set(
+      0.16 + Math.sin(tSec * 0.21) * 0.08 + filteredY * 0.14 + scrollProgress * 0.45,
+      tSec * 0.085 + filteredX * 0.18 + scrollProgress * 1.15,
+      Math.cos(tSec * 0.17) * 0.05,
+    );
+    coreMesh.rotation.set(-tSec * 0.16, -tSec * 0.22, tSec * 0.09);
+    shellEdges.rotation.y = -tSec * 0.03;
+    bgRings[0].mesh.rotation.y = tSec * 0.11;
+    bgRings[0].mesh.rotation.x = bgRings[0].tiltX + Math.sin(tSec * 0.27) * 0.08;
+    bgRings[1].mesh.rotation.y = -tSec * 0.15;
+    bgRings[1].mesh.rotation.z = bgRings[1].tiltZ + Math.cos(tSec * 0.23) * 0.09;
+    bgRings[2].mesh.rotation.x = bgRings[2].tiltX + tSec * 0.19;
+    motes.rotation.set(tSec * 0.018 + scrollProgress * 0.3, -tSec * 0.032 + filteredX * 0.08, 0);
+    shellMat.uniforms.uTime.value = tSec;
+    renderer.setViewport(0, 0, w, h);
+    renderer.render(bgScene, bgCamera);
+    let calls = renderer.info.render.calls;
+    let triangles = renderer.info.render.triangles;
+    renderer.setScissorTest(true);
     for (const { el, id, r, pose, arrival } of visible) {
       const exhibit = scenes.get(id);
       if (!exhibit) continue;
@@ -238,10 +392,17 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       camera.aspect = r.width / r.height;
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
       const card = el.dataset.composition === 'hero';
-      const shift = card && w > 800 ? -1.53 : 0;
+      const desktopHero = card && w > 800;
       const dist = (w < 680 ? (card ? .86 : .96) : 1.0) * pose.dolly;
       camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase + pose.lift) * dist, (base[2] - .18 * view) * dist);
-      camera.lookAt(shift, .13, 0);
+      camera.lookAt(0, desktopHero ? 0 : .13, 0);
+      if (desktopHero) {
+        const targetX = w >= 1200 ? .74 : .72;
+        const targetY = .48;
+        camera.setViewOffset(r.width, r.height, (0.5 - targetX) * r.width, (0.5 - targetY) * r.height, r.width, r.height);
+      } else {
+        camera.clearViewOffset();
+      }
       camera.updateProjectionMatrix();
       const goalAngle = filteredX * .112 + phase * .32 + pose.turn;
       exhibit.angle = mix(exhibit.angle,goalAngle,arrival !== undefined ? .38 : .12);
@@ -270,7 +431,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     canvas.dataset.triangles = String(triangles);
     canvas.dataset.ratio = String(ratio);
     canvas.dataset.lastDraw = String(Math.round(now));
-    if (now < activeUntil && visible.some(item => scenes.has(item.id))) schedule();
+    if (!sleeping && !disposed && !contextLost) schedule();
     else last = 0;
   }
 
@@ -353,6 +514,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     restorePosters();
     scenes.forEach(scene => { gc(scene.model); scene.halo.geometry.dispose(); scene.halo.material.dispose(); });
     scenes.clear();
+    for (const d of bgDisposables) d.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };

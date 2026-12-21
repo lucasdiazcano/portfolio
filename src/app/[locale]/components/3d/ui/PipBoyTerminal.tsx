@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useRef, useState, useEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { RenderTexture, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
@@ -9,6 +9,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import PipBoyDevice from '../models/PipBoyDevice';
 import TerminalContent from '../ui/TerminalContent';
 import { ScreenDroplets } from '../effects';
+import { DEFAULT_CRT_UNIFORMS } from '../shaders/CRTShader';
 import { SCREEN_CONFIG } from '../config';
 import { PIPBOY_COLORS } from '../types';
 
@@ -24,7 +25,18 @@ interface PipBoyTerminalProps {
 export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1 }: PipBoyTerminalProps) {
   const groupRef = useRef<THREE.Group>(null);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
+  const crtMatRef = useRef<THREE.ShaderMaterial>(null);
   const [hovered, setHovered] = useState(false);
+
+  const crtUniforms = useMemo(() => ({
+    uTexture: { value: null as THREE.Texture | null },
+    uTime: { value: 0 },
+    uScanlineIntensity: { value: DEFAULT_CRT_UNIFORMS.uScanlineIntensity },
+    uFlickerIntensity: { value: 0.015 },
+    uDistortion: { value: 0.04 },
+    uVignetteIntensity: { value: 0.55 },
+    uTint: { value: new THREE.Vector3(0.82, 1.0, 0.88) },
+  }), []);
   
   // Inicializar RectAreaLight helpers (necesario para que funcione correctamente)
   useEffect(() => {
@@ -48,6 +60,9 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1 }: Pip
       const flicker = 1 + Math.sin(state.clock.elapsedTime * 30) * 0.02;
       screenLightRef.current.intensity = screenLightIntensity * flicker;
     }
+    if (crtMatRef.current) {
+      crtMatRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+    }
   });
 
   return (
@@ -69,25 +84,62 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1 }: Pip
           intensity={screenLightIntensity}
         />
         
-        {/* Pantalla con contenido renderizado */}
+        {/* Pantalla con contenido renderizado y shader CRT real */}
         <mesh position={[0, 0, 0.15]}>
           <planeGeometry args={[SCREEN_CONFIG.width, SCREEN_CONFIG.height]} />
-          <meshBasicMaterial>
-            <RenderTexture 
-              attach="map" 
-              anisotropy={16} 
-              width={SCREEN_CONFIG.resolution[0]} 
+          <shaderMaterial
+            ref={crtMatRef}
+            uniforms={crtUniforms}
+            toneMapped={false}
+            vertexShader={`
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `}
+            fragmentShader={`
+              uniform sampler2D uTexture;
+              uniform float uTime;
+              uniform float uScanlineIntensity;
+              uniform float uFlickerIntensity;
+              uniform float uDistortion;
+              uniform float uVignetteIntensity;
+              uniform vec3 uTint;
+              varying vec2 vUv;
+              void main() {
+                vec2 center = vUv - 0.5;
+                float dist = length(center);
+                vec2 uv = vUv + center * dist * dist * uDistortion;
+                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+                  gl_FragColor = vec4(0.01, 0.03, 0.015, 1.0);
+                  return;
+                }
+                vec4 color = texture2D(uTexture, uv);
+                float scanline = sin(uv.y * 420.0) * uScanlineIntensity;
+                color.rgb -= scanline * 0.35;
+                color.rgb += sin(uTime * 12.0) * uFlickerIntensity * 0.5;
+                color.rgb *= max(0.35, 1.0 - dist * uVignetteIntensity);
+                color.rgb *= uTint;
+                gl_FragColor = color;
+              }
+            `}
+          >
+            <RenderTexture
+              attach="uniforms-uTexture-value"
+              anisotropy={16}
+              width={SCREEN_CONFIG.resolution[0]}
               height={SCREEN_CONFIG.resolution[1]}
             >
-              <PerspectiveCamera 
-                makeDefault 
-                manual 
-                aspect={SCREEN_CONFIG.width / SCREEN_CONFIG.height} 
-                position={[0, 0, 5]} 
+              <PerspectiveCamera
+                makeDefault
+                manual
+                aspect={SCREEN_CONFIG.width / SCREEN_CONFIG.height}
+                position={[0, 0, 5]}
               />
               <TerminalContent hovered={hovered} />
             </RenderTexture>
-          </meshBasicMaterial>
+          </shaderMaterial>
         </mesh>
         
         {/* Gotas de lluvia en la pantalla */}

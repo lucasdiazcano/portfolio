@@ -214,3 +214,72 @@ body {
 .ProseMirror s {
   text-decoration: line-through;
 }
+
+/* Spatial 3D glass & bezel cards (driven via rAF CSS vars in SpatialRuntime) */
+html[data-spatial-motion="on"] main :is(
+  [data-spatial-card],
+  [class*="feature"],
+  [class*="minor"] article,
+  [class*="panel"],
+  [class*="deckItem"],
+  [class*="clientRow"],
+  [class*="caveat"],
+  [class*="photo"],
+  [class*="contact"],
+  [class*="featurePost"],
+  [class*="archiveRow"],
+  [class*="signalPath"] > ol > li,
+  [class*="skillMap"] > li
+) {
+  position: relative;
+  z-index: 3;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+  backdrop-filter: blur(10px) saturate(118%);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  box-shadow:
+    inset 0 1px 0 rgba(206, 236, 255, 0.14),
+    inset 0 0 0 1px rgba(134, 182, 213, 0.12),
+    0 18px 46px -22px rgba(0, 6, 14, 0.85);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-spatial-motion="on"] main [data-spatial-hover="true"] {
+    transform: perspective(980px)
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg))
+      translateZ(var(--tilt-z, 0px));
+    transition: transform 0.08s linear, box-shadow 0.2s ease, border-color 0.2s ease;
+    border-color: rgba(159, 224, 255, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(226, 245, 255, 0.32),
+      inset 0 0 0 1px rgba(159, 224, 255, 0.28),
+      0 28px 70px -24px rgba(0, 10, 24, 0.92),
+      0 0 36px -14px rgba(125, 206, 255, 0.28);
+  }
+
+  html[data-spatial-motion="on"] main [data-spatial-hover="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      rgba(184, 233, 255, 0.14),
+      rgba(225, 189, 133, 0.04) 28%,
+      transparent 60%
+    );
+    opacity: var(--glare-a, 0);
+    transition: opacity 0.22s ease;
+  }
+}
+
+/* Keep page-level wrappers behind the z-index:2 WebGL canvas so the living 3D background shows through. */
+html[data-spatial-motion="on"] main :is([class*="heroCopy"], [class*="bodyCopy"], [class*="detailCopy"], [class*="profileCopy"], [class*="deck"], [class*="coordinate"], [class*="signalNote"]) {
+  position: relative;
+  z-index: 3;
+}

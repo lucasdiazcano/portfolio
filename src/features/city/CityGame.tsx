@@ -1,6 +1,7 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
+import { ACESFilmicToneMapping } from 'three';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -212,7 +213,7 @@ export default function CityGame() {
           gl={rendererFactory}
           frameloop={paused ? 'never' : 'always'}
           fallback={<span>{spanish ? 'Ciudad 3D interactiva. Los proyectos también están disponibles desde el menú.' : 'Interactive 3D city. Projects are also available from the menu.'}</span>}
-          onCreated={({ gl }) => { gl.toneMappingExposure = 1.1; setIdentity(rendererIdentity.current); setReady(true); }}>
+          onCreated={({ gl }) => { gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.08; setIdentity(rendererIdentity.current); setReady(true); }}>
           <Suspense fallback={null}><CityScene input={input} marker={marker} onExhibit={setNearby} rooms={rooms} spanish={spanish} view={view} interactive={started && !paused && selected === null} onReadRoom={setSelected} onNavigate={navigate} onNavigationStatus={setNavigationStatus} />
             {diagnostics.enabled && <DiagnosticsProbe input={input} onAssetsReady={recordAssetsReady} />}
           </Suspense>

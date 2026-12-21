@@ -1,6 +1,6 @@
 'use client';
 
-import { OrbitControls, Environment, Float, ContactShadows } from '@react-three/drei';
+import { OrbitControls, Environment } from '@react-three/drei';
 
 import { DynamicLighting, Rain } from '../effects';
 import PipBoyTerminal from './PipBoyTerminal';
@@ -35,15 +35,8 @@ export default function Scene3DContent({ timeIndex, rainIntensity }: Scene3DCont
       {/* Sistema de lluvia */}
       <Rain intensity={rainIntensity} />
       
-      {/* Float animation - el Pip-Boy flota suavemente */}
-      <Float
-        speed={1.5}
-        rotationIntensity={0.3}
-        floatIntensity={0.4}
-        floatingRange={[-0.1, 0.1]}
-      >
-        <PipBoyTerminal rainIntensity={rainIntensity} timeIndex={timeIndex} />
-      </Float>
+      {/* Pip-Boy con un único movimiento suave (sin doble Float) */}
+      <PipBoyTerminal rainIntensity={rainIntensity} timeIndex={timeIndex} />
       
       <OrbitControls 
         enableZoom={true} 

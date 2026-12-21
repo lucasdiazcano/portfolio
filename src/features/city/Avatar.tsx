@@ -1,7 +1,7 @@
 'use client';
 
 import { useFrame } from '@react-three/fiber';
-import { Suspense, useRef, type MutableRefObject } from 'react';
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import FaceMask from './FaceMask';
 import { RUN_SPEED, WALK_SPEED, type Motion } from './locomotion';
@@ -9,8 +9,31 @@ import { Block } from './ScenePrimitives';
 import { advanceFeet, bodyHeight, createFeet, HIP_HEIGHT, solveLeg } from './gait';
 
 /** Rounded low-poly garment or limb, aligned vertically around its center. */
-function Segment({ at, radius, length, color }: { at: [number, number, number]; radius: number; length: number; color: string }) {
-  return <mesh position={at} castShadow><capsuleGeometry args={[radius, length, 3, 8]} /><meshStandardMaterial color={color} roughness={0.85} /></mesh>;
+function Segment({ at, radius, length, color, roughness = 0.88 }: { at: [number, number, number]; radius: number; length: number; color: string; roughness?: number }) {
+  return <mesh position={at} castShadow receiveShadow><capsuleGeometry args={[radius, length, 3, 8]} /><meshStandardMaterial color={color} roughness={roughness} /></mesh>;
+}
+
+/** Creates a soft radial contact shadow texture once per avatar instance. */
+function useContactShadowTexture() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+      grad.addColorStop(0, 'rgba(18, 22, 26, 0.48)');
+      grad.addColorStop(0.55, 'rgba(18, 22, 26, 0.18)');
+      grad.addColorStop(1, 'rgba(18, 22, 26, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
 }
 
 /** Local articulated rig with world-anchored foot contacts, two-bone legs and a relaxed breathing idle. */
@@ -28,6 +51,7 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
   const rig = useRef({ down: new THREE.Vector3(0, -1, 0), upper: new THREE.Vector3(), lower: new THREE.Vector3(), upperQ: new THREE.Quaternion(), lowerQ: new THREE.Quaternion(), footQ: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) });
   const activity = useRef(0);
   const clock = useRef(0);
+  const shadowTexture = useContactShadowTexture();
   useFrame((_, elapsed) => {
     const dt = Math.min(elapsed, 0.05);
     const state = motion.current;
@@ -81,6 +105,10 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
     }
   });
   return <group ref={root}>
+    <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+      <planeGeometry args={[1.05, 1.05]} />
+      <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} />
+    </mesh>
     <group ref={hips}>
       <Segment at={[0, 0.85, 0]} radius={0.18} length={0.08} color="#293f4c" />
       {[-1, 1].map((side, index) => <group key={side} ref={(value) => { thighs.current[index] = value; }} position={[side * 0.155, 0.86, 0]}>

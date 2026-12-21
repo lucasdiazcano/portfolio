@@ -1,6 +1,6 @@
 .territory{--ink:#edf5fc;--muted:#aec2d1;--brass:#e1bd85;--line:#86b6d536;background:#050a10;color:var(--ink);min-height:100vh}
 .frame{width:min(1440px,calc(100% - clamp(2rem,8vw,9rem)));margin-inline:auto}
-.hero{position:relative;isolation:auto;min-height:min(860px,89svh);display:flex;align-items:center;border-bottom:1px solid #91bde733;background:radial-gradient(ellipse at 79% 42%,#203b52 0,#0b1b29 34%,#050a10 67%)}
+.hero{position:relative;isolation:auto;min-height:min(860px,89svh);display:flex;align-items:center;border-bottom:1px solid #91bde733;background:radial-gradient(ellipse at 74% 48%,#203b52 0,#0b1b29 34%,#050a10 67%)}
 .heroCopy{position:relative;z-index:3;pointer-events:none;padding:6rem 0 7rem;width:min(51rem,75%)}
 .heroCopy a{pointer-events:auto}
 .codex,.fieldLabel,.sectionTag,.coordinate{font-size:.68rem;letter-spacing:.19em;line-height:1.6;text-transform:uppercase;color:#bed5e6;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -25,7 +25,7 @@
 .gallery h2,.title{font-size:clamp(2.5rem,6.4vw,7.5rem);font-weight:800;line-height:.94;letter-spacing:-.07em;margin:.3em 0 .2em;color:#edf6ff;text-wrap:balance}
 .intro{padding:6rem 0 2rem;border-bottom:1px solid #a0c8e142}
 .intro p,.body{color:#bfced9;max-width:57ch;font-size:clamp(.99rem,1.6vw,1.18rem);line-height:1.6}
-.feature{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;min-height:min(42vw,700px);border-bottom:1px solid #90b8d33e;padding:.8rem 0 1.4rem;position:relative}
+.feature{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;min-height:min(42vw,700px);border:1px solid #90b8d32e;background:linear-gradient(125deg,#0714229e,#0b1d2e7a 55%,#050d178f);padding:.8rem 1.2rem 1.4rem;position:relative;margin-block:1rem;border-radius:6px}
 .feature:nth-of-type(2n){grid-template-columns:1fr 1.35fr}
 .feature:nth-of-type(2n) .field{grid-column:2;grid-row:1}
 .feature:nth-of-type(2n) .bodyCopy{grid-column:1;grid-row:1}
@@ -35,10 +35,10 @@
 .feature .sectionTag{color:#98c8e6}
 .sectionTag b{color:#e7c797;margin-right:.9em;font-weight:400}
 .minor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,3.6rem);margin-top:2.6rem}
-.minor article{min-width:0;border-top:1px solid #a2c2d766}
+.minor article{min-width:0;border:1px solid #a2c2d738;background:linear-gradient(145deg,#081726a6,#050e1988);padding:.8rem .95rem 1.15rem;border-radius:6px}
 .minor h3{font-size:clamp(1.4rem,2.4vw,2.6rem);line-height:1.05;letter-spacing:-.04em;margin:.4em 0}
 .minor .field{aspect-ratio:1/1}
-.panel{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,1fr);align-items:center;gap:1.3rem;border-block:1px solid #7fa9c34d;margin:2.6rem 0 4.5rem;background:linear-gradient(113deg,#07121e,#0c1925 50%,#0a131c)}
+.panel{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,1fr);align-items:center;gap:1.3rem;border:1px solid #7fa9c34d;margin:2.6rem 0 4.5rem;background:linear-gradient(113deg,#07121eb8,#0c192599 50%,#0a131cb8);border-radius:6px}
 .deck{position:relative;z-index:3;padding:1rem clamp(1rem,3vw,3rem) 1.5rem 0}
 .controls{list-style:none;margin:1.2rem 0 0;padding:0}
 .controls li{border-top:1px solid #8aacc34d;padding:.45rem 0 .5rem}
@@ -141,5 +141,5 @@
 .orbitControl:focus-visible{outline:2px solid #a3dfff;outline-offset:-4px}
 .orbitControl span{position:absolute;top:.7rem;right:.7rem;bottom:auto;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;padding:.24rem .52rem;background:#081727e8;border:1px solid #a3dfff66;border-radius:3px;font:600 .68rem/1.3 ui-monospace,monospace;pointer-events:none}
 .orbitControl b{font-size:.9rem;font-weight:400}
-@media(min-width:801px){.heroField .orbitControl{left:44%;width:56%;height:87%}.heroField .orbitControl span{top:auto;bottom:.6rem;right:clamp(1rem,4vw,5rem)}}
+@media(min-width:801px){.heroField .orbitControl{left:52%;width:48%;height:90%}.heroField .orbitControl span{top:auto;bottom:.6rem;right:clamp(1rem,4vw,5rem)}}
 @media(prefers-reduced-motion:reduce){.field[data-observable-ready=true] .orbitControl{display:none}}
