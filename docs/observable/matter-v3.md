@@ -191,3 +191,51 @@ at the level described, without claiming the full research algorithms.
 Reproduce with `MATTER_EXHIBIT=header`. The lab captures ten ink looks and
 several liquid instants and views at both sizes. The home chronology
 tests guard the optical handoff and exercise a sustained pigment cycle.
+
+## Cloud quality: light baked into moving dye, with a procedural stage behind it
+
+The previous home raymarch spent up to 12 trilinear reads per occupied high
+sample (four dyes plus six shadow and two rim reads; low used ten).
+Each RGBA volume now stores red/cyan dye concentrations in R/G and their
+respective optical depths in B/A. A directional upwind sweep integrates the
+two optical depths for each density snapshot; view samples read them alongside
+their dye, then evaluate Beer–Lambert transmittance. Interpolating depths
+before exponentiation avoids mixing already exponentiated transmittance.
+The coarse sweep uses the numerical grid and rounded/storage-limited depth.
+The correction factor is an artistic approximation of missing diffuse
+scattering, not a multiple-scattering solution. Time/shape stability still
+comes from the prescribed two-phase transport. Closed-system transport
+tests are unchanged.
+
+The two differently warped dye coordinates therefore need at most four
+reads per occupied view sample, not another nested key-light march. This
+leaves room for 40/23 ray samples instead of 34/20 and a 30³ desktop
+simulation rather than 28³, without lowering output resolution. The highest
+filament octave attenuates when the ray cannot resolve it. In a multi-tick
+seek, only the two displayed endpoint snapshots are packed and uploaded.
+No extra volume texture was introduced. The laboratory tests that a
+homogeneous dye gains optical depth with thickness, the two pigments do
+not contaminate each other's channels, and encoding is deterministic.
+
+The large back shape is another **depth-bearing volume**, not the retired
+background stars or dot sculpture. It evolves from two different warped
+density bands at staggered depths. Shaped density and extinction create a
+hollow center, bulges and gentle self-shadow; the muted blue/lavender
+lighting is subordinate to the center cloud. The rear object belongs to
+the shared camera scene rather than the user's orbit target, so dragging
+the foreground does not swing the backdrop in front of it. It uses one
+proxy draw and 14/9 ray steps, no transport solver or volume texture. It
+fades down for the violet liquid. Other project routes keep their own art.
+
+See [Nubis³: rendering voxel clouds](https://www.guerrilla-games.com/read/nubis-cubed)
+for the broader design direction of separating density and lighting
+detail, and [PBRT: transmittance](https://www.pbr-book.org/4ed/Volume_Scattering/Transmittance)
+for the optical relationship. This renderer is a small independent
+approximation, not a reproduction of the game renderer. Actual GPU/phone
+frame rates are not inferred from headless Chromium.
+The first packed-light candidate improved visual detail but was not faster in
+a readback-synchronized software check. The revision compiles the home branch
+separately and clips rays to the union of the occupied voxels of both frames,
+inflated for linear interpolation and the maximum styling/warp offsets. It
+distributes samples at the same target spacing over the shorter interval
+rather than coarsening the nonempty region; blank rays exit early.

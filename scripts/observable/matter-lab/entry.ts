@@ -18,7 +18,7 @@ for(const m of panels){m.geometry.dispose();m.material.dispose();}pmrem.dispose(
 const l=new DirectionalLight('#def3ff',2);l.position.set(2,4,6);scene.add(l);
 const engine=createMatter(),nebula=createMatterNebula();
 const inks=[createMatterInk(),createMatterInk()] as const;
-scene.add(engine.root,nebula.root,inks[0].root,inks[1].root);
+scene.add(engine.root,engine.backdrop,nebula.root,inks[0].root,inks[1].root);
 type Debug = "beauty" | "density" | "shadow" | "depth";
 let w0=0,h0=0;
 function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty"){
@@ -33,7 +33,8 @@ function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",
  const ink=inks[q];
  inks[0].root.visible=inks[1].root.visible=false;
  if(isInk){ink.update(t,1,q);ink.setView(debug==="depth"?"beauty":debug);}
- if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header",w<h);
+ if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,exhibit!=="header-front");
+ else engine.backdrop.visible=false;
  nebula.setView(debug);
  renderer.render(scene,camera);
  return {state:isNebula?"nebula":isInk?"ink":engine.stage(),...(isInk?ink.metrics():{}),cpuSubmitMs:performance.now()-start,

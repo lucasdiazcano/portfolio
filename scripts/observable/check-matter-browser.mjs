@@ -24,6 +24,7 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'ink', null, {timeout:30000});
     assert.equal(await page.locator('[data-prism-counter]').count(),0);
     assert.equal(await canvas.getAttribute('data-matter-header'),'liquid-scene');
+    assert.equal(await canvas.getAttribute('data-matter-backdrop'),'ink');
     assert.equal(await button.innerText().then(t=>/\d/.test(t)),false);
     assert.match(await button.getAttribute('aria-label'),mobile?/Pause Prisma/:/Pausar la metamorfosis/);
     await button.click();
@@ -32,6 +33,7 @@ try {
     await page.waitForTimeout(3600);
     assert.equal(await canvas.getAttribute('data-matter-beat'),frozen);
     assert.equal(await canvas.getAttribute('data-matter-header'),'liquid-scene');
+    assert.equal(await canvas.getAttribute('data-matter-backdrop'),'ink');
     await orbit.focus();
     await orbit.press('ArrowRight');
     await page.waitForFunction(() => +(document.querySelector('[data-observable="identity"][data-composition="hero"]')?.dataset.objectYaw || 0) > .3);
