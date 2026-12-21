@@ -354,3 +354,8 @@ References and scope: [Jeschke and Wojtan, Water Wave Packets, SIGGRAPH
 2024](https://doi.org/10.1103/PhysRevResearch.6.043131). The references inform
 the reduced model, not an assertion that this replicates the papers' solvers
 or laboratory splash conditions.
+
+The existing GPU violet pigment phase stays in front of the splash. At
+32.75–33.60 seconds the two hand off; the capillary splash then gets its own
+segment in the 42-second home loop. Earlier ink palettes and background are
+unchanged. Neither phase creates its GPU resources before first use.

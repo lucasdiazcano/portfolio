@@ -20,24 +20,24 @@ try{
   for(const q of [1,0]){
    const w=q?620:390,h=q?450:460;
    for(const [i,phase] of [.38,.95,1.35,1.76,2.10,2.40,3.47,3.95].entries()){
-    await paint(24.15+(phase+4.55-.71)/1.11,q,w,h,false,.13,`q${q}-p${i}`,"header-front");
+    await paint(32.75+(phase+4.55-.71)/1.11,q,w,h,false,.13,`q${q}-p${i}`,"header-front");
    }
-   await paint(29.2,q,w,h,false,.59,`q${q}-orbit`,"header-front");
+   await paint(37.8,q,w,h,false,.59,`q${q}-orbit`,"header-front");
   }
   if(!process.env.MATTER_STILLS_ONLY){
-   for(let i=0;i<96;i++)await paint(27.72+i/24,1,448,360,false,.13,
+   for(let i=0;i<96;i++)await paint(36.32+i/24,1,448,360,false,.13,
     `frame-${String(i).padStart(3,"0")}`,"header-front");
   }
  }else if(process.env.MATTER_EXHIBIT==="liquid"){
   for(const q of [1,0]){
    const w=q?620:390,h=q?450:460;
-   for(const [i,t] of [26.3,27.8,29.2,30.7,32.0].entries())
+   for(const [i,t] of [33.6,35.4,37.7,39.5,40.4].entries())
     await paint(t,q,w,h,false,.13,`q${q}-t${i}`,"header-front");
-   await paint(29.2,q,w,h,false,.59,`q${q}-yaw`,"header-front");
-   await paint(29.2,q,w,h,false,.13,`q${q}-header`,"header");
+   await paint(37.8,q,w,h,false,.59,`q${q}-yaw`,"header-front");
+   await paint(37.8,q,w,h,false,.13,`q${q}-header`,"header");
   }
   if(!process.env.MATTER_STILLS_ONLY){
-   for(let i=0;i<144;i++)await paint(26.2+i/24,1,500,400,false,.13,
+   for(let i=0;i<144;i++)await paint(33.65+i/24,1,500,400,false,.13,
     `frame-${String(i).padStart(3,'0')}`,"header-front");
   }
  }else if(process.env.MATTER_EXHIBIT==="header"){

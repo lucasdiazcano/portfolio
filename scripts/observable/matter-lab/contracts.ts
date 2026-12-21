@@ -70,8 +70,15 @@ for(let i=0;i<5000;i++){
  assert.ok(Math.abs(a.ink+b.veil-1)<1e-9);
  assert.equal(a.intent,b.intent);
 }
-assert.equal(homeMatterAt(29).veil,1);
-assert.ok(Math.abs(homeMatterAt(34.99999).inkTime-homeMatterAt(0).inkTime)<1e-4);
+assert.equal(homeMatterAt(29).diffusion,1);
+assert.equal(homeMatterAt(29).splash,0);
+assert.equal(homeMatterAt(36).splash,1);
+assert.equal(homeMatterAt(36).diffusion,0);
+for(let i=0;i<4200;i++){
+ const v=homeMatterAt(i/100);
+ assert.ok(Math.abs(v.ink+v.diffusion+v.splash-1)<1e-12);
+}
+assert.ok(Math.abs(homeMatterAt(HOME_MATTER_DURATION-.00001).inkTime-homeMatterAt(0).inkTime)<1e-4);
 const open=createInkTransport(16,true),start=open.mass();
 for(let i=0;i<840;i++)open.step();
 assert.ok(open.mass().every((density,i)=>density>start[i] && density<.8));

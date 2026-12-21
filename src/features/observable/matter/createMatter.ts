@@ -6,6 +6,7 @@ import { createMatterPlasma } from './plasma';
 import { matterAt } from './cycle';
 import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
+import {createPigmentDiffusion} from './pigmentDiffusion';
 import {createClosedLiquid} from './closedLiquid';
 import {HOME_MATTER_DURATION, homeMatterAt} from './homeMatter';
 import {createBackgroundInk} from './backgroundInk';
@@ -20,7 +21,8 @@ export function createMatter(){
   cloud:createMatterNebula(),plasma:createMatterPlasma(),ink:createMatterInk()
  });
  let legacy:ReturnType<typeof newLegacy>|null=null;
- let header:ReturnType<typeof createMatterInk>|null=null, veil:ReturnType<typeof createClosedLiquid>|null=null;
+ let header:ReturnType<typeof createMatterInk>|null=null, veil:ReturnType<typeof createPigmentDiffusion>|null=null;
+ let splash:ReturnType<typeof createClosedLiquid>|null=null;
  let homeTime=0, beat=0;
  let elapsed=0,previous:number|undefined,wasPaused=false;
  let stage='membrane',done=false;
@@ -28,6 +30,7 @@ export function createMatter(){
   backdrop.visible=false;
   if(header)header.root.visible=false;
   if(veil)veil.root.visible=false;
+  if(splash)splash.root.visible=false;
   if(!legacy){
    legacy=newLegacy();
    for(const piece of Object.values(legacy))root.add(piece.root);
@@ -53,12 +56,19 @@ export function createMatter(){
   header.update(cue.inkTime,cue.ink,compact?0:q);
   header.root.scale.setScalar(compact?.89:1.04);
   header.root.position.set(0,-.035,0);
-  if(cue.veil>.003){
-   if(!veil){veil=createClosedLiquid();root.add(veil.root);}
-   veil.root.scale.setScalar(compact?1.02:1.28);
-   veil.root.rotation.x=.19;
-   veil.update(cue.veilTime,cue.veil,compact?0:q);
+  if(cue.diffusion>.003){
+   if(!veil){veil=createPigmentDiffusion();root.add(veil.root);}
+   veil.root.scale.setScalar(compact?1.08:1.34);
+   veil.root.position.set(0,-.04,0);
+   veil.root.rotation.x=.14;
+   veil.update(cue.veilTime,cue.diffusion,compact?0:q);
   }else if(veil)veil.root.visible=false;
+  if(cue.splash>.003){
+   if(!splash){splash=createClosedLiquid();root.add(splash.root);}
+   splash.root.scale.setScalar(compact?1.02:1.28);
+   splash.root.rotation.x=.19;
+   splash.update(cue.splashTime,cue.splash,compact?0:q);
+  }else if(splash)splash.root.visible=false;
   beat=cue.intent;
   if(useBackdrop){
    if(!rear){rear=createBackgroundInk();backdrop.add(rear.root);}
@@ -67,7 +77,7 @@ export function createMatter(){
    backdrop.scale.set(compact?1.32:2.04,compact?1.29:1.78,compact?1.08:1.30);
    rear.update(seconds,(compact?.39:.73)*(1-.68*cue.veil),compact?0:q,compact);
   }else backdrop.visible=false;
-  stage=cue.veil>.55?'liquid':'ink';
+  stage=cue.splash>.55?'liquid':cue.diffusion>.55?'diffusion':'ink';
   root.rotation.set(.02*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),
     .06+.11*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),0);
  }
@@ -91,6 +101,6 @@ export function createMatter(){
    if(c.header)showHome(homeTime,q,c.compact===true);
    else show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
   },
-  dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;header?.dispose();veil?.dispose();rear?.dispose();header=null;veil=null;rear=null;root.clear();backdrop.clear();}
+  dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;header?.dispose();veil?.dispose();splash?.dispose();rear?.dispose();header=null;veil=null;splash=null;rear=null;root.clear();backdrop.clear();}
  };
 }
