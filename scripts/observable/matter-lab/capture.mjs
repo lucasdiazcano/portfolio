@@ -16,7 +16,19 @@ try{
   logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
  }
- if(process.env.MATTER_EXHIBIT==="header"){
+ if(process.env.MATTER_EXHIBIT==="pigment-veil"){
+  for(const q of [1,0]){
+   const w=q?620:390,h=q?450:460;
+   for(const [i,t] of [26.3,27.8,29.2,30.7,32.0].entries())
+    await paint(t,q,w,h,false,.13,`q${q}-t${i}`,"header-front");
+   await paint(29.2,q,w,h,false,.59,`q${q}-yaw`,"header-front");
+   await paint(29.2,q,w,h,false,.13,`q${q}-header`,"header");
+  }
+  if(!process.env.MATTER_STILLS_ONLY){
+   for(let i=0;i<144;i++)await paint(26.2+i/24,1,500,400,false,.13,
+    `frame-${String(i).padStart(3,'0')}`,"header-front");
+  }
+ }else if(process.env.MATTER_EXHIBIT==="header"){
   for(const q of [1,0]){
    const w=q?600:390,h=q?480:460;
    for(let i=0;i<10;i++){

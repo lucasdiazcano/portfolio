@@ -239,3 +239,47 @@ separately and clips rays to the union of the occupied voxels of both frames,
 inflated for linear interpolation and the maximum styling/warp offsets. It
 distributes samples at the same target spacing over the shorter interval
 rather than coarsening the nonempty region; blank rays exit early.
+
+## Violet object: prescribed 3D streak sheets
+
+The new liquid interpretation follows the supplied reference's stable cues:
+bright low magenta reservoir, an off-center dominant plume, dark gaps, and
+thin violet filaments rolling over into staggered translucent caps. The
+photo's depiction is a target for framing and optical character, not a
+measured fluid dataset or geometry used as a texture.
+
+- [Gharib, Rambod and Shariff: vortex-ring formation](https://authors.library.caltech.edu/records/xzy5y-mpw80)
+  explains why a starting jet can roll up and shed a leading cap.
+  [Thermal vortex-ring dynamics](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/thermal-vortex-ring-vortexdynamics-analysis-of-a-highresolution-simulation/DBB3F01AA6AECE6CC89D3C9CB5ED2CCE)
+  gives a separate high-resolution example of buoyant thermal rings.
+  [Brochu and Bridson: Animating Smoke as a Surface](https://www.cs.ubc.ca/~rbridson/docs/brochu-sca09-smoke.pdf)
+  motivates tracking streak surfaces instead of solving a large voxel grid.
+  These sources motivate the geometry and flow; they do not identify the
+  material or the experimental setup in the reference image.
+- The motion, live surface, and optical materials are separable modules.
+  A known base plane and asynchronous sources anchor the jets; age-indexed
+  trajectories connect to world-space thin films and rolling umbrella lips.
+  Independent movement and changing cap ordering drive the silhouette.
+  Rendering uses two modest mesh draws for the liquid and its pool; no
+  source image, downloaded animation, generative asset or library added.
+- The optics use a directional thin-dielectric approximation, not full
+  transmission/refraction or order-independent transparency. The scene is
+  an artistic tracer model in a prescribed flow, not a CFD free-surface
+  solver, and does not imply capillary breakup or conserved visible volume
+  in a fully miscible dye. Keep its source treatment separate from material
+  parameter estimation.
+
+With camera fixed (yaw .13) at 26.3, 27.8, 29.2, 30.7 and 32 seconds, we
+compared the projected lit silhouette above the reservoir. The median
+1−IoU of successive masks rose from .104 to .467 on desktop and .112 to
+.442 on compact. The mask thresholds are empirical (linear differences
+from the dark clear color, normalized per frame) and changes in optical
+coverage can influence them; independently, exact time replay and changing
+world-space spacing of the same cap tips verify non-rigid geometry.
+The compact/high new mesh has 2,856/8,136 vertices and no bitmap textures.
+Node geometry-update throughput is not browser or physical phone FPS.
+
+Use `MATTER_EXHIBIT=pigment-veil` for those five matched desktop and compact
+stills, alternate yaw, integrated background and fixed-camera 144-frame
+sequence. `OBS_VALIDATE_LIQUID=1` also waits for the live app to enter this
+phase in the Playwright regression.
