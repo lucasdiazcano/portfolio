@@ -16,7 +16,20 @@ try{
   logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
  }
- if(process.env.MATTER_EXHIBIT==="nebula"){
+ if(process.env.MATTER_EXHIBIT==="ink"){
+  for(const q of [1,0]){
+   for(const [i,t] of [.24,1.1,2.1,3.9,5.7].entries()){
+    await paint(t,q,q?540:390,q?430:460,false,.13,`ink-q${q}-t${i}`,"ink");
+   }
+   for(const debug of ['density','shadow']){
+    await paint(2.1,q,320,320,false,-.26,`ink-q${q}-${debug}`,"ink",debug);
+   }
+  }
+  if(!process.env.MATTER_STILLS_ONLY){
+   for(let i=0;i<120;i++) await paint(.5+i/24,1,420,336,false,.13,`ink-h-${String(i).padStart(3,'0')}`,"ink");
+   for(let i=0;i<120;i++) await paint(.5+i/24,0,336,420,false,.13,`ink-v-${String(i).padStart(3,'0')}`,"ink");
+  }
+ }else if(process.env.MATTER_EXHIBIT==="nebula"){
   for(const q of [1,0]){
    for(const [i,yaw] of [-.42,.13,.48].entries()){
     await paint(8.82,q,q?540:390,q?430:460,false,yaw,`nebula-q${q}-yaw${i}`,"nebula");
@@ -29,12 +42,12 @@ try{
    for(let i=0;i<120;i++) await paint(6+i/24,1,420,336,false,.13,`vf-${String(i).padStart(3,'0')}`,"nebula");
   }
  }else{
- const checkpoints=[.55,2.95,3.49,4.68,6.91,8.82,11.04,12.12,14.52,15.68];
+ const checkpoints=[.55,2.95,3.49,4.68,6.91,8.82,11.04,12.12,13.62,15.84,19.32,20.48];
  for(const q of [1,0])for(let i=0;i<checkpoints.length;i++)await paint(checkpoints[i],q,q?540:380,q?430:460,false,.16,`q${q}-${i}`);
  await paint(.55,1,720,630,true,.16,'poster');
  await paint(.55,0,540,650,true,.16,'poster-phone');
  if(!process.env.MATTER_STILLS_ONLY){
-  for(let i=0;i<380;i++)await paint(i/24,1,420,336,false,.14,`vf-${String(i).padStart(3,'0')}`);
+  for(let i=0;i<495;i++)await paint(i/24,1,420,336,false,.14,`vf-${String(i).padStart(3,'0')}`);
  }
  }
  fs.writeFileSync(dir+'/report.json',JSON.stringify({logs,errors},null,2));if(errors.length)throw Error(errors.join('\n'));
