@@ -1,4 +1,5 @@
-import { BackSide, BoxGeometry, Group, Mesh, ShaderMaterial } from 'three';
+import { BackSide, BoxGeometry, DataTexture, Group, LinearFilter, Mesh, RedFormat, ShaderMaterial, UnsignedByteType } from 'three';
+import { LIQUID_CAPILLARY_DOMAIN, LIQUID_CAPILLARY_SCALE, writeLiquidCapillary } from './capillary';
 import { liquidFieldGLSL } from './liquidField';
 import { liquidOpticsGLSL } from './liquidOptics';
 import { liquidTraceGLSL } from './liquidTrace';
@@ -16,6 +17,11 @@ const fragmentShader = /* glsl */ `
 uniform mat4 modelViewMatrix,projectionMatrix;
 uniform float uTime,uAmount;
 uniform int uBudget;
+uniform sampler2D uCapillary;
+float rippleHeight(vec2 p) {
+  vec2 uv=.5+p/(2.*${LIQUID_CAPILLARY_DOMAIN.toFixed(8)});
+  return (texture2D(uCapillary,uv).r*255.-128.)*${LIQUID_CAPILLARY_SCALE.toPrecision(12)};
+}
 varying vec3 vLocal,vEye;
 ${liquidFieldGLSL()}
 ${liquidTraceGLSL()}
@@ -42,9 +48,16 @@ export function createClosedLiquid() {
   root.name='Matter / closed liquid surface';
   root.visible=false;
   const geometry=new BoxGeometry(1.8,1.8,1.8);
+  const tiers=([48,64] as const).map(size=>{
+    const data=new Uint8Array(size*size).fill(128);
+    const texture=new DataTexture(data,size,size,RedFormat,UnsignedByteType);
+    texture.minFilter=texture.magFilter=LinearFilter;
+    texture.needsUpdate=true;
+    return {data,size,texture,lastTime:NaN};
+  });
   const material=new ShaderMaterial({
     vertexShader, fragmentShader, side:BackSide, transparent:true, depthWrite:false,
-    uniforms:{uTime:{value:0},uAmount:{value:0},uBudget:{value:76}},
+    uniforms:{uTime:{value:0},uAmount:{value:0},uBudget:{value:88},uCapillary:{value:tiers[1].texture}},
   });
   const mesh=new Mesh(geometry,material);
   mesh.name='Refractive surface, meniscus and droplets';
@@ -55,9 +68,18 @@ export function createClosedLiquid() {
     update(time:number, amount:number, quality:0|1) {
       if(disposed)return;
       root.visible=amount>.002;
+      if(!root.visible)return;
+      const tier=tiers[quality];
+      if(time!==tier.lastTime){
+        const phase=((time*1.11+.71)%4.55+4.55)%4.55;
+        writeLiquidCapillary(tier.data,tier.size,phase);
+        tier.texture.needsUpdate=true;
+        tier.lastTime=time;
+      }
+      material.uniforms.uCapillary.value=tier.texture;
       material.uniforms.uTime.value=time;
       material.uniforms.uAmount.value=amount;
-      material.uniforms.uBudget.value=quality?76:54;
+      material.uniforms.uBudget.value=quality?88:68;
     },
     dispose(){
       if(disposed)return;
@@ -66,6 +88,7 @@ export function createClosedLiquid() {
       root.clear();
       geometry.dispose();
       material.dispose();
+      for(const tier of tiers)tier.texture.dispose();
     },
   };
 }

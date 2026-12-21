@@ -118,3 +118,38 @@ liquid.update(2,1,1);
 assert.equal(liquid.root.visible,false);
 assert.equal(liquid.root.children.length,0);
 console.log('Closed liquid stage: one proxy, independent cue opacity and clean disposal');
+
+import {LIQUID_CAPILLARY_PERIOD,LIQUID_CAPILLARY_DOMAIN,LIQUID_CAPILLARY_SCALE,writeLiquidCapillary} from '../../../src/features/observable/matter/capillary';
+for(const size of [48,64]){
+ const bytes=new Uint8Array(size*size),seek=new Uint8Array(bytes.length);
+ const step=2*LIQUID_CAPILLARY_DOMAIN/size;
+ assert.throws(()=>writeLiquidCapillary(bytes,size,NaN),RangeError);
+ assert.throws(()=>writeLiquidCapillary(bytes,size+1,0),RangeError);
+ for(const t of [0,.95,2.93,4.55]) {
+  writeLiquidCapillary(bytes,size,t);
+  assert.ok(bytes.every(x=>x===128),'quiet phases must leave a neutral plane');
+ }
+ let signedPeak=0,peakNegative=0,peakPositive=0;
+ for(let n=0;n<180;n++){
+  const t=LIQUID_CAPILLARY_PERIOD*n/180;
+  writeLiquidCapillary(bytes,size,t);
+  writeLiquidCapillary(seek,size,t+2*LIQUID_CAPILLARY_PERIOD);
+  assert.deepEqual(seek,bytes,'absolute replay including modulo seam');
+  let signedSum=0;
+  for(let i=0;i<bytes.length;i++){
+   const value=bytes[i]-128;signedSum+=value;
+   signedPeak=Math.max(signedPeak,Math.abs(value)*LIQUID_CAPILLARY_SCALE);
+   peakNegative=Math.min(peakNegative,value);
+   peakPositive=Math.max(peakPositive,value);
+   if(value!==0){
+    const x=(i%size+.5)*step-LIQUID_CAPILLARY_DOMAIN;
+    const z=(Math.floor(i/size)+.5)*step-LIQUID_CAPILLARY_DOMAIN;
+    assert.ok(Math.hypot(x,z)+Math.SQRT2*step<LIQUID_CAPILLARY_DOMAIN);
+   }
+  }
+  assert.equal(signedSum,0,'zero displacement sum even after quantization');
+ }
+ assert.ok(signedPeak>.02&&signedPeak<.15);
+ assert.ok(peakNegative<-12&&peakPositive>12,'both crests and troughs');
+}
+console.log('Capillary textures: 360 phases, two quality tiers, exact integer area balance and bounded bilinear support');

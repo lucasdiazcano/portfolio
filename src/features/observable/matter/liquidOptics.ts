@@ -21,7 +21,7 @@ vec3 liquidStudio(vec3 d,vec3 p){
   float grade=.5+.5*tanh((d.y+.10-.18*p.y)*2.6);
   return mix(vec3(.018,.005,.035),vec3(.086,.078,.165),grade)
        +key*vec3(3.7,3.6,4.9)+strip*vec3(1.65,.88,3.15)
-       +rim*vec3(2.0,.36,1.3)+bounce*vec3(.30,.017,.13);
+       +rim*vec3(1.85,.57,1.44)+bounce*vec3(.30,.017,.13);
 }
 
 vec3 liquidOptics(vec3 position, vec3 outwardNormal, vec3 exitNormal,
@@ -41,9 +41,10 @@ vec3 liquidOptics(vec3 position, vec3 outwardNormal, vec3 exitNormal,
   float tir=1.-step(.001,hasOut);
   through=mix(through,reflect(inRay,endN),tir);
   float d=clamp(pathLength,0.,2.);
-  vec3 T=exp(-vec3(.62,3.35,1.42)*d);
+  float concentration=mix(.58,1.22,1.-smoothstep(-.59,-.23,position.y));
+  vec3 T=exp(-vec3(.62,3.35,1.42)*d*concentration);
   vec3 ground=vec3(.07,.006,.041)*(1.-smoothstep(-.60,-.22,position.y));
-  vec3 broad=vec3(.048,.020,.09)+vec3(.145,.106,.24)*pow(max(dot(inRay,normalize(vec3(.14,-.68,-.72))),0.),5.);
+  vec3 broad=vec3(.048,.020,.09)+vec3(.123,.135,.242)*pow(max(dot(inRay,normalize(vec3(.14,-.68,-.72))),0.),5.);
   // A soft environment dominates the uncertain straight-chord exit direction.
   vec3 transmission=(liquidStudio(through,position)*.15+liquidStudio(inRay,position)*.26+broad)*T;
   return (1.-F)*(transmission+ground*(1.-T))+F*liquidStudio(reflected,position);
