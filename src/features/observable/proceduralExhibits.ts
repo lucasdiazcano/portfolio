@@ -3,7 +3,6 @@ import {
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
-  CatmullRomCurve3,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -12,14 +11,11 @@ import {
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
-  InstancedBufferAttribute,
-  InstancedMesh,
   LineBasicMaterial,
   LineSegments,
   Material,
   Mesh,
   MeshBasicMaterial,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
   OctahedronGeometry,
@@ -28,11 +24,9 @@ import {
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
-  TetrahedronGeometry,
   Texture,
   TextureLoader,
   TorusGeometry,
-  TubeGeometry,
   Vector3,
 } from 'three';
 import type { ArtifactId } from './artifacts';
@@ -816,712 +810,768 @@ function createCodexPageTexture(scope: ResourceScope, index: number): CanvasText
 /*  1. IDENTITY — Celestine Optical Observatory Instrument                    */
 /* -------------------------------------------------------------------------- */
 
-type HeroMaterialSlot = {
-  mat: Material & { opacity: number; transparent: boolean; depthWrite: boolean };
-  baseOpacity: number;
-  baseTransparent: boolean;
-  baseDepthWrite: boolean;
-  baseEmissiveIntensity?: number;
-  shaderOpacity?: { value: number };
+type OpticalModeId = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+type OpticalState = {
+  mode: OpticalModeId;
+  weights0: [number, number, number, number];
+  weights1: [number, number, number, number];
+  baseColor: Color;
+  accentColor: Color;
+  edgeColor: Color;
+  coreColor: Color;
+  opacity: number;
+  iridShift: number;
+  dispersion: number;
+  harmonicFreq: number;
+  lightDir: [Vector3, Vector3, Vector3, Vector3];
+  lightCol: [Color, Color, Color, Color];
+  lightSharp: [number, number, number, number];
 };
 
-type HeroSculpture = {
-  group: Group;
-  subParts: ExhibitPart[];
-  slots: HeroMaterialSlot[];
-  meshes: Object3D[];
-  animate: (tSec: number, activity: number) => void;
+function prismMulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const prismEaseInOutQuint = (t: number) =>
+  t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+
+const prismRand = (rng: () => number, lo: number, hi: number) => lo + (hi - lo) * rng();
+const prismPick = (rng: () => number, list: readonly string[]) =>
+  new Color(list[Math.floor(rng() * list.length)]);
+
+const prismRandDir = (rng: () => number): Vector3 => {
+  const theta = rng() * Math.PI * 2;
+  const phi = Math.acos(prismRand(rng, -0.82, 0.92));
+  return new Vector3(
+    Math.sin(phi) * Math.cos(theta),
+    Math.cos(phi),
+    Math.sin(phi) * Math.sin(theta),
+  ).normalize();
 };
 
-const heroClamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
-const heroEaseInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const heroEaseOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
-const heroEaseOutBack = (t: number, overshoot = 1.15) => {
-  const c3 = overshoot + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + overshoot * Math.pow(t - 1, 2);
-};
+const PRISM_DARK = ['#04080f', '#07111f', '#0a1628', '#060a12'] as const;
+const PRISM_ICE = ['#87dbff', '#b6ebff', '#eef7ff', '#9be4ff'] as const;
+const PRISM_COBALT = ['#3d73c9', '#5688df', '#6c7fd6'] as const;
+const PRISM_VIOLET = ['#7c86d8', '#8d82c9', '#a8b4f0'] as const;
+const PRISM_BRASS = ['#e8c48b', '#d9b06e', '#f0d6a8'] as const;
 
-function createMobiusRibbonGeo(uSegs = 96, vSegs = 14, R = 1.02, halfW = 0.28): BufferGeometry {
+function createOpticalState(rng: () => number, mode: OpticalModeId): OpticalState {
+  const w0: [number, number, number, number] = [0, 0, 0, 0];
+  const w1: [number, number, number, number] = [0, 0, 0, 0];
+  if (mode < 4) w0[mode as 0 | 1 | 2 | 3] = 1;
+  else w1[(mode - 4) as 0 | 1 | 2] = 1;
+
+  let baseColor = new Color('#081526');
+  let accentColor = prismPick(rng, PRISM_ICE);
+  let edgeColor = new Color('#9be4ff');
+  let coreColor = new Color('#87dbff');
+  let opacity = 0.84;
+  let iridShift = prismRand(rng, 0.0, 1.0);
+  let dispersion = prismRand(rng, 0.14, 0.24);
+  let harmonicFreq = prismRand(rng, 7.0, 13.0);
+
+  let keyCol = prismPick(rng, PRISM_ICE);
+  let rimCol = prismPick(rng, PRISM_COBALT);
+  let causticCol = prismPick(rng, PRISM_VIOLET);
+  let kickCol = prismPick(rng, PRISM_BRASS);
+  let sharp: [number, number, number, number] = [
+    prismRand(rng, 28, 64),
+    prismRand(rng, 10, 22),
+    prismRand(rng, 18, 42),
+    prismRand(rng, 14, 30),
+  ];
+
+  switch (mode) {
+    case 0: // Thin-film iridescence
+      baseColor = new Color('#06101e');
+      accentColor = prismPick(rng, ['#87dbff', '#b6ebff', '#a8b4f0']);
+      edgeColor = new Color('#b6ebff');
+      coreColor = new Color('#87dbff');
+      opacity = 0.78;
+      iridShift = prismRand(rng, 0.15, 0.85);
+      keyCol = new Color('#eef7ff');
+      rimCol = new Color('#87dbff');
+      causticCol = new Color('#8d82c9');
+      kickCol = new Color('#e8c48b');
+      break;
+    case 1: // Prismatic RGB dispersion
+      baseColor = new Color('#071222');
+      accentColor = new Color('#b6ebff');
+      edgeColor = new Color('#eef7ff');
+      coreColor = new Color('#a8b4f0');
+      opacity = 0.74;
+      dispersion = prismRand(rng, 0.22, 0.34);
+      keyCol = new Color('#eef7ff');
+      rimCol = new Color('#87dbff');
+      causticCol = new Color('#6c7fd6');
+      kickCol = new Color('#f0d6a8');
+      sharp = [72, 16, 48, 22];
+      break;
+    case 2: // Mirror obsidian + liquid champagne brass
+      baseColor = new Color('#04080f');
+      accentColor = new Color('#e8c48b');
+      edgeColor = new Color('#e8c48b');
+      coreColor = new Color('#d9b06e');
+      opacity = 0.94;
+      keyCol = new Color('#e8c48b');
+      rimCol = new Color('#b6ebff');
+      causticCol = new Color('#d9b06e');
+      kickCol = new Color('#eef7ff');
+      sharp = [96, 26, 42, 64];
+      break;
+    case 3: // Internal 3D aurora / plasma veins
+      baseColor = new Color('#050d1a');
+      accentColor = new Color('#87dbff');
+      edgeColor = new Color('#87dbff');
+      coreColor = new Color('#7c86d8');
+      opacity = 0.84;
+      keyCol = new Color('#b6ebff');
+      rimCol = new Color('#5688df');
+      causticCol = new Color('#8d82c9');
+      kickCol = new Color('#87dbff');
+      sharp = [34, 12, 24, 16];
+      break;
+    case 4: // Cryo diamond (per-facet sharp glints)
+      baseColor = new Color('#08172b');
+      accentColor = new Color('#eef7ff');
+      edgeColor = new Color('#eef7ff');
+      coreColor = new Color('#b6ebff');
+      opacity = 0.78;
+      keyCol = new Color('#eef7ff');
+      rimCol = new Color('#b6ebff');
+      causticCol = new Color('#87dbff');
+      kickCol = new Color('#c8d8f8');
+      sharp = [148, 36, 120, 88];
+      break;
+    case 5: // Holographic normal harmonics
+      baseColor = prismPick(rng, PRISM_DARK);
+      accentColor = prismPick(rng, ['#87dbff', '#a8b4f0']);
+      edgeColor = new Color('#b6ebff');
+      coreColor = new Color('#87dbff');
+      opacity = 0.82;
+      harmonicFreq = prismRand(rng, 9.0, 16.0);
+      keyCol = new Color('#b6ebff');
+      rimCol = new Color('#7c86d8');
+      causticCol = new Color('#87dbff');
+      kickCol = new Color('#e8c48b');
+      sharp = [48, 18, 36, 28];
+      break;
+    case 6: // Solar eclipse (velvet core + directional rim flare)
+      baseColor = new Color('#03050a');
+      accentColor = new Color('#e8c48b');
+      edgeColor = new Color('#f0d6a8');
+      coreColor = new Color('#e8c48b');
+      opacity = 0.94;
+      keyCol = new Color('#e8c48b');
+      rimCol = new Color('#d99b52');
+      causticCol = new Color('#87dbff');
+      kickCol = new Color('#f0d6a8');
+      sharp = [62, 6.5, 28, 18];
+      break;
+  }
+
+  return {
+    mode,
+    weights0: w0,
+    weights1: w1,
+    baseColor,
+    accentColor,
+    edgeColor,
+    coreColor,
+    opacity,
+    iridShift,
+    dispersion,
+    harmonicFreq,
+    lightDir: [prismRandDir(rng), prismRandDir(rng), prismRandDir(rng), prismRandDir(rng)],
+    lightCol: [keyCol, rimCol, causticCol, kickCol],
+    lightSharp: sharp,
+  };
+}
+
+/**
+ * 24-facet Hexagonal Bipyramidal Antiprism (14 vertices, 36 dihedral edges).
+ * Every single face is strictly planar triangular for razor-sharp light cuts.
+ */
+function createAntiprismGeometries(seed: number): { faceted: BufferGeometry; indexed: BufferGeometry } {
+  const r = 0.72;
+  const yRing = 0.34;
+  const yApex = 1.32;
   const positions: number[] = [];
+
+  // 0: apexTop, 1..6: topRing, 7..12: botRing (offset 30deg), 13: apexBot
+  positions.push(0, yApex, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    positions.push(Math.cos(a) * r, yRing, Math.sin(a) * r);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + Math.PI / 6;
+    positions.push(Math.cos(a) * r, -yRing, Math.sin(a) * r);
+  }
+  positions.push(0, -yApex, 0);
+
   const indices: number[] = [];
-  for (let iu = 0; iu <= uSegs; iu++) {
-    const u = (iu / uSegs) * Math.PI * 2;
-    const cu = Math.cos(u);
-    const su = Math.sin(u);
-    const ch = Math.cos(u * 0.5);
-    const sh = Math.sin(u * 0.5);
-    for (let iv = 0; iv <= vSegs; iv++) {
-      const v = (iv / vSegs - 0.5) * 2 * halfW;
-      const r = R + v * ch;
-      positions.push(r * cu, v * sh, r * su);
-    }
+  for (let i = 0; i < 6; i++) {
+    const next = (i + 1) % 6;
+    const t0 = 1 + i;
+    const t1 = 1 + next;
+    const b0 = 7 + i;
+    const b1 = 7 + next;
+    // Upper crown
+    indices.push(0, t1, t0);
+    // Helical central band (12 planar triangles)
+    indices.push(t0, t1, b0);
+    indices.push(t1, b1, b0);
+    // Lower crown
+    indices.push(13, b0, b1);
   }
-  const stride = vSegs + 1;
-  for (let iu = 0; iu < uSegs; iu++) {
-    for (let iv = 0; iv < vSegs; iv++) {
-      const a = iu * stride + iv;
-      const b = a + stride;
-      const c = b + 1;
-      const d = a + 1;
-      indices.push(a, b, d, b, c, d);
-    }
+
+  const indexed = new BufferGeometry();
+  indexed.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  indexed.setIndex(indices);
+  indexed.computeVertexNormals();
+
+  const faceted = indexed.toNonIndexed();
+  faceted.computeVertexNormals();
+
+  // Assign deterministic per-facet seed (3 identical values per triangle)
+  const rng = prismMulberry32(seed);
+  const vertCount = faceted.attributes.position.count;
+  const facetSeed = new Float32Array(vertCount);
+  for (let i = 0; i < vertCount; i += 3) {
+    const s = rng();
+    facetSeed[i] = s;
+    facetSeed[i + 1] = s;
+    facetSeed[i + 2] = s;
   }
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
+  faceted.setAttribute('aFacetSeed', new Float32BufferAttribute(facetSeed, 1));
+
+  return { faceted, indexed };
 }
 
-function createTaperedArcGeo(radius: number, arcSpan: number, maxTube: number, minTube: number, segs = 48, radialSegs = 10): BufferGeometry {
-  const positions: number[] = [];
-  const indices: number[] = [];
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const ang = t * arcSpan;
-    const taper = Math.sin(t * Math.PI);
-    const tubeR = minTube + (maxTube - minTube) * Math.pow(taper, 0.75);
-    const cx = Math.cos(ang) * radius;
-    const cy = Math.sin(ang) * radius;
-    const rx = Math.cos(ang);
-    const ry = Math.sin(ang);
-    for (let j = 0; j <= radialSegs; j++) {
-      const phi = (j / radialSegs) * Math.PI * 2;
-      const cp = Math.cos(phi);
-      const sp = Math.sin(phi);
-      positions.push(cx + rx * cp * tubeR, cy + ry * cp * tubeR, sp * tubeR);
-    }
-  }
-  const stride = radialSegs + 1;
-  for (let i = 0; i < segs; i++) {
-    for (let j = 0; j < radialSegs; j++) {
-      const a = i * stride + j;
-      const b = a + stride;
-      const c = b + 1;
-      const d = a + 1;
-      indices.push(a, b, d, b, c, d);
-    }
-  }
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
+const PRISM_VERT = `
+  attribute float aFacetSeed;
 
-function createCurvedBladeGeo(): BufferGeometry {
-  const geo = new PlaneGeometry(0.19, 0.88, 2, 10);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const t = (y + 0.44) / 0.88; // 0 base -> 1 tip
-    const widthScale = Math.sin(Math.max(0.04, t) * Math.PI) * 0.9 + 0.14 * (1 - t);
-    const archZ = Math.sin(t * Math.PI) * 0.19;
-    pos.setXYZ(i, x * widthScale, y + 0.44, archZ);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
+  varying vec3 vLocalPos;
+  varying vec3 vWorldNormal;
+  varying vec3 vViewDir;
+  varying float vFacetSeed;
 
-function buildIdentity(scope: ResourceScope, pal: Palette): ProceduralExhibit {
+  void main() {
+    vLocalPos = position;
+    vFacetSeed = aFacetSeed;
+
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    vViewDir = normalize(cameraPosition - worldPos.xyz);
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const PRISM_FRAG = `
+  precision highp float;
+
+  uniform float uTime;
+  uniform float uMix;
+  uniform float uActivity;
+
+  uniform vec4 uModeA0;
+  uniform vec4 uModeB0;
+  uniform vec4 uModeA1;
+  uniform vec4 uModeB1;
+
+  uniform vec3 uBaseA;
+  uniform vec3 uBaseB;
+  uniform vec3 uAccentA;
+  uniform vec3 uAccentB;
+  uniform vec4 uParamsA;
+  uniform vec4 uParamsB;
+
+  uniform vec3 uLightDirA0;
+  uniform vec3 uLightDirA1;
+  uniform vec3 uLightDirA2;
+  uniform vec3 uLightDirA3;
+  uniform vec3 uLightDirB0;
+  uniform vec3 uLightDirB1;
+  uniform vec3 uLightDirB2;
+  uniform vec3 uLightDirB3;
+
+  uniform vec3 uLightColA0;
+  uniform vec3 uLightColA1;
+  uniform vec3 uLightColA2;
+  uniform vec3 uLightColA3;
+  uniform vec3 uLightColB0;
+  uniform vec3 uLightColB1;
+  uniform vec3 uLightColB2;
+  uniform vec3 uLightColB3;
+
+  uniform vec4 uLightSharpA;
+  uniform vec4 uLightSharpB;
+
+  varying vec3 vLocalPos;
+  varying vec3 vWorldNormal;
+  varying vec3 vViewDir;
+  varying float vFacetSeed;
+
+  vec3 thinFilmPalette(float t) {
+    vec3 a = vec3(0.46, 0.56, 0.72);
+    vec3 b = vec3(0.32, 0.34, 0.30);
+    vec3 c = vec3(1.0, 1.0, 1.0);
+    vec3 d = vec3(0.56, 0.42, 0.22);
+    return clamp(a + b * cos(6.2831853 * (c * t + d)), 0.0, 1.0);
+  }
+
+  vec3 orbitLight(vec3 baseDir, float speed, float amp, float phase) {
+    float a = uTime * speed + phase;
+    vec3 drift = vec3(sin(a), cos(a * 0.73), sin(a * 0.51 + 1.4)) * amp;
+    return normalize(baseDir + drift);
+  }
+
+  float auroraField(vec3 p, float t) {
+    float v = sin(p.x * 3.1 + t * 0.65) * cos(p.y * 2.6 - t * 0.48);
+    v += 0.55 * sin(p.z * 3.7 + p.y * 2.1 + t * 0.82);
+    v += 0.30 * cos((p.x - p.z) * 5.2 - t * 0.55);
+    return v * 0.54 + 0.5;
+  }
+
+  float blinnSpec(vec3 N, vec3 V, vec3 L, float sharp) {
+    vec3 H = normalize(L + V);
+    return pow(max(dot(N, H), 0.0), max(sharp, 1.0));
+  }
+
+  void main() {
+    vec3 N = normalize(vWorldNormal);
+    vec3 V = normalize(vViewDir);
+    if (!gl_FrontFacing) N = -N;
+
+    float ndotv = clamp(dot(N, V), 0.0, 1.0);
+    float fresnel = pow(1.0 - ndotv, 2.8);
+    float edgeCrisp = pow(1.0 - ndotv, 5.2);
+
+    vec4 w0 = mix(uModeA0, uModeB0, uMix);
+    vec4 w1 = mix(uModeA1, uModeB1, uMix);
+
+    vec3 baseCol = mix(uBaseA, uBaseB, uMix);
+    vec3 accentCol = mix(uAccentA, uAccentB, uMix);
+    vec4 params = mix(uParamsA, uParamsB, uMix);
+    float alphaBase = params.x;
+    float iridShift = params.y;
+    float dispAmt = params.z;
+    float harmFreq = params.w;
+
+    vec3 L0 = orbitLight(normalize(mix(uLightDirA0, uLightDirB0, uMix)), 0.34, 0.28, 0.0);
+    vec3 L1 = orbitLight(normalize(mix(uLightDirA1, uLightDirB1, uMix)), -0.26, 0.36, 1.7);
+    vec3 L2 = orbitLight(normalize(mix(uLightDirA2, uLightDirB2, uMix)), 0.58, 0.45, 3.1);
+    vec3 L3 = orbitLight(normalize(mix(uLightDirA3, uLightDirB3, uMix)), -0.41, 0.24, 4.6);
+
+    vec3 C0 = mix(uLightColA0, uLightColB0, uMix);
+    vec3 C1 = mix(uLightColA1, uLightColB1, uMix);
+    vec3 C2 = mix(uLightColA2, uLightColB2, uMix);
+    vec3 C3 = mix(uLightColA3, uLightColB3, uMix);
+    vec4 sh = mix(uLightSharpA, uLightSharpB, uMix);
+
+    float diff0 = max(dot(N, L0), 0.0);
+    float spec0 = blinnSpec(N, V, L0, sh.x);
+    float rim1 = fresnel * (0.45 + 0.55 * max(dot(N, L1), 0.0));
+    float sweep2 = blinnSpec(N, V, L2, sh.z) * (0.55 + 0.45 * sin(uTime * 1.15 + vLocalPos.y * 2.4));
+    float kick3 = blinnSpec(N, V, L3, sh.w) * pow(1.0 - ndotv, 1.4);
+
+    vec3 col = baseCol * (0.62 + 0.58 * diff0)
+             + C0 * spec0 * 0.78
+             + C1 * rim1 * 0.88
+             + C2 * sweep2 * 0.62
+             + C3 * kick3 * 0.44;
+
+    if (w0.x > 0.001) {
+      float filmT = ndotv * 1.35 + iridShift + vFacetSeed * 0.22 + uTime * 0.09;
+      vec3 film = thinFilmPalette(filmT);
+      float mask = 0.28 + 0.72 * fresnel;
+      col += mix(baseCol, film, 0.85) * mask * w0.x * 0.80;
+      col += film * spec0 * w0.x * 0.38;
+    }
+
+    if (w0.y > 0.001) {
+      float shift = dispAmt * (0.35 + 0.65 * fresnel);
+      float dR = pow(clamp(1.0 - ndotv + shift, 0.0, 1.0), 2.9);
+      float dG = pow(clamp(1.0 - ndotv, 0.0, 1.0), 2.9);
+      float dB = pow(clamp(1.0 - ndotv - shift, 0.0, 1.0), 2.9);
+      vec3 prism = vec3(dR * 0.92 + dG * 0.08, dG * 0.86 + dB * 0.14, dB * 1.0 + dR * 0.12);
+      col += prism * mix(accentCol, vec3(0.93, 0.97, 1.0), 0.45) * w0.y * 0.96;
+    }
+
+    if (w0.z > 0.001) {
+      vec3 brass = vec3(0.81, 0.56, 0.25);
+      float liquidBand = smoothstep(0.62, 0.96, sin(vLocalPos.y * 4.5 + dot(N, L2) * 3.8 + uTime * 0.8));
+      vec3 obsidian = baseCol * 0.48 + vec3(0.08, 0.12, 0.18) * spec0;
+      vec3 brassRim = brass * (edgeCrisp * 1.40 + liquidBand * fresnel * 0.85 + sweep2 * 0.55);
+      col = mix(col, obsidian + brassRim, w0.z * 0.82);
+    }
+
+    if (w0.w > 0.001) {
+      float a1 = auroraField(vLocalPos * 1.25 - V * 0.35, uTime);
+      float a2 = auroraField(vLocalPos * 2.15 + N * 0.4, -uTime * 0.72);
+      float vein = smoothstep(0.54, 0.88, a1 * 0.7 + a2 * 0.3);
+      vec3 auroraCol = mix(vec3(0.18, 0.58, 0.90), vec3(0.45, 0.42, 0.82), a2);
+      col += auroraCol * vein * (0.45 + 0.55 * (1.0 - ndotv)) * w0.w * 0.96;
+    }
+
+    if (w1.x > 0.001) {
+      float facetPulse = 0.5 + 0.5 * sin(uTime * 2.2 + vFacetSeed * 19.3);
+      float glint = pow(max(dot(reflect(-V, N), L0), 0.0), 42.0) * (0.65 + 0.65 * facetPulse);
+      float glint2 = pow(max(dot(reflect(-V, N), L2), 0.0), 56.0) * (0.55 + 0.75 * (1.0 - facetPulse));
+      vec3 ice = vec3(0.76, 0.91, 1.0);
+      col += ice * (glint + glint2 * 0.85) * w1.x * 1.18;
+      col += vec3(0.53, 0.86, 1.0) * edgeCrisp * w1.x * 0.58;
+    }
+
+    if (w1.y > 0.001) {
+      float phase = (N.x * 0.7 + N.y * 1.1 + N.z * 0.5) * harmFreq + uTime * 1.05;
+      float bands = 0.5 + 0.5 * sin(phase);
+      float contour = pow(bands, 9.0);
+      float crossHarm = pow(0.5 + 0.5 * cos(ndotv * (harmFreq * 1.45) - uTime * 0.8), 11.0);
+      vec3 holo = thinFilmPalette(ndotv + iridShift + contour * 0.35);
+      col += holo * (contour * 0.70 + crossHarm * 0.44) * (0.35 + 0.65 * fresnel) * w1.y;
+    }
+
+    if (w1.z > 0.001) {
+      vec3 solarDir = normalize(mix(uLightDirA0, uLightDirB0, uMix));
+      float corona = pow(max(dot(N, solarDir) * 0.5 + 0.5, 0.0), 2.4) * pow(1.0 - ndotv, 3.2);
+      vec3 flareCol = mix(vec3(0.82, 0.54, 0.22), vec3(0.95, 0.82, 0.58), corona);
+      vec3 velvetCore = vec3(0.006, 0.010, 0.018) * (0.5 + 0.5 * diff0);
+      col = mix(col, velvetCore + flareCol * corona * 1.65 + C2 * edgeCrisp * 0.24, w1.z * 0.90);
+    }
+
+    col *= 1.0 + uActivity * 0.16;
+
+    // Soft-shoulder compression prevents clipping to flat white
+    col = col / (vec3(1.0) + col * 0.46);
+    col = min(col, vec3(0.92));
+
+    float alpha = clamp(alphaBase + fresnel * 0.24 + uActivity * 0.04, 0.56, 0.96);
+    gl_FragColor = vec4(col, alpha);
+    #include <colorspace_fragment>
+  }
+`;
+
+function buildIdentity(scope: ResourceScope, _pal: Palette): ProceduralExhibit {
+  void _pal;
   const root = new Group();
-  const sculptures: HeroSculpture[] = [];
+  const parts: ExhibitPart[] = [];
 
-  const registerSlot = (
-    slots: HeroMaterialSlot[],
-    mat: Material & { opacity: number; transparent: boolean; depthWrite: boolean },
-    shaderOpacity?: { value: number },
-  ) => {
-    const emissiveCandidate = mat as unknown as { emissiveIntensity?: number };
-    slots.push({
-      mat,
-      baseOpacity: mat.opacity,
-      baseTransparent: mat.transparent,
-      baseDepthWrite: mat.depthWrite,
-      baseEmissiveIntensity:
-        typeof emissiveCandidate.emissiveIntensity === 'number'
-          ? emissiveCandidate.emissiveIntensity
-          : undefined,
-      shaderOpacity,
-    });
-  };
+  const DWELL_SEC = 3.8;
+  const MORPH_SEC = 1.4;
+  const CYCLE_SEC = DWELL_SEC + MORPH_SEC;
 
-  const cloneMat = <T extends Material & { opacity: number; transparent: boolean; depthWrite: boolean }>(
-    slots: HeroMaterialSlot[],
-    source: T,
-  ): T => {
-    const cloned = scope.mat(source.clone() as T);
-    registerSlot(slots, cloned);
-    return cloned;
-  };
-
-  const addEdges = (parent: Object3D, slots: HeroMaterialSlot[], meshes: Object3D[], geo: BufferGeometry, hex: string, opacity: number, threshold = 20) => {
-    const eGeo = scope.geo(new EdgesGeometry(geo, threshold));
-    const eMat = scope.mat(new LineBasicMaterial({ color: hex, transparent: true, opacity, depthWrite: false }));
-    registerSlot(slots, eMat);
-    const lines = new LineSegments(eGeo, eMat);
-    parent.add(lines);
-    meshes.push(lines);
-  };
-
-  /* ------------------------------------------------------------------------ */
-  /*  Sculpture 1 — Liquid Crystal Iridescent Prism & Suspended Core          */
-  /* ------------------------------------------------------------------------ */
-  {
-    const group = new Group();
-    const subParts: ExhibitPart[] = [];
-    const slots: HeroMaterialSlot[] = [];
-    const meshes: Object3D[] = [];
-
-    const shellPart = addPart(subParts, group, 'prism-shell', new Vector3(0, 0, 0), new Vector3(0, 0.25, 0.22));
-    const monoGeo = scope.geo(new IcosahedronGeometry(0.95, 1));
-    const pos = monoGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const z = pos.getZ(i);
-      const pinch = 0.80 + 0.14 * Math.cos(y * 2.1);
-      const twist = y * 0.26;
-      const rx = x * Math.cos(twist) - z * Math.sin(twist);
-      const rz = x * Math.sin(twist) + z * Math.cos(twist);
-      pos.setXYZ(i, rx * pinch, y * 1.32, rz * pinch);
-    }
-    monoGeo.computeVertexNormals();
-
-    const crystalMat = scope.mat(
-      new MeshPhysicalMaterial({
-        color: '#0e2038',
-        metalness: 0.18,
-        roughness: 0.08,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.05,
-        iridescence: 1.0,
-        iridescenceIOR: 1.38,
-        iridescenceThicknessRange: [180, 560],
-        envMapIntensity: 1.45,
-        transparent: true,
-        opacity: 0.62,
-        side: DoubleSide,
-        depthWrite: false,
-      }),
-    );
-    registerSlot(slots, crystalMat);
-    const monoMesh = new Mesh(monoGeo, crystalMat);
-    shellPart.add(monoMesh);
-    meshes.push(monoMesh);
-    addEdges(shellPart, slots, meshes, monoGeo, '#9be4ff', 0.32, 16);
-
-    const corePart = addPart(subParts, group, 'prism-core', new Vector3(0, 0, 0), new Vector3(0, -0.22, 0.35));
-    const coreBrassMat = cloneMat(slots, pal.brass);
-    const coreMesh = new Mesh(scope.geo(new OctahedronGeometry(0.32, 0)), coreBrassMat);
-    corePart.add(coreMesh);
-    meshes.push(coreMesh);
-
-    const coreRingMat = cloneMat(slots, pal.cyanGlow);
-    const coreRing = new Mesh(scope.geo(new TorusGeometry(0.56, 0.018, 12, 48)), coreRingMat);
-    coreRing.rotation.set(0.75, 0.35, 0);
-    corePart.add(coreRing);
-    meshes.push(coreRing);
-
-    const shardPart = addPart(subParts, group, 'prism-shards', new Vector3(0, 0, 0), new Vector3(0.32, 0.18, -0.24));
-    const shardGeo = scope.geo(new TetrahedronGeometry(0.14, 0));
-    const shardMat = cloneMat(slots, pal.titanium);
-    const shardA = new Mesh(shardGeo, shardMat);
-    const shardB = new Mesh(shardGeo, coreBrassMat);
-    shardPart.add(shardA, shardB);
-    meshes.push(shardA, shardB);
-
-    root.add(group);
-    sculptures.push({
-      group,
-      subParts,
-      slots,
-      meshes,
-      animate: (tSec, activity) => {
-        const boost = 1 + activity * 0.65;
-        shellPart.rotation.y = tSec * 0.24 * boost;
-        shellPart.rotation.z = Math.sin(tSec * 0.42) * 0.09;
-        coreMesh.rotation.set(tSec * 0.52, -tSec * 0.68, 0);
-        coreRing.rotation.set(0.75 + tSec * 0.36 * boost, 0.35 + tSec * 0.48, 0);
-        const a = tSec * 0.62 * boost;
-        shardA.position.set(Math.cos(a) * 1.18, Math.sin(a * 1.4) * 0.36, Math.sin(a) * 1.18);
-        shardA.rotation.set(tSec * 0.8, tSec * 0.6, 0);
-        shardB.position.set(Math.cos(a + Math.PI) * 1.14, Math.sin(a * 1.4 + 2.1) * 0.42, Math.sin(a + Math.PI) * 1.14);
-        shardB.rotation.set(-tSec * 0.7, tSec * 0.9, 0);
-      },
-    });
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /*  Sculpture 2 — Dark Chrome Möbius Ribbon (Liquid Mercury)                */
-  /* ------------------------------------------------------------------------ */
-  {
-    const group = new Group();
-    const subParts: ExhibitPart[] = [];
-    const slots: HeroMaterialSlot[] = [];
-    const meshes: Object3D[] = [];
-
-    const ribbonPart = addPart(subParts, group, 'mobius-ribbon', new Vector3(0, 0, 0), new Vector3(0, 0.22, 0.18));
-    const ribbonGeo = scope.geo(createMobiusRibbonGeo(96, 14, 1.02, 0.29));
-    const mercuryMat = scope.mat(
-      new MeshPhysicalMaterial({
-        color: '#0e1828',
-        metalness: 0.96,
-        roughness: 0.11,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.07,
-        envMapIntensity: 1.65,
-        side: DoubleSide,
-        transparent: false,
-        opacity: 1,
-        depthWrite: true,
-      }),
-    );
-    registerSlot(slots, mercuryMat);
-    const ribbonMesh = new Mesh(ribbonGeo, mercuryMat);
-    ribbonPart.add(ribbonMesh);
-    meshes.push(ribbonMesh);
-
-    const edgePart = addPart(subParts, group, 'mobius-edge', new Vector3(0, 0, 0), new Vector3(0, -0.18, 0.28));
-    const edgePts: Vector3[] = [];
-    const edgeSamples = 96;
-    for (let i = 0; i <= edgeSamples; i++) {
-      const u = (i / edgeSamples) * Math.PI * 4;
-      const r = 1.02 + 0.295 * Math.cos(u * 0.5);
-      edgePts.push(new Vector3(r * Math.cos(u), 0.295 * Math.sin(u * 0.5), r * Math.sin(u)));
-    }
-    const edgeCurve = new CatmullRomCurve3(edgePts, true);
-    const edgeGeo = scope.geo(new TubeGeometry(edgeCurve, 128, 0.017, 6, true));
-    const edgeBrassMat = cloneMat(slots, pal.brass);
-    const edgeMesh = new Mesh(edgeGeo, edgeBrassMat);
-    edgePart.add(edgeMesh);
-    meshes.push(edgeMesh);
-
-    const beadMat = cloneMat(slots, pal.cyanGlow);
-    const bead = new Mesh(scope.geo(new SphereGeometry(0.085, 16, 16)), beadMat);
-    edgePart.add(bead);
-    meshes.push(bead);
-
-    root.add(group);
-    sculptures.push({
-      group,
-      subParts,
-      slots,
-      meshes,
-      animate: (tSec, activity) => {
-        const boost = 1 + activity * 0.7;
-        const rx = 0.52 + Math.sin(tSec * 0.35) * 0.14;
-        const ry = tSec * 0.30 * boost;
-        ribbonPart.rotation.set(rx, ry, Math.cos(tSec * 0.28) * 0.10);
-        edgePart.rotation.set(rx, ry, Math.cos(tSec * 0.28) * 0.10);
-        const u = (tSec * 0.55 * boost) % (Math.PI * 4);
-        const r = 1.02 + 0.295 * Math.cos(u * 0.5);
-        bead.position.set(r * Math.cos(u), 0.295 * Math.sin(u * 0.5), r * Math.sin(u));
-      },
-    });
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /*  Sculpture 3 — Kinetic Fibonacci Flora (28 Curved Titanium/Brass Blades) */
-  /* ------------------------------------------------------------------------ */
-  {
-    const group = new Group();
-    const subParts: ExhibitPart[] = [];
-    const slots: HeroMaterialSlot[] = [];
-    const meshes: Object3D[] = [];
-
-    const floraPart = addPart(subParts, group, 'flora-blades', new Vector3(0, 0, 0), new Vector3(0, 0.22, 0.24));
-    const bladeCount = 28;
-    const bladeGeo = scope.geo(createCurvedBladeGeo());
-    const bladeMat = scope.mat(
-      new MeshStandardMaterial({
-        color: '#ffffff',
-        metalness: 0.84,
-        roughness: 0.22,
-        side: DoubleSide,
-        envMapIntensity: 1.35,
-        transparent: false,
-        opacity: 1,
-        depthWrite: true,
-      }),
-    );
-    registerSlot(slots, bladeMat);
-    const blades = new InstancedMesh(bladeGeo, bladeMat, bladeCount);
-    const titCol = new Color('#9cb4cc');
-    const brassCol = new Color('#e8c48b');
-    for (let i = 0; i < bladeCount; i++) {
-      blades.setColorAt(i, i % 3 === 0 ? brassCol : titCol);
-    }
-    if (blades.instanceColor) blades.instanceColor.needsUpdate = true;
-    floraPart.add(blades);
-    meshes.push(blades);
-
-    const corePart = addPart(subParts, group, 'flora-core', new Vector3(0, 0, 0), new Vector3(0, -0.20, 0.30));
-    const obsMat = cloneMat(slots, pal.obsidian);
-    const coreSphere = new Mesh(scope.geo(new SphereGeometry(0.26, 24, 24)), obsMat);
-    const haloRingMat = cloneMat(slots, pal.cyanGlow);
-    const haloRing = new Mesh(scope.geo(new TorusGeometry(0.39, 0.017, 10, 44)), haloRingMat);
-    corePart.add(coreSphere, haloRing);
-    meshes.push(coreSphere, haloRing);
-
-    const dummy = new Object3D();
-    const goldenAngle = 2.399963229728653;
-
-    root.add(group);
-    sculptures.push({
-      group,
-      subParts,
-      slots,
-      meshes,
-      animate: (tSec, activity) => {
-        const boost = 1 + activity * 0.65;
-        floraPart.rotation.y = tSec * 0.20 * boost;
-        haloRing.rotation.set(tSec * 0.55, -tSec * 0.42, 0);
-        for (let i = 0; i < bladeCount; i++) {
-          const frac = (i + 0.5) / bladeCount;
-          const az = i * goldenAngle;
-          const baseTilt = 0.28 + frac * 1.18;
-          const wave = Math.sin(tSec * 1.35 * boost - i * 0.28) * (0.14 + activity * 0.12);
-          dummy.position.set(0, (0.5 - frac) * 0.24, 0);
-          dummy.rotation.set(0, az, 0);
-          dummy.rotateX(baseTilt + wave);
-          const sc = 0.72 + Math.sin(frac * Math.PI) * 0.52;
-          dummy.scale.set(sc, sc * 1.15, sc);
-          dummy.updateMatrix();
-          blades.setMatrixAt(i, dummy.matrix);
-        }
-        blades.instanceMatrix.needsUpdate = true;
-      },
-    });
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /*  Sculpture 4 — Topographic Glass Stack (14 Moiré Optical Layers)         */
-  /* ------------------------------------------------------------------------ */
-  {
-    const group = new Group();
-    const subParts: ExhibitPart[] = [];
-    const slots: HeroMaterialSlot[] = [];
-    const meshes: Object3D[] = [];
-
-    const stackPart = addPart(subParts, group, 'topo-stack', new Vector3(0, 0, 0), new Vector3(0, 0.26, 0.20));
-    const layerCount = 14;
-    const planeGeo = scope.geo(new PlaneGeometry(2.12, 2.12, 1, 1));
-    const layerAttr = new Float32Array(layerCount);
-    for (let i = 0; i < layerCount; i++) layerAttr[i] = i;
-    planeGeo.setAttribute('aLayer', new InstancedBufferAttribute(layerAttr, 1));
-
-    const uTopoTime = { value: 0 };
-    const uTopoOpacity = { value: 1 };
-    const topoMat = scope.mat(
-      new ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: DoubleSide,
-        uniforms: {
-          uTime: uTopoTime,
-          uOpacity: uTopoOpacity,
-          uCyan: { value: new Color('#7cdbff') },
-          uBrass: { value: new Color('#e8c48b') },
-          uGlass: { value: new Color('#0c1e34') },
-        },
-        vertexShader: `
-          attribute float aLayer;
-          varying vec2 vUv;
-          varying float vLayer;
-          void main() {
-            vUv = uv * 2.0 - 1.0;
-            vLayer = aLayer;
-            vec4 worldPos = instanceMatrix * vec4(position, 1.0);
-            gl_Position = projectionMatrix * modelViewMatrix * worldPos;
-          }
-        `,
-        fragmentShader: `
-          precision mediump float;
-          uniform float uTime;
-          uniform float uOpacity;
-          uniform vec3 uCyan;
-          uniform vec3 uBrass;
-          uniform vec3 uGlass;
-          varying vec2 vUv;
-          varying float vLayer;
-          void main() {
-            vec2 q = abs(vUv) - vec2(0.76);
-            float rounded = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.16;
-            float mask = 1.0 - smoothstep(-0.02, 0.02, rounded);
-            if (mask < 0.01) discard;
-            float border = exp(-pow(rounded / 0.022, 2.0)) * 0.55;
-            float h = sin(vUv.x * 2.7 + vLayer * 0.34 + uTime * 0.28) * cos(vUv.y * 2.5 - vLayer * 0.26)
-                    + 0.45 * sin(length(vUv) * 3.8 - vLayer * 0.52 - uTime * 0.36);
-            float band = abs(fract(h * 3.8) - 0.5);
-            float contour = 1.0 - smoothstep(0.025, 0.095, band);
-            float t = vLayer / 13.0;
-            vec3 tint = mix(uCyan, uBrass, smoothstep(0.25, 0.85, t));
-            vec3 col = mix(uGlass, tint, clamp(contour * 0.85 + border * 0.72, 0.0, 1.0));
-            float alpha = (0.075 + contour * 0.44 + border * 0.42) * mask * uOpacity;
-            if (alpha < 0.004) discard;
-            gl_FragColor = vec4(col, alpha);
-          }
-        `,
-      }),
-    );
-    registerSlot(slots, topoMat, uTopoOpacity);
-    const stackMesh = new InstancedMesh(planeGeo, topoMat, layerCount);
-    const dummy = new Object3D();
-    for (let i = 0; i < layerCount; i++) {
-      dummy.position.set(0, (i - (layerCount - 1) * 0.5) * 0.115, 0);
-      dummy.rotation.set(-Math.PI / 2, 0, 0);
-      dummy.updateMatrix();
-      stackMesh.setMatrixAt(i, dummy.matrix);
-    }
-    stackMesh.instanceMatrix.needsUpdate = true;
-    stackPart.add(stackMesh);
-    meshes.push(stackMesh);
-
-    const rodPart = addPart(subParts, group, 'topo-rods', new Vector3(0, 0, 0), new Vector3(0.24, -0.18, 0.12));
-    const rodMat = cloneMat(slots, pal.brass);
-    const rodGeo = scope.geo(new CylinderGeometry(0.014, 0.014, 1.66, 8));
-    const rodA = new Mesh(rodGeo, rodMat);
-    rodA.position.set(0.92, 0, 0.92);
-    const rodB = new Mesh(rodGeo, rodMat);
-    rodB.position.set(-0.92, 0, -0.92);
-    rodPart.add(rodA, rodB);
-    meshes.push(rodA, rodB);
-
-    root.add(group);
-    sculptures.push({
-      group,
-      subParts,
-      slots,
-      meshes,
-      animate: (tSec, activity) => {
-        const boost = 1 + activity * 0.6;
-        uTopoTime.value = tSec * boost;
-        const rx = 0.24 + Math.sin(tSec * 0.36) * 0.10;
-        const ry = tSec * 0.22 * boost;
-        stackPart.rotation.set(rx, ry, 0);
-        rodPart.rotation.set(rx, ry, 0);
-      },
-    });
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /*  Sculpture 5 — Eccentric Optical Arcs Totem (Zero Clock Ticks)           */
-  /* ------------------------------------------------------------------------ */
-  {
-    const group = new Group();
-    const subParts: ExhibitPart[] = [];
-    const slots: HeroMaterialSlot[] = [];
-    const meshes: Object3D[] = [];
-
-    const arcConfigs = [
-      { r: 1.32, span: Math.PI * 1.55, maxT: 0.082, minT: 0.015, mat: pal.titanium, rot: [0.35, 0.2, 0.15] as const, speed: 0.26, delta: [0.34, 0.18, 0.1] as const },
-      { r: 1.04, span: Math.PI * 1.45, maxT: 0.070, minT: 0.014, mat: pal.brass, rot: [-0.62, 0.5, -0.25] as const, speed: -0.38, delta: [-0.28, 0.26, -0.15] as const },
-      { r: 0.78, span: Math.PI * 1.65, maxT: 0.056, minT: 0.012, mat: pal.obsidian, rot: [0.85, -0.35, 0.42] as const, speed: 0.52, delta: [0.18, -0.24, 0.28] as const },
-    ];
-    const arcSpinners: { obj: Group; rot: readonly [number, number, number]; speed: number }[] = [];
-    const lensMat = scope.mat(
-      new MeshPhysicalMaterial({
-        color: '#2c6c99',
-        metalness: 0.15,
-        roughness: 0.08,
-        clearcoat: 1.0,
-        iridescence: 0.85,
-        transparent: true,
-        opacity: 0.62,
-        depthWrite: false,
-      }),
-    );
-    registerSlot(slots, lensMat);
-    const lensGeo = scope.geo(new SphereGeometry(0.18, 20, 14));
-    const lensRimGeo = scope.geo(new TorusGeometry(0.185, 0.013, 8, 28));
-    const lensRimMat = cloneMat(slots, pal.brass);
-
-    arcConfigs.forEach((cfg, idx) => {
-      const part = addPart(subParts, group, `arc-${idx}`, new Vector3(0, 0, 0), new Vector3(cfg.delta[0], cfg.delta[1], cfg.delta[2]));
-      const spin = new Group();
-      const mat = cloneMat(slots, cfg.mat);
-      const arcMesh = new Mesh(scope.geo(createTaperedArcGeo(cfg.r, cfg.span, cfg.maxT, cfg.minT, 52, 10)), mat);
-      spin.add(arcMesh);
-      meshes.push(arcMesh);
-
-      const lensHolder = new Group();
-      const midAng = cfg.span * 0.5;
-      lensHolder.position.set(Math.cos(midAng) * cfg.r, Math.sin(midAng) * cfg.r, 0);
-      const lens = new Mesh(lensGeo, lensMat);
-      lens.scale.z = 0.34;
-      const rim = new Mesh(lensRimGeo, lensRimMat);
-      lensHolder.add(lens, rim);
-      spin.add(lensHolder);
-      meshes.push(lens, rim);
-
-      part.add(spin);
-      arcSpinners.push({ obj: spin, rot: cfg.rot, speed: cfg.speed });
-    });
-
-    const corePart = addPart(subParts, group, 'totem-core', new Vector3(0, 0, 0), new Vector3(0, 0, 0.35));
-    const coreGlowMat = cloneMat(slots, pal.cyanGlow);
-    const coreSphere = new Mesh(scope.geo(new SphereGeometry(0.24, 24, 24)), coreGlowMat);
-    const haloMat = scope.mat(
-      new MeshBasicMaterial({
-        color: '#87dbff',
-        transparent: true,
-        opacity: 0.18,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    registerSlot(slots, haloMat);
-    const haloSphere = new Mesh(scope.geo(new SphereGeometry(0.36, 20, 20)), haloMat);
-    corePart.add(coreSphere, haloSphere);
-    meshes.push(coreSphere, haloSphere);
-
-    root.add(group);
-    sculptures.push({
-      group,
-      subParts,
-      slots,
-      meshes,
-      animate: (tSec, activity) => {
-        const boost = 1 + activity * 0.72;
-        for (const s of arcSpinners) {
-          s.obj.rotation.set(s.rot[0] + Math.sin(tSec * 0.4 + s.speed) * 0.18, s.rot[1] + tSec * s.speed * boost, s.rot[2]);
-        }
-        coreGlowMat.emissiveIntensity = 1.05 + Math.sin(tSec * 2.1) * 0.25 + activity * 0.45;
-      },
-    });
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /*  Unified Transition Energy Pulse Ring (only visible during crossfade)    */
-  /* ------------------------------------------------------------------------ */
-  const pulseRingMat = scope.mat(
-    new MeshBasicMaterial({
-      color: '#e8c48b',
-      transparent: true,
-      opacity: 0,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  const pulseRing = new Mesh(scope.geo(new TorusGeometry(0.95, 0.016, 10, 64)), pulseRingMat);
-  pulseRing.visible = false;
-  pulseRing.renderOrder = 3;
-  root.add(pulseRing);
-
-  const DWELL_SEC = 5.2;
-  const TRANSITION_SEC = 1.4;
-  const CYCLE_SEC = DWELL_SEC + TRANSITION_SEC;
-
-  const applySculptureState = (
-    sculpture: HeroSculpture,
-    w: number,
-    isOutgoing: boolean,
-    renderOrder: number,
-    flare: number,
-    tSec: number,
-    activity: number,
-  ) => {
-    const visible = w > 0.004;
-    sculpture.group.visible = visible;
-    if (!visible) return;
-
-    const isSolid = w >= 0.995;
-    for (const slot of sculpture.slots) {
-      if (slot.shaderOpacity) {
-        slot.shaderOpacity.value = w;
-      } else {
-        const nextTransparent = isSolid ? slot.baseTransparent : true;
-        if (slot.mat.transparent !== nextTransparent) {
-          slot.mat.transparent = nextTransparent;
-          slot.mat.needsUpdate = true;
-        }
-        slot.mat.depthWrite = isSolid ? slot.baseDepthWrite : false;
-        slot.mat.opacity = slot.baseOpacity * w;
-        if (slot.baseEmissiveIntensity !== undefined) {
-          (slot.mat as unknown as { emissiveIntensity: number }).emissiveIntensity =
-            slot.baseEmissiveIntensity + flare * 0.35;
-        }
+  const rng = prismMulberry32(0x1f3a9d7);
+  let bag: OpticalModeId[] = [];
+  let lastMode: OpticalModeId | -1 = -1;
+  const nextMode = (): OpticalModeId => {
+    if (bag.length === 0) {
+      bag = [0, 1, 2, 3, 4, 5, 6];
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = bag[i];
+        bag[i] = bag[j];
+        bag[j] = tmp;
+      }
+      if (bag[0] === lastMode) {
+        const swap = bag[0];
+        bag[0] = bag[bag.length - 1];
+        bag[bag.length - 1] = swap;
       }
     }
-    const targetOrder = isSolid ? 0 : renderOrder;
-    for (const m of sculpture.meshes) m.renderOrder = targetOrder;
+    const m = bag.shift()!;
+    lastMode = m;
+    return m;
+  };
 
-    // Symmetric internal exploded view when inspecting on /profile
-    const active = Math.min(1, activity);
-    for (let idx = 0; idx < sculpture.subParts.length; idx++) {
-      const part = sculpture.subParts[idx];
-      const focus = Math.max(0, 1 - Math.abs(activity - idx) * 0.68) * active;
-      part.node.position.copy(part.base).addScaledVector(part.delta, 0.36 * active + 0.72 * focus);
-    }
+  let stateA = createOpticalState(rng, nextMode());
+  let stateB = createOpticalState(rng, nextMode());
+  let lastCycleIdx = 0;
 
-    sculpture.animate(tSec, activity);
-    if (isOutgoing) {
-      sculpture.group.rotation.y = (1 - w) * 0.62;
-      sculpture.group.rotation.z = (1 - w) * 0.09;
-      sculpture.group.position.y = -(1 - w) * 0.08;
-      sculpture.group.scale.setScalar(0.88 + 0.12 * w);
+  // Part 0: Solitary 24-facet hexagonal bipyramidal antiprism (zero external extras)
+  const shellPart = addPart(parts, root, 'prism-shell', new Vector3(0, 0, 0), new Vector3(0, 0.22, 0.14));
+  const { faceted, indexed } = createAntiprismGeometries(0x41c8e2);
+  scope.geo(faceted);
+  scope.geo(indexed);
+
+  const prismUniforms = {
+    uTime: { value: 0 },
+    uMix: { value: 0 },
+    uActivity: { value: 0 },
+    uModeA0: { value: new Float32Array(stateA.weights0) },
+    uModeB0: { value: new Float32Array(stateB.weights0) },
+    uModeA1: { value: new Float32Array(stateA.weights1) },
+    uModeB1: { value: new Float32Array(stateB.weights1) },
+    uBaseA: { value: stateA.baseColor.clone() },
+    uBaseB: { value: stateB.baseColor.clone() },
+    uAccentA: { value: stateA.accentColor.clone() },
+    uAccentB: { value: stateB.accentColor.clone() },
+    uParamsA: { value: new Float32Array([stateA.opacity, stateA.iridShift, stateA.dispersion, stateA.harmonicFreq]) },
+    uParamsB: { value: new Float32Array([stateB.opacity, stateB.iridShift, stateB.dispersion, stateB.harmonicFreq]) },
+    uLightDirA0: { value: stateA.lightDir[0].clone() },
+    uLightDirA1: { value: stateA.lightDir[1].clone() },
+    uLightDirA2: { value: stateA.lightDir[2].clone() },
+    uLightDirA3: { value: stateA.lightDir[3].clone() },
+    uLightDirB0: { value: stateB.lightDir[0].clone() },
+    uLightDirB1: { value: stateB.lightDir[1].clone() },
+    uLightDirB2: { value: stateB.lightDir[2].clone() },
+    uLightDirB3: { value: stateB.lightDir[3].clone() },
+    uLightColA0: { value: stateA.lightCol[0].clone() },
+    uLightColA1: { value: stateA.lightCol[1].clone() },
+    uLightColA2: { value: stateA.lightCol[2].clone() },
+    uLightColA3: { value: stateA.lightCol[3].clone() },
+    uLightColB0: { value: stateB.lightCol[0].clone() },
+    uLightColB1: { value: stateB.lightCol[1].clone() },
+    uLightColB2: { value: stateB.lightCol[2].clone() },
+    uLightColB3: { value: stateB.lightCol[3].clone() },
+    uLightSharpA: { value: new Float32Array(stateA.lightSharp) },
+    uLightSharpB: { value: new Float32Array(stateB.lightSharp) },
+  };
+
+  const prismMat = scope.mat(
+    new ShaderMaterial({
+      uniforms: prismUniforms,
+      vertexShader: PRISM_VERT,
+      fragmentShader: PRISM_FRAG,
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+    }),
+  );
+  const prismMesh = new Mesh(faceted, prismMat);
+  prismMesh.renderOrder = 1;
+  shellPart.add(prismMesh);
+
+  // Ultra-fine dynamic dihedral edges (36 architectural lines)
+  const edgeGeo = scope.geo(new EdgesGeometry(indexed, 15));
+  const edgeUniforms = {
+    uEdgeA: { value: stateA.edgeColor.clone() },
+    uEdgeB: { value: stateB.edgeColor.clone() },
+    uMix: { value: 0 },
+    uTime: { value: 0 },
+    uActivity: { value: 0 },
+  };
+  const edgeMat = scope.mat(
+    new ShaderMaterial({
+      uniforms: edgeUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      vertexShader: `
+        varying vec3 vPos;
+        void main() {
+          vPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision mediump float;
+        uniform vec3 uEdgeA;
+        uniform vec3 uEdgeB;
+        uniform float uMix;
+        uniform float uTime;
+        uniform float uActivity;
+        varying vec3 vPos;
+        void main() {
+          vec3 col = mix(uEdgeA, uEdgeB, uMix);
+          float sweep = 0.45 + 0.55 * sin(vPos.y * 3.1 - uTime * 1.15 + vPos.x * 1.5);
+          float alpha = (0.20 + 0.34 * sweep) * (1.0 + uActivity * 0.22);
+          col = col / (vec3(1.0) + col * 0.35);
+          gl_FragColor = vec4(col, min(alpha, 0.72));
+          #include <colorspace_fragment>
+        }
+      `,
+    }),
+  );
+  const edgeLines = new LineSegments(edgeGeo, edgeMat);
+  edgeLines.renderOrder = 2;
+  shellPart.add(edgeLines);
+
+  // Part 1: Strictly contained internal optical core (axial needle + crossed caustics)
+  const corePart = addPart(parts, root, 'prism-core', new Vector3(0, 0, 0), new Vector3(0, -0.18, 0.14));
+  const needleGeo = scope.geo(new OctahedronGeometry(0.18, 0));
+  needleGeo.scale(0.65, 4.3, 0.65);
+  const needleNonIdx = scope.geo(needleGeo.toNonIndexed());
+  needleNonIdx.computeVertexNormals();
+
+  const coreUniforms = {
+    uCoreA: { value: stateA.coreColor.clone() },
+    uCoreB: { value: stateB.coreColor.clone() },
+    uMix: { value: 0 },
+    uTime: { value: 0 },
+  };
+  const needleMat = scope.mat(
+    new ShaderMaterial({
+      uniforms: coreUniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vN = normalize(mat3(modelMatrix) * normal);
+          vV = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        precision mediump float;
+        uniform vec3 uCoreA;
+        uniform vec3 uCoreB;
+        uniform float uMix;
+        uniform float uTime;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vec3 base = mix(uCoreA, uCoreB, uMix);
+          float f = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 1.8);
+          float pulse = 0.84 + 0.16 * sin(uTime * 1.8);
+          vec3 col = mix(vec3(1.0, 0.96, 0.89), base, 0.45 + 0.45 * f) * (0.55 + 0.85 * f) * pulse;
+          col = col / (vec3(1.0) + col * 0.42);
+          gl_FragColor = vec4(col, 0.68 + 0.24 * f);
+          #include <colorspace_fragment>
+        }
+      `,
+    }),
+  );
+  const needleMesh = new Mesh(needleNonIdx, needleMat);
+  needleMesh.renderOrder = 0;
+  corePart.add(needleMesh);
+
+  // Subtle crossed internal caustic planes (strictly inside r <= 0.28 < 0.62)
+  const causticGeo = scope.geo(new PlaneGeometry(0.54, 1.44));
+  const causticMat = scope.mat(
+    new ShaderMaterial({
+      uniforms: coreUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      side: DoubleSide,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv * 2.0 - 1.0;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision mediump float;
+        uniform vec3 uCoreA;
+        uniform vec3 uCoreB;
+        uniform float uMix;
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float r = length(vUv * vec2(1.0, 0.92));
+          float mask = exp(-r * r * 3.6) * (1.0 - smoothstep(0.68, 0.98, r));
+          float bands = 0.5 + 0.5 * sin(vUv.y * 10.0 - uTime * 1.4 + abs(vUv.x) * 4.0);
+          vec3 col = mix(uCoreA, uCoreB, uMix);
+          float alpha = mask * (0.14 + 0.22 * pow(bands, 2.0));
+          if (alpha < 0.004) discard;
+          gl_FragColor = vec4(col, alpha);
+          #include <colorspace_fragment>
+        }
+      `,
+    }),
+  );
+  const causticA = new Mesh(causticGeo, causticMat);
+  const causticB = new Mesh(causticGeo, causticMat);
+  causticB.rotation.y = Math.PI / 2;
+  causticA.renderOrder = 0;
+  causticB.renderOrder = 0;
+  corePart.add(causticA, causticB);
+
+  const uploadState = (slot: 'A' | 'B', st: OpticalState) => {
+    if (slot === 'A') {
+      prismUniforms.uModeA0.value.set(st.weights0);
+      prismUniforms.uModeA1.value.set(st.weights1);
+      prismUniforms.uBaseA.value.copy(st.baseColor);
+      prismUniforms.uAccentA.value.copy(st.accentColor);
+      prismUniforms.uParamsA.value.set([st.opacity, st.iridShift, st.dispersion, st.harmonicFreq]);
+      prismUniforms.uLightDirA0.value.copy(st.lightDir[0]);
+      prismUniforms.uLightDirA1.value.copy(st.lightDir[1]);
+      prismUniforms.uLightDirA2.value.copy(st.lightDir[2]);
+      prismUniforms.uLightDirA3.value.copy(st.lightDir[3]);
+      prismUniforms.uLightColA0.value.copy(st.lightCol[0]);
+      prismUniforms.uLightColA1.value.copy(st.lightCol[1]);
+      prismUniforms.uLightColA2.value.copy(st.lightCol[2]);
+      prismUniforms.uLightColA3.value.copy(st.lightCol[3]);
+      prismUniforms.uLightSharpA.value.set(st.lightSharp);
+      edgeUniforms.uEdgeA.value.copy(st.edgeColor);
+      coreUniforms.uCoreA.value.copy(st.coreColor);
+    } else {
+      prismUniforms.uModeB0.value.set(st.weights0);
+      prismUniforms.uModeB1.value.set(st.weights1);
+      prismUniforms.uBaseB.value.copy(st.baseColor);
+      prismUniforms.uAccentB.value.copy(st.accentColor);
+      prismUniforms.uParamsB.value.set([st.opacity, st.iridShift, st.dispersion, st.harmonicFreq]);
+      prismUniforms.uLightDirB0.value.copy(st.lightDir[0]);
+      prismUniforms.uLightDirB1.value.copy(st.lightDir[1]);
+      prismUniforms.uLightDirB2.value.copy(st.lightDir[2]);
+      prismUniforms.uLightDirB3.value.copy(st.lightDir[3]);
+      prismUniforms.uLightColB0.value.copy(st.lightCol[0]);
+      prismUniforms.uLightColB1.value.copy(st.lightCol[1]);
+      prismUniforms.uLightColB2.value.copy(st.lightCol[2]);
+      prismUniforms.uLightColB3.value.copy(st.lightCol[3]);
+      prismUniforms.uLightSharpB.value.set(st.lightSharp);
+      edgeUniforms.uEdgeB.value.copy(st.edgeColor);
+      coreUniforms.uCoreB.value.copy(st.coreColor);
     }
   };
 
   return {
     root,
-    parts: [],
+    parts,
     update: (tSec, activity) => {
-      const count = sculptures.length;
-      const slot = Math.floor(tSec / CYCLE_SEC) % count;
-      const nextSlot = (slot + 1) % count;
-      const localT = tSec % CYCLE_SEC;
-      const inTransition = localT >= DWELL_SEC;
-      const p = inTransition ? heroClamp((localT - DWELL_SEC) / TRANSITION_SEC, 0, 1) : 0;
-
-      for (let i = 0; i < count; i++) {
-        if (i !== slot && i !== nextSlot) {
-          sculptures[i].group.visible = false;
+      const cycleIdx = Math.floor(tSec / CYCLE_SEC);
+      if (cycleIdx !== lastCycleIdx) {
+        if (cycleIdx === lastCycleIdx + 1) {
+          stateA = stateB;
+          stateB = createOpticalState(rng, nextMode());
+        } else {
+          stateA = createOpticalState(rng, nextMode());
+          stateB = createOpticalState(rng, nextMode());
         }
+        uploadState('A', stateA);
+        uploadState('B', stateB);
+        lastCycleIdx = cycleIdx;
       }
 
-      if (!inTransition) {
-        const current = sculptures[slot];
-        current.group.rotation.set(0, 0, 0);
-        current.group.position.set(0, 0, 0);
-        current.group.scale.setScalar(1);
-        applySculptureState(current, 1, false, 0, 0, tSec, activity);
-        sculptures[nextSlot].group.visible = false;
-        pulseRing.visible = false;
-        return;
-      }
+      const localT = tSec % CYCLE_SEC;
+      const mixVal =
+        localT < DWELL_SEC ? 0 : prismEaseInOutQuint(Math.max(0, Math.min(1, (localT - DWELL_SEC) / MORPH_SEC)));
 
-      const pOut = heroClamp(p / 0.72, 0, 1);
-      const pIn = heroClamp((p - 0.22) / 0.78, 0, 1);
-      const wOut = 1 - heroEaseInOutCubic(pOut);
-      const wIn = heroEaseOutQuint(pIn);
-      const settleScale = 0.86 + 0.14 * heroEaseOutBack(pIn, 1.15);
-      const flare = Math.sin(p * Math.PI);
+      prismUniforms.uTime.value = tSec;
+      prismUniforms.uMix.value = mixVal;
+      prismUniforms.uActivity.value = activity;
 
-      applySculptureState(sculptures[slot], wOut, true, 1, flare, tSec, activity);
+      edgeUniforms.uTime.value = tSec;
+      edgeUniforms.uMix.value = mixVal;
+      edgeUniforms.uActivity.value = activity;
 
-      const incoming = sculptures[nextSlot];
-      incoming.group.rotation.y = -(1 - wIn) * 0.62;
-      incoming.group.rotation.z = -(1 - wIn) * 0.09;
-      incoming.group.position.y = (1 - wIn) * 0.08;
-      incoming.group.scale.setScalar(settleScale);
-      applySculptureState(incoming, wIn, false, 2, flare, tSec, activity);
+      coreUniforms.uTime.value = tSec;
+      coreUniforms.uMix.value = mixVal;
 
-      const pulse = Math.pow(flare, 1.6);
-      pulseRing.visible = pulse > 0.01;
-      if (pulseRing.visible) {
-        pulseRing.scale.setScalar(0.45 + p * 0.96);
-        pulseRing.rotation.set(0.65 + p * 1.4, p * 2.2, p * 0.8);
-        pulseRingMat.opacity = pulse * 0.62;
-      }
+      // Calm sculptural rotation with counter-rotating internal light core
+      const boost = 1 + activity * 0.48;
+      shellPart.rotation.y = tSec * 0.22 * boost;
+      shellPart.rotation.x = Math.sin(tSec * 0.35) * 0.08;
+      shellPart.rotation.z = Math.cos(tSec * 0.28) * 0.05;
+      corePart.rotation.y = -tSec * 0.14 * boost;
+      corePart.rotation.x = -Math.sin(tSec * 0.32) * 0.06;
     },
-    dispose: () => {
-      scope.dispose();
-      sculptures.length = 0;
-    },
+    dispose: () => scope.dispose(),
   };
 }
 
