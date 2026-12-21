@@ -346,7 +346,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const tSec = now * 0.001;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
-    monument.update({ tSec, w, h, scrollProgress, filteredX, filteredY, url });
+    monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url });
     renderer.setViewport(0, 0, w, h);
     renderer.render(monument.scene, monument.camera);
     let calls = renderer.info.render.calls;
