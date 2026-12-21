@@ -44,8 +44,8 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
           <section className={styles.deck} aria-label={es ? 'Productos destacados' : 'Featured products'}>
             {cases.map((project,i) => (
               <article key={project.id} className={styles.deckItem}>
-                <Link data-art-flight={project.id === "wiel" ? "wiel" : "documentary"} href={project.id === 'wiel' ? '/projects/wiel' : '/projects/documentary-engine'} className={styles.deckLink}>
-                  <Exhibit id={project.id === 'wiel' ? 'wiel' : 'documentary'} />
+                <Exhibit id={project.id === 'wiel' ? 'wiel' : 'documentary'} />
+                <Link data-art-flight={project.id === 'wiel' ? 'wiel' : 'documentary'} href={project.id === 'wiel' ? '/projects/wiel' : '/projects/documentary-engine'} className={styles.deckLink}>
                   <div className={styles.deckCopy}>
                     <span className={styles.deckNumber} aria-hidden="true">0{i+1}</span>
                     <p className={styles.mono}>{project.type}</p>
@@ -76,8 +76,8 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             </div>
           </section>
           <section className={display.gallery} aria-labelledby="archive-labs">
-            <p className={display.sectionTag}>03 / LAB</p><h2 id="archive-labs">{es ? 'Experimentos independientes' : 'Independent experiments'}</h2>
-            <div className={display.minor}>
+            <p className={display.sectionTag}>04 / LAB</p><h2 id="archive-labs">{es ? 'Experimentos independientes' : 'Independent experiments'}</h2>
+            <div className={styles.labGrid}>
               <article><Exhibit id="city"/><Link href="/city" className={display.link}>CITY ↗</Link></article>
               <article><Exhibit id="pipboy"/><Link href="/pipboy" className={display.link}>PIP-BOY ↗</Link></article>
             </div>

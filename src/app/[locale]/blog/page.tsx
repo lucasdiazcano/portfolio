@@ -92,7 +92,7 @@ export default function BlogPage() {
         <PortfolioNav locale={locale} current="/blog" />
         <main id="portfolio-main" className={s.content}>
           <header className={s.archiveIntro}>
-            <div><p className={s.kicker}>02 / {es ? 'Archivo personal' : 'Personal archive'}</p><h1 className={s.title}>{es ? 'Cuaderno' : 'Field notes'}<span>.</span></h1><p className={s.lead}>{t('description')}</p></div>
+            <div><p className={s.kicker}>03 / {es ? 'Archivo personal' : 'Personal archive'}</p><h1 className={s.title}>{es ? 'Cuaderno' : 'Field notes'}<span>.</span></h1><p className={s.lead}>{t('description')}</p></div>
             <div className={s.archiveStat}><span>{state === 'complete' ? String(posts.length).padStart(2, '0') : '—'}</span><span className={s.kicker}>{es ? 'Entradas' : 'Entries'}</span></div>
           </header>
           <div className={display.readerBand}><Exhibit id="archive" view="archive"/></div>

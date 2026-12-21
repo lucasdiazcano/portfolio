@@ -1,7 +1,7 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3, BufferAttribute, BufferGeometry,
   DirectionalLight, EdgesGeometry, Group, HemisphereLight, IcosahedronGeometry, LineBasicMaterial,
-  LineSegments, Mesh, MeshStandardMaterial, OctahedronGeometry, PerspectiveCamera, PlaneGeometry,
+  LineSegments, Mesh, MeshStandardMaterial, Object3D, OctahedronGeometry, PerspectiveCamera, PlaneGeometry,
   PointLight, Points, PointsMaterial, Scene, ShaderMaterial, SRGBColorSpace, TorusGeometry, Vector3,
   WebGLRenderer, Color,
 } from 'three';
@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
-type Exhibit = { scene: Scene; key: DirectionalLight; orbit: Group; camera: PerspectiveCamera; model: Group; halo: Mesh<PlaneGeometry, ShaderMaterial>; angle: number; stage: number; parts: { node: Group; base: Vector3; delta: Vector3 }[] };
+type Exhibit = { scene: Scene; key: DirectionalLight; orbit: Group; camera: PerspectiveCamera; model: Group; halo: Mesh<PlaneGeometry, ShaderMaterial>; angle: number; stage: number; parts: { node: Object3D; base: Vector3; delta: Vector3 }[] };
 type Record = { el: HTMLElement; id: ArtifactId };
 type Seat = Record & { r: Frame; pose: Pose; arrival?: number };
 type Handoff = {
@@ -34,7 +34,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   } catch { canvas.hidden = true; return () => undefined; }
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.26;
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
   const scenes = new Map<ArtifactId, Exhibit>();
@@ -77,6 +77,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     blending: AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
+      uFade: { value: 1 },
       uCyan: { value: new Color('#7fd3ff') },
       uBrass: { value: new Color('#e1bd85') },
     },
@@ -97,6 +98,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     `,
     fragmentShader: `
       uniform float uTime;
+      uniform float uFade;
       uniform vec3 uCyan;
       uniform vec3 uBrass;
       varying vec3 vNormalW;
@@ -111,7 +113,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         float sweep = 0.5 + 0.5 * sin(vObjPos.y * 0.8 - uTime * 0.48);
         vec3 col = mix(uCyan, uBrass, smoothstep(0.55, 1.0, sweep) * 0.42);
         float alpha = fresnel * 0.24 + (lat * 0.09 + lon * 0.055) * (0.35 + fresnel * 0.85);
-        gl_FragColor = vec4(col, alpha * 0.72);
+        gl_FragColor = vec4(col, alpha * 0.72 * uFade);
       }
     `,
   });
@@ -147,7 +149,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     mesh.rotation.set(spec.tiltX, 0, spec.tiltZ);
     bgRoot.add(mesh);
     bgDisposables.push(g, m);
-    return { mesh, ...spec };
+    return { mesh, mat: m, ...spec };
   });
 
   // Ambient orbital dust motes (single draw call)
@@ -178,6 +180,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let bgX = 2.4;
   let bgY = 0.0;
   let bgScale = 1.0;
+  let bgFade = 1.0;
 
   const gc = (model: Group) => {
     model.traverse((node) => {
@@ -203,7 +206,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   const loader = new GLTFLoader();
   function load(id: ArtifactId) {
     if (scenes.has(id) || failed.has(id) || pending.has(id)) return;
-    if (pending.size >= 2) return;
+    if (pending.size >= 4) return;
     pending.add(id);
     loader.load(`/observable/${id}.glb`, (gltf) => {
       pending.delete(id);
@@ -219,11 +222,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const orbit = new Group();
       orbit.add(base);
       const scene = new Scene();
-      scene.add(orbit, new AmbientLight('#dae8ff', 0.38), new HemisphereLight('#daf2ff', '#213550', 1.28));
+      scene.add(orbit, new AmbientLight('#dae8ff', 0.58), new HemisphereLight('#e4f6ff', '#2f4b6e', 1.55));
       const spec = artifacts[id];
-      const key = new DirectionalLight(spec.key, 3.15);
+      const key = new DirectionalLight(spec.key, 3.55);
       key.position.set(2.8, 5.4, 5);
-      const rim = new DirectionalLight(spec.light, 2.8);
+      const rim = new DirectionalLight(spec.light, 3.1);
       rim.position.set(-3.2, 2.5, -4.5);
       const edge = new PointLight('#f4d6a7', 5.5, 12, 2);
       edge.position.set(4, -.7, -1);
@@ -249,10 +252,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       let root = gltf.scene;
       if (root.children.length === 1 && root.children[0] instanceof Group) root = root.children[0];
       for (const [i, node] of root.children.entries()) {
-        if (!(node instanceof Group) || i > 18) continue;
+        if ((!(node instanceof Group) && !(node instanceof Mesh)) || i > 18) continue;
         const center = new Box3().setFromObject(node).getCenter(new Vector3());
-        const delta = center.sub(orbit.getWorldPosition(new Vector3())).normalize().multiplyScalar(.34);
-        if (delta.lengthSq() < .0001) delta.set(i % 2 ? .19 : -.19, .11, 0);
+        const delta = center.sub(orbit.getWorldPosition(new Vector3())).normalize().multiplyScalar(.55);
+        if (delta.lengthSq() < .0001) delta.set(i % 2 ? .28 : -.28, .16, 0);
         parts.push({ node, base: node.position.clone(), delta });
       }
       scenes.set(id, { scene, key, orbit, model: base, camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0 });
@@ -273,7 +276,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     if (!w || !h) return;
     let visible: Seat[] = slots.map(slot => ({
       ...slot, r: slot.el.getBoundingClientRect(), pose: poseFor(slot.el.dataset.observableView),
-    })).filter(({r}) => clipped(r,w,h)).slice(0,3);
+    })).filter(({r}) => clipped(r,w,h)).slice(0,8);
     const url = location.pathname;
     if (flight && flight.start === null && now - flight.captured > DESTINATION_WAIT_MS) flight = null;
     if (flight && url !== lastUrl && url !== flight.pathname) flight = null;
@@ -297,7 +300,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
             const r = mixFrame(flight.frame,target,t);
             const pose = mixPose(flight.pose,poseFor(arrival.el.dataset.observableView),t);
             // The same live object is transported; the destination does not draw a duplicate.
-            visible = visible.filter(slot => slot.id !== arrival.id).slice(0,2);
+            visible = visible.filter(slot => slot.id !== arrival.id).slice(0,7);
             if (clipped(r,w,h)) visible.push({ ...arrival,r,pose,arrival:t });
             canvas.dataset.routeFlight = arrival.id;
             canvas.dataset.flightProgress = t.toFixed(3);
@@ -336,6 +339,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       renderer.setSize(w, h, false);
     }
     renderer.setScissorTest(false);
+    renderer.setClearColor(0x000000, 0);
     renderer.clear();
     filteredX += (px - filteredX) * .075;
     filteredY += (py - filteredY) * .075;
@@ -349,9 +353,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const targetBgX = w < 680 ? 0 : isProjects ? -2.2 : isProfile ? 2.1 : isBlog ? -1.4 : 2.35;
     const targetBgY = (scrollProgress - 0.35) * -1.8 + Math.sin(tSec * 0.36) * 0.16;
     const targetBgScale = (w < 680 ? 0.88 : 1.12) + Math.sin(tSec * 0.42) * 0.018 - scrollProgress * 0.12;
+    const targetBgFade = scrollProgress <= 0.08 ? 1 : mix(1, 0.38, ease((scrollProgress - 0.08) / 0.18));
     bgX += (targetBgX + filteredX * 0.55 - bgX) * 0.045;
     bgY += (targetBgY - filteredY * 0.35 - bgY) * 0.045;
     bgScale += (targetBgScale - bgScale) * 0.045;
+    bgFade += (targetBgFade - bgFade) * 0.08;
     bgCamera.aspect = w / h;
     bgCamera.updateProjectionMatrix();
     bgRoot.position.set(bgX, bgY, -1.5);
@@ -370,6 +376,16 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     bgRings[2].mesh.rotation.x = bgRings[2].tiltX + tSec * 0.19;
     motes.rotation.set(tSec * 0.018 + scrollProgress * 0.3, -tSec * 0.032 + filteredX * 0.08, 0);
     shellMat.uniforms.uTime.value = tSec;
+    shellMat.uniforms.uFade.value = bgFade;
+    shellEdgesMat.opacity = 0.16 * bgFade;
+    coreMat.opacity = 0.58 * bgFade;
+    coreMat.emissiveIntensity = 0.35 * bgFade;
+    coreEdgesMat.opacity = 0.26 * bgFade;
+    for (const ring of bgRings) {
+      ring.mat.opacity = ring.opacity * bgFade;
+      ring.mat.emissiveIntensity = 0.25 * bgFade;
+    }
+    moteMat.opacity = 0.42 * bgFade;
     renderer.setViewport(0, 0, w, h);
     renderer.render(bgScene, bgCamera);
     let calls = renderer.info.render.calls;
@@ -380,14 +396,21 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       if (!exhibit) continue;
       const canvasLeft = Math.max(0, r.left);
       const canvasBottom = Math.max(0, h - (r.top + r.height));
+      const scissorW = Math.min(w, r.left + r.width) - canvasLeft;
+      const scissorH = Math.min(h, h - r.top) - canvasBottom;
+      if (scissorW <= 0 || scissorH <= 0) continue;
       renderer.setViewport(r.left, h - (r.top + r.height), r.width, r.height);
-      renderer.setScissor(canvasLeft, canvasBottom, Math.min(w, (r.left + r.width)) - canvasLeft, Math.min(h, h - r.top) - canvasBottom);
+      renderer.setScissor(canvasLeft, canvasBottom, scissorW, scissorH);
       const card = el.dataset.composition === 'hero';
-      if (!card) renderer.clear(true, true, false);
-      else renderer.clearDepth();
+      if (!card) {
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear(true, true, false);
+      } else {
+        renderer.clearDepth();
+      }
       const base = artifacts[id].camera;
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
-      exhibit.stage += (goal - exhibit.stage) * .13;
+      exhibit.stage += (goal - exhibit.stage) * .16;
       const view = exhibit.stage;
       const phase = bounded((h * .6 - r.top) / Math.max(h, r.height), -.7, 1.2);
       const camera = exhibit.camera;
@@ -395,7 +418,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
       const desktopHero = card && w > 800;
       const dist = (w < 680 ? (card ? .86 : .96) : 1.0) * pose.dolly;
-      camera.position.set((base[0] + .26 * view) * dist, (base[1] - .65 * phase + pose.lift) * dist, (base[2] - .18 * view) * dist);
+      camera.position.set(
+        (base[0] + .95 * view) * dist,
+        (base[1] - .65 * phase + pose.lift + .35 * Math.sin(view * 1.15)) * dist,
+        (base[2] - .68 * view) * dist,
+      );
       camera.lookAt(0, desktopHero ? 0 : .13, 0);
       if (desktopHero) {
         const targetX = w >= 1200 ? .74 : .72;
@@ -405,12 +432,17 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         camera.clearViewOffset();
       }
       camera.updateProjectionMatrix();
-      const goalAngle = filteredX * .112 + phase * .32 + pose.turn;
-      exhibit.angle = mix(exhibit.angle,goalAngle,arrival !== undefined ? .38 : .12);
-      exhibit.key.intensity = 3.15 * pose.key;
+      const stageYaw = view * .42;
+      const stagePitch = Math.min(view, 3) * .06;
+      const goalAngle = filteredX * .112 + phase * .32 + pose.turn + stageYaw;
+      exhibit.angle = mix(exhibit.angle, goalAngle, arrival !== undefined ? .38 : .14);
+      exhibit.key.intensity = 3.55 * Math.max(.95, pose.key);
       const manual = controls.get(el);
-      exhibit.orbit.rotation.set(manual?.pitch ?? .045 * filteredY,
-        manual ? pose.turn + manual.yaw : exhibit.angle, 0);
+      exhibit.orbit.rotation.set(
+        (manual?.pitch ?? .045 * filteredY) + stagePitch,
+        manual ? pose.turn + manual.yaw + stageYaw : exhibit.angle,
+        0,
+      );
       if (manual) {
         el.dataset.objectYaw = manual.yaw.toFixed(4);
         el.dataset.objectPitch = manual.pitch.toFixed(4);
@@ -418,10 +450,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         delete el.dataset.objectYaw;
         delete el.dataset.objectPitch;
       }
-      exhibit.halo.material.uniforms.activity.value = view;
+      exhibit.halo.material.uniforms.activity.value = view * 1.35;
       for (const [index, part] of exhibit.parts.entries()) {
-        const detail = Math.max(0, 1 - Math.abs(view - index) * .72) * Math.min(1, view);
-        part.node.position.copy(part.base).addScaledVector(part.delta, .66 * detail);
+        const active = Math.min(1, view);
+        const focus = Math.max(0, 1 - Math.abs(view - index) * .68) * active;
+        part.node.position.copy(part.base).addScaledVector(part.delta, .42 * active + .95 * focus);
       }
       renderer.render(exhibit.scene, camera);
       calls += renderer.info.render.calls;
@@ -471,7 +504,17 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     if (sleeping && frame) { cancelAnimationFrame(frame); frame = 0; }
     if (!sleeping) wake();
   };
-  const mutation = new MutationObserver(() => { listDirty = true; wake(); });
+  const mutation = new MutationObserver((records) => {
+    let stageChanged = false;
+    for (const m of records) {
+      if (m.type === 'attributes' && m.attributeName === 'data-stage') {
+        stageChanged = true;
+      } else {
+        listDirty = true;
+      }
+    }
+    wake(stageChanged ? 700 : 460);
+  });
   mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage'] });
   function restorePosters() {
     for (const { el } of slots) {

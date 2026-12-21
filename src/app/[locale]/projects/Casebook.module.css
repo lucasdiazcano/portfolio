@@ -3,31 +3,36 @@
 .caseShell :is(a,select,video):focus-visible{outline:3px solid var(--ice);outline-offset:4px}
 .wrap{width:min(1240px,calc(100% - clamp(2rem,9vw,8rem)));margin-inline:auto}
 .mono{color:var(--ice);font:600 clamp(.65rem,.72rem,.78rem)/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.105em;margin:0;text-transform:uppercase;overflow-wrap:anywhere}
-.indexIntro{padding:clamp(3.5rem,9vw,8.5rem) 0 clamp(2.8rem,6vw,5.2rem);display:grid;grid-template-columns:1fr minmax(12rem,.33fr);gap:1.75rem;align-items:end}
+.indexIntro{position:relative;z-index:3;padding:clamp(3.5rem,9vw,8.5rem) 0 clamp(2.8rem,6vw,5.2rem);display:grid;grid-template-columns:1fr minmax(12rem,.33fr);gap:1.75rem;align-items:end;background:rgba(7,16,28,.94);box-shadow:0 0 36px 18px rgba(7,16,28,.94)}
 .indexIntro>.mono{grid-column:1/-1}
 .indexIntro h1,.caseHeader h1{font-weight:900;font-size:clamp(4.25rem,10.5vw,9.5rem);line-height:.82;letter-spacing:-.09em;margin:0}
 .indexIntro h1 span{color:var(--ice)}
 .introAside{font-size:clamp(1.05rem,1.6vw,1.28rem);line-height:1.5;color:var(--copy);margin:0 0 1.2rem}
-.deck{display:grid;grid-template-columns:1.27fr .83fr;gap:clamp(1.2rem,2.6vw,2rem);align-items:start}
-.deckItem{border:1px solid #5c89ab52;min-width:0;background:linear-gradient(145deg,#12263ceb,#07101ce6 82%);box-shadow:0 22px 55px #030a13;border-radius:6px}
-.deckItem:nth-child(2){margin-top:clamp(0rem,5vw,4rem)}
-.deckLink{display:block;text-decoration:none;color:inherit;height:100%}
+.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.2rem,2.6vw,2rem);align-items:stretch;margin-top:clamp(2rem,4vw,3.5rem)}
+.deckItem{display:flex;flex-direction:column;border:1px solid #5c89ab52;min-width:0;background:linear-gradient(145deg,rgba(16,34,54,.95),rgba(7,16,28,.95) 82%);box-shadow:0 22px 55px #030a13;border-radius:6px;overflow:hidden}
+.deckLink{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:rgba(7,16,28,.94);border-top:1px solid var(--rule)}
+.deckLink:is(:hover,:focus-visible) .routeText{color:#f5d2a1;border-color:#f5d2a1}
 .deckPoster{isolation:isolate;position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--rule)}
 .deckPoster img{object-fit:cover;transition:transform .4s ease}
 .deckLink:is(:hover,:focus-visible) .deckPoster img{transform:scale(1.035)}
 .deckPoster::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 60%,#030b17d1)}
 .posterStamp{position:absolute;z-index:1;bottom:.8rem;left:1rem;font:600 .64rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.12em;color:#deefff}
-.deckCopy{position:relative;isolation:isolate;padding:clamp(1.35rem,3vw,2.7rem)}
-.deckNumber{position:absolute;right:1rem;top:.45rem;z-index:-1;color:#6b9bb529;font-size:clamp(3.6rem,7vw,6.6rem);line-height:1;font-weight:900;letter-spacing:-.09em}
+.deckCopy{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;padding:clamp(1.35rem,3vw,2.5rem)}
+.deckCopy>.mono{padding-right:clamp(3.8rem,6.5vw,5.2rem)}
+.deckNumber{position:absolute;right:clamp(1.1rem,2.5vw,2rem);top:clamp(1rem,2.2vw,1.6rem);z-index:-1;pointer-events:none;color:#6b9bb530;font-size:clamp(2.4rem,4.4vw,3.6rem);line-height:1;font-weight:900;letter-spacing:-.07em}
 .deckCopy h2{font-size:clamp(2.2rem,4vw,4.25rem);letter-spacing:-.067em;line-height:.98;margin:.55rem 0 .85rem}
 .deckCopy p:not(.mono),.caseThesis p,.caveat p,.clientRow p:not(.mono),.demo p:not(.mono){font-size:clamp(1rem,1.36vw,1.15rem);line-height:1.65;color:var(--copy)}
-.routeText{color:var(--ice);font-size:.9rem;font-weight:800;display:flex;max-width:11rem;justify-content:space-between;border-top:1px solid var(--rule);padding-top:.8rem;margin-top:1.35rem}
-.clients{margin:clamp(4rem,10vw,9rem) 0 0;padding:clamp(1.75rem,5vw,4rem) 0 4rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(12rem,.65fr) 1.35fr;gap:clamp(1rem,5vw,6rem)}
+.routeText{color:var(--ice);font-size:.9rem;font-weight:800;display:flex;max-width:11rem;justify-content:space-between;border-top:1px solid var(--rule);padding-top:.8rem;margin-top:auto}
+.clients{margin:clamp(4rem,10vw,9rem) 0 0;padding:clamp(1.75rem,5vw,4rem) 0 4rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(12rem,.65fr) 1.35fr;gap:clamp(1rem,5vw,6rem);align-items:start}
+.clients>header{position:sticky;top:5.5rem;align-self:start;z-index:3;background:rgba(7,16,28,.94);padding:1rem 1.25rem 1.25rem;border-radius:6px}
 .clients h2,.benchHeading h2,.signalPath h2,.caveat h2{font-size:clamp(2rem,4.6vw,4.25rem);line-height:.98;letter-spacing:-.06em;margin:.6rem 0}
 .clients header>p:last-child{color:var(--copy);line-height:1.55}
-.clientRow{border:1px solid #5c89ab3d;background:#0a192ae6;padding:1.4rem 1.25rem;margin-bottom:.8rem;border-radius:6px}
-.clientRow:first-child{padding-top:.1rem}
+.clientRow{border:1px solid #5c89ab3d;background:rgba(10,25,42,.95);padding:1.4rem 1.25rem;margin-bottom:1rem;border-radius:6px}
+.clientRow>:not([data-observable]){position:relative;z-index:3}
 .clientRow h3{font-size:clamp(1.3rem,2.4vw,2.2rem);letter-spacing:-.03em;margin:.4rem 0}
+.labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.2rem,2.6vw,2rem);margin-top:2.6rem}
+.labGrid article{min-width:0;border:1px solid #a2c2d742;background:linear-gradient(145deg,rgba(8,23,38,.95),rgba(5,14,25,.95));padding:.8rem .95rem 1.15rem;border-radius:6px;display:flex;flex-direction:column}
+.labGrid article>a{position:relative;z-index:3}
 .tags{list-style:none;display:flex;gap:.45rem;flex-wrap:wrap;padding:0;margin:.8rem 0}
 .tags li{border:1px solid var(--rule);font:600 .7rem/1.3 ui-monospace,Consolas,monospace;color:var(--copy);padding:.34rem .5rem}
 .caseHeader{padding-block:clamp(2rem,5vw,4.6rem) clamp(2rem,5vw,4.35rem)}
@@ -41,7 +46,7 @@
 .caseThesis h2{font-size:clamp(1.4rem,2.7vw,2.8rem);line-height:1.06;letter-spacing:-.05em;margin:0 0 .75rem}
 .caseThesis p{margin:0}
 .screening{margin-top:.85rem}
-.demo{position:relative;isolation:isolate;background:linear-gradient(134deg,#16314a,var(--ink) 68%);border:1px solid var(--rule);padding:clamp(1rem,2.7vw,2.25rem);box-shadow:0 16px 52px #030914}
+.demo{position:relative;z-index:3;isolation:isolate;background:linear-gradient(134deg,rgba(16,36,56,.96),rgba(7,16,28,.96) 68%);border:1px solid var(--rule);padding:clamp(1rem,2.7vw,2.25rem);box-shadow:0 16px 52px #030914;border-radius:6px}
 .demo::before,.demo::after{content:"";position:absolute;z-index:2;width:1rem;height:1rem;pointer-events:none}
 .demo::before{left:-1px;top:-1px;border-top:2px solid var(--ice);border-left:2px solid var(--ice)}
 .demo::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--ice);border-right:2px solid var(--ice)}
@@ -49,12 +54,12 @@
 .demoHeading h2{font-size:clamp(1.48rem,4vw,3.35rem);letter-spacing:-.052em;line-height:1;margin:.3rem 0}
 .demoLanguage{font-size:.79rem;display:grid;gap:.32rem;color:var(--copy);font-weight:700}
 .demoLanguage select{color:var(--paper);background:#071725;border:1px solid var(--line);min-height:44px;font:inherit;padding:.2rem 2rem .2rem .6rem}
-.demoVideo{display:block;aspect-ratio:16/9;width:100%;height:auto;max-height:72vh;background:#000d16;border:1px solid #496780;object-fit:contain}
+.demoVideo{position:relative;z-index:1;display:block;aspect-ratio:16/9;width:100%;height:auto;max-height:72vh;background:#000d16;border:1px solid #496780;object-fit:contain}
 .demoVideo::cue{color:#fff;background:#050a138e}
-.demo>p{margin:1rem 0 0;max-width:70ch}
+.demo>p,.demoCaption{position:relative;z-index:1;margin:1rem 0 0;max-width:70ch;color:var(--copy)}
 .demo .demoCredits{font-size:.84rem}
 .demoCredits a,.resources a,.next{color:var(--ice);text-decoration:underline;text-underline-offset:.3rem}
-.cutBench{display:grid;grid-template-columns:.63fr 1.37fr;gap:clamp(1.25rem,7vw,6rem);margin-top:clamp(2.5rem,8vw,6rem);border-top:1px solid var(--rule);padding-top:clamp(1.25rem,4vw,3rem)}
+.cutBench{position:relative;z-index:3;display:grid;grid-template-columns:.63fr 1.37fr;gap:clamp(1.25rem,7vw,6rem);margin-top:clamp(2.5rem,8vw,6rem);border-top:1px solid var(--rule);padding-top:clamp(1.25rem,4vw,3rem);background:rgba(7,16,28,.94);box-shadow:0 0 36px 18px rgba(7,16,28,.94)}
 .cutBench ol,.signalPath>ol{padding:0;margin:0;list-style:none}
 .cutBench li{display:grid;grid-template-columns:3rem 1fr;gap:1rem;border-bottom:1px solid var(--rule);padding:1.2rem 0}
 .cutBench li:first-child{padding-top:.15rem}
@@ -72,19 +77,20 @@
 .signalPath>ol>li{display:flex;gap:.85rem;min-width:0;margin:0;padding:1.15rem clamp(.7rem,1.6vw,1.35rem);background:linear-gradient(140deg,#122942,#0b1a2a);border:1px solid var(--rule)}
 .signalPath>ol>li+li{border-left:none}
 .stepSign{width:2rem;min-width:2rem;color:var(--ice);font-size:1.5rem;line-height:1.05;font-family:ui-monospace,Consolas,monospace}
-.caveat{margin-top:clamp(2rem,5vw,4rem);padding:clamp(1.2rem,3.5vw,2.6rem);background:#102236eb;border:1px solid #5c89ab47;border-left:2px solid var(--ice);border-radius:6px}
+.caveat{position:relative;z-index:3;margin-top:clamp(2rem,5vw,4rem);padding:clamp(1.2rem,3.5vw,2.6rem);background:rgba(13,29,46,.95);border:1px solid #5c89ab47;border-left:2px solid var(--ice);border-radius:6px}
 .caveat h2{font-size:clamp(1.4rem,3.2vw,2.65rem);margin:0 0 .55rem}
 .caveat p{max-width:72ch}
 .resources{display:flex;flex-wrap:wrap;gap:.8rem 1.7rem;font-weight:700}
 .resources a{display:inline-flex;align-items:center;min-height:44px}
-.next{margin-top:clamp(2.2rem,4.7vw,4.6rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.75rem;border-top:1px solid var(--rule);font-size:clamp(1rem,2.55vw,1.9rem);text-decoration:none;font-weight:850}
+.next{position:relative;z-index:3;margin-top:clamp(2.2rem,4.7vw,4.6rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.75rem;border-top:1px solid var(--rule);font-size:clamp(1rem,2.55vw,1.9rem);text-decoration:none;font-weight:850}
 .next:hover{text-decoration:underline}
 @media(max-width:880px){.indexIntro{grid-template-columns:1fr}.indexIntro>div{max-width:33rem}.docHeader{grid-template-columns:1fr .63fr}.caseHeader .caseThesis{padding-left:1rem}}
 @media(max-width:680px){
-  .deck,.clients,.docHeader,.wielHeader,.cutBench{grid-template-columns:1fr}
+  .deck,.clients,.labGrid,.docHeader,.wielHeader,.cutBench{grid-template-columns:1fr}
   .indexIntro h1{font-size:clamp(3.65rem,14.5vw,6.2rem)}
-  .deckItem:nth-child(2){margin-top:0}
   .clients{gap:1.6rem}
+  .clients>header{position:static}
+  .labGrid{margin-top:1.2rem}
   .caseHeader .caseThesis{margin-top:1.5rem;max-width:34rem}
   .docHeader h1{font-size:clamp(3.0rem,10.95vw,5.4rem)}
   .wielHeader h1{font-size:clamp(4.3rem,22vw,8rem)}

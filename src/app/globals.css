@@ -46,6 +46,11 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
@@ -218,8 +223,6 @@ body {
 /* Spatial 3D glass & bezel cards (driven via rAF CSS vars in SpatialRuntime) */
 html[data-spatial-motion="on"] main :is(
   [data-spatial-card],
-  [class*="deckItem"],
-  [class*="clientRow"],
   [class*="caveat"],
   [class*="photo"],
   [class*="contact"],
@@ -244,8 +247,15 @@ html[data-spatial-motion="on"] main :is(
 
 /* Cards that host a live 3D exhibit must stay behind the z-index:2 WebGL canvas
    without backdrop-filter, otherwise mobile Safari blurs the 3D model itself
-   and opaque card backgrounds would cover it. */
-html[data-spatial-motion="on"] main :is([class*="feature"], [class*="minor"] article, [class*="panel"]) {
+   and opaque card backgrounds would cover or dim it. */
+html[data-spatial-motion="on"] main :is(
+  [class*="feature"],
+  [class*="minor"] article,
+  [class*="panel"],
+  [class*="deckItem"],
+  [class*="clientRow"],
+  [class*="labGrid"] article
+) {
   position: relative;
   z-index: auto;
   transform-style: flat;
@@ -258,13 +268,20 @@ html[data-spatial-motion="on"] main :is([class*="feature"], [class*="minor"] art
     0 18px 46px -22px rgba(0, 6, 14, 0.85);
 }
 
-html[data-spatial-motion="on"] main [class*="minor"] article > :not([data-observable]) {
+html[data-spatial-motion="on"] main :is([class*="minor"] article, [class*="clientRow"], [class*="labGrid"] article) > :not([data-observable]) {
   position: relative;
   z-index: 3;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html[data-spatial-motion="on"] main [data-spatial-hover="true"]:not([class*="feature"], [class*="minor"] article, [class*="panel"]) {
+  html[data-spatial-motion="on"] main [data-spatial-hover="true"]:not(
+    [class*="feature"],
+    [class*="minor"] article,
+    [class*="panel"],
+    [class*="deckItem"],
+    [class*="clientRow"],
+    [class*="labGrid"] article
+  ) {
     transform: perspective(980px)
       rotateX(var(--tilt-x, 0deg))
       rotateY(var(--tilt-y, 0deg))
@@ -296,8 +313,12 @@ html[data-spatial-motion="on"] main [class*="minor"] article > :not([data-observ
   }
 }
 
-/* Keep page-level wrappers behind the z-index:2 WebGL canvas so the living 3D background shows through. */
-html[data-spatial-motion="on"] main :is([class*="heroCopy"], [class*="bodyCopy"], [class*="detailCopy"], [class*="profileCopy"], [class*="deck"], [class*="coordinate"], [class*="signalNote"]) {
+/* Keep copy wrappers above the z-index:2 WebGL canvas without trapping exhibit containers. */
+html[data-spatial-motion="on"] main :is([class*="heroCopy"], [class*="bodyCopy"], [class*="detailCopy"], [class*="profileCopy"], div[class*="deck"]) {
   position: relative;
+  z-index: 3;
+}
+
+html[data-spatial-motion="on"] main :is([class*="coordinate"], [class*="signalNote"]) {
   z-index: 3;
 }

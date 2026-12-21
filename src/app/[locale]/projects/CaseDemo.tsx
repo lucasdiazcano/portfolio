@@ -22,7 +22,7 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
         <track kind="subtitles" src={`/demos/${project}-es.vtt`} srcLang="es" label="Español" default={es} />
         <a href={`${src}.mp4`}>{es ? 'Descargar video' : 'Download video'}</a>
       </video>
-      <p>{wiel
+      <p className={styles.demoCaption}>{wiel
         ? (es ? 'Recorrido por la interfaz en español, con datos y órdenes de demostración. No se opera con dinero real.' : 'A walkthrough of the Spanish-language interface with demo data and simulated orders. No real money is involved.')
         : (es ? 'Primero, cómo se armó en local: tres planos animados originales y una locución en inglés preparados como fuentes. El motor leyó el manifiesto, ensambló y verificó el montaje. Después, el mini documental completo.' : 'First, the local workflow: three original animated shots and English narration were prepared separately. The engine read the edit manifest, assembled the cut and verified it. Then watch the full mini-documentary.')}</p>
     </section>
