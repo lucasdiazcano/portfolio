@@ -1124,3 +1124,36 @@
     display: none;
   }
 }
+
+/* The hero's carousel control stays independent of its drag surface. */
+.prismCycle {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  top: 3.6rem;
+  right: .75rem;
+  min-width: 6.2rem;
+  min-height: 44px;
+  padding: .2rem .75rem;
+  border: 1px solid rgba(159, 224, 255, .37);
+  border-radius: 999px;
+  background: rgba(6, 15, 26, .88);
+  color: #d7edfa;
+  font: 600 .68rem / 1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .09em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.field[data-observable-ready="true"] .prismCycle { display: block; }
+.prismCycle:hover { border-color: #a7e8ff; }
+.prismCycle:focus-visible { outline: 2px solid #87dbff; outline-offset: 3px; }
+.prismCycle b, .prismCycle i { color: #96e0ff; font-style: normal; }
+.prismCycle i, .prismCycle[aria-pressed="true"] b { display: none; }
+.prismCycle[aria-pressed="true"] i { display: inline; }
+
+@media (min-width: 801px) {
+  .prismCycle { top: 4.1rem; right: clamp(1rem, 4vw, 5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field[data-observable-ready="true"] .prismCycle { display: none; }
+}
