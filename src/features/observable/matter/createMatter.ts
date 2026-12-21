@@ -58,10 +58,11 @@ export function createMatter(){
   header.root.position.set(0,-.035,0);
   if(cue.diffusion>.003){
    if(!veil){veil=createPigmentDiffusion();root.add(veil.root);}
-   veil.root.scale.setScalar(compact?1.08:1.34);
+   const expand=1+0.12*cue.phase;
+   veil.root.scale.setScalar((compact?1.08:1.34)*expand);
    veil.root.position.set(0,-.04,0);
    veil.root.rotation.x=.14;
-   veil.update(cue.veilTime,cue.diffusion,compact?0:q);
+   veil.update(cue.veilTime,cue.diffusion,compact?0:q,cue.phase);
   }else if(veil)veil.root.visible=false;
   if(cue.splash>.003){
    if(!splash){splash=createClosedLiquid();root.add(splash.root);}
@@ -75,9 +76,9 @@ export function createMatter(){
    backdrop.visible=true;
    backdrop.position.set(compact?0:-.27,compact?.01:.30,compact?-1.65:-2.55);
    backdrop.scale.set(compact?1.32:2.04,compact?1.29:1.78,compact?1.08:1.30);
-   rear.update(seconds,(compact?.39:.73)*(1-.68*cue.veil),compact?0:q,compact);
+   rear.update(seconds,(compact?.39:.73)*(1-.52*(1-cue.phase)*cue.veil),compact?0:q,compact);
   }else backdrop.visible=false;
-  stage=cue.splash>.55?'liquid':cue.diffusion>.55?'diffusion':'ink';
+  stage=cue.splash>.55?'liquid':cue.phase>.62?'gas':cue.phase<.35?'diffusion':'ink';
   root.rotation.set(.02*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),
     .06+.11*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),0);
  }
