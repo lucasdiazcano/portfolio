@@ -1,13 +1,13 @@
 import {
-  ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3, BufferAttribute, BufferGeometry,
-  DirectionalLight, EdgesGeometry, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh,
-  LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, Object3D, OctahedronGeometry,
-  PerspectiveCamera, PlaneGeometry, PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace,
-  TorusGeometry, Vector3, WebGLRenderer, Color,
+  ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3,
+  DirectionalLight, Group, HemisphereLight, Mesh, Object3D,
+  PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShaderMaterial, SRGBColorSpace,
+  Vector3, WebGLRenderer, Color,
 } from 'three';
 import { mountObjectOrbit } from './objectOrbit';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
+import { createCelestialMonument } from './celestialMonument';
+import { buildProceduralExhibit } from './proceduralExhibits';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
 type Exhibit = {
@@ -22,6 +22,8 @@ type Exhibit = {
   angle: number;
   stage: number;
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
+  update: (tSec: number, activity: number) => void;
+  dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
 type Seat = Record & { r: Frame; pose: Pose; arrival?: number };
@@ -78,229 +80,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let flight: Handoff | null = null;
   let lastUrl = location.pathname;
 
-  // Giant living 3D background sculpture (Orbital Astrolabe / Geodesic Beacon)
+  // Ultra-complex 7-layer living Celestial Observatory Megastructure
   // rendered in the same WebGL context behind every route and exhibit.
-  const bgScene = new Scene();
-  const bgCamera = new PerspectiveCamera(42, 1, 0.1, 80);
-  bgCamera.position.set(0, 0, 14.5);
-  const bgRoot = new Group();
-  bgScene.add(bgRoot);
-  const bgDisposables: { dispose: () => void }[] = [];
+  const monument = createCelestialMonument();
 
-  const shellGeo = new IcosahedronGeometry(3.45, 2);
-  const shellMat = new ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uFade: { value: 1 },
-      uCyan: { value: new Color('#7fd3ff') },
-      uBrass: { value: new Color('#e1bd85') },
-    },
-    vertexShader: `
-      uniform float uTime;
-      varying vec3 vNormalW;
-      varying vec3 vViewPos;
-      varying vec3 vObjPos;
-      void main() {
-        float pulse = 1.0 + sin(uTime * 0.55 + position.y * 0.9) * 0.012;
-        vec3 displaced = position * pulse;
-        vObjPos = position;
-        vec4 mv = modelViewMatrix * vec4(displaced, 1.0);
-        vViewPos = -mv.xyz;
-        vNormalW = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform float uFade;
-      uniform vec3 uCyan;
-      uniform vec3 uBrass;
-      varying vec3 vNormalW;
-      varying vec3 vViewPos;
-      varying vec3 vObjPos;
-      void main() {
-        vec3 N = normalize(vNormalW);
-        vec3 V = normalize(vViewPos);
-        float ndv = 1.0 - max(0.0, dot(N, V));
-        float fCyan = pow(ndv, 2.4);
-        float fWhite = pow(ndv, 2.9);
-        float fBrass = pow(ndv, 3.5);
-        vec3 fresnelCol = uCyan * fCyan * 0.24 + vec3(0.92, 0.97, 1.0) * fWhite * 0.14 + uBrass * fBrass * 0.18;
-        float lonAngle = atan(vObjPos.z, vObjPos.x);
-        float lat = 1.0 - smoothstep(0.0, 0.085, abs(fract(vObjPos.y * 1.15 - uTime * 0.06) - 0.5));
-        float lon = 1.0 - smoothstep(0.0, 0.055, abs(fract(lonAngle * 1.909859) - 0.5));
-        float energyPulse = smoothstep(0.92, 1.0, sin(vObjPos.y * 2.4 - uTime * 1.1));
-        float lonPulse = smoothstep(0.94, 1.0, sin(lonAngle * 3.0 + uTime * 0.75));
-        float sweep = 0.5 + 0.5 * sin(vObjPos.y * 0.8 - uTime * 0.48);
-        vec3 gridCol = mix(uCyan, uBrass, smoothstep(0.55, 1.0, sweep) * 0.45);
-        vec3 filamentCol = mix(uCyan, uBrass, 0.55) * (energyPulse * 0.28 + lonPulse * 0.16) * (0.4 + fCyan * 0.9);
-        float gridAlpha = (lat * 0.085 + lon * 0.05) * (0.35 + fCyan * 0.85);
-        vec3 col = fresnelCol + gridCol * gridAlpha + filamentCol;
-        float alpha = clamp(length(col) * 0.76, 0.0, 0.92) * uFade;
-        gl_FragColor = vec4(col, alpha);
-      }
-    `,
-  });
-  const shellMesh = new Mesh(shellGeo, shellMat);
-  bgRoot.add(shellMesh);
-  const shellEdgesGeo = new EdgesGeometry(shellGeo, 12);
-  const shellEdgesMat = new LineBasicMaterial({ color: '#7ccbf4', transparent: true, opacity: 0.16, depthWrite: false, blending: AdditiveBlending });
-  const shellEdges = new LineSegments(shellEdgesGeo, shellEdgesMat);
-  bgRoot.add(shellEdges);
-  bgDisposables.push(shellGeo, shellMat, shellEdgesGeo, shellEdgesMat);
-
-  const coreGeo = new OctahedronGeometry(1.45, 1);
-  const coreEdgesGeo = new EdgesGeometry(coreGeo, 1);
-  const coreMat = new MeshStandardMaterial({ color: '#0e2234', emissive: '#3b82b8', emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.28, flatShading: true, transparent: true, opacity: 0.58 });
-  const coreMesh = new Mesh(coreGeo, coreMat);
-  const coreEdgesMat = new LineBasicMaterial({ color: '#e1bd85', transparent: true, opacity: 0.26, depthWrite: false, blending: AdditiveBlending });
-  coreMesh.add(new LineSegments(coreEdgesGeo, coreEdgesMat));
-  bgRoot.add(coreMesh);
-  bgDisposables.push(coreGeo, coreEdgesGeo, coreMat, coreEdgesMat);
-
-  const ringSpecs = [
-    { r: 4.55, tube: 0.032, color: '#e8c48b', opacity: 0.36, tiltX: 1.18, tiltZ: 0.22 },
-    { r: 3.98, tube: 0.022, color: '#87dbff', opacity: 0.30, tiltX: 0.62, tiltZ: -0.45 },
-    { r: 2.85, tube: 0.018, color: '#a8e3ff', opacity: 0.24, tiltX: -0.78, tiltZ: 0.68 },
-    { r: 5.25, tube: 0.012, color: '#e8c48b', opacity: 0.26, tiltX: 0.18, tiltZ: 1.38 },
-  ];
-  const bgRings = ringSpecs.map((spec) => {
-    const g = new TorusGeometry(spec.r, spec.tube, 10, 96);
-    const m = new MeshStandardMaterial({
-      color: spec.color, emissive: spec.color, emissiveIntensity: 0.25,
-      metalness: 0.72, roughness: 0.24, transparent: true, opacity: spec.opacity, depthWrite: false,
-    });
-    const mesh = new Mesh(g, m);
-    mesh.rotation.set(spec.tiltX, 0, spec.tiltZ);
-    bgRoot.add(mesh);
-    bgDisposables.push(g, m);
-    return { mesh, mat: m, ...spec };
-  });
-
-  // 6 glowing orbital satellite nodes riding the 3 primary torus rings (single instanced draw call)
-  const satSpecs = [
-    { ring: 0, speed: 0.42, phase: 0.4, color: '#87dbff' },
-    { ring: 0, speed: 0.42, phase: 3.54, color: '#f2cf97' },
-    { ring: 1, speed: -0.58, phase: 1.1, color: '#f2cf97' },
-    { ring: 1, speed: -0.58, phase: 4.24, color: '#b6ebff' },
-    { ring: 2, speed: 0.76, phase: 2.0, color: '#87dbff' },
-    { ring: 2, speed: 0.76, phase: 5.14, color: '#e8c48b' },
-  ];
-  const satGeo = new IcosahedronGeometry(0.085, 0);
-  const satMat = new MeshStandardMaterial({
-    color: '#ffffff', emissive: '#b6ebff', emissiveIntensity: 0.9,
-    metalness: 0.35, roughness: 0.18, transparent: true, opacity: 0.88, depthWrite: false,
-  });
-  const satellites = new InstancedMesh(satGeo, satMat, satSpecs.length);
-  const satColor = new Color();
-  for (let i = 0; i < satSpecs.length; i++) {
-    satellites.setColorAt(i, satColor.set(satSpecs[i].color));
-  }
-  if (satellites.instanceColor) satellites.instanceColor.needsUpdate = true;
-  bgRoot.add(satellites);
-  bgDisposables.push(satGeo, satMat, satellites);
-  const satDummy = new Object3D();
-  const satPos = new Vector3();
-
-  // Custom-shader twinkling depth starfield (single draw call)
-  const moteCount = 320;
-  const motePositions = new Float32Array(moteCount * 3);
-  const moteScales = new Float32Array(moteCount);
-  const motePhases = new Float32Array(moteCount);
-  for (let i = 0; i < moteCount; i++) {
-    const u = ((i * 0.61803398875) % 1);
-    const v = ((i * 0.38196601125 + 0.13) % 1);
-    const theta = u * Math.PI * 2;
-    const phi = Math.acos(2 * v - 1);
-    const radius = 3.2 + (i % 11) * 0.82;
-    motePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-    motePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.78;
-    motePositions[i * 3 + 2] = radius * Math.cos(phi);
-    moteScales[i] = 0.65 + ((i * 17) % 10) * 0.14;
-    motePhases[i] = ((i * 0.754877666) % 1) * Math.PI * 2;
-  }
-  const moteGeo = new BufferGeometry();
-  moteGeo.setAttribute('position', new BufferAttribute(motePositions, 3));
-  moteGeo.setAttribute('aScale', new BufferAttribute(moteScales, 1));
-  moteGeo.setAttribute('aPhase', new BufferAttribute(motePhases, 1));
-  const moteMat = new ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uFade: { value: 1 },
-      uPixelRatio: { value: 1 },
-      uCyan: { value: new Color('#b6ebff') },
-      uGold: { value: new Color('#f3d9a8') },
-    },
-    vertexShader: `
-      attribute float aScale;
-      attribute float aPhase;
-      uniform float uTime;
-      uniform float uPixelRatio;
-      varying float vTwinkle;
-      varying float vTint;
-      varying float vDepth;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        float dist = max(1.0, -mv.z);
-        float scint = 0.55 + 0.45 * sin(uTime * (1.1 + fract(aPhase) * 1.4) + aPhase * 3.0);
-        vTwinkle = scint;
-        vTint = fract(aPhase * 1.73);
-        vDepth = smoothstep(28.0, 7.0, dist);
-        gl_PointSize = clamp(aScale * uPixelRatio * (48.0 / dist) * (0.85 + scint * 0.3), 1.5, 13.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      uniform float uFade;
-      uniform vec3 uCyan;
-      uniform vec3 uGold;
-      varying float vTwinkle;
-      varying float vTint;
-      varying float vDepth;
-      void main() {
-        float d = length(gl_PointCoord - 0.5);
-        float disc = smoothstep(0.5, 0.05, d);
-        float core = smoothstep(0.22, 0.0, d);
-        vec3 col = mix(uCyan, uGold, smoothstep(0.55, 0.95, vTint));
-        col += vec3(0.35) * core;
-        float alpha = disc * (0.28 + 0.52 * vTwinkle) * vDepth * 0.65 * uFade;
-        if (alpha < 0.004) discard;
-        gl_FragColor = vec4(col, alpha);
-      }
-    `,
-  });
-  const motes = new Points(moteGeo, moteMat);
-  bgScene.add(motes);
-  bgDisposables.push(moteGeo, moteMat);
-
-  const bgKey = new DirectionalLight('#dcefff', 2.0);
-  bgKey.position.set(5, 6, 8);
-  const bgRim = new DirectionalLight('#e1bd85', 1.4);
-  bgRim.position.set(-6, -3, -5);
-  bgScene.add(new AmbientLight('#7ea8c4', 0.5), bgKey, bgRim);
-  let bgX = 2.4;
-  let bgY = 0.0;
-  let bgScale = 1.0;
-  let bgFade = 1.0;
-
-  const gc = (model: Group) => {
-    model.traverse((node) => {
-      if (!(node instanceof Mesh)) return;
-      node.geometry.dispose();
-      for (const m of Array.isArray(node.material) ? node.material : [node.material]) {
-        if (m instanceof MeshStandardMaterial) {
-          for (const tex of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.emissiveMap, m.aoMap, m.alphaMap]) tex?.dispose();
-        }
-        m.dispose();
-      }
-    });
-  };
   const schedule = () => {
     if (!frame && !sleeping && !disposed && !contextLost) frame = requestAnimationFrame(draw);
   };
@@ -310,23 +93,19 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     schedule();
   };
   const controls = mountObjectOrbit(() => wake(260), () => !sleeping && !disposed && !contextLost);
-  const loader = new GLTFLoader();
   function load(id: ArtifactId) {
-    if (scenes.has(id) || failed.has(id) || pending.has(id)) return;
-    if (pending.size >= 4) return;
-    pending.add(id);
-    loader.load(`/observable/${id}.glb`, (gltf) => {
-      pending.delete(id);
-      if (disposed) { gc(gltf.scene); return; }
-      const b = new Box3().setFromObject(gltf.scene);
+    if (scenes.has(id) || failed.has(id) || disposed) return;
+    try {
+      const built = buildProceduralExhibit(id);
+      const b = new Box3().setFromObject(built.root);
       const size = b.getSize(new Vector3());
       const length = Math.max(size.x, size.y, size.z);
-      if (!Number.isFinite(length) || length < 0.0001) { gc(gltf.scene); failed.add(id); return; }
+      if (!Number.isFinite(length) || length < 0.0001) { built.dispose(); failed.add(id); return; }
       const base = new Group();
       const baseScale = 4.25 / length;
-      gltf.scene.position.sub(b.getCenter(new Vector3()));
+      built.root.position.sub(b.getCenter(new Vector3()));
       base.scale.setScalar(baseScale);
-      base.add(gltf.scene);
+      base.add(built.root);
       const orbit = new Group();
       orbit.add(base);
       const scene = new Scene();
@@ -407,22 +186,20 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       halo.position.y = -1.45;
       halo.renderOrder = -1;
       scene.add(halo);
-      const parts: Exhibit['parts'] = [];
-      let root = gltf.scene;
-      if (root.children.length === 1 && root.children[0] instanceof Group) root = root.children[0];
-      for (const [i, node] of root.children.entries()) {
-        if ((!(node instanceof Group) && !(node instanceof Mesh)) || i > 18) continue;
-        const center = new Box3().setFromObject(node).getCenter(new Vector3());
-        const delta = center.sub(orbit.getWorldPosition(new Vector3())).normalize().multiplyScalar(.55);
-        if (delta.lengthSq() < .0001) delta.set(i % 2 ? .28 : -.28, .16, 0);
-        parts.push({ node, base: node.position.clone(), delta });
-      }
       scenes.set(id, {
         scene, key, cursorLight, orbit, model: base, baseScale,
-        camera: new PerspectiveCamera(30, 1, .1, 60), parts, halo, angle: 0, stage: 0,
+        camera: new PerspectiveCamera(30, 1, .1, 60),
+        parts: built.parts,
+        halo,
+        angle: 0,
+        stage: 0,
+        update: built.update,
+        dispose: built.dispose,
       });
       wake(520);
-    }, undefined, () => { pending.delete(id); failed.add(id); schedule(); });
+    } catch {
+      failed.add(id);
+    }
   }
 
   function draw(now: number) {
@@ -505,70 +282,13 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     renderer.clear();
     filteredX += (px - filteredX) * .075;
     filteredY += (py - filteredY) * .075;
-    // Render giant living 3D background monument full-viewport behind exhibits
+    // Render ultra-complex 7-layer living Celestial Monument behind exhibits
     const tSec = now * 0.001;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
-    const isProjects = url.includes('/projects');
-    const isProfile = url.includes('/profile');
-    const isBlog = url.includes('/blog');
-    const targetBgX = w < 680 ? 0 : isProjects ? -2.2 : isProfile ? 2.1 : isBlog ? -1.4 : 2.35;
-    const targetBgY = (scrollProgress - 0.35) * -1.8 + Math.sin(tSec * 0.36) * 0.16;
-    const targetBgScale = (w < 680 ? 0.88 : 1.12) + Math.sin(tSec * 0.42) * 0.018 - scrollProgress * 0.12;
-    const targetBgFade = scrollProgress <= 0.08 ? 1 : mix(1, 0.32, ease((scrollProgress - 0.08) / 0.18));
-    bgX += (targetBgX + filteredX * 0.55 - bgX) * 0.045;
-    bgY += (targetBgY - filteredY * 0.35 - bgY) * 0.045;
-    bgScale += (targetBgScale - bgScale) * 0.045;
-    bgFade += (targetBgFade - bgFade) * 0.08;
-    bgCamera.aspect = w / h;
-    bgCamera.updateProjectionMatrix();
-    bgRoot.position.set(bgX, bgY, -1.5 - scrollProgress * 1.6);
-    bgRoot.scale.setScalar(bgScale);
-    bgRoot.rotation.set(
-      0.16 + Math.sin(tSec * 0.21) * 0.08 + filteredY * 0.14 + scrollProgress * 0.45,
-      tSec * 0.085 + filteredX * 0.18 + scrollProgress * 1.15,
-      Math.cos(tSec * 0.17) * 0.05,
-    );
-    coreMesh.rotation.set(-tSec * 0.16, -tSec * 0.22, tSec * 0.09);
-    shellEdges.rotation.y = -tSec * 0.03;
-    bgRings[0].mesh.rotation.y = tSec * 0.11;
-    bgRings[0].mesh.rotation.x = bgRings[0].tiltX + Math.sin(tSec * 0.27) * 0.08;
-    bgRings[1].mesh.rotation.y = -tSec * 0.15;
-    bgRings[1].mesh.rotation.z = bgRings[1].tiltZ + Math.cos(tSec * 0.23) * 0.09;
-    bgRings[2].mesh.rotation.x = bgRings[2].tiltX + tSec * 0.19;
-    bgRings[3].mesh.rotation.y = tSec * 0.065;
-    bgRings[3].mesh.rotation.x = bgRings[3].tiltX + Math.cos(tSec * 0.14) * 0.12;
-    for (let i = 0; i < 3; i++) bgRings[i].mesh.updateMatrix();
-    for (let i = 0; i < satSpecs.length; i++) {
-      const s = satSpecs[i];
-      const ring = bgRings[s.ring];
-      const theta = tSec * s.speed + s.phase;
-      satPos.set(Math.cos(theta) * ring.r, Math.sin(theta) * ring.r, 0).applyMatrix4(ring.mesh.matrix);
-      satDummy.position.copy(satPos);
-      satDummy.rotation.set(tSec * 0.9 + s.phase, tSec * 1.2, 0);
-      satDummy.scale.setScalar(0.85 + 0.25 * Math.sin(tSec * 2.2 + s.phase));
-      satDummy.updateMatrix();
-      satellites.setMatrixAt(i, satDummy.matrix);
-    }
-    satellites.instanceMatrix.needsUpdate = true;
-    satMat.opacity = 0.88 * bgFade;
-    satMat.emissiveIntensity = 0.9 * bgFade;
-    motes.rotation.set(tSec * 0.018 + scrollProgress * 0.3, -tSec * 0.032 + filteredX * 0.08, 0);
-    shellMat.uniforms.uTime.value = tSec;
-    shellMat.uniforms.uFade.value = bgFade;
-    shellEdgesMat.opacity = 0.16 * bgFade;
-    coreMat.opacity = 0.58 * bgFade;
-    coreMat.emissiveIntensity = 0.35 * bgFade;
-    coreEdgesMat.opacity = 0.26 * bgFade;
-    for (const ring of bgRings) {
-      ring.mat.opacity = ring.opacity * bgFade;
-      ring.mat.emissiveIntensity = 0.25 * bgFade;
-    }
-    moteMat.uniforms.uTime.value = tSec;
-    moteMat.uniforms.uFade.value = bgFade;
-    moteMat.uniforms.uPixelRatio.value = dpr;
+    monument.update({ tSec, w, h, scrollProgress, filteredX, filteredY, url });
     renderer.setViewport(0, 0, w, h);
-    renderer.render(bgScene, bgCamera);
+    renderer.render(monument.scene, monument.camera);
     let calls = renderer.info.render.calls;
     let triangles = renderer.info.render.triangles;
     renderer.setScissorTest(true);
@@ -668,6 +388,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       haloUniforms.uActivity.value = view * 1.35;
       haloUniforms.uHover.value = nextHover;
       haloUniforms.uEntrance.value = ent;
+      exhibit.update(tSec, view);
       for (const [index, part] of exhibit.parts.entries()) {
         const active = Math.min(1, view);
         const focus = Math.max(0, 1 - Math.abs(view - index) * .68) * active;
@@ -776,9 +497,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     canvas.removeEventListener('webglcontextlost', lost);
     canvas.removeEventListener('webglcontextrestored', restored);
     restorePosters();
-    scenes.forEach(scene => { gc(scene.model); scene.halo.geometry.dispose(); scene.halo.material.dispose(); });
+    scenes.forEach(scene => { scene.dispose(); scene.halo.geometry.dispose(); scene.halo.material.dispose(); });
     scenes.clear();
-    for (const d of bgDisposables) d.dispose();
+    monument.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };
