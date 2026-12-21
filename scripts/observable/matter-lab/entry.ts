@@ -1,4 +1,5 @@
 import {ACESFilmicToneMapping,Color,DirectionalLight,Mesh,MeshBasicMaterial,PerspectiveCamera,PlaneGeometry,PMREMGenerator,Scene,WebGLRenderer} from 'three';
+import {createMatterNebula} from '../../../src/features/observable/matter/nebula';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
 const canvas=document.querySelector<HTMLCanvasElement>('canvas')!;
 const renderer=new WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -14,19 +15,27 @@ const pmrem=new PMREMGenerator(renderer);
 const rt=pmrem.fromScene(lightStage,.028,.1,100,{size:128});scene.environment=rt.texture;
 for(const m of panels){m.geometry.dispose();m.material.dispose();}pmrem.dispose();
 const l=new DirectionalLight('#def3ff',2);l.position.set(2,4,6);scene.add(l);
-const engine=createMatter();scene.add(engine.root);
+const engine=createMatter(),nebula=createMatterNebula();scene.add(engine.root,nebula.root);
+type Debug = "beauty" | "density" | "shadow" | "depth";
 let w0=0,h0=0;
-function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13){
+function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty"){
  const start=performance.now();
  if(w!==w0||h!==h0){renderer.setSize(w,h,false);w0=w;h0=h;}
  camera.aspect=w/h;camera.position.set(5.5*Math.sin(yaw),.22,5.5*Math.cos(yaw));camera.lookAt(0,0,0);
  camera.updateProjectionMatrix();renderer.setClearColor(0x080c18,alpha?0:1);
- engine.inspect(t,q,h);renderer.render(scene,camera);
- return {state:engine.stage(),ms:performance.now()-start,
+ const isNebula=exhibit==="nebula";
+ engine.root.visible=!isNebula;
+ if(isNebula)nebula.update(t,1,0,q);
+ else {nebula.root.visible=false;engine.inspect(t,q,h);}
+ nebula.setView(debug);
+ renderer.render(scene,camera);
+ return {state:isNebula?"nebula":engine.stage(),cpuSubmitMs:performance.now()-start,
    calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,points:renderer.info.render.points};
 }
 Object.assign(window,{paintMatter:paint});
 const t=document.querySelector<HTMLInputElement>('input[type="range"]')!,mobile=document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
 const o=document.querySelector('output')!;
-const show=()=>{o.textContent=JSON.stringify(paint(Number(t.value),mobile.checked?0:1));};
+const form=document.querySelector('form')!;
+const value=(name:string)=>String(new FormData(form).get(name));
+const show=()=>{o.textContent=JSON.stringify(paint(Number(t.value),mobile.checked?0:1,440,360,false,Number(value('yaw')),value('exhibit'),value('debug') as Debug));};
 document.querySelector('form')!.addEventListener('input',show);show();
