@@ -8,6 +8,7 @@ import { mountObjectOrbit } from './objectOrbit';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit } from './proceduralExhibits';
+import type { PhaseControls } from './prisma/createPrisma';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
 type Exhibit = {
@@ -23,7 +24,8 @@ type Exhibit = {
   angle: number;
   stage: number;
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
-  update: (tSec: number, activity: number) => void;
+  update: (tSec: number, activity: number, phase?: PhaseControls) => void;
+  variant?: () => number;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -50,6 +52,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.26;
+  renderer.transmissionResolutionScale = .5;
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
   const scenes = new Map<ArtifactId, Exhibit>();
@@ -66,6 +69,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let vh = 0;
   let ratio = 0;
   let quality = 1;
+  let prismQuality: 0|1 = 1;
   let px = 0;
   let py = 0;
   let clientX = -9999;
@@ -253,6 +257,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         angle: 0,
         stage: 0,
         update: built.update,
+        variant: built.variant,
         dispose: built.dispose,
       });
       wake(520);
@@ -330,6 +335,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       if (busy > 16) { quality = Math.max(.56, quality - .17); busy = 0; }
       if (fast > 160) { quality = Math.min(1, quality + .12); fast = 0; }
     }
+    // Hysteresis keeps the cached meshes from oscillating at the quality threshold.
+    if (w < 680 || quality < .64) prismQuality = 0;
+    else if (quality > .85) prismQuality = 1;
     const cap = w < 680 ? 1.15 : 1.65;
     const dpr = Math.round(Math.min(devicePixelRatio, cap) * quality * 100) / 100;
     if (vw !== w || vh !== h || ratio !== dpr) {
@@ -346,7 +354,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const tSec = now * 0.001;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
-    monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url });
+    const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
+    const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
+    monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet });
     renderer.setViewport(0, 0, w, h);
     renderer.render(monument.scene, monument.camera);
     let calls = renderer.info.render.calls;
@@ -443,12 +453,27 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         delete el.dataset.objectYaw;
         delete el.dataset.objectPitch;
       }
+      exhibit.halo.visible = !(card && id === 'identity');
       const haloUniforms = exhibit.halo.material.uniforms;
       haloUniforms.uTime.value = tSec;
       haloUniforms.uActivity.value = view * 1.35;
       haloUniforms.uHover.value = nextHover;
       haloUniforms.uEntrance.value = ent;
-      exhibit.update(tSec, view);
+      if (id === 'identity') {
+        const prismControl = el.querySelector<HTMLButtonElement>('[data-prism-pause]');
+        exhibit.update(tSec, view, {
+          pause: prismControl?.getAttribute('aria-pressed') === 'true' || controls.isDragging(el),
+          quality: prismQuality,
+          engagement: nextHover,
+          // Only the desktop hero's leading optical surface uses the extra
+          // capture. On smaller/slow devices, use its PMREM finish instead.
+          transmission: card && w >= 900 && prismQuality === 1 && arrival === undefined,
+        });
+        const phase = String((exhibit.variant?.() ?? 0)+1).padStart(2,'0');
+        if (canvas.dataset.prismVariant !== phase) canvas.dataset.prismVariant = phase;
+        const label = prismControl?.querySelector<HTMLElement>('[data-prism-counter]')?.firstChild;
+        if (label && label.nodeValue !== `${phase} / 20`) label.nodeValue = `${phase} / 20`;
+      } else exhibit.update(tSec, view);
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
       shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);
@@ -457,7 +482,14 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         const focus = Math.max(0, 1 - Math.abs(view - index) * .68) * active;
         part.node.position.copy(part.base).addScaledVector(part.delta, .42 * active + .95 * focus);
       }
-      renderer.render(exhibit.scene, camera);
+      if (card && id === 'identity') {
+        // The built-in transmission target captures a single scene, not the
+        // HTML or the earlier monument. Its clear is dark rather than white.
+        // No clear() here: existing backdrop pixels outside the mesh survive.
+        renderer.setClearColor(0x071122, 1);
+        try { renderer.render(exhibit.scene, camera); }
+        finally { renderer.setClearColor(0x000000, 0); }
+      } else renderer.render(exhibit.scene, camera);
       calls += renderer.info.render.calls;
       triangles += renderer.info.render.triangles;
       el.dataset.observableReady = 'true';
@@ -489,6 +521,12 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     flight = { id, pathname:link.pathname, frame: source.getBoundingClientRect(),
       pose:poseFor(source.dataset.observableView), rotation:controls.get(source), captured:performance.now(),start:null,landing:null };
     // Never intercept, await, or rewrite the native link.
+    wake();
+  };
+  const pausePrism = (event: MouseEvent) => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-prism-pause]') : null;
+    if (!button) return;
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
     wake();
   };
   const cancelHandoff = () => { flight = null; wake(); };
@@ -540,6 +578,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', restored);
   document.addEventListener('click',startHandoff,true);
+  document.addEventListener('click',pausePrism);
   window.addEventListener('popstate',cancelHandoff);
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', resize, { passive: true });
@@ -552,6 +591,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     mutation.disconnect();
     controls.dispose();
     document.removeEventListener('click',startHandoff,true);
+    document.removeEventListener('click',pausePrism);
     window.removeEventListener('popstate',cancelHandoff);
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', resize);

@@ -24,6 +24,10 @@ export function Exhibit({ id, hero = false, priority = false, view }: { id: Arti
       aria-describedby={instructions}>
       <span aria-hidden="true"><b>↻</b> {es ? 'Arrastrá para girar' : 'Drag to rotate'}</span>
     </button>
+    {hero && id === 'identity' && <button className={s.prismControl} type="button" data-prism-pause
+      aria-pressed="false" aria-label={es ? 'Pausar la metamorfosis de Prisma' : 'Pause Prisma’s metamorphosis'}>
+      <span aria-hidden="true"><b>Ⅱ</b><i>▶</i> <span data-prism-counter>01 / 20</span></span>
+    </button>}
     <span id={instructions} className={s.visuallyHidden}>{es ? 'Arrastrá o usá las flechas. Inicio restablece la vista.' : 'Drag or use the arrow keys. Home resets the view.'}</span>
   </div>;
 }

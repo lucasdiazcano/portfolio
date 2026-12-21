@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>PRISMA · procedural phase lab</title>
+<style>body{color:#dceeff;background:#080f1d;font:15px system-ui;margin:24px}form{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+canvas{width:min(100%,360px);height:auto;margin:14px 0;display:block}select{max-width:100%}pre{font:13px ui-monospace}</style>
+<h1>Prisma / phase laboratory</h1><form>
+<label>State <select id="state"></select></label>
+<label>Transition <input id="mix" type="range" min="0" max="1" value="0" step=".01"></label>
+<label>Orbit <input id="angle" type="range" min="-3.1416" max="3.1416" value=".31" step=".015"></label>
+<label>View <select id="mode"><option>material</option><option value="normal">normals</option><option>wire</option></select></label>
+<label><input id="mobile" type="checkbox"> Mobile mesh</label>
+<label><input id="glass" type="checkbox"> Live transmission experiment</label>
+</form><canvas id="s"></canvas><pre id="info"></pre><script src="bundle.js"></script>
