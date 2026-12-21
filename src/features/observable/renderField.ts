@@ -26,6 +26,7 @@ type Exhibit = {
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
   update: (tSec: number, activity: number, matter?: MatterControls) => void;
   matterStage?: () => string;
+  matterBeat?: () => number;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -114,9 +115,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
 
   // Ultra-complex 7-layer living Celestial Observatory Megastructure
   // rendered in the same WebGL context behind every route and exhibit.
-  const monument = createCelestialMonument();
-  monument.scene.environment = envTexture;
-  monument.scene.environmentIntensity = 0.72;
+  let monument:ReturnType<typeof createCelestialMonument>|null=null;
 
   const schedule = () => {
     if (!frame && !sleeping && !disposed && !contextLost) frame = requestAnimationFrame(draw);
@@ -131,13 +130,13 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     if (scenes.has(id) || failed.has(id) || disposed) return;
     try {
       const built = buildProceduralExhibit(id);
-      const b = new Box3().setFromObject(built.root);
-      const size = b.getSize(new Vector3());
-      const length = Math.max(size.x, size.y, size.z);
+      const b = id==="identity"?null:new Box3().setFromObject(built.root);
+      const size = b?.getSize(new Vector3());
+      const length = size?Math.max(size.x,size.y,size.z):1;
       if (!Number.isFinite(length) || length < 0.0001) { built.dispose(); failed.add(id); return; }
       const base = new Group();
       const baseScale = id === 'identity' ? 1.58 : 4.25 / length;
-      if (id !== 'identity') built.root.position.sub(b.getCenter(new Vector3()));
+      if (b) built.root.position.sub(b.getCenter(new Vector3()));
       base.scale.setScalar(baseScale);
       base.add(built.root);
       const orbit = new Group();
@@ -258,6 +257,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         stage: 0,
         update: built.update,
         matterStage: built.matterStage,
+        matterBeat: built.matterBeat,
         dispose: built.dispose,
       });
       wake(520);
@@ -356,13 +356,22 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     const headerMatter=Boolean(heroSlot);
-    if(!headerMatter)delete canvas.dataset.matterHeader;
+    const home=/^\/(?:es|en)\/?$/.test(url)||url==="/";
+    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;}
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
-    monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet, headerMatter });
-    renderer.setViewport(0, 0, w, h);
-    renderer.render(monument.scene, monument.camera);
-    let calls = renderer.info.render.calls;
-    let triangles = renderer.info.render.triangles;
+    let calls=0,triangles=0;
+    // The home has no background point cloud, flat halo, or dusty overlays.
+    if(!home){
+      if(!monument){
+        monument=createCelestialMonument();
+        monument.scene.environment=envTexture;monument.scene.environmentIntensity=.72;
+      }
+      monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet, headerMatter });
+      renderer.setViewport(0, 0, w, h);
+      renderer.render(monument.scene, monument.camera);
+      calls = renderer.info.render.calls;
+      triangles = renderer.info.render.triangles;
+    }
     renderer.setScissorTest(true);
     for (const { el, id, r, pose, arrival } of visible) {
       const exhibit = scenes.get(id);
@@ -468,12 +477,17 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
           quality: prismQuality,
           engagement: nextHover,
           viewport: r.height*dpr,
-          header:card, compact:w<680, fullyVisible:scissorH>r.height*.65,
+          header:card, compact:w<680,
         });
         const state=exhibit.matterStage?.();
-        if(card)canvas.dataset.matterHeader="live";else delete canvas.dataset.matterHeader;
+        if(card){
+          canvas.dataset.matterHeader="liquid-scene";
+          const beat=String(exhibit.matterBeat?.()??0);
+          if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
+        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
       } else exhibit.update(tSec, view);
+      exhibit.shadow.visible=!(card&&id==="identity");
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
       shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);
@@ -601,7 +615,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       scene.shadow.material.dispose();
     });
     scenes.clear();
-    monument.dispose();
+    monument?.dispose();monument=null;
     envRT.dispose();
     pmrem.dispose();
     renderer.dispose();

@@ -13,8 +13,8 @@ export function Exhibit({ id, hero = false, priority = false, view }: { id: Arti
     style={{ '--exhibit-light': spec.light, '--exhibit-key': spec.key } as React.CSSProperties}>
     <span className={s.tick} /><span className={s.axis} /><span className={s.aura} />
     {hero && id === 'identity' ? <picture>
-      <source media="(max-width: 680px)" srcSet="/observable/matter-header-narrow.webp" />
-      <Image className={s.poster} src="/observable/matter-header-wide.webp" alt="" fill loading="eager" fetchPriority="high"
+      <source media="(max-width: 680px)" srcSet="/observable/matter-cloud-narrow.webp" />
+      <Image className={s.poster} src="/observable/matter-cloud-wide.webp" alt="" fill loading="eager" fetchPriority="high"
         sizes="100vw" unoptimized />
     </picture> : <Image className={s.poster} src={`/observable/${id}.webp`} alt="" fill priority={priority}
       sizes="(max-width: 750px) 100vw, 58vw" unoptimized />}

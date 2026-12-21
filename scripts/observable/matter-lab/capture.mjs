@@ -18,12 +18,15 @@ try{
  }
  if(process.env.MATTER_EXHIBIT==="header"){
   for(const q of [1,0]){
-   const w=q?700:410,h=q?520:520;
-   for(const [i,t] of [.60,3.55,8.7,10.1,14.2,16.8].entries()){
-    await paint(t,q,w,h,false,.13,`header-q${q}-t${i}`,"header");
+   const w=q?600:390,h=q?480:460;
+   for(let i=0;i<10;i++){
+    await paint(.82+2.45*i,q,w,h,false,.13,`look-q${q}-${i}`,"header");
    }
-   await paint(8.7,q,w,h,false,.59,`header-q${q}-orbit`,"header");
-   await paint(8.7,q,q?780:520,q?620:640,true,.16,`poster-header-q${q}`,"header");
+   for(const [i,t] of [25.2,27.3,29.5,31.8,34.12].entries()) {
+    await paint(t,q,w,h,false,.13,`veil-q${q}-${i}`,"header");
+   }
+   await paint(29.5,q,w,h,false,.59,`veil-q${q}-orbit`,"header");
+   await paint(.82,q,q?780:520,q?620:640,true,.16,`poster-header-q${q}`,"header");
   }
  }else if(process.env.MATTER_EXHIBIT==="ink"){
   for(const q of [1,0]){

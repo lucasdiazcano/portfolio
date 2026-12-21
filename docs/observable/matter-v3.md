@@ -156,3 +156,38 @@ No assets or private code were copied from the independent Matter Engine.
 
 Use `MATTER_EXHIBIT=header` to reproduce desktop and compact captures,
 including an alternate orbit angle and the two alpha poster frames.
+
+## Home: ten evolving ink looks, then violet liquid
+
+The home has no decorative starfield, point morphs, old droplets or satellite
+objects. It keeps its project exhibits, title, accessible controls and
+route handoff. Legacy visuals are only constructed for other exhibits/routes
+that use them, not by the home animation. The public homepage portfolio
+integration remains separate from the private Matter Engine repository.
+
+Ten ordered warm/cool looks change color in linear RGB and slowly shear,
+broaden or lift the very same transported dye. Their 2.45-second spacing
+has a 1.03-second smooth interpolation interval; a color transition does
+not reset the physical grid or replace the context. The home profile runs
+a periodic dye source and an explicit exponential sink; closed-system
+mass verification still disables both. The shader's small density-coordinate
+deformation is an art-directed optical warp, not a change in transport or
+a pressure solve. The photo-like rose/cyan state remains the initial view
+and reduced-motion poster. There is no visible counter or picker.
+
+The distinct violet specimen begins at about 24 seconds: fine streaks in
+curved three-dimensional sheets, staggered translucent cap forms and a
+low glowing magenta pool. This was developed from the supplied reference's
+composition, not by placing that image on a plane. Version 1's stippling
+read as wires; a continuous semitransparent web, antialiased striations
+and softer cap geometry improved the next render. The surface animation
+uses explicit analytical stretches/rolls and a dielectric-style Fresnel
+rim. It is not a refractive liquid solver, a reconstruction of the
+photograph, or a transparent volumes benchmark. This choice follows
+[Brochu and Bridson's surface approach](https://www.cs.ubc.ca/~rbridson/docs/brochu-sca09-smoke.pdf)
+and the [dielectric optics model](https://pbr-book.org/4ed/Reflection_Models/Rough_Dielectric_BSDF)
+at the level described, without claiming the full research algorithms.
+
+Reproduce with `MATTER_EXHIBIT=header`. The lab captures ten ink looks and
+several liquid instants and views at both sizes. The home chronology
+tests guard the optical handoff and exercise a sustained pigment cycle.

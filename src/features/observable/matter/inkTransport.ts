@@ -22,7 +22,7 @@ export interface InkTransport {
   readonly tick: number;
 }
 
-export function createInkTransport(n: number): InkTransport {
+export function createInkTransport(n: number, replenished=false): InkTransport {
   if (!Number.isInteger(n) || n < 8 || n > 48) throw new RangeError('Ink grid must be 8–48 cells per axis');
   const cells = n * n * n, h = 2 / n, m = n + 1;
   const count = cells * 2;
@@ -186,8 +186,9 @@ export function createInkTransport(n: number): InkTransport {
       for (let i = 0; i < count; i++) next[i] = .5 * (state[i] + next[i]);
       tick++;
       const time = tick * INK_DT;
+      const sourceTime=replenished?time%6:time;
       const pulse = (center: number, span: number) => {
-        const u = Math.max(0, 1 - Math.abs(time - center) / span);
+        const u = Math.max(0, 1 - Math.abs(sourceTime - center) / span);
         return u * u * (3 - 2 * u);
       };
       const slowA = 2.1 * pulse(.37,.60) + 1.55 * pulse(2.09,.43) + 1.4 * pulse(4.58,.55);
@@ -196,6 +197,12 @@ export function createInkTransport(n: number): InkTransport {
         const i = iSource[k], a = next[i], b = next[i + 1];
         next[i] += INK_DT * slowA * aSource[k] * Math.max(0, 1 - a);
         next[i + 1] += INK_DT * slowB * bSource[k] * Math.max(0, 1 - b);
+      }
+      // An explicit sink belongs only to the continuously replenished
+      // installation profile; closed tests retain exact mass conservation.
+      if(replenished&&inject){
+        const remaining=Math.exp(-INK_DT*.26);
+        for(let i=0;i<count;i++)next[i]*=remaining;
       }
       const old = state; state = next; next = old;
     },

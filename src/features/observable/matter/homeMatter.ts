@@ -1,0 +1,34 @@
+import { smoothMatter } from './cycle';
+
+export type InkLook = {
+  roseLow: string; roseHigh: string; roseScale: number;
+  cyanLow: string; cyanHigh: string; cyanScale: number;
+  lean: number; lift: number;
+};
+
+// Pairs are ordered to take the warm/cool split through highly contrasting
+// complements and quieter accents. They are colour stops, not separate clouds.
+export const INK_LOOKS: readonly InkLook[] = [
+  {roseLow:'#8c1d50',roseHigh:'#ff99bb',roseScale:1,cyanLow:'#073a82',cyanHigh:'#61d9ff',cyanScale:1,lean:0,lift:0},
+  {roseLow:'#431194',roseHigh:'#c58cff',roseScale:1.08,cyanLow:'#77360f',cyanHigh:'#ffc874',cyanScale:.90,lean:-.12,lift:.04},
+  {roseLow:'#8f2817',roseHigh:'#ffad83',roseScale:.94,cyanLow:'#10237f',cyanHigh:'#8bb7ff',cyanScale:1.20,lean:.13,lift:-.09},
+  {roseLow:'#2631a4',roseHigh:'#a5b5ff',roseScale:1.06,cyanLow:'#7d1643',cyanHigh:'#ffa4d1',cyanScale:.92,lean:-.16,lift:.09},
+  {roseLow:'#5b1a79',roseHigh:'#f5b5fb',roseScale:.88,cyanLow:'#045658',cyanHigh:'#60f2d4',cyanScale:1.22,lean:.15,lift:.07},
+  {roseLow:'#94233c',roseHigh:'#ff897d',roseScale:1.17,cyanLow:'#123b7b',cyanHigh:'#a3f0fe',cyanScale:.87,lean:-.10,lift:-.05},
+  {roseLow:'#5c3815',roseHigh:'#ffdf92',roseScale:1.10,cyanLow:'#251583',cyanHigh:'#aa80ff',cyanScale:1.16,lean:.08,lift:.10},
+  {roseLow:'#812063',roseHigh:'#f689e1',roseScale:.94,cyanLow:'#0c4d72',cyanHigh:'#76ebef',cyanScale:1.04,lean:-.06,lift:-.09},
+  {roseLow:'#662817',roseHigh:'#f4b89f',roseScale:1.10,cyanLow:'#164034',cyanHigh:'#83e9c7',cyanScale:.94,lean:.14,lift:.05},
+  {roseLow:'#512486',roseHigh:'#d2acff',roseScale:.95,cyanLow:'#8f214e',cyanHigh:'#ff86bf',cyanScale:1.11,lean:-.08,lift:-.02},
+];
+export const HOME_MATTER_DURATION=35;
+export const INK_LOOK_SECONDS=2.45;
+const ease=(x:number,a:number,b:number)=>smoothMatter((x-a)/(b-a));
+export function homeMatterAt(seconds:number){
+  const t=Number.isFinite(seconds)?((seconds%HOME_MATTER_DURATION)+HOME_MATTER_DURATION)%HOME_MATTER_DURATION:0;
+  const returning=t>=33;
+  const intent=returning?0:Math.min(9,Math.floor(t/INK_LOOK_SECONDS));
+  const blend=intent<9&&!returning?ease(t-intent*INK_LOOK_SECONDS,1.42,INK_LOOK_SECONDS):0;
+  const veil=ease(t,24.15,26.2)*(1-ease(t,33,34.92));
+  return {t,intent,blend,veil,ink:1-veil,inkTime:returning?Math.max(0,t-34.2):t+.8,
+    veilTime:Math.max(0,t-24.15)};
+}

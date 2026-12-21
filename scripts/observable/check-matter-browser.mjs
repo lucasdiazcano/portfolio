@@ -21,17 +21,17 @@ try {
     const orbit = page.locator('[data-observable="identity"][data-composition="hero"] [data-object-orbit]');
     await page.goto(new URL(mobile?'/en':'/es',base).href,{waitUntil:'domcontentloaded'});
     await button.waitFor({state:'visible',timeout:30000});
-    await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'droplets', null, {timeout:30000});
+    await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'ink', null, {timeout:30000});
     assert.equal(await page.locator('[data-prism-counter]').count(),0);
-    assert.equal(await canvas.getAttribute('data-matter-header'),'live');
+    assert.equal(await canvas.getAttribute('data-matter-header'),'liquid-scene');
     assert.equal(await button.innerText().then(t=>/\d/.test(t)),false);
     assert.match(await button.getAttribute('aria-label'),mobile?/Pause Prisma/:/Pausar la metamorfosis/);
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'true');
-    const frozen=await canvas.getAttribute('data-matter-stage');
+    const frozen=await canvas.getAttribute('data-matter-beat');
     await page.waitForTimeout(3600);
-    assert.equal(await canvas.getAttribute('data-matter-stage'),frozen);
-    assert.equal(await canvas.getAttribute('data-matter-header'),'live');
+    assert.equal(await canvas.getAttribute('data-matter-beat'),frozen);
+    assert.equal(await canvas.getAttribute('data-matter-header'),'liquid-scene');
     await orbit.focus();
     await orbit.press('ArrowRight');
     await page.waitForFunction(() => +(document.querySelector('[data-observable="identity"][data-composition="hero"]')?.dataset.objectYaw || 0) > .3);
@@ -51,7 +51,7 @@ try {
     }
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'false');
-    await page.waitForFunction(i => document.querySelector('[data-observable-canvas]')?.dataset.matterStage !== i, frozen,{timeout:30000});
+    await page.waitForFunction(i => document.querySelector('[data-observable-canvas]')?.dataset.matterBeat !== i, frozen,{timeout:30000});
     // The inserted phase must actually draw through the existing canvas.
     await page.waitForFunction(()=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'ink',null,{timeout:40000});
     const rect = await button.boundingBox();
