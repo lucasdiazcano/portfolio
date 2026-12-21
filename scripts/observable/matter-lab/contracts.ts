@@ -76,3 +76,30 @@ const open=createInkTransport(16,true),start=open.mass();
 for(let i=0;i<840;i++)open.step();
 assert.ok(open.mass().every((density,i)=>density>start[i] && density<.8));
 console.log('Ten continuous ink looks, no empty home phase, bounded long-running pigment and liquid handoff');
+
+import {INK_OPTICAL_RANGE,makeInkLight} from '../../../src/features/observable/matter/inkLight';
+const nOpt=12,rgb=new Uint8Array(nOpt**3*4),bake=makeInkLight(nOpt);
+const d=(x:number,y:number,z:number)=>4*(x+nOpt*(y+nOpt*z));
+bake(rgb);assert.ok(rgb.every(x=>x===0));
+for(let i=0;i<rgb.length;i+=4)rgb[i]=96;
+bake(rgb);
+assert.ok(rgb[d(4,9,4)+2]>rgb[d(4,11,4)+2]);
+assert.ok(rgb[d(4,9,4)+2]/255*INK_OPTICAL_RANGE>0);
+assert.ok(rgb.every((x,i)=>i%4!==3||x===0));
+assert.ok(rgb.every((x,i)=>i%4!==0||x===96));
+const saved=rgb.slice();
+bake(rgb);assert.deepEqual(rgb,saved);
+for(let i=0;i<rgb.length;i+=4){rgb[i]=0;rgb[i+1]=64;}
+bake(rgb);
+assert.ok(rgb[d(4,9,4)+3]>rgb[d(4,11,4)+3]);
+assert.ok(rgb.every((x,i)=>i%4!==2||x===0));
+assert.throws(()=>bake(new Uint8Array(9)),RangeError);
+console.log('Ink optical-depth packing: clear-field, independent dyes, monotone depth and deterministic replay');
+const sparse=new Uint8Array(nOpt**3*4),support=new Float32Array(6);
+sparse[d(8,4,6)]=64;
+bake(sparse,support);
+for(const [i,k] of [8,4,6].entries()){
+ const center=2*(k+.5)/nOpt-1, radius=2/nOpt;
+ assert.ok(support[i]<center-radius && support[i+3]>center+radius);
+}
+console.log('Occupied bounds contain trilinear filter support around isolated dye');

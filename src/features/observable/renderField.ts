@@ -144,6 +144,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const scene = new Scene();
       scene.environment = envTexture;
       scene.environmentIntensity = 0.85;
+      if(built.backdrop)scene.add(built.backdrop);
       scene.add(orbit, new AmbientLight('#dae8ff', 0.44), new HemisphereLight('#e4f6ff', '#263f5d', 1.25));
       const spec = artifacts[id];
       const key = new DirectionalLight(spec.key, 3.35);
@@ -357,7 +358,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     const headerMatter=Boolean(heroSlot);
     const home=/^\/(?:es|en)\/?$/.test(url)||url==="/";
-    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;}
+    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;}
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
     let calls=0,triangles=0;
     // The home has no background point cloud, flat halo, or dusty overlays.
@@ -482,9 +483,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         const state=exhibit.matterStage?.();
         if(card){
           canvas.dataset.matterHeader="liquid-scene";
+          canvas.dataset.matterBackdrop="ink";
           const beat=String(exhibit.matterBeat?.()??0);
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
-        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;}
+        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
       } else exhibit.update(tSec, view);
       exhibit.shadow.visible=!(card&&id==="identity");

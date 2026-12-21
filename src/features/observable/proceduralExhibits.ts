@@ -37,6 +37,7 @@ export type ExhibitPart = {
 
 export type ProceduralExhibit = {
   root: Group;
+  backdrop?: Group;
   parts: ExhibitPart[];
   update: (tSec: number, activity: number, matter?: MatterControls) => void;
   matterStage?: () => string;

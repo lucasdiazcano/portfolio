@@ -8,10 +8,13 @@ import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
 import {createPigmentVeil} from './pigmentVeil';
 import {HOME_MATTER_DURATION, homeMatterAt} from './homeMatter';
+import {createBackgroundInk} from './backgroundInk';
 export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean};
 
 export function createMatter(){
  const root=new Group();root.name='Prisma / field of matter';
+ const backdrop=new Group();backdrop.visible=false;
+ let rear:ReturnType<typeof createBackgroundInk>|null=null;
  const newLegacy=()=>({
   film:createMatterMembrane(),drops:createMatterDroplets(new Vector3(.4,.06,.025)),
   cloud:createMatterNebula(),plasma:createMatterPlasma(),ink:createMatterInk()
@@ -22,6 +25,7 @@ export function createMatter(){
  let elapsed=0,previous:number|undefined,wasPaused=false;
  let stage='membrane',done=false;
  function show(seconds:number, q:0|1,viewport:number, engagement=0){
+  backdrop.visible=false;
   if(header)header.root.visible=false;
   if(veil)veil.root.visible=false;
   if(!legacy){
@@ -41,7 +45,7 @@ export function createMatter(){
   stage=cue.paint>.48?'ink':k.t<2.45||k.t>14.5?'membrane':k.t<6.36?'droplets':k.t<10.76?'cloud':'plasma';
   root.rotation.set(.055*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.18+.29*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.045*engagement);
  }
- function showHome(seconds:number,q:0|1,compact:boolean){
+ function showHome(seconds:number,q:0|1,compact:boolean,useBackdrop=true){
   if(legacy)for(const piece of Object.values(legacy))piece.root.visible=false;
   const cue=homeMatterAt(seconds);
   if(!header){header=createMatterInk(true);root.add(header.root);}
@@ -55,13 +59,20 @@ export function createMatter(){
    veil.update(cue.veilTime,cue.veil,compact?0:q);
   }else if(veil)veil.root.visible=false;
   beat=cue.intent;
+  if(useBackdrop){
+   if(!rear){rear=createBackgroundInk();backdrop.add(rear.root);}
+   backdrop.visible=true;
+   backdrop.position.set(compact?0:-.27,compact?.01:.30,compact?-1.65:-2.55);
+   backdrop.scale.set(compact?1.32:2.04,compact?1.29:1.78,compact?1.08:1.30);
+   rear.update(seconds,(compact?.39:.73)*(1-.68*cue.veil),compact?0:q,compact);
+  }else backdrop.visible=false;
   stage=cue.veil>.55?'liquid':'ink';
   root.rotation.set(.02*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),
     .06+.11*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),0);
  }
- return {root,parts:[],stage:()=>stage,beat:()=>beat,
-  inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false){
-   if(!done){if(includeHeader)showHome(t,q,compact);else show(t,q,viewport);}
+ return {root,backdrop,parts:[],stage:()=>stage,beat:()=>beat,
+  inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false,withBackdrop=true){
+   if(!done){if(includeHeader)showHome(t,q,compact,withBackdrop);else show(t,q,viewport);}
   },
   update(t:number,activity:number,c:MatterControls={}){
    if(done)return;
@@ -79,6 +90,6 @@ export function createMatter(){
    if(c.header)showHome(homeTime,q,c.compact===true);
    else show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
   },
-  dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;header?.dispose();veil?.dispose();header=null;veil=null;root.clear();}
+  dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;header?.dispose();veil?.dispose();rear?.dispose();header=null;veil=null;rear=null;root.clear();backdrop.clear();}
  };
 }
