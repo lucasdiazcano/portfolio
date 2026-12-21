@@ -9,7 +9,8 @@ export function Exhibit({ id, hero = false, priority = false, view }: { id: Arti
   const es = useLocale() === 'es';
   const spec = artifacts[id];
   const name = 'name' in spec ? spec.name : spec.tag;
-  return <div className={`${s.field} ${hero ? s.heroField : ''}`} data-observable={id} data-observable-view={view} data-composition={hero ? 'hero' : 'object'}>
+  return <div className={`${s.field} ${hero ? s.heroField : ''}`} data-observable={id} data-observable-view={view} data-composition={hero ? 'hero' : 'object'}
+    style={{ '--exhibit-light': spec.light, '--exhibit-key': spec.key } as React.CSSProperties}>
     <span className={s.tick} /><span className={s.axis} /><span className={s.aura} />
     {hero && id === 'identity' ? <picture>
       <source media="(max-width: 680px)" srcSet="/observable/identity-narrow.webp" />

@@ -1,7 +1,7 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3,
-  DirectionalLight, Group, HemisphereLight, Mesh, Object3D,
-  PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShaderMaterial, SRGBColorSpace,
+  DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, NormalBlending, Object3D,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Scene, ShaderMaterial, SRGBColorSpace,
   Vector3, WebGLRenderer, Color,
 } from 'three';
 import { mountObjectOrbit } from './objectOrbit';
@@ -19,6 +19,7 @@ type Exhibit = {
   model: Group;
   baseScale: number;
   halo: Mesh<PlaneGeometry, ShaderMaterial>;
+  shadow: Mesh<PlaneGeometry, ShaderMaterial>;
   angle: number;
   stage: number;
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
@@ -80,9 +81,38 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let flight: Handoff | null = null;
   let lastUrl = location.pathname;
 
+  // Local procedural PMREM environment map (no remote HDR) so metals, bevels and glass
+  // reflect the observatory's ice-cyan sky and warm brass rim consistently.
+  const pmrem = new PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new Scene();
+  envScene.background = new Color('#050d1a');
+  const envPanels: { geo: PlaneGeometry; mat: MeshBasicMaterial }[] = [];
+  const addEnvPanel = (wPanel: number, hPanel: number, color: string, pos: [number, number, number], lookAt: [number, number, number] = [0, 0, 0]) => {
+    const geo = new PlaneGeometry(wPanel, hPanel);
+    const mat = new MeshBasicMaterial({ color });
+    const panel = new Mesh(geo, mat);
+    panel.position.set(pos[0], pos[1], pos[2]);
+    panel.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+    envScene.add(panel);
+    envPanels.push({ geo, mat });
+  };
+  addEnvPanel(14, 14, '#142c47', [0, 9, 0]);
+  addEnvPanel(9, 4.5, '#dcefff', [4.5, 5.5, 5.5]);
+  addEnvPanel(6, 5, '#e8c48b', [-6.5, 1.8, -3.5]);
+  addEnvPanel(8, 3, '#7fd3ff', [6.5, -1.2, -4.5]);
+  addEnvPanel(16, 16, '#07111e', [0, -8, 0]);
+  const envRT = pmrem.fromScene(envScene, 0.045);
+  for (const p of envPanels) { p.geo.dispose(); p.mat.dispose(); }
+  const envTexture = envRT.texture;
+  const damp = (current: number, target: number, lambda: number, dtSec: number) =>
+    current + (target - current) * (1 - Math.exp(-lambda * dtSec));
+
   // Ultra-complex 7-layer living Celestial Observatory Megastructure
   // rendered in the same WebGL context behind every route and exhibit.
   const monument = createCelestialMonument();
+  monument.scene.environment = envTexture;
+  monument.scene.environmentIntensity = 0.72;
 
   const schedule = () => {
     if (!frame && !sleeping && !disposed && !contextLost) frame = requestAnimationFrame(draw);
@@ -109,18 +139,45 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const orbit = new Group();
       orbit.add(base);
       const scene = new Scene();
-      scene.add(orbit, new AmbientLight('#dae8ff', 0.58), new HemisphereLight('#e4f6ff', '#2f4b6e', 1.55));
+      scene.environment = envTexture;
+      scene.environmentIntensity = 0.85;
+      scene.add(orbit, new AmbientLight('#dae8ff', 0.44), new HemisphereLight('#e4f6ff', '#263f5d', 1.25));
       const spec = artifacts[id];
-      const key = new DirectionalLight(spec.key, 3.55);
+      const key = new DirectionalLight(spec.key, 3.35);
       key.position.set(2.8, 5.4, 5);
-      const rim = new DirectionalLight(spec.light, 3.1);
+      const rim = new DirectionalLight(spec.light, 2.9);
       rim.position.set(-3.2, 2.5, -4.5);
-      const edge = new PointLight('#f2cf97', 6.2, 12, 2);
+      const edge = new PointLight('#f2cf97', 5.8, 12, 2);
       edge.position.set(4, -.7, -1);
-      const cursorLight = new PointLight('#c6ecff', 4.2, 14, 1.8);
+      const cursorLight = new PointLight('#c6ecff', 3.8, 14, 1.8);
       cursorLight.position.set(0, 1.4, 4.2);
       scene.add(key, rim, edge, cursorLight);
-      const halo = new Mesh(new PlaneGeometry(7.8, 7.8), new ShaderMaterial({
+      const shadow = new Mesh(new PlaneGeometry(6.8, 6.8), new ShaderMaterial({
+        transparent: true, depthWrite: false, blending: NormalBlending,
+        uniforms: {
+          uEntrance: { value: 0 },
+          uLift: { value: 0 },
+        },
+        vertexShader: `varying vec2 p; void main(){p=uv*2.0-1.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+        fragmentShader: `
+          uniform float uEntrance;
+          uniform float uLift;
+          varying vec2 p;
+          void main(){
+            float d = length(p * vec2(1.0, 1.12));
+            float core = exp(-d * d * 4.8) * 0.56;
+            float ambient = exp(-d * d * 1.9) * 0.24;
+            float alpha = clamp((core + ambient) * (1.0 - uLift * 0.22), 0.0, 0.72) * clamp(uEntrance, 0.0, 1.0);
+            if (alpha < 0.005) discard;
+            gl_FragColor = vec4(0.008, 0.022, 0.048, alpha);
+          }
+        `,
+      }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = -1.42;
+      shadow.renderOrder = -2;
+      scene.add(shadow);
+      const halo = new Mesh(new PlaneGeometry(7.6, 7.6), new ShaderMaterial({
         transparent: true, depthWrite: false, blending: AdditiveBlending,
         uniforms: {
           uTime: { value: 0 },
@@ -142,42 +199,43 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
           void main(){
             float ent = clamp(uEntrance, 0.001, 1.0);
             float d = length(p);
-            float dr = d / mix(0.68, 1.0, ent);
+            float dr = d / mix(0.72, 1.0, ent);
             float angle = atan(p.y, p.x);
 
-            // 1. Concentric precision rings
-            float primaryRing = 1.0 - smoothstep(0.002, 0.009, abs(dr - 0.50));
-            float innerRing = (1.0 - smoothstep(0.0015, 0.007, abs(dr - 0.34))) * 0.65;
-            float dashMask = smoothstep(-0.08, 0.08, sin(angle * 24.0 + uTime * 0.25));
-            float outerRing = (1.0 - smoothstep(0.002, 0.008, abs(dr - 0.68))) * dashMask * 0.72;
+            // 1. Restrained optical calibration rings
+            float primaryRing = 1.0 - smoothstep(0.002, 0.0075, abs(dr - 0.50));
+            float innerRing = (1.0 - smoothstep(0.0015, 0.0055, abs(dr - 0.34))) * 0.38;
+            float dashMask = smoothstep(-0.08, 0.08, sin(angle * 24.0 + uTime * 0.16));
+            float outerRing = (1.0 - smoothstep(0.002, 0.0065, abs(dr - 0.68))) * dashMask * 0.35;
 
-            // 2. 36 rotating vernier degree ticks + 4 cardinal brass crosshairs
-            float tickBand = smoothstep(0.495, 0.505, dr) * (1.0 - smoothstep(0.555, 0.565, dr));
-            float ticks = smoothstep(0.84, 0.96, cos(angle * 36.0 - uTime * 0.18)) * tickBand * 0.55;
-            float crossBand = smoothstep(0.42, 0.44, dr) * (1.0 - smoothstep(0.70, 0.72, dr));
-            float crossHair = smoothstep(0.992, 0.999, abs(cos(angle * 2.0 + uTime * 0.08))) * crossBand * 0.85;
+            // 2. Subtle vernier degree ticks + cardinal brass hairlines (accented on hover/active)
+            float focusAmt = clamp(uHover + uActivity * 0.75, 0.0, 1.4);
+            float tickBand = smoothstep(0.495, 0.505, dr) * (1.0 - smoothstep(0.545, 0.555, dr));
+            float ticks = smoothstep(0.88, 0.97, cos(angle * 36.0 - uTime * 0.1)) * tickBand * (0.18 + focusAmt * 0.28);
+            float crossBand = smoothstep(0.44, 0.46, dr) * (1.0 - smoothstep(0.66, 0.68, dr));
+            float crossHair = smoothstep(0.994, 0.999, abs(cos(angle * 2.0))) * crossBand * (0.34 + focusAmt * 0.36);
 
-            // 3. Rotating radar telemetry sweep wedge
-            float sweepAngle = mod(angle + uTime * 0.65, 6.2831853);
-            float insideDial = smoothstep(0.08, 0.16, dr) * (1.0 - smoothstep(0.64, 0.70, dr));
-            float wedge = (1.0 - smoothstep(0.0, 1.35, sweepAngle)) * insideDial * 0.16;
-            float lead = (1.0 - smoothstep(0.0, 0.032, sweepAngle)) * insideDial * 0.42;
+            // 3. Soft radar sweep revealed smoothly on hover or active stage
+            float sweepAngle = mod(angle + uTime * 0.55, 6.2831853);
+            float insideDial = smoothstep(0.12, 0.20, dr) * (1.0 - smoothstep(0.62, 0.68, dr));
+            float wedge = (1.0 - smoothstep(0.0, 1.2, sweepAngle)) * insideDial * (0.04 + focusAmt * 0.11);
+            float lead = (1.0 - smoothstep(0.0, 0.025, sweepAngle)) * insideDial * (0.06 + focusAmt * 0.22);
 
-            // 4. Expanding pulse wave
-            float pulsePhase = fract(uTime * 0.22);
-            float pulseR = mix(0.12, 0.78, pulsePhase);
+            // 4. Delicate floor pulse
+            float pulsePhase = fract(uTime * 0.2);
+            float pulseR = mix(0.18, 0.72, pulsePhase);
             float pulseFade = sin(pulsePhase * 3.1415926);
-            float pulse = (1.0 - smoothstep(0.002, 0.022, abs(dr - pulseR))) * pulseFade * (0.24 + uActivity * 0.26 + uHover * 0.34);
+            float pulse = (1.0 - smoothstep(0.002, 0.016, abs(dr - pulseR))) * pulseFade * (0.06 + focusAmt * 0.22);
 
-            // 5. Soft volumetric core floor bounce
-            float coreGlow = exp(-dr * dr * 7.5) * (0.14 + uHover * 0.07);
+            // 5. Minimal rim bounce (avoid washing out the contact shadow)
+            float coreGlow = exp(-dr * dr * 8.5) * (0.045 + uHover * 0.05);
 
-            float boost = 1.0 + uActivity * 0.18 + uHover * 0.26;
-            vec3 cyanPart = uInk * (coreGlow + (primaryRing * 0.30 + innerRing * 0.22 + outerRing * 0.20 + ticks * 0.24 + wedge + pulse * 0.45) * boost);
-            vec3 brassPart = uBrass * ((crossHair * 0.36 + lead * 0.30 + wedge * 0.42) * boost);
+            float boost = 0.82 + focusAmt * 0.36;
+            vec3 cyanPart = uInk * (coreGlow + (primaryRing * 0.24 + innerRing * 0.16 + outerRing * 0.14 + ticks + wedge + pulse * 0.4) * boost);
+            vec3 brassPart = uBrass * ((crossHair * 0.28 + lead * 0.24 + wedge * 0.25) * boost);
             vec3 col = cyanPart + brassPart;
             float vignette = 1.0 - smoothstep(0.76, 0.98, d);
-            float alpha = clamp(length(col) * 0.95, 0.0, 0.95) * vignette * ent;
+            float alpha = clamp(length(col) * 0.85, 0.0, 0.82) * vignette * ent;
             gl_FragColor = vec4(col, alpha);
           }
         `,
@@ -191,6 +249,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         camera: new PerspectiveCamera(30, 1, .1, 60),
         parts: built.parts,
         halo,
+        shadow,
         angle: 0,
         stage: 0,
         update: built.update,
@@ -263,6 +322,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     for (const item of visible) load(item.id);
     if (near && visible.length && pending.size === 0) load(near.id);
     const dt = last ? now - last : 16.67;
+    const dtSec = bounded(dt, 1, 64) * 0.001;
     last = now;
     if (visible.some(x => scenes.has(x.id))) {
       if (dt > 38 && dt < 200) { busy++; fast = 0; }
@@ -280,8 +340,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     renderer.setScissorTest(false);
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
-    filteredX += (px - filteredX) * .075;
-    filteredY += (py - filteredY) * .075;
+    filteredX = damp(filteredX, px, 4.8, dtSec);
+    filteredY = damp(filteredY, py, 4.8, dtSec);
     // Render ultra-complex 7-layer living Celestial Monument behind exhibits
     const tSec = now * 0.001;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
@@ -311,7 +371,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       }
       const base = artifacts[id].camera;
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
-      exhibit.stage += (goal - exhibit.stage) * .16;
+      exhibit.stage = damp(exhibit.stage, goal, 10.5, dtSec);
       const view = exhibit.stage;
       const phase = bounded((h * .6 - r.top) / Math.max(h, r.height), -.7, 1.2);
       const camera = exhibit.camera;
@@ -336,8 +396,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const stageYaw = view * .42;
       const stagePitch = Math.min(view, 3) * .06;
       const goalAngle = filteredX * .112 + phase * .32 + pose.turn + stageYaw;
-      exhibit.angle = mix(exhibit.angle, goalAngle, arrival !== undefined ? .38 : .14);
-      exhibit.key.intensity = 3.55 * Math.max(.95, pose.key);
+      exhibit.angle = damp(exhibit.angle, goalAngle, arrival !== undefined ? 28 : 9.2, dtSec);
+      exhibit.key.intensity = 3.35 * Math.max(.95, pose.key);
 
       // Entrance choreography (0 -> 1 over ~900ms, skipped during route flight)
       let ent = 1;
@@ -389,6 +449,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       haloUniforms.uHover.value = nextHover;
       haloUniforms.uEntrance.value = ent;
       exhibit.update(tSec, view);
+      const shadowUniforms = exhibit.shadow.material.uniforms;
+      shadowUniforms.uEntrance.value = ent;
+      shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);
       for (const [index, part] of exhibit.parts.entries()) {
         const active = Math.min(1, view);
         const focus = Math.max(0, 1 - Math.abs(view - index) * .68) * active;
@@ -497,9 +560,17 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     canvas.removeEventListener('webglcontextlost', lost);
     canvas.removeEventListener('webglcontextrestored', restored);
     restorePosters();
-    scenes.forEach(scene => { scene.dispose(); scene.halo.geometry.dispose(); scene.halo.material.dispose(); });
+    scenes.forEach(scene => {
+      scene.dispose();
+      scene.halo.geometry.dispose();
+      scene.halo.material.dispose();
+      scene.shadow.geometry.dispose();
+      scene.shadow.material.dispose();
+    });
     scenes.clear();
     monument.dispose();
+    envRT.dispose();
+    pmrem.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };

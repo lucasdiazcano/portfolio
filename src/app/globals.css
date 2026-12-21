@@ -52,7 +52,7 @@ body {
 }
 
 body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-mulish), system-ui, -apple-system, Arial, sans-serif;
 }
 
 :root {
@@ -152,14 +152,14 @@ body {
 }
 
 #nprogress .bar {
-  background: oklch(0.488 0.243 264.376);
+  background: linear-gradient(90deg, var(--obs-cyan), var(--obs-brass));
   position: fixed;
   z-index: 99999;
   top: 0;
   left: 0;
   width: 100%;
-  height: 3px;
-  box-shadow: 0 0 10px oklch(0.488 0.243 264.376), 0 0 5px oklch(0.488 0.243 264.376);
+  height: 2px;
+  box-shadow: 0 0 8px rgba(135, 219, 255, 0.55);
 }
 
 #nprogress .peg {
@@ -168,7 +168,7 @@ body {
   right: 0px;
   width: 100px;
   height: 100%;
-  box-shadow: 0 0 10px oklch(0.488 0.243 264.376), 0 0 5px oklch(0.488 0.243 264.376);
+  box-shadow: 0 0 10px var(--obs-brass), 0 0 4px var(--obs-cyan);
   opacity: 1.0;
   transform: rotate(3deg) translate(0px, -4px);
 }
@@ -185,9 +185,9 @@ body {
   width: 24px;
   height: 24px;
   box-sizing: border-box;
-  border: solid 3px transparent;
-  border-top-color: oklch(0.488 0.243 264.376);
-  border-left-color: oklch(0.488 0.243 264.376);
+  border: solid 2px transparent;
+  border-top-color: var(--obs-cyan);
+  border-left-color: var(--obs-brass);
   border-radius: 50%;
   animation: nprogress-spinner 400ms linear infinite;
 }
