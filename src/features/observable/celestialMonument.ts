@@ -29,6 +29,7 @@ export type CelestialMonument = {
     dpr?: number;
     quality?: number;
     heroQuiet?: number;
+    headerMatter?: boolean;
     scrollProgress: number;
     filteredX: number;
     filteredY: number;
@@ -1254,6 +1255,7 @@ export function createCelestialMonument(): CelestialMonument {
     dpr: inputDpr,
     quality = 1,
     heroQuiet = 0,
+    headerMatter = false,
     scrollProgress,
     filteredX,
     filteredY,
@@ -1293,9 +1295,15 @@ export function createCelestialMonument(): CelestialMonument {
       Math.cos(wrappedTime * 0.14) * 0.04,
     );
 
+    // The home headline has its own orbitable Matter composition. Do not
+    // place the older screen-space halos and abstract point formations behind it.
+    dustCloud.visible=!headerMatter;
+    silkLines.visible=!headerMatter;
+    deepNebula.visible=!headerMatter;
+    innerHalo.visible=!headerMatter;
     // Monotonic procedural evolution: true ping-pong buffer swap (1 GPU upload per cycle)
     const stepIdx = Math.floor(tSec / STEP_SEC);
-    if (stepIdx !== lastStepIdx) {
+    if (!headerMatter && stepIdx !== lastStepIdx) {
       const nextSeed = sessionSeed + (stepIdx + 1) * 97 + 13;
       if (stepIdx === lastStepIdx + 1) {
         // Swap outgoing/incoming references (zero CPU copies for outgoing form)

@@ -134,3 +134,25 @@ Ink enters after dense grains and overlaps the opening nebula at the handoff;
 complex physical transfer between all fields is future work. The sequence
 runs 20.6 s and uses no new production controls. In the isolated lab, set
 `MATTER_EXHIBIT=ink`; `MATTER_STILLS_ONLY=1` skips the temporal witnesses.
+
+## Portfolio hero: one interactive Matter scene
+
+The home header now groups Prisma with two subordinate procedural forms:
+an open blue crescent and a folded copper curtain. Both are 3D object-space
+density fields, not poster sprites or tinted copies of the core ink.
+Their density geometry and time response differ. The same optical-depth
+integration and phase clock make them feel like part of one composition.
+This is an analytical art model; only the core ink uses the transported
+dye grid. Neither satellite runs another fluid solver.
+
+The two small proxy boxes use 12 or 18 ray segments, share one geometry,
+and live under the existing orbit and pause controls. The phone layout
+stages them diagonally; the title and project links are unchanged. Legacy
+decorative morphs and flat halos are suppressed during this hero scene
+but remain outside it. Other exhibits keep their identity and the CITY
+and PIP-BOY applications are untouched. Reduced-motion and WebGL failure
+use separate alpha posters rendered from the same header composition.
+No assets or private code were copied from the independent Matter Engine.
+
+Use `MATTER_EXHIBIT=header` to reproduce desktop and compact captures,
+including an alternate orbit angle and the two alpha poster frames.

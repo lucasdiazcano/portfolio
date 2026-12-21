@@ -33,7 +33,7 @@ function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",
  const ink=inks[q];
  inks[0].root.visible=inks[1].root.visible=false;
  if(isInk){ink.update(t,1,q);ink.setView(debug==="depth"?"beauty":debug);}
- if(engine.root.visible)engine.inspect(t,q,h);
+ if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header",w<h);
  nebula.setView(debug);
  renderer.render(scene,camera);
  return {state:isNebula?"nebula":isInk?"ink":engine.stage(),...(isInk?ink.metrics():{}),cpuSubmitMs:performance.now()-start,

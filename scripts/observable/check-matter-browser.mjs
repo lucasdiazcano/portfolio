@@ -23,6 +23,7 @@ try {
     await button.waitFor({state:'visible',timeout:30000});
     await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'droplets', null, {timeout:30000});
     assert.equal(await page.locator('[data-prism-counter]').count(),0);
+    assert.equal(await canvas.getAttribute('data-matter-header'),'live');
     assert.equal(await button.innerText().then(t=>/\d/.test(t)),false);
     assert.match(await button.getAttribute('aria-label'),mobile?/Pause Prisma/:/Pausar la metamorfosis/);
     await button.click();
@@ -30,6 +31,7 @@ try {
     const frozen=await canvas.getAttribute('data-matter-stage');
     await page.waitForTimeout(3600);
     assert.equal(await canvas.getAttribute('data-matter-stage'),frozen);
+    assert.equal(await canvas.getAttribute('data-matter-header'),'live');
     await orbit.focus();
     await orbit.press('ArrowRight');
     await page.waitForFunction(() => +(document.querySelector('[data-observable="identity"][data-composition="hero"]')?.dataset.objectYaw || 0) > .3);
@@ -78,6 +80,7 @@ try {
       const initial = +(await page.locator('[data-observable="identity"][data-composition="hero"]').getAttribute('data-object-yaw'));
       await page.locator('a[data-art-flight="identity"]').first().click();
       await page.waitForURL(new URL('/es/profile',base).href);
+      await page.waitForFunction(()=>!document.querySelector('[data-observable-canvas]')?.hasAttribute('data-matter-header'));
       await page.waitForFunction(yaw=>{
         const next=Number(document.querySelector('[data-observable-view="profile"]')?.dataset.objectYaw);
         return Number.isFinite(next) && Math.abs(next-yaw)<.15;
