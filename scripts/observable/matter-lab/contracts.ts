@@ -58,19 +58,21 @@ for(let i=0;i<2060;i++){
 }
 console.log('Two grid tiers: closed flux, separate dyes, reset/seek deterministic; 2060 nonblank periodic ink cues');
 
-import {createHeaderVolumes} from '../../../src/features/observable/matter/headerVolumes';
-const header=createHeaderVolumes();
-assert.equal(header.root.children.length,2);
-header.update(1,0,1);
-assert.equal(header.root.visible,false);
-header.update(1,1,1);
-assert.equal(header.root.visible,true);
-const wide=header.root.children.map(x=>x.position.toArray());
-header.update(1,1,0,true);
-assert.notDeepEqual(header.root.children.map(x=>x.position.toArray()),wide);
-assert.ok(header.root.children[0].position.y>0 && header.root.children[1].position.y<0);
-header.dispose();header.dispose();
-header.update(2,1,1);
-assert.equal(header.root.children.length,0);
-assert.equal(header.root.visible,false);
-console.log('Header Matter: distinct desktop/mobile framing, visibility, idempotent disposal');
+import {INK_LOOKS,INK_LOOK_SECONDS,HOME_MATTER_DURATION,homeMatterAt} from '../../../src/features/observable/matter/homeMatter';
+assert.equal(new Set(INK_LOOKS.map(x=>x.roseHigh+' '+x.cyanHigh)).size,10);
+for(let i=0;i<10;i++){
+ const cue=homeMatterAt(INK_LOOK_SECONDS*i+1);
+ assert.equal(cue.intent,i);assert.equal(cue.veil,0);assert.equal(cue.ink,1);
+ if(i<9)assert.ok(homeMatterAt(INK_LOOK_SECONDS*(i+1)-.10).blend>.95);
+}
+for(let i=0;i<5000;i++){
+ const a=homeMatterAt(i/100+.003),b=homeMatterAt(i/100+.003+HOME_MATTER_DURATION);
+ assert.ok(Math.abs(a.ink+b.veil-1)<1e-9);
+ assert.equal(a.intent,b.intent);
+}
+assert.equal(homeMatterAt(29).veil,1);
+assert.ok(Math.abs(homeMatterAt(34.99999).inkTime-homeMatterAt(0).inkTime)<1e-4);
+const open=createInkTransport(16,true),start=open.mass();
+for(let i=0;i<840;i++)open.step();
+assert.ok(open.mass().every((density,i)=>density>start[i] && density<.8));
+console.log('Ten continuous ink looks, no empty home phase, bounded long-running pigment and liquid handoff');

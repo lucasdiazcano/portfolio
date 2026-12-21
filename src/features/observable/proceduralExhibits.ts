@@ -40,6 +40,7 @@ export type ProceduralExhibit = {
   parts: ExhibitPart[];
   update: (tSec: number, activity: number, matter?: MatterControls) => void;
   matterStage?: () => string;
+  matterBeat?: () => number;
   dispose: () => void;
 };
 
@@ -2129,7 +2130,7 @@ function buildArchive(scope: ResourceScope, pal: Palette): ProceduralExhibit {
 export function buildProceduralExhibit(id: ArtifactId): ProceduralExhibit {
   if (id === 'identity') {
     const matter=createMatter();
-    return {...matter,matterStage:matter.stage};
+    return {...matter,matterStage:matter.stage,matterBeat:matter.beat};
   }
   const scope = new ResourceScope();
   const pal = createPalette(scope);

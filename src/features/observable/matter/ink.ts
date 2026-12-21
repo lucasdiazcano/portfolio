@@ -1,8 +1,9 @@
 import {
-  BackSide, BoxGeometry, Data3DTexture, GLSL3, LinearFilter,
+  BackSide, BoxGeometry, Color, Data3DTexture, GLSL3, LinearFilter, Vector4,
   Mesh, RGBAFormat, ShaderMaterial,
 } from 'three';
 import { createInkTransport, INK_DT } from './inkTransport';
+import { INK_LOOKS } from './homeMatter';
 
 const vertexShader = `
 out vec3 vLocal, vEye;
@@ -19,6 +20,9 @@ out vec4 fragColor;
 uniform sampler3D uBefore, uAfter;
 uniform float uBlend, uTime, uAmount;
 uniform int uSamples, uQuality, uView;
+uniform bool uStyled;
+uniform vec3 uRoseLow,uRoseHigh,uCyanLow,uCyanHigh;
+uniform vec4 uShape;
 const vec3 halfBox = vec3(1.23, 1.19, .98);
 const vec3 keyDir = vec3(.35, .72, .60);
 
@@ -80,7 +84,14 @@ void main() {
     if(i>=uSamples || tr<.014) break;
     vec3 p=vEye+ray*(start+(float(i)+.5)*ds);
     vec3 q=uView==1?p:refine(p);
-    vec2 dye=pigment(q);
+    vec3 pA=q,pB=q;
+    if (uStyled) {
+      pA.x=(q.x-q.y*uShape.z)/uShape.x;
+      pB.x=(q.x+q.y*uShape.z*.72)/uShape.y;
+      pA.y=q.y-uShape.w*(.6+.25*sin(q.x*2.8));
+      pB.y=q.y+uShape.w*.70;
+    }
+    vec2 dye = uStyled ? vec2(pigment(pA).r,pigment(pB).g) : pigment(q);
     if(dye.x+dye.y<.003) continue;
     float micro=grain(vec3(16.,23.,17.)*p+vec3(.1,-.2,.14)*uTime);
     float ridge=1.-abs(2.*grain(vec3(23.,40.,18.)*(p+vec3(.06*sin(p.y*8.),.0,.0))+vec3(.13,-.25,0.)*uTime)-1.);
@@ -103,6 +114,10 @@ void main() {
     float rim=clamp(2.8*dot(dye-pigment(q+keyDir*.044),vec2(1.,.68)),0.,.26);
     vec3 rose=mix(vec3(.26,.012,.075),vec3(1.,.32,.46),smoothstep(.13,.72,light+rim));
     vec3 cyan=mix(vec3(.004,.070,.24),vec3(.045,.54,.80),smoothstep(.16,.88,light+rim));
+    if(uStyled){
+      rose=mix(uRoseLow,uRoseHigh,smoothstep(.11,.73,light+rim));
+      cyan=mix(uCyanLow,uCyanHigh,smoothstep(.15,.82,light+rim));
+    }
     vec3 albedo=(sigma.x*rose+sigma.y*cyan)/sum;
     vec3 value=albedo*(.12+.96*light+rim);
     if(uView==1) value=vec3(min(1.,dye.x),.04, min(1.,dye.y));
@@ -122,10 +137,14 @@ export const INK_HZ = 1 / INK_DT;
 export type InkView='beauty'|'density'|'shadow';
 type Tier=0|1;
 
-export function createMatterInk() {
+export function createMatterInk(replenished=false) {
+  const looks=INK_LOOKS.map(row=>({...row,colors:[row.roseLow,row.roseHigh,row.cyanLow,row.cyanHigh].map(s=>new Color(s))}));
   const geometry = new BoxGeometry(2.46, 2.38, 1.96);
   const uniforms = {
     uTime:{value:0}, uAmount:{value:0}, uSamples:{value:18}, uQuality:{value:0}, uView:{value:0},
+    uStyled:{value:replenished},uShape:{value:new Vector4(1,1,0,0)},
+    uRoseLow:{value:new Color()},uRoseHigh:{value:new Color()},
+    uCyanLow:{value:new Color()},uCyanHigh:{value:new Color()},
     uBlend:{value:0}, uBefore:{value:null as Data3DTexture|null}, uAfter:{value:null as Data3DTexture|null},
   };
   const material=new ShaderMaterial({uniforms,vertexShader,fragmentShader,glslVersion:GLSL3,
@@ -156,11 +175,21 @@ export function createMatterInk() {
     after?.dispose();
     before=texture(n);
     after=texture(n);
-    fluid=createInkTransport(n);
+    fluid=createInkTransport(n,replenished);
     position=-1;
   }
   return {
     root,
+    look(index:number,mix:number){
+      const a=looks[index]??looks[0], b=looks[(index+1)%looks.length]??looks[0];
+      const f=Number.isFinite(mix)?Math.min(1,Math.max(0,mix)):0;
+      uniforms.uRoseLow.value.copy(a.colors[0]).lerp(b.colors[0],f);
+      uniforms.uRoseHigh.value.copy(a.colors[1]).lerp(b.colors[1],f);
+      uniforms.uCyanLow.value.copy(a.colors[2]).lerp(b.colors[2],f);
+      uniforms.uCyanHigh.value.copy(a.colors[3]).lerp(b.colors[3],f);
+      const lerp=(x:number,y:number)=>x+(y-x)*f;
+      uniforms.uShape.value.set(lerp(a.roseScale,b.roseScale),lerp(a.cyanScale,b.cyanScale),lerp(a.lean,b.lean),lerp(a.lift,b.lift));
+    },
     update(t:number,amount:number,q:Tier){
       if(done)return;
       root.visible=amount>.003;
@@ -170,7 +199,7 @@ export function createMatterInk() {
       if(!fluid||!before||!after)return;
       // Seek from the same initial condition when time loops or laboratory
       // scrubbing goes backwards. The public sequence never takes a big jump.
-      const s=Number.isFinite(t)?Math.max(0,Math.min(8,t)):0;
+      const s=Number.isFinite(t)?Math.max(0,Math.min(replenished?48:8,t)):0;
       const wanted=Math.floor(s*INK_HZ);
       if(position<0||wanted<position){
         fluid.reset();

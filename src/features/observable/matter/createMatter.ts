@@ -6,18 +6,29 @@ import { createMatterPlasma } from './plasma';
 import { matterAt } from './cycle';
 import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
-import {createHeaderVolumes} from './headerVolumes';
-export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;fullyVisible?:boolean};
+import {createPigmentVeil} from './pigmentVeil';
+import {HOME_MATTER_DURATION, homeMatterAt} from './homeMatter';
+export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean};
 
 export function createMatter(){
  const root=new Group();root.name='Prisma / field of matter';
- const film=createMatterMembrane(),drops=createMatterDroplets(new Vector3(.4,.06,.025));
- const cloud=createMatterNebula(),plasma=createMatterPlasma(),ink=createMatterInk();
- root.add(film.root,drops.root,ink.root,cloud.root,plasma.root);
- let header:ReturnType<typeof createHeaderVolumes>|null=null;
+ const newLegacy=()=>({
+  film:createMatterMembrane(),drops:createMatterDroplets(new Vector3(.4,.06,.025)),
+  cloud:createMatterNebula(),plasma:createMatterPlasma(),ink:createMatterInk()
+ });
+ let legacy:ReturnType<typeof newLegacy>|null=null;
+ let header:ReturnType<typeof createMatterInk>|null=null, veil:ReturnType<typeof createPigmentVeil>|null=null;
+ let homeTime=0, beat=0;
  let elapsed=0,previous:number|undefined,wasPaused=false;
  let stage='membrane',done=false;
  function show(seconds:number, q:0|1,viewport:number, engagement=0){
+  if(header)header.root.visible=false;
+  if(veil)veil.root.visible=false;
+  if(!legacy){
+   legacy=newLegacy();
+   for(const piece of Object.values(legacy))root.add(piece.root);
+  }
+  const {film,drops,ink,cloud,plasma}=legacy;
   const cue=inkCue(seconds);
   const k=matterAt(cue.oldTime);
   film.update(seconds,k.tear,k.film,q);
@@ -30,30 +41,44 @@ export function createMatter(){
   stage=cue.paint>.48?'ink':k.t<2.45||k.t>14.5?'membrane':k.t<6.36?'droplets':k.t<10.76?'cloud':'plasma';
   root.rotation.set(.055*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.18+.29*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.045*engagement);
  }
- function support(seconds:number,q:0|1,enabled:boolean,compact:boolean,amount:number){
-  if(!enabled){if(header)header.root.visible=false;return;}
-  if(!header){header=createHeaderVolumes();root.add(header.root);}
-  header.root.visible=true;
-  header.root.scale.set(compact?.61:.86,compact?.81:1,compact?.82:1);
-  header.root.position.set(compact?0:-.13,compact?.04:.10,compact?-.42:-.53);
-  header.update(seconds,amount,compact?0:q,compact);
+ function showHome(seconds:number,q:0|1,compact:boolean){
+  if(legacy)for(const piece of Object.values(legacy))piece.root.visible=false;
+  const cue=homeMatterAt(seconds);
+  if(!header){header=createMatterInk(true);root.add(header.root);}
+  header.look(cue.intent,cue.blend);
+  header.update(cue.inkTime,cue.ink,compact?0:q);
+  header.root.scale.setScalar(compact?.89:1.04);
+  header.root.position.set(0,-.035,0);
+  if(cue.veil>.003){
+   if(!veil){veil=createPigmentVeil();root.add(veil.root);}
+   veil.root.scale.setScalar(compact?.90:1.06);
+   veil.update(cue.veilTime,cue.veil,compact?0:q);
+  }else if(veil)veil.root.visible=false;
+  beat=cue.intent;
+  stage=cue.veil>.55?'liquid':'ink';
+  root.rotation.set(.02*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),
+    .06+.11*Math.sin(seconds*2*Math.PI/HOME_MATTER_DURATION),0);
  }
- show(0,1,540);
- return {root,parts:[],stage:()=>stage,
+ return {root,parts:[],stage:()=>stage,beat:()=>beat,
   inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false){
-   if(!done){show(t,q,viewport);support(t,q,includeHeader,compact,1);}
+   if(!done){if(includeHeader)showHome(t,q,compact);else show(t,q,viewport);}
   },
   update(t:number,activity:number,c:MatterControls={}){
    if(done)return;
    const dt=previous===undefined?0:t-previous;
    previous=t;const paused=!!c.pause;
-   // Hidden tabs and a scrolled-away specimen resume where they left off.
-   if(!paused&&!wasPaused&&dt>0&&dt<.26)elapsed+=dt;
+   // Advance active slow frames in bounded increments instead of freezing
+   // when software WebGL or a small GPU cannot complete a frame in 260 ms.
+   // Big discontinuities from a hidden/scrolled-away surface still do not seek.
+   if(!paused&&!wasPaused&&dt>0){
+    if(c.header&&dt<4)homeTime+=Math.min(dt,.18);
+    else if(!c.header&&dt<.26)elapsed+=dt;
+   }
    wasPaused=paused;
    const q=c.quality??1;
-   show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
-   support(elapsed,q,c.header===true,c.compact===true,c.fullyVisible===false?.72:1);
+   if(c.header)showHome(homeTime,q,c.compact===true);
+   else show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
   },
-  dispose(){if(done)return;done=true;film.dispose();drops.dispose();ink.dispose();cloud.dispose();plasma.dispose();header?.dispose();header=null;root.clear();}
+  dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;header?.dispose();veil?.dispose();header=null;veil=null;root.clear();}
  };
 }
