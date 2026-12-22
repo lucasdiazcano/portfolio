@@ -40,7 +40,7 @@ Compact: 24 / 2 / 2 / 3. Empty cloud regions skip early; the hash jitter
 is spatially stable. Both states provide scene-linear color to Three's
 `tonemapping_fragment` and `colorspace_fragment`. No additional screen passes.
 
-Cycle after timing feedback: 0–1.5 s cloud, 1.5–4 condense, 4–6.1 liquid,
+Previous two-state cycle: 0–1.5 s cloud, 1.5–4 condense, 4–6.1 liquid,
 6.1–8.8 evaporate, 8.8–10 cloud hold. The field still takes one periodic
 analytic trajectory per loop; the authored timebase maps 10 seconds onto it. Position, illumination warp and field close at the seam.
 Camera orbit, pointer light and the pause clock remain independent.
@@ -50,3 +50,51 @@ Existing historical lab contracts are preserved.
 Sources: [Schneider and Vos, Nubis](https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine);
 [Bridson et al., Curl-Noise](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf);
 [Pharr et al., Specular Reflection and Transmission](https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission).
+
+## Crystal and direct sublimation (18 seconds)
+
+`uStates=(cloud,liquid,crystal)` is a partition of one with at most two
+non-zero components. `solidness=liquid+crystal` controls the spatial
+vapor/surface coupling; the internal material ratio is `crystal/solidness`
+when a surface exists. With no liquid weight on the returning leg, the
+facet field is directly attenuated and revealed through vapor. It never
+runs back through the liquid branch during sublimation.
+
+| Seconds | State |
+| --- | --- |
+| 0–1.8 | Cloud |
+| 1.8–4.6 | Condensing |
+| 4.6–7.4 | Liquid |
+| 7.4–10.6 | Crystallizing |
+| 10.6–13.8 | Crystal |
+| 13.8–16.8 | Sublimating |
+| 16.8–18 | Cloud |
+
+Crystal facets are normalized planar hexagonal prisms with sloping
+terminations, smoothly cut at small bevels and joined with the same
+bounded implicit operations. Fine ridges reinforce the edge normals
+without turning the shape into a cellular grid. The spatial blend biases
+crystallization from the upper-right and fades smoothly at each endpoint.
+Five satellites use the same periodic trajectories, changing from droplets
+to shards. The quartz look uses an effective isotropic IOR, artistic
+edge dispersion, interface frost, thickness absorption, an internal-light
+accent and cursor-dependent rim flashes. These are a stylized phase
+sequence and optical approximation, not a heat-transfer, quartz growth,
+birefringence or caustic solver. The `phase` compatibility field remains
+`1 - cloud`. The legacy renderer is unchanged.
+
+In mixed rays, the conservative envelope allows empty-space skips outside
+the satellite support; the primary field evaluates at most 40/24 view
+iterations. Pure surface rays use distance-scaled advances with a small
+finite floor (not a mathematical non-penetration guarantee at exact
+tangencies), then the existing sign bracket, bisection and secant.
+Third-octave erosion runs only in the visible cloud shell above the
+transmission cutoff. Four very slow active frames lower the home quality
+promptly; recovery still requires the existing 160 fast frames. No extra
+scene pass, texture or CPU simulation. Browser software timings do not
+certify GPU throughput on a real phone.
+
+Technical references: [Hart, Sphere tracing](https://experts.illinois.edu/en/publications/sphere-tracing-a-geometric-method-for-the-antialiased-ray-tracing/);
+[Ghosh, dispersion and birefringence in quartz](https://doi.org/10.1016/S0030-4018(99)00091-7);
+[Hale & Querry, optical constants of water](https://doi.org/10.1364/AO.12.000555).
+Not a physical prediction of ice or quartz under one temperature and pressure.

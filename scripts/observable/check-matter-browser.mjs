@@ -62,13 +62,13 @@ try {
       await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/prism-${mobile?'mobile':'desktop'}.png`});
     }
     if (process.env.OBS_VALIDATE_LIQUID==="1") {
-      for(const phase of ['condensing','liquid','evaporating','cloud']){
+      for(const phase of ['condensing','liquid','crystallizing','crystal','sublimating','cloud']){
         await page.waitForFunction(name=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage===name,phase,{timeout:95000});
         if(process.env.OBS_CAPTURE_DIR)await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/${phase}-${mobile?'mobile':'desktop'}.png`});
       }
       assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
 
-      console.log('The actual portfolio entered all four states and returned to cloud');
+      console.log('The actual portfolio entered all six states and returned to cloud');
     }
     if (!mobile) {
       const recovery = await page.evaluate(() => {

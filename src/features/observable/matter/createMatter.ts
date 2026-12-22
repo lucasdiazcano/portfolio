@@ -50,9 +50,9 @@ export function createMatter(){
   hero.root.scale.set(compact?.62:.985,compact?.70:1.15,compact?.66:1.01);
   // The shader parameter spans one native periodic field cycle, whatever
   // duration the directorial cue uses for real wall time.
-  hero.update(cue.heroTime*56/HERO_LOOP_SECONDS,cue.phase,compact?0:q,lightX,lightY);
+  hero.update(cue.heroTime*56/HERO_LOOP_SECONDS,cue.states,compact?0:q,lightX,lightY);
   stage=cue.state;
-  beat=cue.state==='cloud'?0:cue.state==='condensing'?1:cue.state==='liquid'?2:3;
+  beat={cloud:0,condensing:1,liquid:2,crystallizing:3,crystal:4,sublimating:5}[cue.state];
   const a=cue.heroTime*2*Math.PI/HERO_LOOP_SECONDS;
   root.rotation.set(.035*Math.sin(a),.08+.15*Math.sin(a),-.025);
  }
