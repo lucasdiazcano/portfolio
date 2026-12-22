@@ -46,8 +46,37 @@ export function bakeNebulaAtlas(size=NEBULA_FIELD_SIZE,seed=0x9c417b2d) {
 }
 
 /** Bounded budget; scales down with existing render-field feedback. */
-export function nebulaBudget(compact:boolean,quality:number) {
+export function nebulaBudget(compact:boolean,quality:number,home=false) {
   const q=clamp(Number.isFinite(quality)?quality:1,.56,1);
+  if(home)return {steps:compact?(q<.80?10:12):(q<.80?12:18),particles:Math.round((compact?900:2400)*q)};
   return {steps:compact?14:(q<.80?18:26),
     particles:Math.round((compact?NEBULA_DUST_MOBILE:NEBULA_DUST_DESKTOP)*q)};
+}
+
+/** Curated nocturnal palette anchors: body, stream and bright filament hues.
+ * Separate from the hero genome; no edits to cloud/liquid/crystal pigments.
+ * Continuous shortest-arc hue blending in OKLCH, then gamut mapping.
+ */
+export const NEBULA_PALETTES=[
+  {name:'midnight sapphire',hues:[252,278,191],light:[.37,.55,.70],chroma:[.105,.132,.098]},
+  {name:'violet eclipse',hues:[283,319,250],light:[.38,.57,.72],chroma:[.12,.15,.105]},
+  {name:'petrol aurora',hues:[205,181,252],light:[.37,.55,.73],chroma:[.095,.13,.10]},
+  {name:'garnet noir',hues:[352,15,308],light:[.37,.55,.70],chroma:[.12,.137,.10]},
+  {name:'glacial indigo',hues:[238,255,290],light:[.36,.57,.71],chroma:[.10,.14,.09]},
+  {name:'violet sea',hues:[315,266,200],light:[.38,.55,.72],chroma:[.11,.14,.09]},
+] as const;
+const PALETTE_SECONDS=7.5;
+const hueLerp=(x:number,y:number,t:number)=>x+(((y-x+540)%360)-180)*t;
+export function nebulaPaletteAt(seconds:number){
+  const t=Number.isFinite(seconds)?seconds:0;
+  const p=((t/PALETTE_SECONDS)%NEBULA_PALETTES.length+NEBULA_PALETTES.length)%NEBULA_PALETTES.length;
+  const i=Math.floor(p),u=p-i,e=u*u*(3-2*u);
+  const a=NEBULA_PALETTES[i],b=NEBULA_PALETTES[(i+1)%NEBULA_PALETTES.length];
+  const drift=5*Math.sin(t*.12)+2*Math.sin(t*.059);
+  const bands=[0,1,2].map(j=>({
+    l:mix(a.light[j],b.light[j],e),
+    c:mix(a.chroma[j],b.chroma[j],e)+.006*Math.sin(t*.13+j),
+    h:(hueLerp(a.hues[j],b.hues[j],e)+drift)*Math.PI/180,
+  }));
+  return {name:a.name,bands};
 }

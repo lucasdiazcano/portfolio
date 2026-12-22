@@ -5,7 +5,8 @@ import {
   UnsignedByteType, Vector2,
 } from 'three';
 import { ease, mix } from './choreography';
-import { bakeNebulaAtlas, NEBULA_FIELD_SIZE, NEBULA_DUST_DESKTOP, nebulaBudget, nebulaRandom } from './matter/nebulaBackgroundField';
+import { oklchToLinear } from './matter/optics/materials/chromophore';
+import { bakeNebulaAtlas, NEBULA_FIELD_SIZE, NEBULA_DUST_DESKTOP, nebulaBudget, nebulaRandom, nebulaPaletteAt } from './matter/nebulaBackgroundField';
 
 export type CelestialMonument = {
   scene: Scene;
@@ -13,7 +14,7 @@ export type CelestialMonument = {
   root: Group;
   update: (params: {
     tSec: number; dtSec?: number; w: number; h: number; dpr?: number; quality?: number;
-    heroQuiet?: number; headerMatter?: boolean; scrollProgress: number;
+    heroQuiet?: number; headerMatter?: boolean; homeBackdrop?: boolean; scrollProgress: number;
     filteredX: number; filteredY: number; url: string;
   }) => void;
   dispose: () => void;
@@ -36,7 +37,7 @@ precision highp sampler3D;
 uniform sampler3D uField;
 uniform float uTime,uFade,uTextBias;
 uniform int uSteps;
-uniform vec3 uBlack,uWine,uRed,uOrange;
+uniform vec3 uDeep,uBody,uStream,uAccent;
 in vec3 vP,vEye;
 out vec4 nebulaOutput;
 #define gl_FragColor nebulaOutput
@@ -122,12 +123,12 @@ void main(){
     float lane=smoothstep(.45,.79,n.g)*smoothstep(.32,.72,bulk);
     float hot=smoothstep(.26,.73,n.r+.30*n.b-.16*lane);
     float red=smoothstep(.18,.68,bulk*.43+n.r*.60);
-    vec3 color=mix(uBlack,uWine,red*.86);
-    color=mix(color,uRed,smoothstep(.26,.74,lightT)*(.33+.67*edge)*red);
-    color=mix(color,uOrange,pow(hot,2.)*(.16+.84*edge)*lightT*(1.-.65*lane));
+    vec3 color=mix(uDeep,uBody,red*.86);
+    color=mix(color,uStream,smoothstep(.26,.74,lightT)*(.33+.67*edge)*red);
+    color=mix(color,uAccent,pow(hot,2.)*(.16+.84*edge)*lightT*(1.-.65*lane));
     float filaments=smoothstep(.50,.78,n.b)*smoothstep(.28,.57,n.r)*edge;
-    color+=uOrange*filaments*.35;
-    color=mix(color,uBlack,lane*.63);
+    color+=uAccent*filaments*.35;
+    color=mix(color,uDeep,lane*.63);
     float sigma=rho*(4.5+3.3*lane);
     float opacity=1.-exp(-sigma*ds);
     C+=T*opacity*color;
@@ -233,7 +234,7 @@ void main(){
   float g=exp(-r*mix(6.2,3.6,vSoft))*(1.-smoothstep(.54,1.,r));
   float alpha=g*vAlpha;
   if(alpha<.002)discard;
-  vec3 light=mix(vec3(.82,.85,.91),vec3(1.,.86,.73),vTint*.36);
+  vec3 light=mix(vec3(.79,.84,.91),vec3(.98,.98,1.),vTint*.50);
   gl_FragColor=vec4(light,alpha);
   #include <colorspace_fragment>
 }
@@ -273,8 +274,8 @@ export function createCelestialMonument(): CelestialMonument {
     uTime:time,uFade:fade,uTextBias:textBias};
   const box=new BoxGeometry(2.90,2.26,2.10);
   const volumeMat=new ShaderMaterial({glslVersion:GLSL3,uniforms:{
-    ...shared,uSteps:{value:24},uBlack:{value:new Color('#090303')},uWine:{value:new Color('#621511')},
-    uRed:{value:new Color('#f04412')},uOrange:{value:new Color('#ff8d32').multiplyScalar(1.6)},
+    ...shared,uSteps:{value:24},uDeep:{value:new Color('#080812')},uBody:{value:new Color('#1a1339')},
+    uStream:{value:new Color('#4b4488')},uAccent:{value:new Color('#78bba8')},
   },vertexShader:VOLUME_VERT,fragmentShader:VOLUME_FRAG,side:BackSide,
     transparent:true,depthTest:false,depthWrite:false,toneMapped:true});
   const volume=new Mesh(box,volumeMat);volume.name='Ray-integrated gas and obscuring lanes';volume.renderOrder=1;
@@ -283,20 +284,20 @@ export function createCelestialMonument(): CelestialMonument {
     vertexShader:DUST_VERT,fragmentShader:DUST_FRAG,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
   const dust=new Mesh(dustGeo,dustMat);dust.frustumCulled=false;dust.renderOrder=2;dust.name='Translucent entrained dust motes';
   root.add(volume,dust);
-  let disposed=false,aspect=-1,started=false,bgX=0,bgY=0,bgScale=1,bgFade=0;
+  let disposed=false,aspect=-1,started=false,bgX=0,bgY=0,bgScale=1,bgFade=0,lastPalette=-1;
   const update:CelestialMonument['update']=({
-    tSec,dtSec=1/60,w,h,dpr=1,quality=1,heroQuiet=0,headerMatter=false,scrollProgress,filteredX,filteredY,url,
+    tSec,dtSec=1/60,w,h,dpr=1,quality=1,heroQuiet=0,headerMatter=false,homeBackdrop=false,scrollProgress,filteredX,filteredY,url,
   })=>{
     if(disposed)return;
-    root.visible=!headerMatter;
-    if(headerMatter)return;
+    root.visible=!headerMatter||homeBackdrop;
+    if(!root.visible)return;
     const dt=clamp(dtSec,.001,.064),t=Number.isFinite(tSec)?tSec:0,mobile=w<680;
     const projects=url.includes('/projects'),blog=url.includes('/blog'),profile=url.includes('/profile');
     const scroll=clamp(scrollProgress,0,1),scrollT=ease(clamp((scroll-.06)/.26,0,1));
-    const tx=mobile?0:projects?-2.75:profile?2.75:blog?-1.85:2.65;
-    const ty=(scroll-.3)*-1.25+Math.sin(t*.15)*.13;
-    const ts=(mobile?3.15:3.85)-scroll*.38;
-    const tf=mix(mobile?.53:.90,.35,scrollT)*(1-.78*clamp(heroQuiet,0,1));
+    const tx=homeBackdrop?(mobile?0:-.55):mobile?0:projects?-2.75:profile?2.75:blog?-1.85:2.65;
+    const ty=(scroll-.3)*-1.25+Math.sin(t*.15)*.13+(homeBackdrop?(mobile?-.50:-.15):0);
+    const ts=(homeBackdrop?(mobile?3.30:4.50):(mobile?3.15:3.85))-scroll*.38;
+    const tf=homeBackdrop?mix(mobile?.48:.65,.29,scrollT)*(1-.16*clamp(heroQuiet,0,1)):mix(mobile?.53:.87,.35,scrollT)*(1-.78*clamp(heroQuiet,0,1));
     if(!started){bgX=tx;bgY=ty;bgScale=ts;bgFade=tf;started=true;}
     bgX=damp(bgX,tx+filteredX*.5,2.7,dt);bgY=damp(bgY,ty-filteredY*.30,2.7,dt);
     bgScale=damp(bgScale,ts,2.7,dt);bgFade=damp(bgFade,tf,3.6,dt);
@@ -306,10 +307,22 @@ export function createCelestialMonument(): CelestialMonument {
     root.scale.setScalar(bgScale);
     root.rotation.set(.12+.09*Math.sin(t*.08)+filteredY*.14,.18*Math.sin(t*.057)+filteredX*.20+scroll*.38,
       -.22+.095*Math.cos(t*.07));
-    const budget=nebulaBudget(mobile,quality);
+    // Update only the optical colors at 20 Hz. Geometry, density and particle
+    // paths remain untouched and the palette interpolation has no hard cuts.
+    const paletteTick=Math.floor(t*20);
+    if(paletteTick!==lastPalette){
+      lastPalette=paletteTick;
+      const palette=nebulaPaletteAt(t);
+      for(let j=0;j<3;j++){
+        const band=palette.bands[j],color=oklchToLinear(band.l,band.c,band.h,[1.1,1.30,1.55][j]);
+        const uniform=[volumeMat.uniforms.uBody,volumeMat.uniforms.uStream,volumeMat.uniforms.uAccent][j];
+        uniform.value.setRGB(...color);
+      }
+    }
+    const budget=nebulaBudget(mobile,quality,homeBackdrop);
     volumeMat.uniforms.uSteps.value=budget.steps;
     dustGeo.instanceCount=budget.particles;
-    time.value=t;fade.value=bgFade;textBias.value=mobile?0:(projects||blog?-1:1);
+    time.value=t;fade.value=bgFade;textBias.value=homeBackdrop?(mobile?0:.50):mobile?0:(projects||blog?-1:1);
     dustMat.uniforms.uDpr.value=dpr;
     dustMat.uniforms.uViewport.value.set(Math.max(1,w*dpr),Math.max(1,h*dpr));
   };

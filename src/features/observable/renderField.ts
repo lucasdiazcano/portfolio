@@ -496,13 +496,15 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;delete canvas.dataset.matterExperiment;delete canvas.dataset.matterSchlieren;}
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
     let calls=0,triangles=0;
-    // The home has no background point cloud, flat halo, or dusty overlays.
-    if(!home){
+    // The requested nebula is a separate background scene. The hero remains
+    // a single sculpture; activate after the home loader completes.
+    const showNebula=!home||homeReady;
+    if(showNebula){
       if(!monument){
         monument=createCelestialMonument();
         monument.scene.environment=envTexture;monument.scene.environmentIntensity=.72;
       }
-      monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet, headerMatter });
+      monument.update({ tSec, dtSec, w, h, dpr, quality, scrollProgress, filteredX, filteredY, url, heroQuiet, headerMatter, homeBackdrop:home });
       renderer.setViewport(0, 0, w, h);
       renderer.render(monument.scene, monument.camera);
       calls = renderer.info.render.calls;
@@ -649,6 +651,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       el.dataset.observableReady = 'true';
       if (card && id === 'identity' && isHome(url)) reportFirstPaint(url);
     }
+    if(showNebula)canvas.dataset.matterBackdrop="procedural-nebula";else delete canvas.dataset.matterBackdrop;
     canvas.dataset.drawCalls = String(calls);
     canvas.dataset.triangles = String(triangles);
     canvas.dataset.ratio = String(ratio);
