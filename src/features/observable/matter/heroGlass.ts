@@ -108,8 +108,17 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio){
  // Positive spectral coefficients; long chords absorb more, independent of
  // display tone mapping. Keep the red/blue separation inside editorial colors.
  vec3 chemical=mix(vec3(.61,.46,.71),vec3(1.44,.32,.12),pigment);
- vec3 liquidSigma=uRegime.y==0?vec3(2.72,1.55,.79):vec3(1.59,.52,.21);
- vec3 sigma=mix(liquidSigma,vec3(.92,.40,.16),cry)*mix(vec3(1.),chemical,.46),transmitted;
+ vec3 liquidSigma=uRegime.y==0?vec3(2.20,1.16,.62):vec3(.96,.34,.12);
+ // Composition changes with the genome, not from frame to frame.
+ if(uRegime.y==1)liquidSigma*=vec3(.73,.69,1.30);
+ if(uRegime.y==2)liquidSigma*=vec3(.51,1.42,.84);
+ if(uRegime.y==3)liquidSigma*=vec3(.42,.89,1.92);
+ if(uRegime.y==4)liquidSigma*=vec3(.45,1.50,.73);
+ vec3 crystalSigma=vec3(.92,.40,.16);
+ if(uRegime.z==2)crystalSigma=vec3(.49,.82,.23);
+ if(uRegime.z==3)crystalSigma=vec3(.36,.56,.78);
+ if(uRegime.z==4)crystalSigma=vec3(.79,.41,.69);
+ vec3 sigma=mix(liquidSigma,crystalSigma,cry)*mix(vec3(1.),chemical,.46),transmitted;
  vec3 interior=vec3(0.);
  if(hit){
   vec3 exitN=heroExitNormal(start+gIn*chord,solidness,crystalRatio);
@@ -145,6 +154,21 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio){
  vec3 star=pow(max(0.,dot(r,rim)),48.)*vec3(2.4,1.9,1.25)*cry*.45;
  float cleavage=hgCleavage(midP)*cry*(hit?1.:0.);
  vec3 cleavageLight=vec3(.25,.47,.62)*cleavage*(.15+.85*pow(max(0.,dot(r,key)),12.))*exp(-sigma*chord*.65);
- return (1.-f)*transmitted+f*hgStudio(r)*hgFilm(ci,ior,p)+interior+freeze+glacial+star+cleavageLight;
+ // Narrow highlights move with the local normals. Remove the artificial
+ // interior glow from the water branch without changing the crystal branch.
+ vec3 specular=hgStudio(r);
+ vec3 strip=vec3(.82,1.42,1.78)*hgPanel(r,normalize(vec3(.28,.67,.69)),vec2(.082,.40));
+ if(uRegime.y==2||uRegime.y==4){
+  // Interference along the transparent ribbon, using wavelength-specific
+  // phase differences in a varying film, never a rainbow overlay.
+  float thickness=.29+.11*sin(dot(uOrient*p,vec3(3.7,-2.1,1.5))+6.*uDrift.w);
+  float phase=8.545*thickness*sqrt(max(.005,1.-(1.-ci*ci)/1.8496));
+  vec3 fringe=.5-.5*cos(2.*phase/vec3(.65,.53,.447));
+  float rim=(1.-smoothstep(.19,.67,ci))*smoothstep(.015,.105,ci);
+  specular=mix(specular,specular*(.40+1.45*fringe),rim*(1.-cry)*.72);
+  strip*=.40+.92*fringe;
+ }
+ specular+=(1.-cry)*strip;
+ return (1.-f)*transmitted+f*specular*hgFilm(ci,ior,p)+interior*mix(.39,1.,cry)+freeze+glacial+star+cleavageLight;
 }
 `;
