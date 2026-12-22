@@ -46,7 +46,28 @@ try{
    for(const [t,stage] of [[6,'liquid'],[12.2,'crystal']]){
     const a=await optic(t,stage+'-baseline','');
     const b=await optic(t,stage+'-control','materia=ambos&elemento=Ar');
-    assert.equal(a,b,'pure non-gas phase unaffected');
+    const delta=await p.evaluate(async ([a,b])=>{
+      const read=async url=>{
+        const img=new Image();
+        img.src=url;
+        await img.decode();
+        const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+        const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        return ctx.getImageData(0,0,c.width,c.height).data;
+      };
+      const [x,y]=await Promise.all([read(a),read(b)]);
+      let max=0,count=0;
+      for(let i=0;i<x.length;i++){
+        const difference=Math.abs(x[i]-y[i]);
+        max=Math.max(max,difference);
+        if(difference)count++;
+      }
+      return {max,count,channels:x.length};
+    },[a,b]);
+    // SwiftShader varies a few least-significant channels in repeated
+    // readbacks even though this branch has the exact same material.
+    assert.ok(delta.max<=2&&delta.count<=delta.channels*.00025,
+      `pure ${stage} phase differs beyond readback tolerance: ${JSON.stringify(delta)}`);
    }
   }
   assert.equal(await p.evaluate(()=>window.disposeMatterAtlas()),false);

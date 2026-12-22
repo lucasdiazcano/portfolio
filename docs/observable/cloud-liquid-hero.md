@@ -314,7 +314,7 @@ bindings; the numerical spectra do not depend on Three.js or React.
 
 Use the lab recipe above with `MATTER_EXHIBIT=optics` for real atlas-backed
 frames in the two tiers. It checks all six elements, amplified versus
-physical deflection and unchanged pixels in liquid/crystal endpoints.
+physical deflection and only readback-level differences in liquid/crystal endpoints.
 Run `scripts/observable/matter-lab/optics-core-browser.mjs` for
 Fresnel, Snell and total-internal-reflection checks on WebGL, and
 bundle `atomic-emission-contracts.ts` for numeric spectral checks.
