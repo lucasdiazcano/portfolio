@@ -1,6 +1,7 @@
 import {ACESFilmicToneMapping,Color,DirectionalLight,Mesh,MeshBasicMaterial,PerspectiveCamera,PlaneGeometry,PMREMGenerator,Scene,WebGLRenderer} from 'three';
 import {createMatterInk} from '../../../src/features/observable/matter/ink';
 import {createMatterNebula} from '../../../src/features/observable/matter/nebula';
+import {createMatterAtlas,type MatterAtlas} from '../../../src/features/observable/matter/matterAtlas';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
 const canvas=document.querySelector<HTMLCanvasElement>('canvas')!;
 const renderer=new WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -41,7 +42,23 @@ function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",
  return {state:isNebula?"nebula":isInk?"ink":engine.stage(),...(isInk?ink.metrics():{}),cpuSubmitMs:performance.now()-start,
    genome:engine.matterGenome(), calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,points:renderer.info.render.points};
 }
-Object.assign(window,{paintMatter:paint});
+let atlas:MatterAtlas|undefined;
+async function bakeMatterAtlas(compact:boolean){
+ engine.setMatterAtlas(undefined);atlas?.dispose();
+ const start=performance.now();
+ atlas=await createMatterAtlas(renderer,{compact,slicesPerFrame:8});
+ engine.setMatterAtlas(atlas);
+ return {ms:performance.now()-start,ready:atlas.ready,noise:atlas.noiseSize,curl:atlas.curlSize};
+}
+async function rebakeMatterAtlas(){
+ if(!atlas)throw new Error('Missing atlas');
+ await atlas.rebake(renderer);
+ return atlas.ready;
+}
+function disposeMatterAtlas(){
+ engine.setMatterAtlas(undefined);atlas?.dispose();const ready=atlas?.ready??false;atlas=undefined;return ready;
+}
+Object.assign(window,{paintMatter:paint,bakeMatterAtlas,rebakeMatterAtlas,disposeMatterAtlas});
 const t=document.querySelector<HTMLInputElement>('input[type="range"]')!,mobile=document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
 const o=document.querySelector('output')!;
 const form=document.querySelector('form')!;

@@ -7,11 +7,12 @@ import { matterAt } from './cycle';
 import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
 import {homeMatterAt} from './homeMatter';
+import type {MatterAtlas} from './matterAtlas';
 import {createCloudLiquidHero} from './cloudLiquidHero';
 import {createMatterGenome} from './matterGenome';
-export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;lightX?:number;lightY?:number};
+export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;lightX?:number;lightY?:number;pixelRatio?:number};
 
-export function createMatter(seed?:number){
+export function createMatter(seed?:number,atlas?:MatterAtlas){
  const root=new Group();root.name='Prisma / field of matter';
  // Keep the compatibility handle empty and invisible; there is no second home object.
  const backdrop=new Group();backdrop.visible=false;
@@ -48,13 +49,13 @@ export function createMatter(seed?:number){
   stage=cue.paint>.48?'ink':k.t<2.45||k.t>14.5?'membrane':k.t<6.36?'droplets':k.t<10.76?'cloud':'plasma';
   root.rotation.set(.055*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.18+.29*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.045*engagement);
  }
- function showHome(seconds:number,genome:ReturnType<typeof createMatterGenome>,q:0|1,compact:boolean,lightX=0,lightY=0){
+ function showHome(seconds:number,genome:ReturnType<typeof createMatterGenome>,q:0|1,compact:boolean,lightX=0,lightY=0,pixelRatio=1){
   if(legacy)for(const piece of Object.values(legacy))piece.root.visible=false;
-  if(!hero){hero=createCloudLiquidHero();root.add(hero.root);}
+  if(!hero){hero=createCloudLiquidHero(atlas);root.add(hero.root);}
   const cue=homeMatterAt(seconds);
   hero.root.scale.set(compact?.62:.985,compact?.70:1.15,compact?.66:1.01);
   const frame=genome(seconds);
-  hero.update(frame,cue.states,compact?0:q,lightX,lightY,cue.sublimation);
+  hero.update(frame,cue.states,compact?0:q,lightX,lightY,cue.sublimation,seconds,compact,pixelRatio);
   if(telemetry?.id!==frame.active.id)telemetry={id:frame.active.id,species:frame.active.species};
   stage=cue.state;
   beat={cloud:0,condensing:1,liquid:2,crystallizing:3,crystal:4,sublimating:5}[cue.state];
@@ -62,6 +63,7 @@ export function createMatter(seed?:number){
 
  }
  return {root,backdrop,parts:[],stage:()=>stage,beat:()=>beat,matterGenome:()=>telemetry,
+  setMatterAtlas(next?:MatterAtlas){if(done)return;atlas=next;hero?.setAtlas(next);},
   inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false,lightX=0,lightY=0,inspectSeed=0){
    if(done)return;
    if(includeHeader){
@@ -81,7 +83,7 @@ export function createMatter(seed?:number){
    }
    wasPaused=paused;
    const q=c.quality??1;
-   if(c.header)showHome(homeTime,liveGenome??=createMatterGenome(seed),q,c.compact===true,c.lightX,c.lightY);
+   if(c.header)showHome(homeTime,liveGenome??=createMatterGenome(seed),q,c.compact===true,c.lightX,c.lightY,c.pixelRatio);
    else show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
   },
   dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;hero?.dispose();hero=null;root.clear();backdrop.clear();}

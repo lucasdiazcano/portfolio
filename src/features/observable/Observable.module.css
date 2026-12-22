@@ -1155,3 +1155,86 @@
 @media (prefers-reduced-motion: reduce) {
   .field[data-observable-ready="true"] .prismControl { display: none; }
 }
+
+
+.bootOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(4, 8, 15, .96);
+  opacity: 1;
+  transition: opacity 350ms cubic-bezier(.22, 1, .36, 1);
+  animation: bootWatchdog 2500ms step-end both;
+}
+
+@keyframes bootWatchdog {
+  to { visibility: hidden; }
+}
+
+.bootOverlay[data-boot-phase='fade'] {
+  opacity: 0;
+}
+
+.bootCenter {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .8rem;
+  max-width: calc(100vw - 2rem);
+  text-align: center;
+  isolation: isolate;
+}
+
+.bootCenter::before {
+  position: absolute;
+  content: '';
+  width: 15rem;
+  height: 15rem;
+  top: -4.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--obs-cyan, #87dbff) 0%, transparent 53%),
+    radial-gradient(circle at 64% 48%, var(--obs-brass, #e8c48b) 0%, transparent 60%);
+  opacity: .12;
+}
+
+.bootCenter img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  animation: kukinoBootFloat 850ms ease-in-out infinite alternate;
+}
+
+@keyframes kukinoBootFloat {
+  from { transform: translate3d(0, 2px, 0) rotate(-2deg); }
+  to { transform: translate3d(0, -6px, 0) rotate(2deg); }
+}
+
+.bootCenter p {
+  margin: 0;
+}
+
+.bootTrack {
+  width: min(9rem, 60vw);
+  height: 1px;
+  background: rgba(135, 219, 255, .16);
+  overflow: hidden;
+}
+
+.bootTrack span {
+  display: block;
+  height: 100%;
+  background: var(--obs-cyan, #87dbff);
+  transform-origin: left;
+  transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bootOverlay { display: none; }
+}

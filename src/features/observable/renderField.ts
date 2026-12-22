@@ -9,6 +9,7 @@ import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit } from './proceduralExhibits';
 import type { MatterControls } from './matter/createMatter';
+import { createMatterAtlas, type MatterAtlas } from './matter/matterAtlas';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
 type Exhibit = {
@@ -28,6 +29,7 @@ type Exhibit = {
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
+  setMatterAtlas?: (atlas: MatterAtlas | undefined) => void;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -46,10 +48,17 @@ const isTransferable = (id: string | undefined): id is Transferable =>
   id !== undefined && Object.hasOwn(handoffPaths,id);
 const bounded = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
-export function mountField(canvas: HTMLCanvasElement): () => void {
+const isHome = (pathname: string) => /^\/(?:es|en)\/?$/.test(pathname);
+
+type FieldBootCallbacks = {
+  onBootProgress?: (progress: number, stage: string) => void;
+  onFirstFrame?: () => void;
+};
+
+export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks = {}): () => void {
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ canvas, alpha: true, powerPreference: 'low-power', antialias: true });
+    renderer = new WebGLRenderer({ canvas, alpha: true, powerPreference: innerWidth < 680 ? 'low-power' : 'high-performance', antialias: true });
   } catch { canvas.hidden = true; return () => undefined; }
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -86,6 +95,91 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   let activeUntil = 0;
   let flight: Handoff | null = null;
   let lastUrl = location.pathname;
+  let atlas: MatterAtlas | undefined;
+  let atlasRebakeRequired = false;
+  let atlasFallback = false;
+  let bootController: AbortController | undefined;
+  let homeReady = false;
+  let firstPaintPending = false;
+  let firstPaintFirstRaf = 0;
+  let firstPaintSecondRaf = 0;
+
+  const cancelFirstPaint = () => {
+    if (firstPaintFirstRaf) cancelAnimationFrame(firstPaintFirstRaf);
+    if (firstPaintSecondRaf) cancelAnimationFrame(firstPaintSecondRaf);
+    firstPaintFirstRaf = 0;
+    firstPaintSecondRaf = 0;
+    firstPaintPending = false;
+    delete canvas.dataset.observableFirstFrame;
+  };
+
+  const reportFirstPaint = (path: string) => {
+    if (firstPaintPending || canvas.dataset.observableFirstFrame === path) return;
+    firstPaintPending = true;
+    firstPaintFirstRaf = requestAnimationFrame(() => {
+      firstPaintFirstRaf = 0;
+      firstPaintSecondRaf = requestAnimationFrame(() => {
+        firstPaintSecondRaf = 0;
+        firstPaintPending = false;
+        if (disposed || contextLost || location.pathname !== path) return;
+        canvas.dataset.observableFirstFrame = path;
+        boot.onFirstFrame?.();
+      });
+    });
+  };
+
+  function prepareHome() {
+    if (disposed || contextLost || bootController || homeReady) return;
+    const controller = new AbortController();
+    bootController = controller;
+    const { signal } = controller;
+    const compact = innerWidth < 680;
+    const report = (p: number, stage: string) => {
+      if (!signal.aborted && isHome(location.pathname)) boot.onBootProgress?.(p * .82, stage);
+    };
+    void (async () => {
+      try {
+        if (atlasRebakeRequired && atlas) {
+          await atlas.rebake(renderer, report, signal);
+          if (signal.aborted) return;
+          atlasRebakeRequired = false;
+        } else if (!atlas && !atlasFallback) {
+          const created = await createMatterAtlas(renderer, { compact, onProgress: report, signal });
+          if (signal.aborted) { created.dispose(); return; }
+          atlas = created;
+        }
+      } catch {
+        if (signal.aborted) return;
+        // A failed bake must not block the analytical fallback or the poster.
+        atlas?.dispose();
+        atlas = undefined;
+        atlasFallback = true;
+        atlasRebakeRequired = false;
+      }
+
+      if (signal.aborted) return;
+      canvas.dataset.matterAtlas = atlas?.ready ? 'ready' : 'analytic';
+      if (!isHome(location.pathname)) return;
+      load('identity');
+      const exhibit = scenes.get('identity');
+      if (!exhibit) { homeReady = true; return; }
+      exhibit.setMatterAtlas?.(atlas?.ready ? atlas : undefined);
+      exhibit.update(performance.now() * .001, 0, { header: true, compact, quality: compact ? 0 : 1, pause: true });
+      exhibit.halo.visible = false;
+      exhibit.shadow.visible = false;
+      boot.onBootProgress?.(.88, 'compiling');
+      // Compile the exact material selected by the initial matter cue. Normal
+      // rendering is still the fallback if this browser cannot precompile.
+      try { await renderer.compileAsync(exhibit.scene, exhibit.camera); }
+      catch { /* The poster remains until the first draw succeeds. */ }
+      if (!signal.aborted) homeReady = true;
+    })().catch(() => {
+      if (!signal.aborted) homeReady = true;
+    }).finally(() => {
+      if (bootController === controller) bootController = undefined;
+      if (!signal.aborted) wake(650);
+    });
+  }
 
   // Local procedural PMREM environment map (no remote HDR) so metals, bevels and glass
   // reflect the observatory's ice-cyan sky and warm brass rim consistently.
@@ -130,7 +224,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   function load(id: ArtifactId) {
     if (scenes.has(id) || failed.has(id) || disposed) return;
     try {
-      const built = buildProceduralExhibit(id);
+      const built = buildProceduralExhibit(id, id==='identity' && atlas?.ready ? atlas : undefined);
       const b = id==="identity"?null:new Box3().setFromObject(built.root);
       const size = b?.getSize(new Vector3());
       const length = size?Math.max(size.x,size.y,size.z):1;
@@ -261,6 +355,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         matterStage: built.matterStage,
         matterBeat: built.matterBeat,
         matterGenome: built.matterGenome,
+        setMatterAtlas: built.setMatterAtlas,
         dispose: built.dispose,
       });
       wake(520);
@@ -284,6 +379,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       ...slot, r: slot.el.getBoundingClientRect(), pose: poseFor(slot.el.dataset.observableView),
     })).filter(({r}) => clipped(r,w,h)).slice(0,8);
     const url = location.pathname;
+    const home = isHome(url) || url === '/';
+    const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
+    if (isHome(url) && heroSlot && !homeReady) prepareHome();
+    if (!isHome(url)) cancelFirstPaint();
     // A slow renderer or route load may miss the cosmetic flight window.
     // Keep the manually chosen pose briefly even when the animation expires.
     if (flight && flight.start === null && now - flight.captured > 8000) flight = null;
@@ -330,12 +429,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       const r = el.getBoundingClientRect();
       return r.top >= h && r.top < h * 1.36;
     });
-    for (const item of visible) load(item.id);
+    for (const item of visible) if (item !== heroSlot || homeReady || !isHome(url)) load(item.id);
     if (near && visible.length && pending.size === 0) load(near.id);
     const dt = last ? now - last : 16.67;
     const dtSec = bounded(dt, 1, 64) * 0.001;
     last = now;
-    const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (visible.some(x => scenes.has(x.id))) {
       if (heroSlot && dt > 90) {
         busy+=4;fast=0;
@@ -366,7 +464,6 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
     const headerMatter=Boolean(heroSlot);
-    const home=/^\/(?:es|en)\/?$/.test(url)||url==="/";
     if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;}
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
     let calls=0,triangles=0;
@@ -384,6 +481,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     }
     renderer.setScissorTest(true);
     for (const { el, id, r, pose, arrival } of visible) {
+      if (id === 'identity' && el.dataset.composition === 'hero' && isHome(url) && !homeReady) continue;
       const exhibit = scenes.get(id);
       if (!exhibit) continue;
       const canvasLeft = Math.max(0, r.left);
@@ -487,7 +585,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
           pause: prismControl?.getAttribute('aria-pressed') === 'true' || controls.isDragging(el),
           quality: prismQuality,
           engagement: nextHover,
-          viewport: r.height*dpr,
+          viewport: r.height*dpr, pixelRatio:dpr,
           header:card, compact:w<680, lightX:filteredX, lightY:filteredY,
         });
         const state=exhibit.matterStage?.();
@@ -515,6 +613,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       calls += renderer.info.render.calls;
       triangles += renderer.info.render.triangles;
       el.dataset.observableReady = 'true';
+      if (card && id === 'identity' && isHome(url)) reportFirstPaint(url);
     }
     canvas.dataset.drawCalls = String(calls);
     canvas.dataset.triangles = String(triangles);
@@ -590,13 +689,25 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   const lost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
+    homeReady = false;
+    atlasRebakeRequired = !!atlas;
+    atlasFallback = false;
+    bootController?.abort();
+    bootController = undefined;
+    cancelFirstPaint();
+    delete canvas.dataset.matterAtlas;
     controls.cancel();
     flight = null;
     delete canvas.dataset.routeFlight;
     delete canvas.dataset.flightProgress;
     restorePosters();
   };
-  const restored = () => { contextLost = false; last = 0; wake(); };
+  const restored = () => {
+    contextLost = false;
+    last = 0;
+    if (atlasRebakeRequired || isHome(location.pathname)) prepareHome();
+    wake();
+  };
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', restored);
   document.addEventListener('click',startHandoff,true);
@@ -609,6 +720,10 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
   wake();
   return () => {
     disposed = true;
+    bootController?.abort();
+    bootController = undefined;
+    cancelFirstPaint();
+    delete canvas.dataset.matterAtlas;
     if (frame) cancelAnimationFrame(frame);
     mutation.disconnect();
     controls.dispose();
@@ -630,6 +745,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       scene.shadow.material.dispose();
     });
     scenes.clear();
+    atlas?.dispose();
+    atlas = undefined;
     monument?.dispose();monument=null;
     envRT.dispose();
     pmrem.dispose();

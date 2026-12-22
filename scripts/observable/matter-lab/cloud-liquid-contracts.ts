@@ -38,6 +38,7 @@ for(const seed of [0,101,202,0xffffffff]){
  for(let cycle=0;cycle<125;cycle++){
   const g=order[cycle],next=genome((cycle+1)*18).current;
   g.regime.forEach((regime,i)=>assert.notEqual(regime,next.regime[i]));
+  assert.notEqual(g.preset,next.preset);
   for(const t of [1,3.2,6,9,12.2,15.3,16.799,17.399]){
    const f=genome(18*cycle+t);
    assert.deepEqual(f.active,g);
