@@ -228,3 +228,53 @@ The optical palette blends together with the cloud field during handoff;
 orbital hue still distinguishes the sign of the real wavefunction.
 A few liquid and crystalline regimes have their own color response. This
 is authored lighting/absorption, not a new aerosol or materials solver.
+
+## Atlas, photographic materials and granular phase
+
+The current home renderer supersedes the earlier zero-texture and one-draw
+experiment above. It uses one analytic box traversal, plus one Points draw
+only when granular matter is visible in vapor. There are 65,536 static point
+vertices (24,576 in compact mode); opacity is concentrated along filament
+ridges rather than covering the volume uniformly. Point positions, phase of
+life, curl displacement and shadow sampling are GPU-driven. The previous
+analytic path remains available when the complete atlas is absent, with one
+draw and no granular pass.
+
+Atlas builds tileable linear RGBA volume and curl targets. The production
+resolutions are 128³/64³, or 64³/32³ in compact mode. The baker computes
+transverse Fourier modes and their curl analytically, and generates 3D
+mipmaps on the last volume layer, not every slice. A synchronous batch
+restores renderer target, active layer, tone mapping and clear policy before
+yielding to the next animation frame. The volume copies use two curl and
+two density lookups per lit sample; six mip-filtered cone probes estimate
+self-shadowing. The 72/36 view iteration budgets apply only to atlas
+volumes; surface-only paths keep their cheaper budget. The phase changes,
+color handoff and alpha preserve one 3D silhouette.
+
+The five curated presets travel with the genome. Gold now pairs with
+charcoal and broad rounded smoke lobes, not the removed teal combed
+pattern. Ferrofluid uses narrow reflective strips, a dark wet body, a
+cyan rim and a no-chord conductor path. Soap brackets the conservative
+outer hull before sampling both optical walls; spectral Airy reflectance
+and the front transmission weight determine rear-wall contribution. The
+independent Airy bands approximate broadband light; they do not imply
+coherence across the entire macroscopic cavity or a fluid simulation.
+
+On the home page the boot overlay waits for the first actual render,
+not an arbitrary success timer. Reduced-motion views stay static. A
+650 ms minimum display interval avoids paint flashes; the 2.5 s watchdog
+releases the UI without asserting the atlas was ready. The supplied
+Kukino asset is a still PNG despite its filename; CSS animates it without
+changing the original asset or requiring another request. Context loss
+and disposal cancel incomplete initialization and release the GPU targets.
+
+Reproduce atlas checks by running the matter lab capture with
+`MATTER_EXHIBIT=atlas`; `MATTER_ATLAS_DESKTOP=1` runs the full atlas
+rather than the compact bake. Keep image readback costs and production
+GPU frame times separate: the software browser verifies slicing, shaders,
+draw counts, phase routing, and image content, not a 60 FPS guarantee.
+
+References: [Transverse curl fields for procedural flow](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf),
+[Wrenninge, art-directable multiple volumetric scattering](https://history.siggraph.org/wp-content/uploads/2022/10/2015-Talks-Wrenninge_Art-Directable-Multiple-Volumetric-Scattering.pdf),
+[Belcour and Barla on thin-film iridescence](https://doi.org/10.1145/3072959.3073620),
+[Three.js layer targets and compileAsync](https://threejs.org/docs/pages/WebGLRenderer.html).

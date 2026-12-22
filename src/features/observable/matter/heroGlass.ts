@@ -88,17 +88,100 @@ float hgCleavage(vec3 p){
  float c=abs(dot(q,vec3(-.393,.619,-.681))-.06);
  return 1.-smoothstep(.014,.056,min(a,min(b,c)));
 }
-vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio){
+vec3 hgAiry(float ci,float thicknessNm){
+ // Air / nondispersive soap / air. Unpolarized, wavelength-specific
+ // multi-bounce power reflectance for one physical slab (not its air cavity).
+ const float nf=1.35;
+ ci=clamp(ci,.001,1.);
+ float ct=sqrt(max(0.,1.-(1.-ci*ci)/(nf*nf)));
+ float rs=(ci-nf*ct)/(ci+nf*ct);
+ float rp=(nf*ci-ct)/(nf*ci+ct);
+ float rs2=min(.998,rs*rs),rp2=min(.998,rp*rp);
+ float fs=4.*rs2/((1.-rs2)*(1.-rs2));
+ float fp=4.*rp2/((1.-rp2)*(1.-rp2));
+ vec3 phi=(6.28318530718*nf*thicknessNm*ct)/vec3(645.,541.,457.);
+ vec3 q=sin(phi);q*=q;
+ return .5*(fs*q/(1.+fs*q)+fp*q/(1.+fp*q));
+}
+float hgFilmThickness(vec3 p){
+ vec3 q=uOrient*p;
+ #if HERO_ATLAS == 1
+  float m=texture(uVolumeNoise3D,q*.46+sin(uDrift.xyz*vec3(4.,5.,6.))*.09).b;
+ #else
+  float m=heroCoarse(q*1.28);
+ #endif
+ float sweep=.5+.5*sin(7.2*q.x+4.3*q.z+6.*uDrift.w+2.5*m);
+ return mix(260.,880.,clamp(.52*m+.48*sweep,0.,1.));
+}
+vec3 hgSpectral(float ci,float thicknessNm){
+ vec3 R=hgAiry(ci,thicknessNm);
+ #if HERO_ATLAS == 1
+  // Atlas RGB carries the integrated display tint. Keep the analytically
+  // bounded Airy energy and gently resolve the three-band metamer.
+  vec3 tint=texture(uThinFilmLUT,vec2(clamp(ci,0.,1.),(thicknessNm-100.)/1300.)).rgb;
+  float mean=max(.08,dot(tint,vec3(.2126,.7152,.0722)));
+  R=min(vec3(.995),R*mix(vec3(1.),tint/mean,.20));
+ #endif
+ return R;
+}
+vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,out float coverage){
+ vec3 R1=hgSpectral(ci,hgFilmThickness(p));
+ vec3 T1=(1.-R1)*.94;
+ vec3 lit=hgStudio(reflect(ray,n));
+ // Broad fill just above black: at normal incidence the membrane can
+ // almost disappear rather than filling the cavity with opaque blue.
+ vec3 outLight=R1*(lit+vec3(.022,.026,.035));
+ float throughDepth;
+ vec3 frontInterior=p+ray*.009;
+ vec3 T=T1;
+ if(hgExit(frontInterior,ray,solidness,ratio,throughDepth)){
+  vec3 rear=frontInterior+ray*throughDepth;
+  vec3 exitN=heroExitNormal(rear,solidness,ratio);
+  if(dot(exitN,ray)>0.)exitN=-exitN;
+  vec3 R2=hgSpectral(clamp(-dot(exitN,ray),0.,1.),hgFilmThickness(rear));
+  outLight+=T1*R2*(hgStudio(reflect(ray,exitN))+vec3(.022,.026,.035));
+  T=T1*(1.-R2)*.94;
+ }
+ coverage=clamp(1.-dot(T,vec3(.2126,.7152,.0722)),.0001,1.);
+ return outLight/coverage;
+}
+vec3 hgObsidian(vec3 p,vec3 n,vec3 ray,float ci){
+ vec3 F0=vec3(.90,.94,.99);
+ float falloff=pow(1.-ci,4.);
+ vec3 coat=F0+(1.-F0)*falloff;
+ vec3 r=reflect(ray,n);
+ float tilt=smoothstep(-.64,.78,n.y);
+ vec3 obsidian=vec3(.012,.015,.022)*(.50+.50*tilt);
+ vec3 prism=mix(vec3(1.),.50+1.2*hgSpectral(ci,hgFilmThickness(p)),.24*falloff);
+ vec3 studio=hgStudio(r);
+ float luminance=dot(studio,vec3(.2126,.7152,.0722));
+ vec3 chrome=mix(vec3(luminance),studio,.20+.30*falloff);
+ return obsidian+chrome*coat*prism+pow(1.-ci,6.)*vec3(.045,.18,.44);
+}
+vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out float coverage){
  float cry=heroLocalCrystal(p,crystalRatio);
+ coverage=1.;
+ if(dot(n,ray)>0.)n=-n;
+ float ci=clamp(-dot(n,ray),0.,1.);
+ #if HERO_HULL != 1
+  // The locally freezing wall extinguishes the fluid treatment gradually.
+  // Do not send rays through opaque magnetic liquid before this blend.
+  float mineral=smoothstep(.018,.29,cry);
+  float fluidCoverage=1.;
+  vec3 fluid=vec3(0.);
+  bool special=(uRegime.y==0||uRegime.y==2)&&mineral<.9999;
+  if(special){
+   fluid=uRegime.y==0?hgObsidian(p,n,ray,ci):hgSoap(p,n,ray,ci,solidness,crystalRatio,fluidCoverage);
+   if(mineral<=.0001){coverage=fluidCoverage;return fluid;}
+  }
+ #endif
  float liquidIor=uRegime.y==0?1.60:1.333;
  vec2 crystalIndex=hgCrystalIndex();
  float ior=mix(liquidIor,crystalIndex.x,cry);
  vec3 iors=vec3(ior)+mix(vec3(-.007,0.,.013),vec3(-.028,0.,.028),cry);
  vec3 key=normalize(vec3(-.48+.13*uLightShift.x,.62+.10*uLightShift.y,.62));
  vec3 rim=normalize(vec3(.53+.10*uLightShift.x,.38+.10*uLightShift.y,-.72));
- if(dot(n,ray)>0.)n=-n;
  vec3 r=reflect(ray,n);
- float ci=clamp(-dot(n,ray),0.,1.);
  float f=hgFresnel(ci,1./ior);
  vec3 gIn=refract(ray,n,1./ior),start=p-n*.008+gIn*.002;
  float chord;
@@ -169,6 +252,13 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio){
   strip*=.40+.92*fringe;
  }
  specular+=(1.-cry)*strip;
- return (1.-f)*transmitted+f*specular*hgFilm(ci,ior,p)+interior*mix(.39,1.,cry)+freeze+glacial+star+cleavageLight;
+ vec3 color=(1.-f)*transmitted+f*specular*hgFilm(ci,ior,p)+interior*mix(.39,1.,cry)+freeze+glacial+star+cleavageLight;
+ #if HERO_HULL != 1
+  if(special){
+   coverage=mix(fluidCoverage,1.,mineral);
+   return mix(fluid*fluidCoverage,color,mineral)/max(.0001,coverage);
+  }
+ #endif
+ return color;
 }
 `;

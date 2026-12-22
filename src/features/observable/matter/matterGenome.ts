@@ -15,6 +15,7 @@ export type MatterDrift = readonly [number, number, number, number];
 export type MatterGenome = Readonly<{
   axes: readonly number[];
   regime: MatterRegime;
+  preset: number;
   id: string;
   species: string;
 }>;
@@ -79,6 +80,7 @@ export function createMatterGenome(seed = visitSeed()) {
     return {
       axes: offsets.map((offset, i) => fract(offset + (cycle + 1) * stride * ALPHA[i])),
       regime,
+      preset: [1,0,2,3,4][regime[1]],
       id: `c${cycle.toString().padStart(2, '0')}-${sessionLabel}`,
       species: `${GAS[regime[0]]} · ${LIQUID[regime[1]]} · ${CRYSTAL[regime[2]]}`,
     };

@@ -27,6 +27,7 @@ import {
   Vector3,
 } from 'three';
 import type { ArtifactId } from './artifacts';
+import type { MatterAtlas } from './matter/matterAtlas';
 import { createMatter, type MatterControls } from './matter/createMatter';
 
 export type ExhibitPart = {
@@ -43,6 +44,7 @@ export type ProceduralExhibit = {
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
+  setMatterAtlas?: (atlas?:MatterAtlas)=>void;
   dispose: () => void;
 };
 
@@ -2129,9 +2131,9 @@ function buildArchive(scope: ResourceScope, pal: Palette): ProceduralExhibit {
 /*  Public Factory                                                            */
 /* -------------------------------------------------------------------------- */
 
-export function buildProceduralExhibit(id: ArtifactId): ProceduralExhibit {
+export function buildProceduralExhibit(id: ArtifactId,atlas?:MatterAtlas): ProceduralExhibit {
   if (id === 'identity') {
-    const matter=createMatter();
+    const matter=createMatter(undefined,atlas);
     return {...matter,matterStage:matter.stage,matterBeat:matter.beat};
   }
   const scope = new ResourceScope();

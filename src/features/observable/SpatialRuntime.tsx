@@ -1,8 +1,74 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
 import { graphicsChanged, staticPreferred } from './graphicsPreference';
+import styles from './Observable.module.css';
+
+const homePath = /^\/(?:es|en)\/?$/;
+const progressEvent = 'observable:boot-progress';
+const frameEvent = 'observable:first-frame';
+
+function HomeBoot({ target, english }: { target: RefObject<HTMLCanvasElement | null>; english: boolean }) {
+  const [phase, setPhase] = useState<'visible' | 'fade' | 'gone'>('visible');
+  const [progress, setProgress] = useState(0);
+  const [stage, setStage] = useState('atlas');
+  useEffect(() => {
+    const canvas = target.current;
+    if (!canvas) return;
+    const started = performance.now();
+    let settle = 0;
+    let finish = 0;
+    let dismissing = false;
+    const watchdog = window.setTimeout(() => {
+      // A late WebGL compile must not re-mount a loader the visitor has
+      // already seen dismiss while the static hero stayed available.
+      dismissing = true;
+      setPhase('gone');
+    }, 2500);
+    const onProgress = (event: Event) => {
+      const detail = (event as CustomEvent<{ value: number; stage: string }>).detail;
+      if (!detail) return;
+      setProgress(Math.max(0, Math.min(1, detail.value)));
+      setStage(detail.stage === 'compiling' ? 'compile' : 'atlas');
+    };
+    const onFrame = () => {
+      if (dismissing) return;
+      dismissing = true;
+      setProgress(1);
+      settle = window.setTimeout(() => {
+        setPhase(previous => previous === 'gone' ? 'gone' : 'fade');
+        finish = window.setTimeout(() => setPhase('gone'), 350);
+      }, Math.max(0, 650 - (performance.now() - started)));
+    };
+    canvas.addEventListener(progressEvent, onProgress);
+    canvas.addEventListener(frameEvent, onFrame);
+    // In an already-warmed renderer the first frame can predate this effect.
+    if (canvas.dataset.observableFirstFrame === location.pathname) onFrame();
+    return () => {
+      canvas.removeEventListener(progressEvent, onProgress);
+      canvas.removeEventListener(frameEvent, onFrame);
+      window.clearTimeout(watchdog);
+      window.clearTimeout(settle);
+      window.clearTimeout(finish);
+    };
+  }, [target]);
+
+  if (phase === 'gone') return null;
+  const message = stage === 'compile'
+    ? (english ? 'Preparing the first frame…' : 'Preparando el primer fotograma…')
+    : (english ? 'Precomputing volumetric curl fields…' : 'Precomputando campos de turbulencia 3D…');
+  return <div className={styles.bootOverlay} data-observable-preloader data-boot-phase={phase}
+    data-boot-progress={Math.round(progress * 100)}>
+    <div className={styles.bootCenter}>
+      {/* The local portrait is served unchanged; CSS animates the loader. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/observable/kukino-loading.gif" width={96} height={96} alt="" />
+      <p className={styles.codex} role="status">{message}</p>
+      <div className={styles.bootTrack} aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
+    </div>
+  </div>;
+}
 
 export default function SpatialRuntime() {
   const path = usePathname();
@@ -36,7 +102,11 @@ export default function SpatialRuntime() {
     let dispose: (() => void) | undefined;
     const boot = () => {
       void import('./renderField').then(({ mountField }) => {
-        if (!stopped) dispose = mountField(canvas);
+        if (!stopped) dispose = mountField(canvas, {
+          onBootProgress: (value, stage) =>
+            canvas.dispatchEvent(new CustomEvent(progressEvent, { detail: { value, stage } })),
+          onFirstFrame: () => canvas.dispatchEvent(new Event(frameEvent)),
+        });
       }).catch(() => { /* SSR artwork remains in place */ });
     };
     // Delegated zero-rerender 3D tilt + specular sheen for cards (pointer-fine only).
@@ -118,7 +188,9 @@ export default function SpatialRuntime() {
       timer = window.setTimeout(boot, 100);
     };
     const hero = document.querySelector<HTMLImageElement>('main [data-composition="hero"] img, main [data-observable-view="case"] img');
-    if (hero && !hero.complete) {
+    if (homePath.test(location.pathname)) {
+      boot();
+    } else if (hero && !hero.complete) {
       timer = window.setTimeout(queue,1800);
       void hero.decode().then(queue,queue);
     } else {
@@ -139,6 +211,9 @@ export default function SpatialRuntime() {
   }, [enabled, motion]);
 
   if (!enabled || !motion) return null;
-  return <canvas ref={target} data-observable-canvas aria-hidden="true"
-    style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2 }} />;
+  return <>
+    <canvas ref={target} data-observable-canvas aria-hidden="true"
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2 }} />
+    {homePath.test(path) && <HomeBoot key={path} target={target} english={path.startsWith('/en')} />}
+  </>;
 }

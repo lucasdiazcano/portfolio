@@ -25,12 +25,13 @@ export interface MatterAtlas {
   readonly noiseSize: number;
   readonly curlSize: number;
   readonly ready: boolean;
-  rebake(renderer: WebGLRenderer, onProgress?: (progress: number, stage: string) => void): Promise<void>;
+  rebake(renderer: WebGLRenderer, onProgress?: (progress: number, stage: string) => void, signal?: AbortSignal): Promise<void>;
   dispose(): void;
 }
 
 export interface MatterAtlasOptions {
   compact?: boolean;
+  signal?: AbortSignal;
   slicesPerFrame?: number;
   onProgress?: (progress: number, stage: string) => void;
 }
@@ -100,35 +101,25 @@ const PERIODIC_NOISE_GLSL = /* glsl */ `
     return clamp(1.0 - sqrt(minD2), 0.0, 1.0);
   }
 
-  vec3 vectorPotentialPeriodic(vec3 uvw) {
-    float p1 = gradNoisePeriodic(uvw + vec3(0.00, 0.13, 0.27), 2.0) * 0.54
-             + gradNoisePeriodic(uvw + vec3(0.19, 0.07, 0.41), 4.0) * 0.30
-             + gradNoisePeriodic(uvw + vec3(0.37, 0.53, 0.11), 8.0) * 0.16;
-    float p2 = gradNoisePeriodic(uvw + vec3(0.41, 0.67, 0.19), 2.0) * 0.54
-             + gradNoisePeriodic(uvw + vec3(0.23, 0.83, 0.59), 4.0) * 0.30
-             + gradNoisePeriodic(uvw + vec3(0.71, 0.29, 0.31), 8.0) * 0.16;
-    float p3 = gradNoisePeriodic(uvw + vec3(0.79, 0.31, 0.61), 2.0) * 0.54
-             + gradNoisePeriodic(uvw + vec3(0.61, 0.47, 0.89), 4.0) * 0.30
-             + gradNoisePeriodic(uvw + vec3(0.13, 0.91, 0.73), 8.0) * 0.16;
-    return vec3(p1, p2, p3);
+  // A sum of transverse Fourier modes. k·v=0 by construction; integer
+  // wavevectors make the cube tile exactly. Curl uses the analytic derivative
+  // instead of repeated finite differences of an expensive noise potential.
+  void spectralMode(vec3 p, vec3 k, vec3 axis, float phase, float amplitude, inout vec3 v, inout vec3 omega) {
+    vec3 a=normalize(cross(k,axis))*amplitude;
+    vec3 w=normalize(cross(k,a))*amplitude;
+    float x=6.28318530718*dot(k,p)+phase;
+    v+=a*sin(x)+w*cos(x);
+    omega+=6.28318530718*(cross(k,a)*cos(x)-cross(k,w)*sin(x));
+  }
+  void spectralFlow(vec3 p, out vec3 v, out vec3 omega) {
+    v=vec3(0);omega=vec3(0);
+    spectralMode(p,vec3(2,1,2),vec3(0,1,0),.72,1.18,v,omega);
+    spectralMode(p,vec3(-1,3,2),vec3(1,0,0),1.88,.88,v,omega);
+    spectralMode(p,vec3(3,-2,1),vec3(0,1,0),3.19,.66,v,omega);
+    spectralMode(p,vec3(4,1,-3),vec3(0,0,1),.33,.37,v,omega);
+    spectralMode(p,vec3(-3,5,2),vec3(1,0,0),2.37,.23,v,omega);
   }
 
-  vec3 curlPeriodic(vec3 uvw, float eps) {
-    vec3 px1 = vectorPotentialPeriodic(uvw + vec3(eps, 0.0, 0.0));
-    vec3 px0 = vectorPotentialPeriodic(uvw - vec3(eps, 0.0, 0.0));
-    vec3 py1 = vectorPotentialPeriodic(uvw + vec3(0.0, eps, 0.0));
-    vec3 py0 = vectorPotentialPeriodic(uvw - vec3(0.0, eps, 0.0));
-    vec3 pz1 = vectorPotentialPeriodic(uvw + vec3(0.0, 0.0, eps));
-    vec3 pz0 = vectorPotentialPeriodic(uvw - vec3(0.0, 0.0, eps));
-    float inv2e = 0.5 / eps;
-    float dPz_dy = (py1.z - py0.z) * inv2e;
-    float dPy_dz = (pz1.y - pz0.y) * inv2e;
-    float dPx_dz = (pz1.x - pz0.x) * inv2e;
-    float dPz_dx = (px1.z - px0.z) * inv2e;
-    float dPy_dx = (px1.y - px0.y) * inv2e;
-    float dPx_dy = (py1.x - py0.x) * inv2e;
-    return vec3(dPz_dy - dPy_dz, dPx_dz - dPz_dx, dPy_dx - dPx_dy);
-  }
 `;
 
 // R: 4-octave Perlin-Worley FBM (cumulus macro erosion)
@@ -166,7 +157,7 @@ const VOLUME_NOISE_FRAG = /* glsl */ `
                 + worleyPeriodic(uvw, 32.0) * 0.15;
 
     // B: Curl-warped ridged multifractal silk filaments
-    vec3 cVel = curlPeriodic(uvw, 1.0 / 48.0);
+    vec3 cVel,omega; spectralFlow(uvw,cVel,omega);
     vec3 silkCoord = fract(uvw + cVel * 0.022);
     float r1 = 1.0 - abs(gradNoisePeriodic(silkCoord, 4.0) * 2.0 - 1.0);
     float r2 = 1.0 - abs(gradNoisePeriodic(silkCoord, 8.0) * 2.0 - 1.0);
@@ -196,18 +187,10 @@ const CURL_LUT_FRAG = /* glsl */ `
 
   void main() {
     vec3 uvw = vec3(vUv, uSliceZ);
-    float eps = 1.0 / 64.0;
-    vec3 v = curlPeriodic(uvw, eps);
-
-    // Approximate vorticity magnitude via finite differences of velocity
-    float dv = 1.0 / 32.0;
-    vec3 vx = curlPeriodic(uvw + vec3(dv, 0.0, 0.0), eps) - curlPeriodic(uvw - vec3(dv, 0.0, 0.0), eps);
-    vec3 vy = curlPeriodic(uvw + vec3(0.0, dv, 0.0), eps) - curlPeriodic(uvw - vec3(0.0, dv, 0.0), eps);
-    vec3 vz = curlPeriodic(uvw + vec3(0.0, 0.0, dv), eps) - curlPeriodic(uvw - vec3(0.0, 0.0, dv), eps);
-    vec3 omega = vec3(vy.z - vz.y, vz.x - vx.z, vx.y - vy.x) * (0.5 / dv);
-
-    vec3 packedVel = clamp(v * 0.18 + 0.5, 0.0, 1.0);
-    float vort = clamp(length(omega) * 0.032, 0.0, 1.0);
+    vec3 v,omega;
+    spectralFlow(uvw,v,omega);
+    vec3 packedVel=clamp(.5+.145*v,0.,1.);
+    float vort=clamp(length(omega)*.016,0.,1.);
     fragColor = vec4(packedVel, vort);
   }
 `;
@@ -345,7 +328,7 @@ export async function createMatterAtlas(
   const compact = options.compact === true;
   const noiseSize = compact ? 64 : 128;
   const curlSize = compact ? 32 : 64;
-  const slicesPerFrame = Math.max(4, options.slicesPerFrame ?? (compact ? 16 : 16));
+  const slicesPerFrame = Math.max(1, Math.min(8, options.slicesPerFrame ?? (compact ? 4 : 3)));
 
   const noiseRT = new WebGL3DRenderTarget(noiseSize, noiseSize, noiseSize, {
     format: RGBAFormat,
@@ -358,7 +341,7 @@ export async function createMatterAtlas(
   noiseRT.texture.wrapS = RepeatWrapping;
   noiseRT.texture.wrapT = RepeatWrapping;
   noiseRT.texture.wrapR = RepeatWrapping;
-  noiseRT.texture.generateMipmaps = true;
+  noiseRT.texture.generateMipmaps = false;
 
   const curlRT = new WebGL3DRenderTarget(curlSize, curlSize, curlSize, {
     format: RGBAFormat,
@@ -408,6 +391,7 @@ export async function createMatterAtlas(
   async function bakeAll(
     targetRenderer: WebGLRenderer,
     onProgress?: (progress: number, stage: string) => void,
+    signal?: AbortSignal,
   ): Promise<void> {
     if (disposed) return;
     ready = false;
@@ -415,70 +399,58 @@ export async function createMatterAtlas(
     const totalSlices = noiseSize + curlSize;
     let completed = 0;
 
-    const prevTarget = targetRenderer.getRenderTarget();
-    const prevAutoClear = targetRenderer.autoClear;
-    const prevToneMapping = targetRenderer.toneMapping;
-
-    const restore = () => {
-      targetRenderer.setRenderTarget(prevTarget);
-      targetRenderer.autoClear = prevAutoClear;
-      targetRenderer.toneMapping = prevToneMapping;
-    };
-
+    function bakeSliceBatch(first:number,last:number,size:number,rt:WebGL3DRenderTarget,mat:ShaderMaterial,scene:Scene,mip:boolean){
+      // Capture/restore on each synchronous batch, never across rAF. A live
+      // portfolio frame can change its target and viewport between slices.
+      const prevTarget=targetRenderer.getRenderTarget();
+      const prevLayer=targetRenderer.getActiveCubeFace();
+      const prevMip=targetRenderer.getActiveMipmapLevel();
+      const prevAutoClear=targetRenderer.autoClear;
+      const prevToneMapping=targetRenderer.toneMapping;
+      try{
+        targetRenderer.autoClear=false;
+        targetRenderer.toneMapping=NoToneMapping;
+        for(let z=first;z<last;z++){
+          signal?.throwIfAborted();
+          if(disposed)return;
+          mat.uniforms.uSliceZ.value=(z+.5)/size;
+          // Three regenerates mip levels after a render when this is true.
+          // Only do that after the final layer, not after every 3D slice.
+          rt.texture.generateMipmaps=mip&&z===size-1;
+          targetRenderer.setRenderTarget(rt,z);
+          targetRenderer.render(scene,quadCam);
+          completed++;
+        }
+      }finally{
+        targetRenderer.setRenderTarget(prevTarget,prevLayer,prevMip);
+        targetRenderer.autoClear=prevAutoClear;
+        targetRenderer.toneMapping=prevToneMapping;
+      }
+    }
     try {
-      // Pass 1: 3D Volume Noise + Silk Filaments
-      for (let z = 0; z < noiseSize; z++) {
-        if (disposed) return;
-        targetRenderer.autoClear = false;
-        targetRenderer.toneMapping = NoToneMapping;
-        noiseMat.uniforms.uSliceZ.value = (z + 0.5) / noiseSize;
-        targetRenderer.setRenderTarget(noiseRT, z);
-        targetRenderer.render(noiseScene, quadCam);
-        completed++;
-
-        if ((z + 1) % slicesPerFrame === 0 || z === noiseSize - 1) {
-          restore();
-          onProgress?.(completed / totalSlices, 'volume-noise');
+      for(const [size,rt,mat,scene,stage,mip] of [
+        [noiseSize,noiseRT,noiseMat,noiseScene,'volume-noise',true],
+        [curlSize,curlRT,curlMat,curlScene,'curl-lut',false],
+      ] as const){
+        for(let z=0;z<size;z+=slicesPerFrame){
+          signal?.throwIfAborted();
+          if(disposed)return;
+          if(targetRenderer.getContext().isContextLost())throw new Error('Matter atlas: WebGL context lost during bake');
+          bakeSliceBatch(z,Math.min(size,z+slicesPerFrame),size,rt,mat,scene,mip);
+          onProgress?.(completed/totalSlices,stage);
           await nextFrame();
         }
       }
-
-      // Generate hardware 3D mipmaps for cone-marched self-shadowing
-      const gl = targetRenderer.getContext();
-      const texProps = targetRenderer.properties.get(noiseRT.texture) as { __webglTexture?: WebGLTexture };
-      if (texProps.__webglTexture && 'TEXTURE_3D' in gl) {
-        gl.bindTexture(gl.TEXTURE_3D, texProps.__webglTexture);
-        gl.generateMipmap(gl.TEXTURE_3D);
-        gl.bindTexture(gl.TEXTURE_3D, null);
-      }
-
-      // Pass 2: Divergence-free 3D Curl Velocity + Vorticity LUT
-      for (let z = 0; z < curlSize; z++) {
-        if (disposed) return;
-        targetRenderer.autoClear = false;
-        targetRenderer.toneMapping = NoToneMapping;
-        curlMat.uniforms.uSliceZ.value = (z + 0.5) / curlSize;
-        targetRenderer.setRenderTarget(curlRT, z);
-        targetRenderer.render(curlScene, quadCam);
-        completed++;
-
-        if ((z + 1) % slicesPerFrame === 0 || z === curlSize - 1) {
-          restore();
-          onProgress?.(completed / totalSlices, 'curl-lut');
-          await nextFrame();
-        }
-      }
-
+      signal?.throwIfAborted();
+      if(disposed)return;
       ready = true;
       onProgress?.(1, 'ready');
-    } finally {
-      restore();
+    } catch(error) {
+      ready=false; throw error;
     }
   }
 
-  await bakeAll(renderer, options.onProgress);
-
-  return {
+  const atlas:MatterAtlas = {
     volumeNoise3D: noiseRT.texture,
     curl3D: curlRT.texture,
     thinFilmLUT,
@@ -500,4 +472,11 @@ export async function createMatterAtlas(
       curlMat.dispose();
     },
   };
+  try{
+    await bakeAll(renderer, options.onProgress, options.signal);
+    return atlas;
+  }catch(error){
+    atlas.dispose();
+    throw error;
+  }
 }

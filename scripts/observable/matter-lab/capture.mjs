@@ -18,7 +18,40 @@ try{
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
   return r;
  }
- if(process.env.MATTER_EXHIBIT==="genome"){
+ if(process.env.MATTER_EXHIBIT==="atlas"){
+  const full=process.env.MATTER_ATLAS_DESKTOP==="1";
+  const baseline=await paint(1,0,228,290,true,.13,'atlas-fallback','header-front');
+  assert.equal(baseline.metrics.calls,1);
+  const bake=await p.evaluate(compact=>window.bakeMatterAtlas(compact),!full);
+  assert.ok(bake.ready);
+  assert.equal(bake.noise,full?128:64);
+  assert.equal(bake.curl,full?64:32);
+  console.log('atlas bake (software renderer, ms)',bake.ms);
+  const frames=new Set();
+  for(const q of [1,0]){
+   const [w,h]=q?[360,260]:[228,290];
+   for(const [i,t] of [1,3.2,6,9,12.2,15.3,19,24,37,42,55,60,73,78].entries()){
+    const {metrics,src}=await paint(t,q,w,h,true,.13,`atlas-${q}-${i}`,'header-front');
+    const hasGrains=['cloud','condensing','sublimating'].includes(metrics.state);
+    assert.equal(metrics.triangles,12);
+    assert.equal(metrics.calls,hasGrains?2:1);
+    assert.equal(metrics.points,hasGrains?(q?65_536:24_576):0);
+    frames.add(src);
+   }
+  }
+  assert.equal(frames.size,28);
+  const current=await paint(1,0,228,290,true,.13,null,'header-front');
+  assert.notEqual(current.src,baseline.src);
+  if(!full){
+   assert.ok(await p.evaluate(()=>window.rebakeMatterAtlas()));
+   const again=await paint(1,0,228,290,true,.13,'atlas-rebaked','header-front');
+   assert.equal(again.src,current.src);
+  }
+  assert.equal(await p.evaluate(()=>window.disposeMatterAtlas()),false);
+  const disposed=await paint(1,0,228,290,true,.13,'atlas-disposed','header-front');
+  assert.equal(disposed.metrics.calls,1);
+  assert.equal(disposed.src,baseline.src);
+ }else if(process.env.MATTER_EXHIBIT==="genome"){
   const seed=Number(process.env.MATTER_SEED||0);
   const stages=['cloud','condensing','liquid','crystallizing','crystal','sublimating'];
   const times=[1,3.2,6,9,12.2,15.3];

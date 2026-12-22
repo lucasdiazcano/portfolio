@@ -52,6 +52,15 @@ float heroRegimeWave(vec3 p, vec4 m) {
   return (33.0 * inversesqrt(1.0+eta*eta)) * (z3+1.58113883*eta*x3) * exp(-4.2*r);
 }
 
+vec3 hrSmokeCoords(vec3 p,vec4 m,vec4 w) {
+  // Bent plumes with an irregular rising backbone, not repeated horizontal
+  // noise bands. Spatially compact wavelength protects viewport headroom.
+  p.x-=.19*sin(2.45*p.y-3.*w.y+m.x*hrPi)+.12*p.y;
+  p.z-=.18*sin(3.10*p.y+2.*w.z+m.z*hrPi);
+  p.y-=.08*sin(2.5*p.x-w.w);
+  return p;
+}
+
 float heroRegimeGas(vec3 p, int mode, vec4 m, vec4 w) {
   if (mode == 1) {
     // Stuart's steady streamfunction log(cosh(ky)+e*cos(q)) gives this
@@ -72,13 +81,13 @@ float heroRegimeGas(vec3 p, int mode, vec4 m, vec4 w) {
     return heroSmaxC2(heroSminC2(ribbon,eye,.28), hrEllipsoid(p,vec3(1.60,.76,.63)),.30);
   }
   if (mode == 2) {
-    vec3 q=p;
-    q.y-=.105*sin(2.65*p.x+.50*sin(w.y)+m.x*hrPi);
-    float d=hrEllipsoid(q-vec3(.09,-.31,0),vec3(1.54,.16,.70));
-    d=heroSminC2(d,hrEllipsoid(q-vec3(-.18,.00,.05),vec3(1.38,.17,.63)),.17);
-    d=heroSminC2(d,hrEllipsoid(q-vec3(.07,.31,-.02),vec3(1.08,.145,.54)),.16);
-    if (m.w>.43) d=heroSminC2(d,hrEllipsoid(q-vec3(.23,.56,-.05),vec3(.74,.125,.38)),.14);
-    return d*.84;
+    vec3 q=hrSmokeCoords(p,m,w);
+    float d=hrEllipsoid(q-vec3(-.60,-.29,.13),vec3(.70,.35,.53));
+    d=heroSminC2(d,hrEllipsoid(q-vec3(.13,-.16,-.04),vec3(.82,.47,.63)),.28);
+    d=heroSminC2(d,hrEllipsoid(q-vec3(.56,.22,.16),vec3(.58,.49,.54)),.29);
+    d=heroSminC2(d,hrEllipsoid(q-vec3(-.18,.51,-.12),vec3(.55,.47,.41)),.23);
+    d=heroSminC2(d,hrEllipsoid(q-vec3(.37,.76,.25),vec3(.29,.32,.27)),.16);
+    return d*.78;
   }
   if (mode == 3) {
     // Azimuthal displacement modulates major radius. A bounded axis fallback
@@ -122,12 +131,11 @@ float heroRegimeGasShadow(vec3 p,int mode,vec4 m,vec4 w,vec3 lobes[6]){
     return hrShadowQuadric(p,vec3(.652,2.08,1.96),.24);
   }
   if(mode==2){
-    p.y-=.105*sin(2.65*p.x+.50*sin(w.y)+m.x*hrPi);
-    float layer=clamp(floor(p.y/.31+.5),-1.0,m.w>.43?2.0:1.0);
-    float upper=max(0.0,layer);
-    p.x-=layer*.12;
-    p.y-=.31*layer;
-    return hrShadowQuadric(p,vec3(.70+.21*upper,5.55+upper*.55,1.46+upper*.30),.093);
+    vec3 q=hrSmokeCoords(p,m,w);
+    float body=hrShadowQuadric(q-vec3(-.29,-.22,.04),vec3(.77,2.14,1.53),.29);
+    float curl=hrShadowQuadric(q-vec3(.47,.27,.12),vec3(1.42,1.26,1.67),.26);
+    float lift=hrShadowQuadric(q-vec3(.02,.60,.04),vec3(1.75,1.70,2.04),.22);
+    return heroSminC2(heroSminC2(body,curl,.19),lift,.22);
   }
   if(mode==3){
     float r=length(p.xy*vec2(.78,1.09));
@@ -166,11 +174,11 @@ float heroRegimeLiquid(vec3 p, int mode, vec4 m, vec4 w) {
     vec2 z=p.xz*mix(6.6,8.8,m.y);
     float h=cos(z.x+w.x)+cos(dot(z,vec2(-.5,.8660254))+w.y)
       +cos(dot(z,vec2(-.5,-.8660254))-w.x-w.y);
-    float b=pow(clamp(h/6.0+.5,0.0,1.0),2.3);
+    float b=pow(clamp(h/6.0+.5,0.0,1.0),4.2);
     float lobed=hrEllipsoid(p,vec3(1.27,.31,.73));
-    float crest=hrEllipsoid(p-vec3(0,.09+.09*sin(w.z),0),vec3(1.21,.40,.66))-.32*b;
+    float crest=hrEllipsoid(p-vec3(0,.09+.09*sin(w.z),0),vec3(1.21,.34,.66))-.44*b;
     float edge=(length(p.xz/vec2(1.55,.89))-1.0)*.74;
-    return heroSmaxC2(heroSminC2(lobed,crest,.28),edge,.14)*.48;
+    return heroSmaxC2(heroSminC2(lobed,crest,.08),edge,.14)*.48;
   }
   if (mode == 1) {
     // kR<1 in the seeded range. The clipped negative radius pinches off
@@ -191,8 +199,13 @@ float heroRegimeLiquid(vec3 p, int mode, vec4 m, vec4 w) {
     float az=dot(q.xy,q.xy)>1e-8?atan(q.y,q.x):0.0;
     float r=length(q.xy*vec2(.85,1.12));
     float a=3.0*az+.36*sin(w.y);
-    vec2 z=vec2(r-(.78+.17*sin(a)),q.z-.20*cos(a));
-    return (length(z)-(.23+.039*cos(2.0*a)))*.39;
+    vec2 z=vec2(r-(.78+.22*sin(a)),q.z-.24*cos(a));
+    float dBase=(length(z)-(.30+.065*cos(2.0*a)))*.39;
+    // The physical film geometry is |dBase|-.018. The view bracket uses
+    // its identical exterior boundary, signed into the hollow region;
+    // this cannot step entirely over the film at compact ray strides.
+    // heroGlass then intersects the far wall in the same outer field.
+    return dBase-.018;
   }
   if (mode == 3) {
     // The nodal approximation is not an exact H=0 solution. For sin·cos the
@@ -322,7 +335,7 @@ float heroCrystalField(vec3 p,int mode,vec4 c,vec4 w,bool fine){
 }
 
 vec3 heroRegimeCloudNoise(vec3 p,int mode,vec4 w) {
-  if(mode==2) return p*vec3(1.1,4.2,1.4);
+  if(mode==2) return hrSmokeCoords(p,vec4(.45,.22,.64,.1),w)*vec3(1.07,1.19,1.04);
   if(mode==3){
     float r=length(p.xy);
     float a=r>1e-4?atan(p.y,p.x):0.0;
