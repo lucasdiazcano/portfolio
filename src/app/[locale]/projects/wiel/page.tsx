@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import Explore from '@/features/observable/Explore';
@@ -13,11 +14,7 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    title: 'Wiel | Lucas Díaz Cano',
-    description: locale === 'es' ? 'Wiel, una terminal de trading simulado diseñada para voz y texto en HackaIOL 2026.'
-      : 'Wiel, a voice-first paper-trading terminal built by Team Dragonfly at HackaIOL 2026.',
-  };
+  return portfolioShareMetadata('wiel', locale);
 }
 
 const copy = {

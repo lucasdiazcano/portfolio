@@ -1,3 +1,4 @@
+import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { PortfolioNav, PortfolioFooter } from './components/PortfolioNav';
@@ -10,6 +11,10 @@ const copy = {
  es: { role:'Ingeniería frontend, percepción humana y sistemas complejos.', explore:'Recorrer proyectos', me:'Conocer mi perfil', work:'Sistemas que se pueden explorar.', career:'Sistemas que la gente usa.', science:'De una pregunta a una película.', scienceBody:'Documentary Engine ensambla y verifica cortos de ciencia en local. Mirá cómo tres planos originales y la locución se convierten en un documental terminado.', wiel:'Una idea antes de una orden.', wielBody:'Una terminal que interpreta texto o voz y permite ensayar decisiones con reglas verificables y dinero virtual.', open:'Explorar el caso', lab:'Mundos independientes', end:'Ver el archivo completo', archive:'Leer el cuaderno', portrait:'Pieza abstracta de percepción · No es un retrato' },
  en: { role:'Frontend engineering, human perception and complex systems.', explore:'Explore the work', me:'Meet Lucas', work:'Systems you can explore.', career:'Systems people rely on.', science:'From a question to a film.', scienceBody:'Documentary Engine assembles and validates science films locally. See three original shots and a voice track become a finished documentary.', wiel:'An idea before an order.', wielBody:'A terminal that interprets voice or text and rehearses decisions with verifiable rules and virtual money.', open:'Explore the case', lab:'Independent worlds', end:'See the complete archive', archive:'Read the field notes', portrait:'Abstract perception instrument · Not a portrait' },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+ return portfolioShareMetadata('home', (await params).locale);
+}
 
 export default async function Home({ params }: { params: Promise<{locale:string}> }) {
  const locale = (await params).locale === 'es' ? 'es' : 'en';

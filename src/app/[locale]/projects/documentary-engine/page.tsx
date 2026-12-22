@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import Explore from '@/features/observable/Explore';
@@ -12,12 +13,7 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    title: 'Documentary Engine | Lucas Díaz Cano',
-    description: locale === 'es'
-      ? 'Proyecto en desarrollo: un motor local para producir y revisar videos documentales.'
-      : 'Work in progress: a local engine for producing and reviewing documentary video.',
-  };
+  return portfolioShareMetadata('documentary', locale);
 }
 
 const copy = {
