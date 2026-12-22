@@ -143,10 +143,16 @@ float heroLocalCrystal(vec3 p,float crystalRatio){
  return mix(crystalRatio,local,smoothstep(0.,.17,crystalRatio)*(1.-smoothstep(.83,1.,crystalRatio)));
 }
 float heroSurface(vec3 p,float t,float solidness,float crystalRatio){
- if(crystalRatio<=.0001)return heroLiquid(p,t,solidness);
- float ice=heroCrystal(p,t,solidness);
- if(crystalRatio>=.9999)return ice;
- return mix(heroLiquid(p,t,solidness),ice,heroLocalCrystal(p,crystalRatio));
+ #if HERO_HULL == 0
+  return heroLiquid(p,t,solidness);
+ #elif HERO_HULL == 1
+  return heroCrystal(p,t,solidness);
+ #else
+  if(crystalRatio<=.0001)return heroLiquid(p,t,solidness);
+  float ice=heroCrystal(p,t,solidness);
+  if(crystalRatio>=.9999)return ice;
+  return mix(heroLiquid(p,t,solidness),ice,heroLocalCrystal(p,crystalRatio));
+ #endif
 }
 vec3 heroNormal(vec3 p,float solidness,float crystalRatio){
  const vec3 a=vec3(1.,-1.,-1.),b=vec3(-1.,-1.,1.),c=vec3(-1.,1.,-1.),d=vec3(1.,1.,1.);
@@ -326,7 +332,10 @@ void main(){
  if(exitRay<=enter)discard;
  float solidness=uStates.y+uStates.z;
  float crystalRatio=solidness>1.e-4?uStates.z/solidness:0.;
- bool hasCloud=uStates.x>.0001,hasSurface=solidness>.0001;
+ // Static specialization only removes dead paths. Each frame uses the same
+ // traversal with one material, and never draws the endpoint variants together.
+ const bool hasCloud=HERO_MEDIA!=1;
+ const bool hasSurface=HERO_MEDIA!=0;
  bool mixedCrystal=crystalRatio>.0001&&crystalRatio<.9999;
  int count=uQuality>0?40:24;
  float baseStep=(exitRay-enter)/float(count);
@@ -401,12 +410,22 @@ export function createCloudLiquidHero(){
  root.name='Matter / cloud and liquid sculpture';
  const geometry=new BoxGeometry(4.6,2.9,2.7);
  const light=new Vector2(),cycle=new Vector2(0,1),stateWeights=new Vector3(1,0,0);
- const material=new ShaderMaterial({
-  vertexShader,fragmentShader,side:BackSide,transparent:true,depthWrite:false,
-  uniforms:{uTime:{value:0},uStates:{value:stateWeights},uQuality:{value:1},
-   uLightShift:{value:light},uCycle:{value:cycle}},
- });
- const mesh=new Mesh(geometry,material);
+ const uniforms={uTime:{value:0},uStates:{value:stateWeights},uQuality:{value:1},
+  uLightShift:{value:light},uCycle:{value:cycle}};
+ const programs=new Map<number,ShaderMaterial>();
+ function materialAt(media:number,hull:number){
+  const key=3*media+hull;
+  let material=programs.get(key);
+  if(!material){
+   material=new ShaderMaterial({
+    vertexShader,fragmentShader,defines:{HERO_MEDIA:media,HERO_HULL:hull},
+    uniforms,side:BackSide,transparent:true,depthWrite:false,
+   });
+   programs.set(key,material);
+  }
+  return material;
+ }
+ const mesh=new Mesh(geometry,materialAt(0,0));
  mesh.name='One analytic phase field';
  root.add(mesh);
  let disposed=false;
@@ -417,13 +436,18 @@ export function createCloudLiquidHero(){
    const a=t*Math.PI*2/56;
    cycle.set(Math.sin(a),Math.cos(a));
    light.set(x,y);
-   material.uniforms.uTime.value=t;
+   uniforms.uTime.value=t;
    stateWeights.set(states.cloud,states.liquid,states.crystal);
-   material.uniforms.uQuality.value=q;
+   uniforms.uQuality.value=q;
+   const surface=states.liquid+states.crystal;
+   const media=surface<=.0001?0:states.cloud<=.0001?1:2;
+   const hull=states.crystal<=.0001?0:states.liquid<=.0001?1:2;
+   mesh.material=materialAt(media,hull);
   },
   dispose(){
    if(disposed)return;
-   disposed=true;root.visible=false;root.clear();geometry.dispose();material.dispose();
+   disposed=true;root.visible=false;root.clear();geometry.dispose();
+   for(const material of programs.values())material.dispose();programs.clear();
   },
  };
 }

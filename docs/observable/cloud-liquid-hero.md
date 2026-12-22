@@ -98,3 +98,29 @@ Technical references: [Hart, Sphere tracing](https://experts.illinois.edu/en/pub
 [Ghosh, dispersion and birefringence in quartz](https://doi.org/10.1016/S0030-4018(99)00091-7);
 [Hale & Querry, optical constants of water](https://doi.org/10.1364/AO.12.000555).
 Not a physical prediction of ice or quartz under one temperature and pressure.
+
+Dead paths are specialized at compile time for visible media and hull.
+The active material changes between analytic states but all variants share
+the same source, uniforms and single box mesh. It still submits exactly
+one draw per frame. This avoids paying the compiler cost of the crystal
+and vapor branches during pure-liquid or pure-cloud draws. The first
+use of a new program can have compilation latency.
+
+A local SwiftShader A/B (eight warmed samples per phase/tier, alternating
+A–B–B–A in one browser, same drawing area and camera; WebGL render plus
+readback) measured these median milliseconds:
+
+| Tier / phase | Two-state baseline | Specialized version |
+| --- | ---: | ---: |
+| Desktop cloud | 543 | 163 |
+| Desktop liquid | 501 | 171 |
+| Desktop condensation | 533 | 598 |
+| Compact cloud | 176 | 54 |
+| Compact liquid | 172 | 103 |
+| Compact condensation | 183 | 225 |
+
+The phase mixes are costlier despite sparse-ray optimizations, and the
+crystalline phases have no baseline in the two-state renderer.
+Specialization produced byte-identical readbacks vs the unspecialized
+three-state candidate at six distinct key times plus both loop endpoints
+in both profiles. The timings are not FPS or an end-to-end 2× guarantee.
