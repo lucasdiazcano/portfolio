@@ -63,6 +63,16 @@
   padding-bottom: clamp(2.3rem, 7vw, 7rem);
 }
 
+/* The independent nebula is rendered on the shared z-index:2 canvas.
+   Editorial text and actions must remain in front, while live exhibit
+   figures stay in the existing canvas composition. */
+.profileHero > div:first-child,
+.archiveIntro > div,
+.archiveStat {
+  position: relative;
+  z-index: 3;
+}
+
 .photo {
   position: relative;
   z-index: 3;

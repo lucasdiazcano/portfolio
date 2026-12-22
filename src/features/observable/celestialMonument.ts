@@ -77,10 +77,12 @@ float borderFade(vec3 p) {
   vec3 b=1.-smoothstep(vec3(.75),vec3(.995),abs(p)/vec3(1.45,1.13,1.05));
   return b.x*b.y*b.z;
 }
-float densityAt(vec3 q,vec4 n,float t) {
-  float bulk=envelope(q,t);
+float densityFromBulk(float bulk,vec4 n) {
   return smoothstep(.15,.74,bulk*(.38+1.34*n.r)+.16*(n.g-.5))*
     (.32+.68*smoothstep(.27,.74,n.r+.24*n.g+.12*n.b))*(1.-.35*smoothstep(.57,.82,n.a));
+}
+float densityAt(vec3 q,vec4 n,float t) {
+  return densityFromBulk(envelope(q,t),n);
 }
 float sideQuiet(float x,float textBias){
   return mix(1.,mix(.25,1.,smoothstep(-.95,.28,x*textBias)),abs(textBias)*.78);
@@ -110,7 +112,7 @@ void main(){
     float bulk=envelope(q,uTime);
     if(bulk<.07)continue;
     vec4 n=fieldLookup(q,uTime);
-    float rho=densityAt(q,n,uTime)*boundary;
+    float rho=densityFromBulk(bulk,n)*boundary;
     if(rho<.004)continue;
     vec3 lightQ=q+.19*key;
     vec4 next=fieldLookup(lightQ,uTime);
@@ -184,10 +186,12 @@ float borderFade(vec3 p) {
   vec3 b=1.-smoothstep(vec3(.75),vec3(.995),abs(p)/vec3(1.45,1.13,1.05));
   return b.x*b.y*b.z;
 }
-float densityAt(vec3 q,vec4 n,float t) {
-  float bulk=envelope(q,t);
+float densityFromBulk(float bulk,vec4 n) {
   return smoothstep(.15,.74,bulk*(.38+1.34*n.r)+.16*(n.g-.5))*
     (.32+.68*smoothstep(.27,.74,n.r+.24*n.g+.12*n.b))*(1.-.35*smoothstep(.57,.82,n.a));
+}
+float densityAt(vec3 q,vec4 n,float t) {
+  return densityFromBulk(envelope(q,t),n);
 }
 float sideQuiet(float x,float textBias){
   return mix(1.,mix(.25,1.,smoothstep(-.95,.28,x*textBias)),abs(textBias)*.78);
@@ -292,7 +296,7 @@ export function createCelestialMonument(): CelestialMonument {
     const tx=mobile?0:projects?-2.75:profile?2.75:blog?-1.85:2.65;
     const ty=(scroll-.3)*-1.25+Math.sin(t*.15)*.13;
     const ts=(mobile?3.15:3.85)-scroll*.38;
-    const tf=mix(mobile?.66:.90,.35,scrollT)*(1-.78*clamp(heroQuiet,0,1));
+    const tf=mix(mobile?.53:.90,.35,scrollT)*(1-.78*clamp(heroQuiet,0,1));
     if(!started){bgX=tx;bgY=ty;bgScale=ts;bgFade=tf;started=true;}
     bgX=damp(bgX,tx+filteredX*.5,2.7,dt);bgY=damp(bgY,ty-filteredY*.30,2.7,dt);
     bgScale=damp(bgScale,ts,2.7,dt);bgFade=damp(bgFade,tf,3.6,dt);
