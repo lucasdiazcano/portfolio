@@ -1,4 +1,4 @@
-import { Group, Vector3 } from 'three';
+import { Group, Vector3, type Camera, type WebGLRenderer } from 'three';
 import { createMatterNebula } from './nebula';
 import { createMatterDroplets } from './droplets';
 import { createMatterMembrane } from './membrane';
@@ -64,6 +64,7 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
  }
  return {root,backdrop,parts:[],stage:()=>stage,beat:()=>beat,matterGenome:()=>telemetry,
   setMatterAtlas(next?:MatterAtlas){if(done)return;atlas=next;hero?.setAtlas(next);},
+  async precompileMatterVariants(renderer:WebGLRenderer,camera:Camera,signal?:AbortSignal){if(done)return;await hero?.precompileVariants(renderer,camera,signal);},
   inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false,lightX=0,lightY=0,inspectSeed=0){
    if(done)return;
    if(includeHeader){

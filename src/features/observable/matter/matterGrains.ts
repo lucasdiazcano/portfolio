@@ -46,6 +46,13 @@ const VERTEX = /* glsl */ `
     float gust=sin(3.14159265*age);
     float life=gust*gust;
     float trail=aAttr.z;
+    if(aAttr.w<=.42 || uLayerAlpha*life*(.24+.54*trail)<.009) {
+      vGrainAlpha=0.;
+      vGrainColor=vec3(0.);
+      gl_Position=vec4(2.,2.,2.,1.);
+      gl_PointSize=1.;
+      return;
+    }
     vec3 p=position;
     p.x += .31*(age-.42);
     p.y += (.32+.29*trail)*(age-.19);

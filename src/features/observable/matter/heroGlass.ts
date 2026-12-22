@@ -132,7 +132,7 @@ vec3 hgFilmStudio(vec3 r){
  float soft=pow(max(0.,dot(r,softBox)),3.);
  return hgStudio(r)+vec3(.10,.12,.16)+vec3(.62,.53,.40)*soft;
 }
-vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,out float coverage){
+vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,bool singleWall,out float coverage){
  vec3 R1=hgSpectral(ci,hgFilmThickness(p));
  vec3 T1=(1.-R1)*.94;
  vec3 lit=hgFilmStudio(reflect(ray,n));
@@ -142,7 +142,7 @@ vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,out floa
  float throughDepth;
  vec3 frontInterior=p+ray*.009;
  vec3 T=T1;
- if(hgExit(frontInterior,ray,solidness,ratio,throughDepth)){
+ if(!singleWall&&hgExit(frontInterior,ray,solidness,ratio,throughDepth)){
   vec3 rear=frontInterior+ray*throughDepth;
   vec3 exitN=heroExitNormal(rear,solidness,ratio);
   if(dot(exitN,ray)>0.)exitN=-exitN;
@@ -179,7 +179,7 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
   vec3 fluid=vec3(0.);
   bool special=(uRegime.y==0||uRegime.y==2)&&mineral<.9999;
   if(special){
-   fluid=uRegime.y==0?hgObsidian(p,n,ray,ci):hgSoap(p,n,ray,ci,solidness,crystalRatio,fluidCoverage);
+   fluid=uRegime.y==0?hgObsidian(p,n,ray,ci):hgSoap(p,n,ray,ci,solidness,crystalRatio,mineral>.0001,fluidCoverage);
    if(mineral<=.0001){coverage=fluidCoverage;return fluid;}
   }
  #endif

@@ -25,6 +25,8 @@ import {
   TextureLoader,
   TorusGeometry,
   Vector3,
+  type Camera,
+  type WebGLRenderer,
 } from 'three';
 import type { ArtifactId } from './artifacts';
 import type { MatterAtlas } from './matter/matterAtlas';
@@ -45,6 +47,7 @@ export type ProceduralExhibit = {
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
   setMatterAtlas?: (atlas?:MatterAtlas)=>void;
+  precompileMatterVariants?: (renderer:WebGLRenderer,camera:Camera,signal?:AbortSignal)=>Promise<void>;
   dispose: () => void;
 };
 

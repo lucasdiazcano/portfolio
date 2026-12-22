@@ -30,6 +30,7 @@ type Exhibit = {
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
   setMatterAtlas?: (atlas: MatterAtlas | undefined) => void;
+  precompileMatterVariants?: (renderer: WebGLRenderer, camera: PerspectiveCamera, signal?: AbortSignal) => Promise<void>;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -81,6 +82,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   let ratio = 0;
   let quality = 1;
   let prismQuality: 0|1 = 1;
+  let lastDprChange = 0;
   let px = 0;
   let py = 0;
   let clientX = -9999;
@@ -172,7 +174,12 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       // rendering is still the fallback if this browser cannot precompile.
       try { await renderer.compileAsync(exhibit.scene, exhibit.camera); }
       catch { /* The poster remains until the first draw succeeds. */ }
-      if (!signal.aborted) homeReady = true;
+      if (!signal.aborted) {
+        homeReady = true;
+        // Pre-warm remaining phase variants across rAFs in the background so
+        // transitions never stall the main thread on lazy uber-shader compilation.
+        void exhibit.precompileMatterVariants?.(renderer, exhibit.camera, signal);
+      }
     })().catch(() => {
       if (!signal.aborted) homeReady = true;
     }).finally(() => {
@@ -356,6 +363,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         matterBeat: built.matterBeat,
         matterGenome: built.matterGenome,
         setMatterAtlas: built.setMatterAtlas,
+        precompileMatterVariants: built.precompileMatterVariants,
         dispose: built.dispose,
       });
       wake(520);
@@ -435,25 +443,39 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const dtSec = bounded(dt, 1, 64) * 0.001;
     last = now;
     if (visible.some(x => scenes.has(x.id))) {
-      if (heroSlot && dt > 90) {
-        busy+=4;fast=0;
-        if(busy>=16){quality=Math.min(quality,.60);busy=0;}
-      }
-      else if (dt > 38 && dt < 200) { busy++; fast = 0; }
+      // Ignore isolated GC/tab spikes (>120ms); only sustained heavy frames degrade quality.
+      if (dt > 38 && dt <= 120) { busy++; fast = 0; }
+      else if (dt > 120) { busy = Math.min(busy + 1, 16); fast = 0; }
       else if (dt < 23) { fast++; busy = Math.max(0, busy - 1); }
-      if (busy > 16) { quality = Math.max(.56, quality - .17); busy = 0; }
-      if (fast > 160) { quality = Math.min(1, quality + .12); fast = 0; }
+      if (busy > 14) {
+        if (prismQuality === 1) {
+          // Drop shader step budget first (zero-cost uniform change, no MSAA realloc).
+          prismQuality = 0;
+          quality = Math.min(quality, .82);
+        } else {
+          quality = Math.max(.58, quality - .14);
+        }
+        busy = 0;
+      }
+      if (fast > 180) {
+        if (quality < 1) quality = Math.min(1, quality + .12);
+        else if (w >= 680) prismQuality = 1;
+        fast = 0;
+      }
     }
-    // Hysteresis keeps the cached meshes from oscillating at the quality threshold.
-    if (w < 680 || quality < .64) prismQuality = 0;
-    else if (quality > .85) prismQuality = 1;
+    if (w < 680) prismQuality = 0;
     const cap = w < 680 ? 1.15 : 1.65;
-    const dpr = Math.round(Math.min(devicePixelRatio, cap) * quality * 100) / 100;
-    if (vw !== w || vh !== h || ratio !== dpr) {
-      vw = w; vh = h; ratio = dpr;
-      renderer.setPixelRatio(dpr);
+    const targetDpr = Math.round(Math.min(devicePixelRatio, cap) * quality * 100) / 100;
+    const sizeChanged = vw !== w || vh !== h || ratio === 0;
+    const dprChanged = ratio !== targetDpr && now - lastDprChange >= 5000;
+    if (sizeChanged || dprChanged) {
+      vw = w; vh = h;
+      ratio = targetDpr;
+      if (!sizeChanged) lastDprChange = now;
+      renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
     }
+    const dpr = ratio;
     renderer.setScissorTest(false);
     renderer.setClearColor(0x000000, 0);
     renderer.clear();

@@ -1,4 +1,4 @@
-import { BackSide, BoxGeometry, Group, Mesh, ShaderMaterial, Euler, Matrix3, Matrix4, Vector2, Vector3, Vector4 } from 'three';
+import { BackSide, BoxGeometry, Group, Mesh, Scene, ShaderMaterial, Euler, Matrix3, Matrix4, Vector2, Vector3, Vector4, type Camera, type WebGLRenderer } from 'three';
 import {createMatterGrains} from './matterGrains';
 import type {MatterAtlas} from './matterAtlas';
 import type {HeroStates} from './homeMatter';
@@ -135,15 +135,19 @@ float heroSurfaceField(vec3 p,float solidness,float ratio,bool fine){
  #elif HERO_HULL == 1
   f=heroCrystalField(q,uRegime.z,uCrystal,uDrift,fine);
  #else
-  float liquid=heroFlowingLiquid(q,1.-lc,fine);
-  float ice=heroCrystalField(q,uRegime.z,uCrystal,uDrift,fine);
-  f=mix(liquid,ice,lc);
-  if(fine){
-   float front=4.*lc*(1.-lc);
-   // Small cuts along crystallographic axes at the moving interface only.
-   vec3 needles=abs(sin(q*23.+.3*sin(q.yzx*9.)));
-   float dendrite=pow(max(needles.x,max(needles.y,needles.z)),7.);
-   f-=.003*front*dendrite;
+  if(lc<=.0001)f=heroFlowingLiquid(q,1.,fine);
+  else if(lc>=.9999)f=heroCrystalField(q,uRegime.z,uCrystal,uDrift,fine);
+  else{
+   float liquid=heroFlowingLiquid(q,1.-lc,fine);
+   float ice=heroCrystalField(q,uRegime.z,uCrystal,uDrift,fine);
+   f=mix(liquid,ice,lc);
+   if(fine){
+    float front=4.*lc*(1.-lc);
+    // Small cuts along crystallographic axes at the moving interface only.
+    vec3 needles=abs(sin(q*23.+.3*sin(q.yzx*9.)));
+    float dendrite=pow(max(needles.x,max(needles.y,needles.z)),7.);
+    f-=.003*front*dendrite;
+   }
   }
  #endif
  return heroSmaxC2(f*shrink,cage,.22);
@@ -207,8 +211,9 @@ float heroDensity(vec3 p,float coarse,float d,vec4 noise){
 float heroShadowDensity(vec3 p){
  if(heroRegimeCage(p)>.17)return 0.;
  vec3 q=heroGasDomain(p);
- float d=heroRegimeGasShadow(uGasOrientA*q,uGasModes.x,uGasA,uDrift,uLobes);
- if(uCloudBlend>0.)d=mix(d,heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes),uCloudBlend);
+ float d=uCloudBlend>=1.?heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes)
+  :heroRegimeGasShadow(uGasOrientA*q,uGasModes.x,uGasA,uDrift,uLobes);
+ if(uCloudBlend>0.&&uCloudBlend<1.)d=mix(d,heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes),uCloudBlend);
  float coarse=heroCoarse(p);
  float vapor=uStates.x>=.9999?1.:(1.-smoothstep(.35,.92,heroLocalPhase(p,coarse)));
  return smoothstep(-.065,.43,-d+.17*(coarse-.5))*(2.15+.68*coarse)*vapor;
@@ -334,7 +339,7 @@ void main(){
  bool mixedCrystal=crystalRatio>.0001&&crystalRatio<.9999;
  int count=uQuality>0?40:24;
  #if HERO_ATLAS
- if(hasCloud)count=uQuality>0?72:36;
+ if(hasCloud)count=hasSurface?(uQuality>0?52:30):(uQuality>0?72:36);
  #endif
  // A little extra range per nominal step leaves room for shell refinement.
  float baseStep=(exitRay-enter)/float(count)*(hasCloud?1.16:1.);
@@ -361,9 +366,9 @@ void main(){
   vec3 p=vEye+rd*t;
   float macro=hasCloud?heroMacro(p):-1.;
   float dBound=heroRegimeCage(p);
-  bool empty=hasCloud&&(hasSurface?dBound>.35:macro>.35);
+  bool empty=hasCloud&&macro>.35&&(!hasSurface||surfaceHit||dBound>.18);
   if(empty){
-   float distanceOutside=hasSurface?dBound-.30:macro-.30;
+   float distanceOutside=(!hasSurface||surfaceHit)?macro-.30:min(macro-.30,dBound-.18);
    previousT=t;
    lastD=1.; // By the conservative envelope bound, this skipped sample is exterior.
    t+=max(baseStep,min(2.4*baseStep,.65*distanceOutside));
@@ -374,7 +379,7 @@ void main(){
   float nextStep=baseStep;
   #if HERO_ATLAS
   if(hasCloud){
-   if(abs(macro)<.25)nextStep=baseStep*.55;
+   if(abs(macro)<.25&&(!hasSurface||local<.92))nextStep=baseStep*.55;
    else if(macro>.25)nextStep=baseStep*1.85;
   }
   #endif
@@ -382,28 +387,30 @@ void main(){
   vec3 scatter=vec3(0.);
   if(hasCloud&&macro<.30){
    float vapor=hasSurface?(1.-smoothstep(.35,.92,local)):1.;
-   float weight=mix(float(uGasModes.x==4),float(uGasModes.y==4),uCloudBlend);
-   vec4 detail=heroTextureDetail(p);
-   float rho=weight<1.?heroDensity(p,coarse,macro,detail):0.;
-   float wave=0.;
-   if(weight>0.){
-    float a=uGasModes.x==4?heroRegimeWave(uGasOrientA*(p*vec3(.84,.82,.90)),uGasA):0.;
-    float b=uCloudBlend>0.&&uGasModes.y==4?heroRegimeWave(uGasOrientB*(p*vec3(.84,.82,.90)),uGasB):0.;
-    wave=mix(a,b,uCloudBlend);
-    float wave2=mix(a*a,b*b,uCloudBlend);
-    // Separate sign (hue only) from the squared amplitude (extinction).
-    // Normalize display exposure, not the quantum mechanical units.
-    float probability=wave2/max(.001,weight);
-    float envelope=1.-smoothstep(-.04,.17,dBound);
-    rho=mix(rho,min(3.25,7.0*probability)*envelope,weight);
-   }
-   rho*=vapor;
-   if(rho>.019){
-    alphaVapor=1.-exp(-rho*nextStep);
-    // Share the smooth shadow envelope only across nearby samples of this
-    // same view ray; feature erosion and absorption still update per sample.
-    if(t-shadowT>=max(.11,baseStep*1.95)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
-    scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream,detail);
+   if(vapor>.002){
+    float weight=mix(float(uGasModes.x==4),float(uGasModes.y==4),uCloudBlend);
+    vec4 detail=heroTextureDetail(p);
+    float rho=weight<1.?heroDensity(p,coarse,macro,detail):0.;
+    float wave=0.;
+    if(weight>0.){
+     float a=uGasModes.x==4?heroRegimeWave(uGasOrientA*(p*vec3(.84,.82,.90)),uGasA):0.;
+     float b=uCloudBlend>0.&&uGasModes.y==4?heroRegimeWave(uGasOrientB*(p*vec3(.84,.82,.90)),uGasB):0.;
+     wave=mix(a,b,uCloudBlend);
+     float wave2=mix(a*a,b*b,uCloudBlend);
+     // Separate sign (hue only) from the squared amplitude (extinction).
+     // Normalize display exposure, not the quantum mechanical units.
+     float probability=wave2/max(.001,weight);
+     float envelope=1.-smoothstep(-.04,.17,dBound);
+     rho=mix(rho,min(3.25,7.0*probability)*envelope,weight);
+    }
+    rho*=vapor;
+    if(rho>.019){
+     alphaVapor=1.-exp(-rho*nextStep);
+     // Share the smooth shadow envelope only across nearby samples of this
+     // same view ray; feature erosion and absorption still update per sample.
+     if(t-shadowT>=max(.11,baseStep*1.95)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
+     scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream,detail);
+    }
    }
   }
   if(hasSurface&&!surfaceHit){
@@ -432,6 +439,7 @@ void main(){
      opacity*=cover;
      accum+=T*opacity*surface;
      T*=1.-opacity;surfaceHit=true;
+     if(!hasCloud)break;
     }
    }
    lastD=d;previousT=t;
@@ -486,6 +494,21 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
  let disposed=false;
  return {root,
   setAtlas(next?:MatterAtlas){atlas=next;},
+  async precompileVariants(renderer:WebGLRenderer,camera:Camera,signal?:AbortSignal){
+   if(disposed||signal?.aborted)return;
+   // Pre-warm the 5 remaining phase variants in cycle order so transitions never stall on lazy compile.
+   const variants:readonly [number,number][]=[[2,0],[1,0],[1,2],[1,1],[2,1]];
+   const tempScene=new Scene();
+   const proxy=new Mesh(geometry,materialAt(0,0));
+   tempScene.add(proxy);
+   for(const [media,hull] of variants){
+    if(disposed||signal?.aborted)break;
+    proxy.material=materialAt(media,hull);
+    try{await renderer.compileAsync(tempScene,camera);}catch{break;}
+    await new Promise<void>(resolve=>typeof requestAnimationFrame==='function'?requestAnimationFrame(()=>resolve()):setTimeout(resolve,0));
+   }
+   tempScene.clear();
+  },
   update(frame:MatterGenomeFrame,states:HeroStates,q:0|1,x=0,y=0,sublimation=0,seconds=0,compact=false,pixelRatio=1){
    if(disposed)return;
    root.visible=true;
