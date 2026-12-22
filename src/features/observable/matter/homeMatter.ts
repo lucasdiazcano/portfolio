@@ -46,12 +46,19 @@ export function homeMatterAt(seconds: number) {
     state='crystallizing';states={cloud:0,liquid:1-f,crystal:f,granular:0};
   }else if(heroTime>=10.6&&heroTime<13.8){
     state='crystal';states={cloud:0,liquid:0,crystal:1,granular:0};
-  }else if(heroTime>=13.8&&heroTime<16.8){
-    const f=ease(heroTime,13.8,16.8);
+  }else if(heroTime>=13.8&&heroTime<16.2){
+    const f=ease(heroTime,13.8,16.2);
     state='sublimating';states={cloud:f,liquid:0,crystal:1-f,granular:0};
-  }else if(heroTime+1e-10>=17.6&&heroTime+1e-10<HERO_HANDOFF_START){
-    // A distinct exhibit/phase: grains do not share any cloud or glass pixels.
+  }else if(heroTime>=16.2&&heroTime<17.8){
+    // Smoothly condense vapor/dust into collective granular clusters (no hard cut).
+    const f=ease(heroTime,16.2,17.8);
+    state='granular';states={cloud:1-f,liquid:0,crystal:0,granular:f};
+  }else if(heroTime>=17.8&&heroTime<19.4){
     state='granular';states={cloud:0,liquid:0,crystal:0,granular:1};
+  }else if(heroTime>=19.4&&heroTime<HERO_HANDOFF_START){
+    // Smoothly disperse granular clusters back into luminous cloud before handoff.
+    const f=ease(heroTime,19.4,HERO_HANDOFF_START);
+    state='cloud';states={cloud:f,liquid:0,crystal:0,granular:1-f};
   }
   const phase=1-states.cloud;
   const sublimation=state==='sublimating'?4*states.cloud*states.crystal:0;

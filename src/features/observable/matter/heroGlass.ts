@@ -77,7 +77,7 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
   vec3 exitN=heroExitNormal(start+gIn*chord,solidness,crystalRatio);
   if(dot(gIn,exitN)>0.)exitN=-exitN;
   transmitted=hgThrough(gIn,exitN,iors.g,chord,sigma);
-  interior=uCrystalAccent*pow(max(0.,dot(-exitN,key)),7.)*exp(-sigma*chord*.55)*(.16+.38*cry);
+  interior=uCrystalAccent*pow(max(0.,dot(-exitN,key)),mix(4.2,7.,cry))*exp(-sigma*chord*.45)*(.34+.26*cry);
   if(uQuality!=0){
    vec3 redT=hgThrough(refract(ray,n,1./iors.r),exitN,iors.r,chord,sigma);
    vec3 blueT=hgThrough(refract(ray,n,1./iors.b),exitN,iors.b,chord,sigma);
@@ -99,9 +99,10 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
  float branch=max(0.,1.-abs(sin(v.x-v.y*1.73))*.96);
  float needles=smoothstep(.62,.99,arm)*(.42+.58*smoothstep(.39,.97,branch));
  vec3 freeze=mix(hgLightTint(uKeyLight)*.92,uCrystalAccent,.35)*frost*(.12+.45*f)*(.42+.45*needles+.13*heroCoarse(p*3.));
- // Broad studio transmission keeps facets readable in the crystal's own mineral hue.
- float glaze=pow(max(0.,dot(n,normalize(vec3(.19,.42,.89)))),1.7);
- vec3 glacial=uCrystalAccent*.24*cry*(.28+.72*glaze)*exp(-sigma*min(chord,2.2)*.48);
+ // Broad studio transmission keeps both liquid volumes and crystal facets legible in their own chromophore hue.
+ float glaze=pow(max(0.,dot(n,normalize(vec3(.19,.42,.89)))),1.6);
+ vec3 liquidGlow=uCrystalAccent*.26*(1.-cry)*(.24+.76*glaze)*exp(-sigma*min(chord,2.0)*.38);
+ vec3 glacial=uCrystalAccent*.24*cry*(.28+.72*glaze)*exp(-sigma*min(chord,2.2)*.48)+liquidGlow;
  vec3 star=pow(max(0.,dot(r,rim)),48.)*mix(hgLightTint(uRimLight)*1.95,uCrystalAccent*2.4,.35)*cry*.45;
  float cleavage=hgCleavage(midP)*cry*(hit?1.:0.);
  vec3 cleavageLight=uCrystalAccent*.58*cleavage*(.15+.85*pow(max(0.,dot(r,key)),12.))*exp(-sigma*chord*.65);
@@ -119,7 +120,7 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
   strip*=.40+.92*fringe;
  }
  specular+=(1.-cry)*strip;
- vec3 color=(1.-f)*transmitted+f*specular*hgFilm(ci,ior,p)+interior*mix(.39,1.,cry)+freeze+glacial+star+cleavageLight;
+ vec3 color=(1.-f)*transmitted+f*specular*hgFilm(ci,ior,p)+interior*mix(.68,1.,cry)+freeze+glacial+star+cleavageLight;
  #if HERO_HULL != 1
   if(special){
    coverage=mix(fluidCoverage,1.,mineral);

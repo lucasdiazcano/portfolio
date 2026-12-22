@@ -118,30 +118,31 @@ const VERTEX = /* glsl */ `
     vec2 screenDelta=(ndc(moved)-ndc(clip))*.5*uViewport;
     float speedPx=length(screenDelta);
     float perspective=abs(projectionMatrix[1][1])*.5*uViewport.y/max(.5,-v.z);
-    // Four strata: power-law fine dust, larger grains, faceted microcrystals,
-    // and a rare population with longer exposure traces.
-    float radius=sizeClass<.70?mix(.0035,.0095,pow(sizeClass/.70,2.4)):
-      sizeClass<.92?mix(.0095,.021,(sizeClass-.70)/.22):
-      sizeClass<.99?mix(.021,.038,(sizeClass-.92)/.07):.015;
-    float rBase=clamp(radius*perspective,.55,mix(8.,5.,uCompact));
-    float coc=abs(-v.z-uFocusDist)/max(.5,uFocusRange);
-    float rEff=rBase+min(mix(3.8,2.4,uCompact),coc*uBokehGain)*mix(.18,1.,smoothstep(.86,.99,sizeClass));
-    float aspect=clamp(1.+speedPx/max(1.4,2.*rEff),1.,mix(6.5,3.5,uCompact));
+    // Four refined strata: razor-fine sparkling dust, crisp micro-grains,
+    // occasional jewel-like facets, and thin fast exposure streaks.
+    float radius=sizeClass<.72?mix(.0018,.0052,pow(sizeClass/.72,2.6)):
+      sizeClass<.93?mix(.0052,.0105,(sizeClass-.72)/.21):
+      sizeClass<.99?mix(.0105,.0185,(sizeClass-.93)/.06):.0065;
+    float rBase=clamp(radius*perspective,.42,mix(4.2,3.0,uCompact));
+    float coc=abs(-v.z-uFocusDist)/max(.65,uFocusRange);
+    float rEff=rBase+min(mix(1.9,1.25,uCompact),coc*uBokehGain)*mix(.10,.68,smoothstep(.88,.99,sizeClass));
+    float aspect=clamp(1.+speedPx/max(1.2,2.2*rEff),1.,mix(7.5,4.0,uCompact));
     vec2 up=speedPx>.0001?screenDelta/speedPx:vec2(0.,1.);
     vec2 right=vec2(up.y,-up.x);
-    vec2 offset=(right*position.x*rEff+up*position.y*rEff*aspect)*2./uViewport;
+    // Keep fast motion streaks thin and needle-like instead of wide ovals.
+    float widthScale=mix(1.,.58,smoothstep(1.2,4.0,aspect));
+    vec2 offset=(right*position.x*rEff*widthScale+up*position.y*rEff*aspect)*2./uViewport;
     gl_Position=clip+vec4(offset*clip.w,0.,0.);
-    float envelope=1.-smoothstep(.86,1.28,length(q/vec3(2.0,1.32,1.21)));
-    float energy=pow(rBase/rEff,2.)/sqrt(aspect);
+    float envelope=1.-smoothstep(.82,1.24,length(q/vec3(1.92,1.26,1.18)));
+    float energy=pow(rBase/rEff,1.8)/sqrt(aspect);
     float peripheral=smoothstep(.48,.98,length(q.xy/vec2(1.75,1.10)));
     float nearCamera=smoothstep(-.42,.60,uFocusDist+v.z);
-    float core=mix(.78,1.,max(peripheral,nearCamera*.38));
-    float grainMass=mix(.26,1.,smoothstep(.55,.93,sizeClass));
-    float alpha=uLayerAlpha*life*envelope*energy*mix(.30,.96,jam)*(.70+.30*lit)*core*grainMass;
-    alpha=max(alpha,uLayerAlpha*life*envelope*energy*core*smoothstep(.85,.97,sizeClass)*1.6);
-    // Soft bokeh instead of identical dots everywhere. No per-frame buffers.
+    float core=mix(.82,1.,max(peripheral,nearCamera*.35));
+    float grainMass=mix(.46,1.,smoothstep(.35,.90,sizeClass));
+    float alpha=uLayerAlpha*life*envelope*energy*mix(.22,.98,pow(jam,.72))*(.68+.32*lit)*core*grainMass;
+    alpha=max(alpha,uLayerAlpha*life*envelope*energy*core*smoothstep(.90,.99,sizeClass)*.85);
     vUV=position.xy;
-    vOptics=vec4(min(alpha,.96),aSeed.z,smoothstep(.59,.86,sizeClass)+.72*jam,clamp(coc,0.,1.));
+    vOptics=vec4(min(alpha,.94),aSeed.z,smoothstep(.58,.86,sizeClass)+.72*jam,clamp(coc,0.,1.));
     vAngle=aSeed.w*6.2831853;
     vScreenAxis=up;
   }
@@ -245,7 +246,7 @@ export function createMatterGrains(atlas: MatterAtlas) {
   const uniforms={
     uCurl3D:{value:atlas.curl3D},uVolumeNoise3D:{value:atlas.volumeNoise3D},uThinFilmLUT:{value:atlas.thinFilmLUT},
     uSeconds:{value:0},uFlow:{value:flow},uLightShift:{value:lightShift},uViewport:{value:new Vector2(1,1)},
-    uShutter:{value:.16},uFocusDist:{value:6},uFocusRange:{value:.65},uBokehGain:{value:2.4},uCompact:{value:0},
+    uShutter:{value:.14},uFocusDist:{value:6},uFocusRange:{value:.85},uBokehGain:{value:1.15},uCompact:{value:0},
     uLayerAlpha:{value:0},uPaletteMix:{value:0},uCenters:{value:centers},
     uGrainHotA:{value:new Vector3()},uGrainColdA:{value:new Vector3()},
     uGrainHotB:{value:new Vector3()},uGrainColdB:{value:new Vector3()},
@@ -273,8 +274,8 @@ export function createMatterGrains(atlas: MatterAtlas) {
     geometry.instanceCount=compact?COMPACT_GRAINS:DESKTOP_GRAINS;
     uniforms.uSeconds.value=t%1024;
     uniforms.uCompact.value=compact?1:0;
-    uniforms.uBokehGain.value=(compact?.85:1.4)*Math.min(1.5,Math.max(.65,pixelRatio));
-    uniforms.uLayerAlpha.value=granular*.84;
+    uniforms.uBokehGain.value=(compact?.52:.86)*Math.min(1.5,Math.max(.65,pixelRatio));
+    uniforms.uLayerAlpha.value=granular*.88;
     uniforms.uGrainHotA.value.fromArray(current.grainHot);uniforms.uGrainColdA.value.fromArray(current.grainCold);
     uniforms.uGrainHotB.value.fromArray(next.grainHot);uniforms.uGrainColdB.value.fromArray(next.grainCold);
     uniforms.uPaletteMix.value=paletteMix;lightShift.set(lightX,lightY);

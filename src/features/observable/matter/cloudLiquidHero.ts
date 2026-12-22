@@ -283,11 +283,15 @@ void main(){
      float b=uCloudBlend>0.&&uGasModes.y==4?heroRegimeWave(uGasOrientB*(p*vec3(.84,.82,.90)),uGasB):0.;
      wave=mix(a,b,uCloudBlend);
      float wave2=mix(a*a,b*b,uCloudBlend);
-     // Separate sign (hue only) from the squared amplitude (extinction).
-     // Normalize display exposure, not the quantum mechanical units.
+     // Sculpt the quantum orbital lobes with the same fluffy Worley-Perlin
+     // cauliflower cloud detail so they never render as blurry flat blobs.
      float probability=wave2/max(.001,weight);
-     float envelope=1.-smoothstep(-.04,.17,dBound);
-     rho=mix(rho,min(3.25,7.0*probability)*envelope,weight);
+     float puff=detail.w;
+     float cloudMod=mix(.46,1.52,smoothstep(.16,.76,detail.x))*(.58+.68*puff);
+     float orbSkirt=detail.y*exp(-8.*abs(probability-.08))*.35;
+     float envelope=1.-smoothstep(-.06,.17,dBound);
+     float orbRho=(min(8.4,13.5*probability*cloudMod)+orbSkirt)*envelope;
+     rho=mix(rho,orbRho,weight);
     }
     rho*=vapor;
     if(rho>.019){
@@ -512,9 +516,10 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     uniform.value.set(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);
    }
    if(chromaA&&chromaB){
-    const granular=states.granular>.999&&!!atlas?.ready;
-    mesh.visible=!granular;
-    grains?.update(seconds,granular?1:0,chromaA,compact||q===0,x,y,pixelRatio,chromaB,cloudBlend);
+    const pureGranular=states.granular>.999&&!!atlas?.ready;
+    const grainWeight=Math.min(1,states.granular+sublimation*.25);
+    mesh.visible=!pureGranular;
+    grains?.update(seconds,grainWeight,chromaA,compact||q===0,x,y,pixelRatio,chromaB,cloudBlend);
    }
    const invBlend=1-cloudBlend;
    for(let i=0;i<6;i++){
