@@ -1,8 +1,15 @@
+import {HERO_AREA_LIGHTS} from "./optics/lighting/areaLights.glsl";
+import {HERO_PLASMA_EMISSION} from "./optics/materials/plasmaEmission.glsl";
+import {HERO_VOLUME_TRANSPORT} from "./optics/transport/volumetric.glsl";
+import {HERO_ATMOSPHERE_FIELD} from "./optics/transport/volumetricField.glsl";
 import { BackSide, BoxGeometry, Group, Mesh, Scene, ShaderMaterial, Euler, Matrix3, Matrix4, Vector2, Vector3, Vector4, type Camera, type WebGLRenderer } from 'three';
 import {createMatterGrains} from './matterGrains';
 import type {MatterAtlas} from './matterAtlas';
 import type {HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
+import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
+import {HERO_SCHLIEREN} from './optics/transport/gradientIndex.glsl';
+import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import {heroRegimesGLSL} from './heroRegimes';
 import {HERO_GLASS} from './heroGlass';
 
@@ -26,6 +33,13 @@ uniform vec4 uDrift,uMorph,uCrystal,uChem,uGasA,uGasB;
 uniform ivec3 uRegime;
 uniform ivec2 uGasModes,uPresets;
 uniform float uFrame;
+#if HERO_PLASMA
+ uniform vec3 uAtomicA,uAtomicAHot,uAtomicB,uAtomicBHot;
+#endif
+#if HERO_REFRACTION
+ uniform float uSchlierenGain;
+ ${HERO_SCHLIEREN}
+#endif
 #if HERO_ATLAS
  uniform highp sampler3D uVolumeNoise3D,uCurl3D;
  uniform sampler2D uThinFilmLUT;
@@ -66,19 +80,7 @@ float heroMacro(vec3 p){
  return heroSmaxC2(a,cage,.22);
 }
 // Nubis-inspired procedural gradient/cellular erosion; no density textures.
-vec3 heroCldWarp(vec3 p){
- float t=3.*uDrift.x;
- vec3 v=cos(vec3(1.23*p.y+.81*p.z+t,1.16*p.z+.70*p.x-uDrift.y,1.30*p.x+.78*p.y+uDrift.z+.71));
- vec3 curl=vec3(.78*v.z-1.16*v.y,.81*v.x-1.30*v.z,.70*v.y-1.23*v.x);
- vec3 q=p+.19*curl+.070*vec3(cos(t),sin(t),sin(3.*uDrift.w));
- float swirl=5.2*q.y-4.8*q.z+3.*uDrift.z;
- return q+.090*vec3(cos(swirl),sin(4.9*q.x+2.5*q.z-3.*uDrift.y),sin(swirl));
-}
-float heroCoarse(vec3 p){
- float t=uDrift.x;
- return .5+.28*sin(dot(p,vec3(2.7,1.48,-1.97))+t)*cos(dot(p,vec3(-.74,2.66,1.48))-uDrift.y)
-          +.18*sin(dot(p,vec3(5.3,-3.3,3.1))+t+.6);
-}
+${HERO_ATMOSPHERE_FIELD}
 float heroLocalCrystal(vec3 p,float crystalRatio){
  if(crystalRatio<=.0001)return 0.;
  if(crystalRatio>=.9999)return 1.;
@@ -176,125 +178,9 @@ vec3 heroExitNormal(vec3 p,float solidness,float crystalRatio){
 float heroLocalPhase(vec3 p,float coarse){
  return clamp((uStates.y+uStates.z)*1.45-.22+(.28-p.y*.22)-coarse*.26,0.,1.);
 }
-vec4 heroTextureDetail(vec3 p){
- #if HERO_ATLAS
-  vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.092;
-  vec4 c1=texture(uCurl3D,p*.28+drift);
-  vec3 p1=p-(2.*c1.rgb-1.)*.48;
-  vec4 c2=texture(uCurl3D,p1*.68-drift.yzx*.8);
-  vec3 silk=p1-(2.*c2.rgb-1.)*.20;
-  vec4 a=texture(uVolumeNoise3D,silk*.42+drift);
-  vec4 b=texture(uVolumeNoise3D,silk*1.05+drift.yzx);
-  float lace=smoothstep(.51,.94,b.b)*smoothstep(.12,.48,b.g);
-  return vec4(mix(a.r,b.r,.22),lace,b.a,(c1.a*c2.a)*.81+.19*b.b);
- #else
-  // Cheap analytic witness when no complete atlas is available.
-  vec3 q=heroCldWarp(p);
-  float r=.50+.21*sin(4.6*q.x+2.9*q.z)*sin(5.1*q.y-3.7*q.z);
-  float y=.50+.28*sin(8.1*q.y-5.2*q.z+sin(5.2*q.x))*cos(3.1*q.x-2.8*q.z);
-  return vec4(r,smoothstep(.52,.86,y),.45+.18*sin(7.*q.z-3.2*q.x),r*y);
- #endif
-}
-float heroDensity(vec3 p,float coarse,float d,vec4 noise){
- if(d>.30)return 0.;
- float vapor=1.-uStates.x;
- float edgeMask=smoothstep(-.32,-.04,d);
- float f=mix(.53+.095*(coarse-.5),noise.r,edgeMask);
- float erosion=(f-.40)*mix(.87,.55,vapor)+.13*(coarse-.5);
- float shell=smoothstep(-.015,.24,-d+erosion);
- float bulk=smoothstep(.06,.47,-d+.065*(coarse-.50));
- float strands=noise.y*exp(-20.*abs(d+.02))*.72;
- float soft=1.-smoothstep(-.04,.17,heroRegimeCage(p));
- float rho=4.65*max(shell*(.53+.70*f),bulk*.92);
- return (rho+strands*1.8)*soft;
-}
-float heroShadowDensity(vec3 p){
- if(heroRegimeCage(p)>.17)return 0.;
- vec3 q=heroGasDomain(p);
- float d=uCloudBlend>=1.?heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes)
-  :heroRegimeGasShadow(uGasOrientA*q,uGasModes.x,uGasA,uDrift,uLobes);
- if(uCloudBlend>0.&&uCloudBlend<1.)d=mix(d,heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes),uCloudBlend);
- float coarse=heroCoarse(p);
- float vapor=uStates.x>=.9999?1.:(1.-smoothstep(.35,.92,heroLocalPhase(p,coarse)));
- return smoothstep(-.065,.43,-d+.17*(coarse-.5))*(2.15+.68*coarse)*vapor;
-}
-float heroCldHG(float c,float g){
- float k=max(.04,1.+g*g-2.*g*c);
- return (1.-g*g)/(k*sqrt(k));
-}
-float heroSunDepth(vec3 p,vec3 key){
- float tau=0.;
- #if HERO_ATLAS
-  const float taps[6]=float[6](.06,.14,.28,.55,.95,1.50);
-  const float widths[6]=float[6](.10,.11,.205,.335,.475,.55);
-  vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.092;
-  for(int j=0;j<6;j++){
-   float lod=float(j)*.55;
-   vec3 q=p+key*taps[j];
-   vec4 n=textureLod(uVolumeNoise3D,q*.42+drift,lod);
-   float details=mix(.55,1.05,smoothstep(.13,.48,n.r));
-   tau+=heroShadowDensity(q)*widths[j]*details*(1.+.32*smoothstep(.55,.9,n.a));
-  }
- #else
-  for(int j=0;j<3;j++)tau+=heroShadowDensity(p+key*((float(j)+.60)*.43))*.43;
- #endif
- return tau;
-}
-void heroDye(int mode,vec4 g,out vec3 body,out vec3 stream){
- // Curated scene-linear colors. Families are selected independently
- // from geometric cloud habits; amber never carries the retired teal stripe.
- if(mode==0){body=vec3(.95,.04,.11);stream=vec3(.01,.62,1.05);}
- else if(mode==1){body=vec3(.13,.15,.20);stream=vec3(.11,.40,.79);}
- else if(mode==2){body=mix(vec3(.61,.40,.83),vec3(.76,.60,.89),g.y);stream=vec3(.14,.37,.64);}
- else if(mode==3){body=vec3(.98,.42,.03);stream=vec3(.17,.14,.12);}
- else{body=vec3(.34,.04,.92);stream=vec3(.92,.08,.58);}
-}
-vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body,vec3 stream,vec4 detail){
- float beer=exp(-tau),powder=1.-exp(-2.2*tau);
- float t0=beer*mix(1.,1.85*powder,.60);
- float t1=.50*exp(-.50*tau),t2=.25*exp(-.25*tau);
- vec3 q=heroCldWarp(p);
- float ribbons=sin(3.1*q.y+2.5*q.z+2.*uDrift.y);
- float seam=q.x+.32*ribbons+.15*sin(7.*q.y-4.*q.z+5.*uDrift.w);
- float filaments=detail.y;
- float split=smoothstep(-.14,.30,seam+.85*(detail.w-.39)+.56*(filaments-.25)+.50*(detail.x-.35));
- float dust=smoothstep(.57,.84,detail.z)*smoothstep(.12,.52,density);
- vec3 pigment=mix(body,stream,split);
- float bright=smoothstep(.42,1.,beer);
- vec3 rim=mix(pigment,vec3(.92,.77,.68),.065+.10*bright);
- float above=smoothstep(-.85,1.04,p.y);
- float directional=.31+.69*min(phase,2.4);
- float edge=1.-smoothstep(.54,2.65,density);
- float orbital=sign(wave)*smoothstep(.002,.058,abs(wave));
- vec3 orbitalTint=orbital<0.?vec3(.85,.32,.068):vec3(.055,.48,.92);
- pigment=mix(pigment,orbitalTint,abs(orbital));
- rim=mix(rim,mix(orbitalTint,vec3(.82,.90,.96),.27),abs(orbital));
- vec3 sublimating=vec3(.40,.67,.98)*edge*uStates.w*.14*t0*min(phase,2.);
- float folds=.73+.27*sin(9.1*q.y-4.9*q.z+.9*sin(4.2*q.x)+4.*uDrift.z);
- float veil=mix(1.,folds,.25+.27*edge)*(1.-.44*dust);
- float ceiling=smoothstep(-.95,.88,p.y+.27*p.x);
- return pigment*(.050+.27*t1+.19*t2)*(.66+.34*above)
-       +rim*(1.05*t0*directional+(.14+.27*edge)*t1)*(.63+.37*ceiling)*veil+sublimating
-       +rim*(.14+.17*edge)*filaments*powder;
-}
-
-float hgPanel(vec3 d,vec3 a,vec2 size){
- vec3 right=normalize(cross(vec3(0.,1.,0.),a)),up=cross(a,right);
- float f=dot(d,a);
- vec2 x=abs(vec2(dot(d,right),dot(d,up)))/(size*max(.05,f));
- return step(.001,f)*(1.-smoothstep(.77,1.12,max(x.x,x.y)));
-}
-vec3 hgStudio(vec3 d){
- vec2 s=clamp(uLightShift,vec2(-1.),vec2(1.));
- vec3 key=normalize(vec3(-.48+.13*s.x,.62+.10*s.y,.62));
- vec3 rim=normalize(vec3(.53+.10*s.x,.38+.10*s.y,-.72));
- vec3 fill=normalize(vec3(.71+.08*s.x,-.19+.10*s.y,.58));
- vec3 sky=mix(vec3(.004,.008,.015),vec3(.020,.040,.066),smoothstep(-.50,.58,d.y));
- sky+=vec3(.093,.164,.225)*pow(max(0.,dot(d,key)),4.);
- return sky+vec3(8.4,7.8,7.0)*hgPanel(d,key,vec2(.58,.095))
-           +vec3(7.3,5.9,4.1)*hgPanel(d,rim,vec2(.069,.55))
-           +vec3(1.45,4.60,7.4)*hgPanel(d,fill,vec2(.074,.53));
-}
+${HERO_VOLUME_TRANSPORT}
+${HERO_PLASMA_EMISSION}
+${HERO_AREA_LIGHTS}
 ${HERO_GLASS}
 
 float heroIGN(vec2 pixel){
@@ -410,6 +296,9 @@ void main(){
      // same view ray; feature erosion and absorption still update per sample.
      if(t-shadowT>=max(.11,baseStep*1.95)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
      scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream,detail);
+     #if HERO_PLASMA
+      scatter=heroPlasmaSource(p,detail,rho,scatter);
+     #endif
     }
    }
   }
@@ -447,6 +336,15 @@ void main(){
   accum+=T*alphaVapor*scatter;T*=1.-alphaVapor;
   t+=nextStep;
  }
+ #if HERO_REFRACTION
+  // Observe the curved ray against an analytic studio light field at exit.
+  // Nothing in the DOM is captured; surviving cloud transmittance gates it.
+  if(hasCloud&&T>.018){
+   vec4 refracted=heroSchlieren(vEye,rd,enter,exitRay,uStates.x,uSchlierenGain,uDrift);
+   accum+=T*refracted.a*refracted.rgb;
+   T*=1.-refracted.a;
+  }
+ #endif
  float alpha=1.-T;
  if(alpha<.008)discard;
  gl_FragColor=vec4(accum/max(alpha,.001),alpha);
@@ -468,20 +366,25 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
   uGasA:{value:new Vector4()},uGasB:{value:new Vector4()},uGasModes:{value:new Vector2()},uPresets:{value:new Vector2()},
   uVolumeNoise3D:{value:atlas?.volumeNoise3D??null},uCurl3D:{value:atlas?.curl3D??null},uThinFilmLUT:{value:atlas?.thinFilmLUT??null},uFrame:{value:0},
   uGasOrientA:{value:new Matrix3()},uGasOrientB:{value:new Matrix3()},
-  uLobes:{value:Array.from({length:6},()=>new Vector3())},uCloudBlend:{value:0}};
+  uLobes:{value:Array.from({length:6},()=>new Vector3())},uCloudBlend:{value:0},
+  uAtomicA:{value:new Vector3()},uAtomicAHot:{value:new Vector3()},
+  uAtomicB:{value:new Vector3()},uAtomicBHot:{value:new Vector3()},uSchlierenGain:{value:0}};
  function orient(out:Matrix3,axes:readonly number[]){
   euler.set((axes[12]-.5)*.56,(axes[13]-.5)*.8,(axes[14]-.5)*.65+(axes[15]-.5)*.18);
   out.setFromMatrix4(rotation.makeRotationFromEuler(euler));
  }
- let activeId='',cloudPair='';
+ let activeId='',cloudPair='',emissionPair='';
+ let experiment:MatterExperiment=NO_MATTER_EXPERIMENT;
  const programs=new Map<number,ShaderMaterial>();
  function materialAt(media:number,hull:number){
   const baked=atlas?.ready?1:0;
-  const key=9*baked+3*media+hull;
+  const plasma=media!==1&&(experiment.mode==='plasma'||experiment.mode==='both')?1:0;
+  const refraction=media!==1&&experiment.schlierenGain>0?1:0;
+  const key=9*baked+3*media+hull+18*plasma+36*refraction;
   let material=programs.get(key);
   if(!material){
    material=new ShaderMaterial({
-    vertexShader,fragmentShader,defines:{HERO_MEDIA:media,HERO_HULL:hull,HERO_ATLAS:baked},
+    vertexShader,fragmentShader,defines:{HERO_MEDIA:media,HERO_HULL:hull,HERO_ATLAS:baked,HERO_PLASMA:plasma,HERO_REFRACTION:refraction},
     uniforms,side:BackSide,transparent:true,depthWrite:false,
    });
    programs.set(key,material);
@@ -509,9 +412,11 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
    }
    tempScene.clear();
   },
-  update(frame:MatterGenomeFrame,states:HeroStates,q:0|1,x=0,y=0,sublimation=0,seconds=0,compact=false,pixelRatio=1){
+  update(frame:MatterGenomeFrame,states:HeroStates,q:0|1,x=0,y=0,sublimation=0,seconds=0,compact=false,pixelRatio=1,effect:MatterExperiment=NO_MATTER_EXPERIMENT){
    if(disposed)return;
    root.visible=true;
+   experiment=effect;
+   uniforms.uSchlierenGain.value=effect.schlierenGain;
    const {current,next,active,drift,cloudBlend}=frame;
    if(boundAtlas!==atlas){
     if(grains){root.remove(grains.root);grains.dispose();grains=undefined;}
@@ -533,6 +438,16 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     orient(uniforms.uOrient.value,a);
    }
    const pair=current.id+'/'+next.id;
+   if((effect.mode==='plasma'||effect.mode==='both')&&emissionPair!==pair+':'+effect.species){
+    emissionPair=pair+':'+effect.species;
+    // The element follows the same smoothly interpolated handoff as pigment.
+    const a=effect.species??((frame.cycle+current.regime[0])%ATOMIC_EMISSION_RGB.length);
+    const b=effect.species??((frame.cycle+1+next.regime[0])%ATOMIC_EMISSION_RGB.length);
+    uniforms.uAtomicA.value.fromArray(ATOMIC_EMISSION_RGB[a]);
+    uniforms.uAtomicAHot.value.fromArray(ATOMIC_EMISSION_RGB_EXCITED[a]);
+    uniforms.uAtomicB.value.fromArray(ATOMIC_EMISSION_RGB[b]);
+    uniforms.uAtomicBHot.value.fromArray(ATOMIC_EMISSION_RGB_EXCITED[b]);
+   }
    if(cloudPair!==pair){
     cloudPair=pair;
     uniforms.uGasA.value.fromArray(current.axes);

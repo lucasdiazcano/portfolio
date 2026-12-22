@@ -2,6 +2,7 @@ import {ACESFilmicToneMapping,Color,DirectionalLight,Mesh,MeshBasicMaterial,Pers
 import {createMatterInk} from '../../../src/features/observable/matter/ink';
 import {createMatterNebula} from '../../../src/features/observable/matter/nebula';
 import {createMatterAtlas,type MatterAtlas} from '../../../src/features/observable/matter/matterAtlas';
+import {readMatterExperiment} from '../../../src/features/observable/matter/opticalExperiments';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
 const canvas=document.querySelector<HTMLCanvasElement>('canvas')!;
 const renderer=new WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -22,7 +23,7 @@ const inks=[createMatterInk(),createMatterInk()] as const;
 scene.add(engine.root,engine.backdrop,nebula.root,inks[0].root,inks[1].root);
 type Debug = "beauty" | "density" | "shadow" | "depth";
 let w0=0,h0=0;
-function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty",seed=0){
+function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty",seed=0,experiment=""){
  const start=performance.now();
  if(w!==w0||h!==h0){renderer.setSize(w,h,false);w0=w;h0=h;}
  const radius=exhibit==='header'||exhibit==='header-front'?6.3:5.5;
@@ -35,7 +36,7 @@ function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",
  const ink=inks[q];
  inks[0].root.visible=inks[1].root.visible=false;
  if(isInk){ink.update(t,1,q);ink.setView(debug==="depth"?"beauty":debug);}
- if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,0,0,seed);
+ if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,0,0,seed,readMatterExperiment(experiment));
  else engine.backdrop.visible=false;
  nebula.setView(debug);
  renderer.render(scene,camera);

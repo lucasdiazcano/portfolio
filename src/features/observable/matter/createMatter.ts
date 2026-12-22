@@ -7,10 +7,11 @@ import { matterAt } from './cycle';
 import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
 import {homeMatterAt} from './homeMatter';
+import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import type {MatterAtlas} from './matterAtlas';
 import {createCloudLiquidHero} from './cloudLiquidHero';
 import {createMatterGenome} from './matterGenome';
-export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;lightX?:number;lightY?:number;pixelRatio?:number};
+export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;lightX?:number;lightY?:number;pixelRatio?:number;experiment?:MatterExperiment};
 
 export function createMatter(seed?:number,atlas?:MatterAtlas){
  const root=new Group();root.name='Prisma / field of matter';
@@ -49,13 +50,13 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
   stage=cue.paint>.48?'ink':k.t<2.45||k.t>14.5?'membrane':k.t<6.36?'droplets':k.t<10.76?'cloud':'plasma';
   root.rotation.set(.055*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.18+.29*Math.sin(seconds*2*Math.PI/MATTER_WITH_INK_DURATION),.045*engagement);
  }
- function showHome(seconds:number,genome:ReturnType<typeof createMatterGenome>,q:0|1,compact:boolean,lightX=0,lightY=0,pixelRatio=1){
+ function showHome(seconds:number,genome:ReturnType<typeof createMatterGenome>,q:0|1,compact:boolean,lightX=0,lightY=0,pixelRatio=1,experiment:MatterExperiment=NO_MATTER_EXPERIMENT){
   if(legacy)for(const piece of Object.values(legacy))piece.root.visible=false;
   if(!hero){hero=createCloudLiquidHero(atlas);root.add(hero.root);}
   const cue=homeMatterAt(seconds);
   hero.root.scale.set(compact?.62:.985,compact?.70:1.15,compact?.66:1.01);
   const frame=genome(seconds);
-  hero.update(frame,cue.states,compact?0:q,lightX,lightY,cue.sublimation,seconds,compact,pixelRatio);
+  hero.update(frame,cue.states,compact?0:q,lightX,lightY,cue.sublimation,seconds,compact,pixelRatio,experiment);
   if(telemetry?.id!==frame.active.id)telemetry={id:frame.active.id,species:frame.active.species};
   stage=cue.state;
   beat={cloud:0,condensing:1,liquid:2,crystallizing:3,crystal:4,sublimating:5}[cue.state];
@@ -65,11 +66,11 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
  return {root,backdrop,parts:[],stage:()=>stage,beat:()=>beat,matterGenome:()=>telemetry,
   setMatterAtlas(next?:MatterAtlas){if(done)return;atlas=next;hero?.setAtlas(next);},
   async precompileMatterVariants(renderer:WebGLRenderer,camera:Camera,signal?:AbortSignal){if(done)return;await hero?.precompileVariants(renderer,camera,signal);},
-  inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false,lightX=0,lightY=0,inspectSeed=0){
+  inspect(t:number,q:0|1,viewport:number,includeHeader=false,compact=false,lightX=0,lightY=0,inspectSeed=0,experiment:MatterExperiment=NO_MATTER_EXPERIMENT){
    if(done)return;
    if(includeHeader){
     if(!labGenome||labSeed!==inspectSeed){labGenome=createMatterGenome(inspectSeed);labSeed=inspectSeed;}
-    showHome(t,labGenome,q,compact,lightX,lightY);
+    showHome(t,labGenome,q,compact,lightX,lightY,1,experiment);
    }else show(t,q,viewport);
   },
   update(t:number,activity:number,c:MatterControls={}){
@@ -84,7 +85,7 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
    }
    wasPaused=paused;
    const q=c.quality??1;
-   if(c.header)showHome(homeTime,liveGenome??=createMatterGenome(seed),q,c.compact===true,c.lightX,c.lightY,c.pixelRatio);
+   if(c.header)showHome(homeTime,liveGenome??=createMatterGenome(seed),q,c.compact===true,c.lightX,c.lightY,c.pixelRatio,c.experiment);
    else show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
   },
   dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;hero?.dispose();hero=null;root.clear();backdrop.clear();}
