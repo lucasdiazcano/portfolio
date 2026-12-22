@@ -5,7 +5,7 @@ import {HERO_ATMOSPHERE_FIELD} from "./optics/transport/volumetricField.glsl";
 import { BackSide, BoxGeometry, Group, Mesh, Scene, ShaderMaterial, Euler, Matrix3, Matrix4, Vector2, Vector3, Vector4, type Camera, type WebGLRenderer } from 'three';
 import {createMatterGrains} from './matterGrains';
 import type {MatterAtlas} from './matterAtlas';
-import type {HeroStates} from './homeMatter';
+import {grainSublimation,type HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
 import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
 import {cloudPigments,chromophoreFromAxes,studioLightsFromAxes,type MatterChromophore} from './optics/materials/chromophore';
@@ -430,6 +430,13 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     try{await renderer.compileAsync(tempScene,camera);}catch{break;}
     await new Promise<void>(resolve=>typeof requestAnimationFrame==='function'?requestAnimationFrame(()=>resolve()):setTimeout(resolve,0));
    }
+   // Warm the instanced grain material before its first visible sublimation
+   // cue. The shared geometry is not rendered or disposed by this scene.
+   if(!disposed&&!signal?.aborted&&grains){
+    tempScene.remove(proxy);
+    tempScene.add(new Mesh(grains.root.geometry,grains.root.material));
+    try{await renderer.compileAsync(tempScene,camera);}catch{/* lazy fallback */}
+   }
    tempScene.clear();
   },
   update(frame:MatterGenomeFrame,states:HeroStates,q:0|1,x=0,y=0,sublimation=0,seconds=0,compact=false,pixelRatio=1,effect:MatterExperiment=NO_MATTER_EXPERIMENT){
@@ -501,7 +508,7 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     orient(uniforms.uGasOrientB.value,next.axes);
    }
    if(chromaA&&chromaB){
-    grains?.update(seconds,[states.cloud,states.liquid,states.crystal,sublimation],chromaA,compact,x,y,pixelRatio,chromaB,cloudBlend);
+    grains?.update(seconds,[states.cloud,states.liquid,states.crystal,grainSublimation(sublimation)],chromaA,compact||q===0,x,y,pixelRatio,chromaB,cloudBlend);
    }
    const invBlend=1-cloudBlend;
    for(let i=0;i<6;i++){

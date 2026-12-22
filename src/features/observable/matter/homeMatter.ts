@@ -29,6 +29,10 @@ export const HERO_HANDOFF_END = HERO_LOOP_SECONDS;
 export type HeroStates = {cloud:number;liquid:number;crystal:number};
 export type HeroState = "cloud"|"condensing"|"liquid"|"crystallizing"|"crystal"|"sublimating";
 export const INK_LOOK_SECONDS = 2.45;
+// Wider granular exposure without altering the shared volumetric/surface cue.
+export function grainSublimation(pulse:number) {
+  return Math.pow(Math.max(0,Math.min(1,pulse)),.65);
+}
 const ease = (x: number, a: number, b: number) => smoothMatter((x - a) / (b - a));
 export function homeMatterAt(seconds: number) {
   const t=Number.isFinite(seconds)?((seconds%HOME_MATTER_DURATION)+HOME_MATTER_DURATION)%HOME_MATTER_DURATION:0;

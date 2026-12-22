@@ -171,7 +171,7 @@ export function chromophoreFromAxes(axes: readonly number[]): MatterChromophore 
 
   // Grains stay harmonized with gas: brighter hot sparks, deeper cool dust
   const grainHot = oklchToLinear(0.74 + a4 * 0.08, 0.18 + a2 * 0.06, h0, 1.15);
-  const grainCold = oklchToLinear(harmony === 1 ? 0.22 : 0.56, harmony === 1 ? 0.04 : 0.14, h2, 0.96);
+  const grainCold = oklchToLinear(harmony === 1 ? 0.40 : 0.56, harmony === 1 ? 0.04 : 0.14, h2, 0.96);
 
   // Shared chemical Beer-Lambert absorption for Liquid (dilute) -> Crystal (concentrated)
   const liqTrans = oklchToLinear(0.68 + a4 * 0.09, 0.13 + a2 * 0.06, h0, 1.0);

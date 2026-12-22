@@ -1,10 +1,34 @@
 import assert from 'node:assert/strict';
-import {HERO_LOOP_SECONDS,homeMatterAt} from '../../../src/features/observable/matter/homeMatter';
+import {HERO_LOOP_SECONDS,homeMatterAt,grainSublimation} from '../../../src/features/observable/matter/homeMatter';
 import {cloudPigments} from '../../../src/features/observable/matter/optics/materials/chromophore';
+import {geometryForGrains,DESKTOP_GRAINS,COMPACT_GRAINS} from '../../../src/features/observable/matter/matterGrains';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
 import {createMatterGenome,genomeDistance} from '../../../src/features/observable/matter/matterGenome';
 
 assert.equal(HERO_LOOP_SECONDS,18);
+const grains=geometryForGrains(), duplicate=geometryForGrains();
+assert.equal(grains.centers.length,16);
+assert.equal(grains.geometry.instanceCount,DESKTOP_GRAINS);
+assert.equal(grains.geometry.index?.count,6);
+assert.equal(grains.geometry.getAttribute('position').count,4);
+for(const key of ['aHome','aSeed']){
+ const data=grains.geometry.getAttribute(key);
+ assert.equal(data.count,DESKTOP_GRAINS);
+ assert.deepEqual(data.array,duplicate.geometry.getAttribute(key).array);
+ assert.ok(Array.from(data.array).every(Number.isFinite));
+}
+for(const count of [COMPACT_GRAINS,DESKTOP_GRAINS]){
+ const seeds=grains.geometry.getAttribute('aSeed');
+ const sizes=[0,0,0,0];
+ for(let i=0;i<count;i++){
+  const v=seeds.getY(i);
+  sizes[v<.70?0:v<.92?1:v<.99?2:3]++;
+ }
+ [0.70,0.22,0.07,0.01].forEach((expected,i)=>assert.ok(Math.abs(sizes[i]/count-expected)<.02));
+}
+assert.equal(grainSublimation(0),0);assert.equal(grainSublimation(1),1);
+assert.ok(grainSublimation(.25)>.25);
+grains.geometry.dispose();duplicate.geometry.dispose();
 for(const seed of [0,101,202]){
  const genome=createMatterGenome(seed);
  for(let cycle=0;cycle<125;cycle++){

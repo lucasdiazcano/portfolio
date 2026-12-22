@@ -232,13 +232,25 @@ is authored lighting/absorption, not a new aerosol or materials solver.
 ## Atlas, photographic materials and granular phase
 
 The current home renderer supersedes the earlier zero-texture and one-draw
-experiment above. It uses one analytic box traversal, plus one Points draw
-only when granular matter is visible in vapor. There are 65,536 static point
-vertices (24,576 in compact mode); opacity is concentrated along filament
-ridges rather than covering the volume uniformly. Point positions, phase of
-life, curl displacement and shadow sampling are GPU-driven. The previous
-analytic path remains available when the complete atlas is absent, with one
-draw and no granular pass.
+experiment above. One analytic box traversal remains unchanged. During
+sublimation only, a second draw submits 28,672 desktop or 9,216 compact
+instanced quads (two triangles each). Sixteen seeded Fibonacci clusters
+contain staggered close-packed jittered grains. A density/vorticity gate
+contracts or releases the grains; two midpoint field samples per trajectory
+approximate flow, and forward projection gives the direction of exposure
+streaks. This is a prescribed GPU field, not a contact/DEM computation.
+The depth-dependent circle-of-confusion proxy lowers opacity as footprint
+area grows; exposure streak alpha is attenuated by the square root of
+aspect. Facets use a hexagonal SDF (diamond on compact), with specular color
+sampled from the existing Airy thin-film LUT. No new textures or per-frame
+particle buffer uploads. The film table is a spectral approximation, not
+a complete microfacet BRDF (see [Belcour & Barla, SIGGRAPH 2017](https://doi.org/10.1145/3072959.3073620)).
+Premultiplied alpha uses ordered over-compositing, without per-grain sorting
+or exact occlusion by the participating medium. The granular pulse is widened
+independently as `pow(4*cloud*crystal, .65)`; phase boundaries and the cloud,
+liquid and crystal shaders remain unchanged. Pure states and condensation
+submit no granular draw. The previous analytic path remains available when
+the complete atlas is absent, with one draw and no granular pass.
 
 Atlas builds tileable linear RGBA volume and curl targets. The production
 resolutions are 128³/64³, or 64³/32³ in compact mode. The baker computes
@@ -336,3 +348,25 @@ sublimation. Existing liquid/crystal optics and the legacy exhibit are unchanged
 The gas labels are permuted so visits open on a cumulus, with a different
 seeded shape and palette. The 125-combination traversal and adjacency
 constraints are unchanged; the thinner gas studies appear in later cycles.
+
+### Granular macro-optics validation (2026-12-22)
+
+Compared the original `1cb5a74` with the instanced candidate using the same
+seed (0), camera, time and atlas (desktop 128³/64³, compact 64³/32³).
+Chromium/SwiftShader, 540×405 desktop and 320×490 compact: at t=1, 3.2, 6
+and 12.2 seconds all eight matched readbacks were pixel-identical to the
+original. At 14.7 and 15.3 seconds the desktop submitted 57,356 triangles
+and compact 18,444 (each includes the original 12-triangle volume proxy),
+two total calls and zero Points. No WebGL errors. A separate precompile
+smoke exercised the grain material with the other phase variants; it
+does not establish absence of driver stalls on hardware. The comparison
+rejected the initial large green translucent discs and retained narrower
+dust, distinct bright mineral facets and bounded out-of-focus grains.
+The field and camera are the same in all pure phases.
+
+Typecheck, production build, both observable scripts and the extended
+cloud-liquid contracts passed. ESLint on changed source/scripts passed;
+full-repository lint retains the same 25 errors and 11 warnings as the
+untouched base (outside these files). Software renderer readback time is
+not a hardware FPS benchmark. No new texture, dependency or per-particle
+CPU simulation was added.
