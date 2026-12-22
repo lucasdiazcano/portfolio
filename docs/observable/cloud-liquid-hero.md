@@ -338,10 +338,14 @@ bundle `atomic-emission-contracts.ts` for numeric spectral checks.
 
 ### Billowing cloud look
 
-Gas colors use bounded, seeded cool/warm pigment families rather than inheriting
-the unbounded hue wheel used for surface absorption. Cumulus restores cyan-blue
-and rose; the ring pairs blue and amber, and smoky plumes retain mauve and cyan.
-These are art-directed pigments, independent of opt-in atomic emission. A
+Gas colors derive from six continuous, seeded OKLCH atmospheric families
+(pearl/champagne, emerald/bronze, petroleum/turquoise, Rayleigh blue/silver-violet,
+Mie indigo/amber and volcanic mauve/coral). Hue coverage is circular rather
+than fixed to the gas mode; mode only biases hues by up to 12°. Chroma is
+soft-compressed near yellow-green and magenta with a requested range .06–.165
+before display gamut compression. Cumulus shape, shadow and density are
+unchanged. These are art-directed pigments, independent of opt-in atomic
+emission, not physical spectra of aerosols. A
 coarse cellular signal shapes density, crests and shadow contrast using the
 existing atlas taps. No extra volume pass or samples were added. Pure clouds
 draw only the volume; grains are showcased in a separate material state,
@@ -387,3 +391,48 @@ Granular at t=19 s has one draw/57,344 desktop or 18,432 compact triangles
 and zero Points; compact framing is independently reduced by 18%.
 Both views were inspected. No shader error. Typecheck, build, changed-file
 lint, observable tests and phase contracts passed; no GPU FPS assertion.
+
+### Continuous spectral palette (2026-12-22)
+
+The same atmospheric seed drives gas, absorption color for liquid/crystal,
+grain temperature and studio highlights. Hue interpolation uses wrapped
+shortest arcs and cubic endpoint easing; color drifts continuously with
+absolute time (13° sine at 0.09 rad/s plus 5° cosine at 0.06 rad/s; chroma
+±0.025). Surface target chroma scales by 1.15–1.30 for liquid and
+1.25–1.45 for crystal before gamut compression. Source for OKLab:
+[Björn Ottosson, A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/).
+The three-band Beer–Lambert tint in `heroScatter` preserves the original
+linear luminance for rim, crevice and silver-lining vectors. No scalar
+density, attenuation envelope, lighting direction, puff factor, shape,
+camera or sample count is modified. Studio key and rim interpolate
+continuously; the 0.006–0.025 sky is tinted from fill. The pre-existing
+directional halo retains its original linear Y (~0.153), with color
+from the key rather than arbitrary blue, to preserve glass illumination.
+Thin-film studio tint uses the same bounded three-wavelength unpolarized
+Airy slab as the soap membrane, parameterized by the existing IOR and
+physical thickness, not a true full-spectrum path tracer. Grain vertices
+rotate the pigment in OKLab by a seed/vorticity-dependent angle up to
+30°; the highlights share the cycle's chromophore and existing Airy LUT.
+Granular visibility remains exclusive.
+
+Geometry and cloud fields are unchanged. Contracts snapshot the exact
+protected geometry functions and volumetric prefix, assert the original
+Beer/powder/multiple scattering/crest/AO scalar expressions, validate
+hue coverage in all 12 angular sectors over 125 genomes for each of three
+seeds, test positivity and continuous light at the old thresholds. Local
+Node 24 CPU microbenchmark of 50,000 ordinary chromophore/light evaluations:
+about 0.008 ms per pair (includes genome/time computation, not browser
+frame or GPU timing); two palettes are evaluated only during handoff.
+
+Release witness: Chromium/SwiftShader, seed 0, identical atlas quality and
+camera before/after; t=1,16.9,23,38.9,45,60.9 for desktop and compact.
+All 12 matched transparent readbacks have byte-identical alpha channels,
+while color changed. Inspected all four pure states across cycles 0–2 in
+both layouts; the three gas regimes were cumulus, orbital and vortex ring.
+Separate opening cumulus captures at seeds 101, 202 and 303 verify broad
+warm/green/turquoise palettes without a different cloud algorithm. The
+instanced granular material still submits only its own draw. No WebGL
+errors. Typecheck, build, both observable test scripts and extended phase
+contracts passed. Full lint remains at 25 existing errors and 11 warnings
+outside the changed files; targeted lint passed. Hardware GPU performance
+was not measured.

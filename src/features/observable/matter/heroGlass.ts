@@ -15,7 +15,7 @@ const HERO_SURFACE_SHADING = /* glsl */ `vec3 hgFilmStudio(vec3 r){
  // by spectral reflectance; the transmitted background remains visible.
  vec3 softBox=normalize(vec3(.19,.64,.75));
  float soft=pow(max(0.,dot(r,softBox)),3.);
- return hgStudio(r)+vec3(.10,.12,.16)+vec3(.62,.53,.40)*soft;
+ return hgStudio(r)+hgLightTint(uFillLight)*.12+hgLightTint(uKeyLight)*.54*soft;
 }
 vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,bool singleWall,out float coverage){
  vec3 R1=hgSpectral(ci,hgFilmThickness(p));
@@ -23,7 +23,7 @@ vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,bool sin
  vec3 lit=hgFilmStudio(reflect(ray,n));
  // Broad fill just above black: at normal incidence the membrane can
  // almost disappear rather than filling the cavity with opaque blue.
- vec3 outLight=R1*(lit+vec3(.022,.026,.035));
+ vec3 outLight=R1*(lit+hgLightTint(uFillLight)*.026);
  float throughDepth;
  vec3 frontInterior=p+ray*.009;
  vec3 T=T1;
@@ -32,7 +32,7 @@ vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,bool sin
   vec3 exitN=heroExitNormal(rear,solidness,ratio);
   if(dot(exitN,ray)>0.)exitN=-exitN;
   vec3 R2=hgSpectral(clamp(-dot(exitN,ray),0.,1.),hgFilmThickness(rear));
-  outLight+=T1*R2*(hgFilmStudio(reflect(ray,exitN))+vec3(.022,.026,.035));
+  outLight+=T1*R2*(hgFilmStudio(reflect(ray,exitN))+hgLightTint(uFillLight)*.026);
   T=T1*(1.-R2)*.94;
  }
  coverage=clamp(1.-dot(T,vec3(.2126,.7152,.0722)),.0001,1.);
@@ -98,20 +98,21 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
  float arm=max(0.,1.-abs(sin(v.x+v.y))*.94);
  float branch=max(0.,1.-abs(sin(v.x-v.y*1.73))*.96);
  float needles=smoothstep(.62,.99,arm)*(.42+.58*smoothstep(.39,.97,branch));
- vec3 freeze=mix(vec3(.86,.93,1.),uCrystalAccent,.35)*frost*(.12+.45*f)*(.42+.45*needles+.13*heroCoarse(p*3.));
+ vec3 freeze=mix(hgLightTint(uKeyLight)*.92,uCrystalAccent,.35)*frost*(.12+.45*f)*(.42+.45*needles+.13*heroCoarse(p*3.));
  // Broad studio transmission keeps facets readable in the crystal's own mineral hue.
  float glaze=pow(max(0.,dot(n,normalize(vec3(.19,.42,.89)))),1.7);
  vec3 glacial=uCrystalAccent*.24*cry*(.28+.72*glaze)*exp(-sigma*min(chord,2.2)*.48);
- vec3 star=pow(max(0.,dot(r,rim)),48.)*mix(vec3(2.3,1.95,1.45),uCrystalAccent*2.4,.35)*cry*.45;
+ vec3 star=pow(max(0.,dot(r,rim)),48.)*mix(hgLightTint(uRimLight)*1.95,uCrystalAccent*2.4,.35)*cry*.45;
  float cleavage=hgCleavage(midP)*cry*(hit?1.:0.);
  vec3 cleavageLight=uCrystalAccent*.58*cleavage*(.15+.85*pow(max(0.,dot(r,key)),12.))*exp(-sigma*chord*.65);
  vec3 specular=hgStudio(r);
- vec3 strip=mix(vec3(.92,1.32,1.58),uCrystalAccent*1.65,.42)*hgPanel(r,normalize(vec3(.28,.67,.69)),vec2(.082,.40));
+ vec3 strip=mix(hgLightTint(uFillLight)*1.25,uCrystalAccent*1.65,.42)*hgPanel(r,normalize(vec3(.28,.67,.69)),vec2(.082,.40));
  if(uRegime.y==2||uRegime.y==4){
   // Interference along the transparent ribbon, using wavelength-specific
   // phase differences in a varying film, never a rainbow overlay.
-  float thickness=.29+.11*sin(dot(uOrient*p,vec3(3.7,-2.1,1.5))+6.*uDrift.w);
-  float phase=8.545*thickness*sqrt(max(.005,1.-(1.-ci*ci)/1.8496));
+  float nf=clamp(uFilmParams.z,1.31,1.52);
+  float thickness=.001*mix(uFilmParams.x,uFilmParams.y,.5+.5*sin(dot(uOrient*p,vec3(3.7,-2.1,1.5))+6.*uDrift.w));
+  float phase=6.283185307*nf*thickness*sqrt(max(.005,1.-(1.-ci*ci)/(nf*nf)));
   vec3 fringe=.5-.5*cos(2.*phase/vec3(.65,.53,.447));
   float rim=(1.-smoothstep(.19,.67,ci))*smoothstep(.015,.105,ci);
   specular=mix(specular,specular*(.40+1.45*fringe),rim*(1.-cry)*.72);
@@ -134,7 +135,7 @@ export const HERO_GLASS = OPTICS_FRESNEL
   + OPTICS_INTERNAL_BOUNCE
   + OPTICS_CRYSTAL_INDEX
   + OPTICS_CHEMISTRY
-  + OPTICS_STUDIO_FILM
   + OPTICS_CLEAVAGE
   + OPTICS_THIN_FILM
+  + OPTICS_STUDIO_FILM
   + HERO_SURFACE_SHADING;

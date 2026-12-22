@@ -8,7 +8,7 @@ import type {MatterAtlas} from './matterAtlas';
 import type {HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
 import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
-import {cloudPigments,chromophoreFromAxes,studioLightsFromAxes,type MatterChromophore} from './optics/materials/chromophore';
+import {chromophoreFromAxes,studioLightsFromAxes,spectralDrift,type MatterChromophore} from './optics/materials/chromophore';
 import {HERO_SCHLIEREN} from './optics/transport/gradientIndex.glsl';
 import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import {heroRegimesGLSL} from './heroRegimes';
@@ -458,20 +458,10 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
    if(activeId!==active.id){
     activeId=active.id;
     const a=active.axes;
-    const ch=chromophoreFromAxes(a);
-    const lights=studioLightsFromAxes(a);
     uniforms.uMorph.value.fromArray(a,0);
     uniforms.uCrystal.value.fromArray(a,4);
     uniforms.uChem.value.fromArray(a,8);
     uniforms.uRegime.value.set(...active.regime);
-    uniforms.uLiquidSigma.value.fromArray(ch.liquidSigma);
-    uniforms.uCrystalSigma.value.fromArray(ch.crystalSigma);
-    uniforms.uChemSigma.value.fromArray(ch.chemSigma);
-    uniforms.uCrystalAccent.value.fromArray(ch.crystalAccent);
-    uniforms.uFilmParams.value.fromArray(ch.filmParams);
-    uniforms.uKeyLight.value.fromArray(lights.key);
-    uniforms.uRimLight.value.fromArray(lights.rim);
-    uniforms.uFillLight.value.fromArray(lights.fill);
     orient(uniforms.uOrient.value,a);
    }
    const pair=current.id+'/'+next.id;
@@ -487,25 +477,39 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
    }
    if(cloudPair!==pair){
     cloudPair=pair;
-    chromaA=chromophoreFromAxes(current.axes);
-    chromaB=chromophoreFromAxes(next.axes);
     uniforms.uGasA.value.fromArray(current.axes);
     uniforms.uGasB.value.fromArray(next.axes);
     uniforms.uGasModes.value.set(current.regime[0],next.regime[0]);
-    const gasA=cloudPigments(current.axes,current.regime[0]);
-    const gasB=cloudPigments(next.axes,next.regime[0]);
-    uniforms.uGasBodyA.value.fromArray(gasA.body);
-    uniforms.uGasStreamA.value.fromArray(gasA.stream);
-    uniforms.uGasRimA.value.fromArray(gasA.rim);
-    uniforms.uSublTintA.value.fromArray(chromaA.sublTint);
-    uniforms.uGasBodyB.value.fromArray(gasB.body);
-    uniforms.uGasStreamB.value.fromArray(gasB.stream);
-    uniforms.uGasRimB.value.fromArray(gasB.rim);
-    uniforms.uSublTintB.value.fromArray(chromaB.sublTint);
     seedLobes(lobeBaseA,current.axes);
     seedLobes(lobeBaseB,next.axes);
     orient(uniforms.uGasOrientA.value,current.axes);
     orient(uniforms.uGasOrientB.value,next.axes);
+   }
+   // Only spectral uniforms evolve; the shape seeds above never see these
+   // offsets. Both candidates share the same absolute-time drift at handoff.
+   const spectral=spectralDrift(seconds);
+   chromaA=chromophoreFromAxes(current.axes,current.regime[0],spectral);
+   chromaB=cloudBlend>0?chromophoreFromAxes(next.axes,next.regime[0],spectral):chromaA;
+   const ch=active.id===current.id?chromaA:chromaB;
+   const lightA=studioLightsFromAxes(current.axes,current.regime[0],spectral);
+   const lightB=cloudBlend>0?studioLightsFromAxes(next.axes,next.regime[0],spectral):lightA;
+   uniforms.uGasBodyA.value.fromArray(chromaA.gasBody);
+   uniforms.uGasStreamA.value.fromArray(chromaA.gasStream);
+   uniforms.uGasRimA.value.fromArray(chromaA.gasRim);
+   uniforms.uSublTintA.value.fromArray(chromaA.sublTint);
+   uniforms.uGasBodyB.value.fromArray(chromaB.gasBody);
+   uniforms.uGasStreamB.value.fromArray(chromaB.gasStream);
+   uniforms.uGasRimB.value.fromArray(chromaB.gasRim);
+   uniforms.uSublTintB.value.fromArray(chromaB.sublTint);
+   uniforms.uLiquidSigma.value.fromArray(ch.liquidSigma);
+   uniforms.uCrystalSigma.value.fromArray(ch.crystalSigma);
+   uniforms.uChemSigma.value.fromArray(ch.chemSigma);
+   uniforms.uCrystalAccent.value.fromArray(ch.crystalAccent);
+   uniforms.uFilmParams.value.fromArray(ch.filmParams);
+   const t=cloudBlend;
+   for(const [uniform,k] of [[uniforms.uKeyLight,'key'],[uniforms.uRimLight,'rim'],[uniforms.uFillLight,'fill']] as const){
+    const a=lightA[k],b=lightB[k];
+    uniform.value.set(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);
    }
    if(chromaA&&chromaB){
     const granular=states.granular>.999&&!!atlas?.ready;

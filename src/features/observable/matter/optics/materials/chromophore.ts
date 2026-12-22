@@ -87,23 +87,65 @@ export function oklchToLinear(L: number, C: number, H: number, gain = 1): Vec3Tu
   ];
 }
 
-/**
- * Bounded gas art direction: broad cool ink, warm curls, and nearly neutral
- * crests. The genome varies the hues within each family, without rotating
- * cyan and rose into yellow-green. Surface absorption is kept independent.
- */
-export function cloudPigments(axes: readonly number[], mode: number) {
-  const a = axes[12] ?? .5, b = axes[15] ?? .5;
-  const ink = (l: number, c: number, h: number, gain = 1) =>
-    oklchToLinear(l, c, h * TAU / 360, gain);
-  // Keep rose/cyan on the round cumulus and gold/blue across the ring.
-  const pairs = [[246, 349], [258, 200], [216, 325], [253, 63], [277, 50]] as const;
-  const [cool, warm] = pairs[mode] ?? pairs[0];
+const DEG=TAU/360;
+const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+const fract=(v:number)=>v-Math.floor(v);
+function atmosphericChroma(c:number,h:number){
+  // Perceptual soft compression of yellow-green and pure magenta, with no
+  // discontinuity or banned sector. Hue remains unchanged.
+  const hueDistance=(target:number)=>Math.abs(lerpAngle(target,h,1)-target);
+  const green=Math.exp(-((hueDistance(125*DEG)/(32*DEG))**2));
+  const magenta=Math.exp(-((hueDistance(335*DEG)/(26*DEG))**2));
+  return clamp(c*(1-.36*green-.18*magenta),.06,.165);
+}
+/** Signed shortest angular interpolation, safe across the 0/2π seam. */
+export function lerpAngle(a:number,b:number,t:number) {
+  const delta=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+  return a+delta*t;
+}
+export interface SpectralDrift {readonly hue:number;readonly chroma:number}
+const STILL:SpectralDrift={hue:0,chroma:0};
+export function spectralDrift(seconds:number):SpectralDrift {
+  const t=Number.isFinite(seconds)?seconds:0;
+  const a=Math.sin((t%(TAU/.09))*.09),b=Math.cos((t%(TAU/.06))*.06);
+  return {hue:(13*a+5*b)*DEG,chroma:.016*a+.009*b};
+}
+// Six connected atmospheric palettes around the whole OKLCH hue circle.
+// Each tuple is body L,C,h; stream L,C,h (degrees). Curated optical moods,
+// not wavelength-resolved simulations of actual atmospheres.
+export const ATMOSPHERIC_ANCHORS=[
+  [.625,.092,52,.735,.084,95], // pearl / champagne
+  [.610,.132,145,.723,.143,65], // emerald / bronze
+  [.610,.135,194,.735,.145,170], // petroleum / turquoise
+  [.645,.140,247,.748,.070,307], // Rayleigh blue / silver-violet
+  [.620,.136,274,.755,.155,65], // Mie indigo / amber
+  [.625,.128,315,.728,.160,25], // volcanic mauve / coral
+] as const;
+export function atmosphericPalette(axes:readonly number[],mode:number,drift:SpectralDrift=STILL) {
+  const pos=fract((axes[12]??.35)+.05)*ATMOSPHERIC_ANCHORS.length;
+  const i=Math.floor(pos),u=pos-i,t=u*u*(3-2*u);
+  const a=ATMOSPHERIC_ANCHORS[i],b=ATMOSPHERIC_ANCHORS[(i+1)%ATMOSPHERIC_ANCHORS.length];
+  const bias=clamp(mode-2,-2,2)*6*DEG;
+  const variation=(axes[15]??.5)-.5;
+  const bodyHue=lerpAngle(a[2]*DEG,b[2]*DEG,t)+bias+drift.hue+variation*8*DEG;
+  const streamHue=lerpAngle(a[5]*DEG,b[5]*DEG,t)-bias*.65+drift.hue+variation*10*DEG;
+  const bodyL=clamp(mix(a[0],b[0],t)+variation*.026+(mode-2)*.005,.60,.66);
+  const streamL=clamp(mix(a[3],b[3],t)-variation*.027,.70,.77);
+  const bodyC=atmosphericChroma(mix(a[1],b[1],t)+drift.chroma,bodyHue);
+  const streamC=atmosphericChroma(mix(a[4],b[4],t)+drift.chroma,streamHue);
+  const rimHue=lerpAngle(streamHue,bodyHue,.18);
+  const rimC=clamp(.052+(.5-variation)*.021+drift.chroma*.24,.04,.085);
+  return {bodyHue,streamHue,bodyL,streamL,bodyC,streamC,rimHue,rimC};
+}
+function gasFromPalette(p:ReturnType<typeof atmosphericPalette>) {
   return {
-    body: ink(.61 + .045 * b, .154, cool + 15 * (a - .5), 1.45),
-    stream: ink(.70 + .06 * a, mode === 3 ? .16 : .145, warm + 19 * (b - .5), 1.55),
-    rim: ink(.91, .026 + .018 * a, mode === 3 ? 75 : 248, 1.35),
+    body:oklchToLinear(p.bodyL,p.bodyC,p.bodyHue,1.45),
+    stream:oklchToLinear(p.streamL,p.streamC,p.streamHue,1.55),
+    rim:oklchToLinear(.91,p.rimC,p.rimHue,1.35),
   };
+}
+export function cloudPigments(axes:readonly number[],mode:number,drift:SpectralDrift=STILL) {
+  return gasFromPalette(atmosphericPalette(axes,mode,drift));
 }
 
 /**
@@ -123,70 +165,24 @@ function transmissionToSigma(rgb: Vec3Tuple, density: number): Vec3Tuple {
  * genome axes. One shared chemical chromophore (base hue H0, thermal polarity,
  * optical density, and secondary split) drives Gas -> Liquid -> Crystal.
  */
-export function chromophoreFromAxes(axes: readonly number[]): MatterChromophore {
-  const a0 = axes[12] ?? 0.35; // Base chromophore hue H0
-  const a1 = axes[13] ?? 0.50; // Thermal polarity & harmony family
-  const a2 = axes[14] ?? 0.50; // Optical density & Newton order band
-  const a3 = axes[15] ?? 0.50; // Secondary chemical split
-  const a4 = axes[8] ?? 0.50;  // Fine chroma modulation
-
-  const h0 = a0 * TAU;
-  const sign = a1 < 0.5 ? 1 : -1;
-
-  // Choose among 3 curated natural optical-logic harmonies in OKLCH:
-  // 0: Bi-chromatic split-complementary (e.g. emerald-teal + warm amber-gold)
-  // 1: Thermal luminous core + dark mineral charcoal dust
-  // 2: Analogous atmospheric / bioluminescent mist
-  const harmony = a1 < 0.44 ? 0 : a1 < 0.72 ? 1 : 2;
-
-  let h2: number;
-  let gasBody: Vec3Tuple;
-  let gasStream: Vec3Tuple;
-
-  if (harmony === 0) {
-    // Split-complementary: 135..175 deg separation with luminance contrast
-    const delta = ((135 + a3 * 40) * Math.PI) / 180;
-    h2 = h0 + sign * delta;
-    const l1 = 0.60 + a4 * 0.12;
-    const l2 = clamp(l1 + (a2 > 0.5 ? 0.09 : -0.09), 0.54, 0.76);
-    gasBody = oklchToLinear(l1, 0.16 + a2 * 0.07, h0, 1.05);
-    gasStream = oklchToLinear(l2, 0.15 + a3 * 0.07, h2, 1.04);
-  } else if (harmony === 1) {
-    // Luminous mineral vapor + dark charcoal dust (strict L_dust <= 0.14)
-    const delta = ((165 + (a3 - 0.5) * 40) * Math.PI) / 180;
-    h2 = h0 + sign * delta;
-    gasBody = oklchToLinear(0.66 + a4 * 0.10, 0.15 + a2 * 0.06, h0, 1.12);
-    gasStream = oklchToLinear(0.11 + a3 * 0.03, 0.02 + a4 * 0.022, h2, 1.0);
-  } else {
-    // Deep luminous atmospheric / aquatic mist (38..68 deg analogous shift)
-    const delta = ((38 + a3 * 30) * Math.PI) / 180;
-    h2 = h0 + sign * delta;
-    gasBody = oklchToLinear(0.42 + a4 * 0.10, 0.17 + a2 * 0.07, h0, 1.06);
-    gasStream = oklchToLinear(0.66 + a3 * 0.10, 0.18 + a4 * 0.06, h2, 1.14);
-  }
-
-  // Natural highlight rim & sublimation vapor tint derived from H0/H2
-  const gasRim = oklchToLinear(0.84, 0.055 + a4 * 0.03, h0 + sign * 0.25, 1.05);
-  const sublTint = oklchToLinear(0.76, 0.11 + a2 * 0.04, h2, 1.02);
-
-  // Grains stay harmonized with gas: brighter hot sparks, deeper cool dust
-  const grainHot = oklchToLinear(0.74 + a4 * 0.08, 0.18 + a2 * 0.06, h0, 1.15);
-  const grainCold = oklchToLinear(harmony === 1 ? 0.40 : 0.56, harmony === 1 ? 0.04 : 0.14, h2, 0.96);
-
-  // Shared chemical Beer-Lambert absorption for Liquid (dilute) -> Crystal (concentrated)
-  const liqTrans = oklchToLinear(0.68 + a4 * 0.09, 0.13 + a2 * 0.06, h0, 1.0);
-  const cryTrans = oklchToLinear(0.56 + a4 * 0.10, 0.15 + a3 * 0.07, h0 + sign * 0.14, 1.0);
-  const secTrans = oklchToLinear(0.64 + a2 * 0.08, 0.14 + a4 * 0.06, h2, 1.0);
-
-  const liqDensity = 0.55 + a2 * 0.45;
-  const cryDensity = 0.85 + a2 * 0.70;
-  const liquidSigma = transmissionToSigma(liqTrans, liqDensity);
-  const crystalSigma = transmissionToSigma(cryTrans, cryDensity);
-  const chemSigma = transmissionToSigma(secTrans, 0.72 + a3 * 0.52);
-
-  // Coherent internal caustic / cleavage accent (replaces fixed glacial blue)
-  const crystalAccent = oklchToLinear(0.78, 0.10 + a2 * 0.05, h0 + sign * 0.22, 1.0);
-
+export function chromophoreFromAxes(axes:readonly number[],mode=0,drift:SpectralDrift=STILL):MatterChromophore {
+  const a1=axes[13]??.5,a2=axes[14]??.5,a3=axes[15]??.5,a4=axes[8]??.5;
+  const p=atmosphericPalette(axes,mode,drift),gas=gasFromPalette(p);
+  const {bodyHue:h0,streamHue:h2,bodyC,streamC}=p;
+  const sublTint=oklchToLinear(.76,clamp(streamC,.06,.165),h2,1.02);
+  // Continuous charcoal preference, never an invisible near-black grain.
+  const dark=Math.max(0,1-Math.abs(a1-.58)/.18);
+  const grainHot=oklchToLinear(.74+a4*.08,clamp(streamC*1.18,.07,.19),h2,1.15);
+  const grainCold=oklchToLinear(mix(.59,.43,dark),clamp(bodyC*.88,.06,.15),h0,.96);
+  const liqChroma=clamp(bodyC*(1.15+.15*a2),.07,.215);
+  const cryChroma=clamp(bodyC*(1.25+.20*a3),.08,.235);
+  const liqTrans=oklchToLinear(.68+a4*.09,liqChroma,h0,1.);
+  const cryTrans=oklchToLinear(.56+a4*.10,cryChroma,lerpAngle(h0,h2,.12),1.);
+  const secTrans=oklchToLinear(.64+a2*.08,clamp(streamC*1.24,.075,.22),h2,1.);
+  const liquidSigma=transmissionToSigma(liqTrans,.55+a2*.45);
+  const crystalSigma=transmissionToSigma(cryTrans,.85+a2*.70);
+  const chemSigma=transmissionToSigma(secTrans,.72+a3*.52);
+  const crystalAccent=oklchToLinear(.78,clamp(streamC*1.15,.07,.18),lerpAngle(h2,h0,.18),1.);
   // Thin-film soap parameters: physical Newton thickness windows inside [100..1400 nm]
   // Order 1 (180-420nm silver/gold), Order 2 (360-780nm vivid Newton), Order 3 (720-1280nm pearl)
   let dMin = 340;
@@ -205,9 +201,9 @@ export function chromophoreFromAxes(axes: readonly number[]): MatterChromophore 
   const sweepFreq = 5.4 + a4 * 3.8;
 
   return {
-    gasBody,
-    gasStream,
-    gasRim,
+    gasBody:gas.body,
+    gasStream:gas.stream,
+    gasRim:gas.rim,
     sublTint,
     grainHot,
     grainCold,
@@ -224,20 +220,16 @@ export function chromophoreFromAxes(axes: readonly number[]): MatterChromophore 
  * from the 16D Weyl genome axes so every cycle shifts the lighting mood subtly
  * between crisp daylight, warm tungsten, champagne/bronze, and twilight cyan/indigo.
  */
-export function studioLightsFromAxes(axes: readonly number[]): StudioLights {
-  const k = axes[6] ?? 0.5;   // Key temperature: warm tungsten <-> cool starlight
-  const r = axes[7] ?? 0.5;   // Rim hue shift: amber/brass <-> rose/silver <-> glacial
-  const f = axes[10] ?? 0.5;  // Fill hue shift: ice-cyan <-> deep sapphire/teal
-
-  // Key: balanced near-white HDR (~8.0) swinging warmly or coolly
-  const key = oklchToLinear(0.95, 0.02 + Math.abs(k - 0.5) * 0.07, k < 0.5 ? 1.25 : 4.25, 8.2);
-  // Rim: energetic accent (~6.4) along curated editorial temperatures
-  const rimHue = (35 + r * 60 + (r > 0.72 ? 150 : 0)) * (Math.PI / 180);
-  const rim = oklchToLinear(0.86, 0.08 + (r * 0.05), rimHue, 6.8);
-  // Fill: cool atmospheric counter-light (~6.0)
-  const fillHue = (210 + (f - 0.5) * 65) * (Math.PI / 180);
-  const fill = oklchToLinear(0.76, 0.11 + (f * 0.05), fillHue, 6.2);
-
-  return { key, rim, fill };
+export function studioLightsFromAxes(axes:readonly number[],mode=0,drift:SpectralDrift=STILL):StudioLights {
+  const k=axes[6]??.5,r=axes[7]??.5,f=axes[10]??.5;
+  const p=atmosphericPalette(axes,mode,drift);
+  // Continuous near-white key with no warm/cold threshold. Rim and fill
+  // respond to the palette but fill stays an atmospheric counter-light.
+  const keyHue=lerpAngle(72*DEG,242*DEG,k)+drift.hue*.30;
+  const rimHue=lerpAngle(p.rimHue,p.bodyHue,r*.48);
+  const fillHue=lerpAngle(205*DEG,265*DEG,f)+drift.hue*.28;
+  const key=oklchToLinear(.95,.022+Math.abs(k-.5)*.07,keyHue,8.2);
+  const rim=oklchToLinear(.86,.08+r*.035,rimHue,6.8);
+  const fill=oklchToLinear(.76,.10+f*.045,fillHue,6.2);
+  return {key,rim,fill};
 }
-

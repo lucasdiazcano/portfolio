@@ -105,9 +105,22 @@ vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,float sun
  float puffAO=mix(.24,1.0,puffCrest);
  float ceiling=smoothstep(-.88,.92,p.y+.28*p.x);
  float silver=smoothstep(.15,.92,sunCos);
- vec3 multiScatter=pigment*(.018+.22*t1+.19*t2)*mix(.38,1.0,above)*puffAO;
- vec3 direct=rim*(1.38*t0*directional+(.12+.32*edge)*t1*(1.+.55*silver))*mix(.42,1.0,ceiling)*veil*mix(.40,1.28,puffCrest);
- vec3 wisps=rim*(.05+.11*edge)*filaments*(.45+.55*powder);
+ // Three-band attenuation is a chromatic modifier of the existing scalar
+ // Beer-Powder envelope, not a second density or shadow calculation.
+ vec3 beerRGB=exp(-tau*vec3(.86,1.00,1.18));
+ vec3 beerTint=mix(vec3(1.),beerRGB/max(beer,.08),.35);
+ vec3 yWeights=vec3(.2126,.7152,.0722);
+ vec3 chromaticRim=rim*beerTint;
+ rim=chromaticRim*dot(rim,yWeights)/max(dot(chromaticRim,yWeights),.001);
+ vec3 fillTint=uFillLight/max(dot(uFillLight,yWeights),.001);
+ vec3 keyTint=uKeyLight/max(dot(uKeyLight,yWeights),.001);
+ vec3 crevicePigment=pigment*mix(vec3(1.),fillTint,(1.-puffCrest)*(1.-above)*.30);
+ crevicePigment*=dot(pigment,yWeights)/max(dot(crevicePigment,yWeights),.001);
+ vec3 silverRim=rim*mix(vec3(1.),keyTint,.34*silver);
+ silverRim*=dot(rim,yWeights)/max(dot(silverRim,yWeights),.001);
+ vec3 multiScatter=crevicePigment*(.018+.22*t1+.19*t2)*mix(.38,1.0,above)*puffAO;
+ vec3 direct=silverRim*(1.38*t0*directional+(.12+.32*edge)*t1*(1.+.55*silver))*mix(.42,1.0,ceiling)*veil*mix(.40,1.28,puffCrest);
+ vec3 wisps=silverRim*(.05+.11*edge)*filaments*(.45+.55*powder);
  return multiScatter+direct+sublimating+wisps;
 }
 

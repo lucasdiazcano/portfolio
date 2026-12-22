@@ -25,6 +25,7 @@ const VERTEX = /* glsl */ `
   in vec4 aHome, aSeed;
   out vec2 vUV;
   out vec3 vColor;
+  out vec3 vHighlight;
   out vec4 vOptics;
   out vec2 vScreenAxis;
   out float vAngle;
@@ -32,16 +33,40 @@ const VERTEX = /* glsl */ `
     return textureLod(uCurl3D, p*.28 + uFlow.xyz*.055
       + vec3(.37,.11,.82) + t*vec3(.010,.017,-.013),0.);
   }
-  vec3 trajectory(vec3 home,vec3 center,float t,float jam,float speed,float phase) {
+  // Per-particle hue rotates in perceptual OKLab, not display RGB. Rescale
+  // scene-linear luminance after clipping so it cannot add energy.
+  vec3 grainHue(vec3 rgb,float angle) {
+    vec3 lms=vec3(dot(rgb,vec3(.4122214708,.5363325363,.0514459929)),
+                  dot(rgb,vec3(.2119034982,.6806995451,.1073969566)),
+                  dot(rgb,vec3(.0883024619,.2817188376,.6299787005)));
+    lms=pow(max(lms,vec3(0.)),vec3(1./3.));
+    float L=dot(lms,vec3(.2104542553,.7936177850,-.0040720468));
+    vec2 ab=vec2(dot(lms,vec3(1.9779984951,-2.4285922050,.4505937099)),
+                 dot(lms,vec3(.0259040371,.7827717662,-.8086757660)));
+    float c=cos(angle),s=sin(angle);
+    ab=mat2(c,s,-s,c)*ab;
+    vec3 v=L+vec3(.3963377774*ab.x+.2158037573*ab.y,
+                    -.1055613458*ab.x-.0638541728*ab.y,
+                    -.0894841775*ab.x-1.2914855480*ab.y);
+    v=v*v*v;
+    vec3 outRGB=max(vec3(0.),vec3(dot(v,vec3(4.0767416621,-3.3077115913,.2309699292)),
+                    dot(v,vec3(-1.2684380046,2.6097574011,-.3413193965)),
+                    dot(v,vec3(-.0041960863,-.7034186147,1.7076147010))));
+    vec3 yw=vec3(.2126,.7152,.0722);
+    return outRGB*dot(rgb,yw)/max(.001,dot(outRGB,yw));
+  }
+  vec3 trajectory(vec3 home,vec3 center,float t,float jam,float speed,float phase,out float shear) {
     float age=fract(t*speed+phase);
     float gust=sin(3.14159265*age);
     vec3 p=center+(home-center)*mix(1.42,.48,jam);
     // Coherent cluster translation and internal shear rather than five tubes.
     p+=(.09+.15*aHome.w)*vec3(sin(t*.91+phase),cos(t*.73+center.x),sin(t*.62+center.z));
     float h=(.32+.92*age)*(1.-.72*jam);
+    shear=0.;
     for(int i=0;i<2;i++){
       vec3 v0=grainCurl(p,t).rgb*2.-1.;
       vec3 v1=grainCurl(p+.25*h*v0,t).rgb*2.-1.;
+      shear+=.5*length(v1-v0);
       p+=.5*h*v1;
     }
     vec3 radial=normalize(center+vec3(.001));
@@ -69,21 +94,24 @@ const VERTEX = /* glsl */ `
     float jam=smoothstep(.30,.70,mix(field.a,clusterDensity,.48))*(1.-smoothstep(.31,.79,k1.a));
     float sizeClass=aSeed.y;
     float framing=mix(1.,.82,uCompact);
-    vec3 q=trajectory(home,center,t,jam,speed,phase)*framing;
+    float shear,nextShear;
+    vec3 q=trajectory(home,center,t,jam,speed,phase,shear)*framing;
     // The periodic age resets at zero opacity; avoid an artificial long streak there.
     float dt=.025;
-    vec3 next=trajectory(home,center,t+dt,jam,speed,phase)*framing;
+    vec3 next=trajectory(home,center,t+dt,jam,speed,phase,nextShear)*framing;
     vec3 vel=(next-q)/dt;
     if(age+dt*speed>=1.)vel=vec3(0.);
     vec3 key=normalize(vec3(-.48+.21*uLightShift.x,.68+.16*uLightShift.y,.53));
     float shadow=textureLod(uVolumeNoise3D,(q+key*.21)*.46+vec3(.37,.1,.82),1.35).a;
     float lit=.28+.72*exp(-1.55*shadow);
-    float chroma=smoothstep(.20,.80,field.r*.65+.35*aSeed.z);
-    vec3 pigment=mix(mix(uGrainColdA,uGrainHotA,chroma),mix(uGrainColdB,uGrainHotB,chroma),uPaletteMix);
-    // Mineral dust is mostly scattering studio light; keep the authored
-    // hue as an accent rather than casting a green veil over the vapor.
-    vec3 neutral=mix(vec3(.12,.39,.82),vec3(.93,.36,.16),chroma);
-    vColor=mix(neutral,pigment,.20)*(.58+1.15*lit);
+    float tempMix=smoothstep(.28,.82,field.r+.35*aSeed.w);
+    vec3 hot=mix(uGrainHotA,uGrainHotB,uPaletteMix),cold=mix(uGrainColdA,uGrainColdB,uPaletteMix);
+    vec3 pigment=mix(cold,hot,tempMix);
+    float hueOffset=(phase*2.-1.)*radians(15.+15.*clamp(shear,0.,1.));
+    pigment=grainHue(pigment,hueOffset);
+    vec3 neutral=vec3(dot(pigment,vec3(.2126,.7152,.0722)));
+    vColor=mix(neutral,pigment,.75)*(.64+1.15*lit);
+    vHighlight=mix(vec3(1.),hot/max(.08,dot(hot,vec3(.2126,.7152,.0722))),.32);
     vec4 v=modelViewMatrix*vec4(q,1.);
     vec4 clip=projectionMatrix*v;
     vec4 moved=projectionMatrix*modelViewMatrix*vec4(q+vel*uShutter*mix(1.,2.3,step(.99,sizeClass)),1.);
@@ -125,6 +153,7 @@ const FRAGMENT = /* glsl */ `
   uniform float uCompact;
   in vec2 vUV;
   in vec3 vColor;
+  in vec3 vHighlight;
   in vec4 vOptics;
   in vec2 vScreenAxis;
   in float vAngle;
@@ -162,7 +191,7 @@ const FRAGMENT = /* glsl */ `
     vec3 base=vColor*(.22+.92*diffuse);
     // Facet tint is drawn from the same spectral reflectance, not a
     // randomized rainbow. Concentrate the brightest response on edges.
-    vec3 rgb=base+film.rgb*(spec*mix(7.5,1.5,vOptics.w)+rim*.95+plane*.38*film.a);
+    vec3 rgb=base+film.rgb*vHighlight*(spec*mix(7.5,1.5,vOptics.w)+rim*.95+plane*.38*film.a);
     float bokeh=mix(1.,.65+.35*smoothstep(.25,.79,r),vOptics.w);
     gl_FragColor=vec4(rgb,vOptics.x*edge*bokeh);
     #include <tonemapping_fragment>
@@ -171,7 +200,7 @@ const FRAGMENT = /* glsl */ `
     // Bounded forward specular energy: the brightest near-focus faceted
     // glints remain visible without making the entire cluster additive.
     float sparkle=spec*edge*film.a*(1.-vOptics.w)*smoothstep(.70,1.,vOptics.z);
-    gl_FragColor.rgb+=gl_FragColor.a*film.rgb*sparkle*.32;
+    gl_FragColor.rgb+=gl_FragColor.a*film.rgb*vHighlight*sparkle*.32;
   }
 `;
 

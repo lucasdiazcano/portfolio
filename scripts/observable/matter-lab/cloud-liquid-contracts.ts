@@ -1,11 +1,35 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {HERO_VOLUME_TRANSPORT} from '../../../src/features/observable/matter/optics/transport/volumetric.glsl';
+import {heroRegimesGLSL} from '../../../src/features/observable/matter/heroRegimes';
 import {HERO_LOOP_SECONDS,HERO_HANDOFF_START,HERO_HANDOFF_SWAP,homeMatterAt} from '../../../src/features/observable/matter/homeMatter';
-import {cloudPigments} from '../../../src/features/observable/matter/optics/materials/chromophore';
+import {cloudPigments,atmosphericPalette,chromophoreFromAxes,studioLightsFromAxes,spectralDrift} from '../../../src/features/observable/matter/optics/materials/chromophore';
 import {geometryForGrains,DESKTOP_GRAINS,COMPACT_GRAINS} from '../../../src/features/observable/matter/matterGrains';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
 import {createMatterGenome,genomeDistance} from '../../../src/features/observable/matter/matterGenome';
 
 assert.equal(HERO_LOOP_SECONDS,22);
+// Owner's protected density, shadow and cumulus functions. These source
+// witnesses deliberately fail on changes, not merely on altered screenshots.
+const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
+const glslFunction=(s:string,name:string)=>{
+ const p=s.indexOf(name+'('),start=s.indexOf('{',p);
+ let depth=1,i=start+1;
+ for(;depth&&i<s.length;i++){if(s[i]==='{')depth++;if(s[i]==='}')depth--;}
+ return s.slice(p,i);
+};
+assert.equal(hash(HERO_VOLUME_TRANSPORT.split('vec3 heroScatter')[0]),'d2a916acf949aa3a6e0bdc9803c5392299a90a175a533f58700393f886693689');
+assert.equal(hash(glslFunction(heroRegimesGLSL,'heroRegimeCumulus')),'8dd243749a7e6dddf02868044dcf6f96913c0f1948c02873036f40f842baa4e3');
+assert.equal(hash(glslFunction(heroRegimesGLSL,'heroRegimeGasShadow')),'38b504b3fc034fcc0a33ff16df7253c664ef1f53f4a188c07d664641bd780952');
+for(const line of [
+ 'float beer=exp(-tau),powder=1.-exp(-2.0*tau);',
+ 'float powderMix=smoothstep(.45,-.35,sunCos)*.55;',
+ 'float t0=beer*mix(1.,1.90*powder,powderMix);',
+ 'float t1=.44*exp(-.42*tau),t2=.22*exp(-.18*tau);',
+ 'float puffCrest=smoothstep(.20,.78,detail.w);',
+ 'float puffAO=mix(.24,1.0,puffCrest);'
+])assert.ok(HERO_VOLUME_TRANSPORT.includes(line));
+
 const grains=geometryForGrains(), duplicate=geometryForGrains();
 assert.equal(grains.centers.length,16);
 assert.equal(grains.geometry.instanceCount,DESKTOP_GRAINS);
@@ -28,18 +52,32 @@ for(const count of [COMPACT_GRAINS,DESKTOP_GRAINS]){
 }
 grains.geometry.dispose();duplicate.geometry.dispose();
 for(const seed of [0,101,202]){
- const genome=createMatterGenome(seed);
+ const genome=createMatterGenome(seed),hueBins=new Set<number>();
  for(let cycle=0;cycle<125;cycle++){
   const {axes,regime}=genome(cycle*HERO_LOOP_SECONDS).current;
   const gas=cloudPigments(axes,regime[0]);
   assert.deepEqual(gas,cloudPigments(axes,regime[0]));
   assert.ok(Object.values(gas).flat().every(value=>Number.isFinite(value)&&value>=0&&value<=1.55));
   assert.ok(Math.hypot(...gas.body.map((c,i)=>c-gas.stream[i]))>.13);
-  if(regime[0]===0){
-   assert.ok(gas.body[2]>gas.body[1]&&gas.body[1]>gas.body[0],'Cumulus has cyan-blue shadows');
-   assert.ok(gas.stream[0]>gas.stream[1]&&gas.stream[2]>gas.stream[1],'Cumulus retains rose pigment');
+  const palette=atmosphericPalette(axes,regime[0]);
+  const TAU=Math.PI*2;
+  hueBins.add(Math.floor(((palette.bodyHue%TAU+TAU)%TAU)/(TAU/12)));
+  assert.ok(palette.bodyC>=.06&&palette.bodyC<=.165&&palette.streamC>=.06&&palette.streamC<=.165);
+  assert.ok(palette.rimC>=.04&&palette.rimC<=.085);
+  const still=chromophoreFromAxes(axes,regime[0],spectralDrift(0));
+  const moved=chromophoreFromAxes(axes,regime[0],spectralDrift(10));
+  assert.notDeepEqual(still.gasBody,moved.gasBody);
+  assert.notDeepEqual(still.liquidSigma,moved.liquidSigma);
+  assert.deepEqual(still.filmParams,moved.filmParams,'physical thickness family is locked with the solid');
+  assert.ok([...moved.liquidSigma,...moved.crystalSigma,...moved.chemSigma].every(v=>Number.isFinite(v)&&v>0));
+  const a=Array.from(axes),b=Array.from(axes);
+  a[6]=.5-1e-6;b[6]=.5+1e-6;a[7]=.72-1e-6;b[7]=.72+1e-6;
+  const la=studioLightsFromAxes(a,regime[0]),lb=studioLightsFromAxes(b,regime[0]);
+  for(const k of ['key','rim','fill'] as const){
+   assert.ok(Math.hypot(...la[k].map((v,i)=>v-lb[k][i]))<.001,'continuous lighting at old thresholds');
   }
  }
+ assert.equal(hueBins.size,12,'full circular hue coverage across 125 genomes');
 }
 const phases=[
  [1,'cloud',[1,0,0,0]],[3.2,'condensing',[.5,.5,0,0]],[6,'liquid',[0,1,0,0]],
