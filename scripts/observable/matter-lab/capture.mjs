@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -11,12 +12,36 @@ try{
  p.on('console',m=>{if(m.type()==='error'&&/WebGL|shader|GL_INVALID/i.test(m.text()))errors.push(m.text())});
  await p.goto(pathToFileURL(dir+'/index.html').href);
  await p.waitForFunction(()=>typeof window.paintMatter==='function');
- async function paint(t,q,w,h,alpha,yaw,name,exhibit="cycle",debug="beauty"){
-  const r=await p.evaluate(args=>({metrics:window.paintMatter(...args),src:document.querySelector('canvas').toDataURL()}),[t,q,w,h,alpha,yaw,exhibit,debug]);
+ async function paint(t,q,w,h,alpha,yaw,name,exhibit="cycle",debug="beauty",seed=0){
+  const r=await p.evaluate(args=>({metrics:window.paintMatter(...args),src:document.querySelector('canvas').toDataURL()}),[t,q,w,h,alpha,yaw,exhibit,debug,seed]);
   logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
+  return r;
  }
- if(process.env.MATTER_EXHIBIT==="liquid-physics"){
+ if(process.env.MATTER_EXHIBIT==="genome"){
+  const seed=Number(process.env.MATTER_SEED||0);
+  const stages=['cloud','condensing','liquid','crystallizing','crystal','sublimating'];
+  const times=[1,3.2,6,9,12.2,15.3];
+  for(const q of [1,0]){
+   const [w,h]=q?[430,312]:[294,368];
+   const genomes=new Set(),images=new Set();
+   for(let cycle=0;cycle<3;cycle++){
+    for(const [i,t] of times.entries()){
+     const {metrics,src}=await paint(cycle*18+t,q,w,h,true,.13,`genome-${q}-${cycle}-${i}`,'header-front','beauty',seed);
+     assert.equal(metrics.state,stages[i]);
+     assert.equal(metrics.calls,1);
+     assert.equal(metrics.triangles,12);
+     genomes.add(metrics.genome.id);
+     images.add(src);
+    }
+   }
+   assert.equal(genomes.size,3);
+   assert.equal(images.size,18);
+   for(const t of [17.39,17.4,17.41,17.99,18,18.01]){
+    await paint(t,q,w,h,true,.13,`seam-${q}-${t}`,'header-front','beauty',seed);
+   }
+  }
+ }else if(process.env.MATTER_EXHIBIT==="liquid-physics"){
   for(const q of [1,0]){
    const w=q?620:390,h=q?450:460;
    for(const [i,phase] of [.38,.95,1.35,1.76,2.10,2.40,3.47,3.95].entries()){

@@ -21,7 +21,7 @@ const inks=[createMatterInk(),createMatterInk()] as const;
 scene.add(engine.root,engine.backdrop,nebula.root,inks[0].root,inks[1].root);
 type Debug = "beauty" | "density" | "shadow" | "depth";
 let w0=0,h0=0;
-function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty"){
+function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty",seed=0){
  const start=performance.now();
  if(w!==w0||h!==h0){renderer.setSize(w,h,false);w0=w;h0=h;}
  const radius=exhibit==='header'||exhibit==='header-front'?6.3:5.5;
@@ -34,12 +34,12 @@ function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",
  const ink=inks[q];
  inks[0].root.visible=inks[1].root.visible=false;
  if(isInk){ink.update(t,1,q);ink.setView(debug==="depth"?"beauty":debug);}
- if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,0,0);
+ if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,0,0,seed);
  else engine.backdrop.visible=false;
  nebula.setView(debug);
  renderer.render(scene,camera);
  return {state:isNebula?"nebula":isInk?"ink":engine.stage(),...(isInk?ink.metrics():{}),cpuSubmitMs:performance.now()-start,
-   calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,points:renderer.info.render.points};
+   genome:engine.matterGenome(), calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,points:renderer.info.render.points};
 }
 Object.assign(window,{paintMatter:paint});
 const t=document.querySelector<HTMLInputElement>('input[type="range"]')!,mobile=document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;

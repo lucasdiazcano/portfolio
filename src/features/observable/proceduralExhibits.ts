@@ -42,6 +42,7 @@ export type ProceduralExhibit = {
   update: (tSec: number, activity: number, matter?: MatterControls) => void;
   matterStage?: () => string;
   matterBeat?: () => number;
+  matterGenome?: () => {id:string;species:string}|undefined;
   dispose: () => void;
 };
 
