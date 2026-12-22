@@ -332,7 +332,11 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     last = now;
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (visible.some(x => scenes.has(x.id))) {
-      if (dt > 38 && dt < (heroSlot ? 4000 : 200)) { busy++; fast = 0; }
+      if (heroSlot && dt > 90) {
+        busy+=4;fast=0;
+        if(busy>=16){quality=Math.min(quality,.60);busy=0;}
+      }
+      else if (dt > 38 && dt < 200) { busy++; fast = 0; }
       else if (dt < 23) { fast++; busy = Math.max(0, busy - 1); }
       if (busy > 16) { quality = Math.max(.56, quality - .17); busy = 0; }
       if (fast > 160) { quality = Math.min(1, quality + .12); fast = 0; }
