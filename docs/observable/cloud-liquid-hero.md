@@ -278,3 +278,43 @@ References: [Transverse curl fields for procedural flow](https://www.cs.ubc.ca/~
 [Wrenninge, art-directable multiple volumetric scattering](https://history.siggraph.org/wp-content/uploads/2022/10/2015-Talks-Wrenninge_Art-Directable-Multiple-Volumetric-Scattering.pdf),
 [Belcour and Barla on thin-film iridescence](https://doi.org/10.1145/3072959.3073620),
 [Three.js layer targets and compileAsync](https://threejs.org/docs/pages/WebGLRenderer.html).
+
+## Opt-in optical experiments
+
+The ordinary home retains its existing material. The same public route
+accepts `?materia=plasma`, `?materia=schlieren` and `?materia=ambos`.
+For plasma, `&elemento=Ar` (also H, Na, Ne, Hg, He) pins an element;
+without it the current and next gas specimens blend through the existing
+handoff. This uses selected visible [NIST handbook lines](https://physics.nist.gov/PhysRefData/Handbook/periodictable.htm),
+unit-area Gaussian display broadening and one CIE-to-linear-RGB integration
+per profile. Authored low/high excitation strengths are **not** universal
+line intensities, measured temperatures, or an atom/ion kinetics simulation.
+Emissive power varies locally along advected ridges in the existing volume
+integrator; it is not a bloom overlay.
+
+The Schlieren witness bends rays using the component of `∇n` transverse
+to the direction, taking five bounded midpoint steps on an analytically
+differentiated coarse density proxy. It observes the bend against a virtual
+studio light pattern and composites the signed difference behind surviving
+vapor. It never captures or blurs the page, the text, or the DOM. Visual
+gain is 36×; append `&escala=fisica` for the much subtler 1× dry-air
+Gladstone–Dale control at the modeled scale. See
+[NASA's background-oriented Schlieren survey](https://ntrs.nasa.gov/citations/20240014988).
+Solid and liquid endpoints do not compile either experimental path;
+vapor still uses the existing maximum of two draws with dust, not another
+postprocess.
+
+The reusable `optics/` modules contain Fresnel, surface crossing, internal
+transmission, thin film and anisotropy, spectral data, area lights, emissivity,
+volumetric transport and gradient-index tracing. They compile to strings
+in the same fragment shader. There are no placeholder systems for
+caustics, light trajectories or quality management: extract those only
+when there is working behavior to share. The portfolio owns the shader
+bindings; the numerical spectra do not depend on Three.js or React.
+
+Use the lab recipe above with `MATTER_EXHIBIT=optics` for real atlas-backed
+frames in the two tiers. It checks all six elements, amplified versus
+physical deflection and only readback-level differences in liquid/crystal endpoints.
+Run `scripts/observable/matter-lab/optics-core-browser.mjs` for
+Fresnel, Snell and total-internal-reflection checks on WebGL, and
+bundle `atomic-emission-contracts.ts` for numeric spectral checks.

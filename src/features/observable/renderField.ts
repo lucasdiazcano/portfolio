@@ -9,6 +9,7 @@ import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit } from './proceduralExhibits';
 import type { MatterControls } from './matter/createMatter';
+import { readMatterExperiment } from './matter/opticalExperiments';
 import { createMatterAtlas, type MatterAtlas } from './matter/matterAtlas';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
 
@@ -97,6 +98,8 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   let activeUntil = 0;
   let flight: Handoff | null = null;
   let lastUrl = location.pathname;
+  let experimentSearch=location.search;
+  let matterExperiment=readMatterExperiment(experimentSearch);
   let atlas: MatterAtlas | undefined;
   let atlasRebakeRequired = false;
   let atlasFallback = false;
@@ -166,7 +169,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       const exhibit = scenes.get('identity');
       if (!exhibit) { homeReady = true; return; }
       exhibit.setMatterAtlas?.(atlas?.ready ? atlas : undefined);
-      exhibit.update(performance.now() * .001, 0, { header: true, compact, quality: compact ? 0 : 1, pause: true });
+      exhibit.update(performance.now() * .001, 0, { header: true, compact, quality: compact ? 0 : 1, pause: true, experiment:matterExperiment });
       exhibit.halo.visible = false;
       exhibit.shadow.visible = false;
       boot.onBootProgress?.(.88, 'compiling');
@@ -387,6 +390,10 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       ...slot, r: slot.el.getBoundingClientRect(), pose: poseFor(slot.el.dataset.observableView),
     })).filter(({r}) => clipped(r,w,h)).slice(0,8);
     const url = location.pathname;
+    if(experimentSearch!==location.search){
+      experimentSearch=location.search;
+      matterExperiment=readMatterExperiment(experimentSearch);
+    }
     const home = isHome(url) || url === '/';
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (isHome(url) && heroSlot && !homeReady) prepareHome();
@@ -486,7 +493,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
     const headerMatter=Boolean(heroSlot);
-    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;}
+    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;delete canvas.dataset.matterExperiment;}
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
     let calls=0,triangles=0;
     // The home has no background point cloud, flat halo, or dusty overlays.
@@ -608,18 +615,20 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
           quality: prismQuality,
           engagement: nextHover,
           viewport: r.height*dpr, pixelRatio:dpr,
-          header:card, compact:w<680, lightX:filteredX, lightY:filteredY,
+          header:card, compact:w<680, lightX:filteredX, lightY:filteredY, experiment:card?matterExperiment:undefined,
         });
         const state=exhibit.matterStage?.();
         if(card){
           canvas.dataset.matterHeader="cloud-liquid-sculpture";
+          if(matterExperiment.mode==='off')delete canvas.dataset.matterExperiment;
+          else if(canvas.dataset.matterExperiment!==matterExperiment.mode)canvas.dataset.matterExperiment=matterExperiment.mode;
           delete canvas.dataset.matterBackdrop;
           const genome=exhibit.matterGenome?.();
           if(genome&&canvas.dataset.matterGenome!==genome.id)canvas.dataset.matterGenome=genome.id;
           if(genome&&canvas.dataset.matterSpecies!==genome.species)canvas.dataset.matterSpecies=genome.species;
           const beat=String(exhibit.matterBeat?.()??0);
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
-        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;}
+        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;delete canvas.dataset.matterExperiment;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
       } else exhibit.update(tSec, view);
       exhibit.shadow.visible=!(card&&id==="identity");

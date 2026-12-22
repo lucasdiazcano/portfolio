@@ -1,130 +1,15 @@
-/** Analytic studio optics for the single-pass matter hero. */
-export const HERO_GLASS = /* glsl */ `
-float hgFresnel(float ci,float eta){
- ci=clamp(ci,.0001,1.);
- float t2=eta*eta*(1.-ci*ci);
- if(t2>=1.)return 1.;
- float ct=sqrt(max(0.,1.-t2));
- float s=(eta*ci-ct)/(eta*ci+ct),p=(ci-eta*ct)/(ci+eta*ct);
- return .5*(s*s+p*p);
-}
-bool hgExit(vec3 p,vec3 d,float solidness,float crystalRatio,out float depth){
- float lo=0.,flo=heroSurfaceMacro(p,solidness,crystalRatio);
- depth=.028;
- if(flo>=0.)return false;
- int budget=uQuality==0?7:9;
- for(int j=0;j<9;j++){
-  if(j>=budget)break;
-  float hi=lo+max(.036+.028*float(j),min(.53,abs(flo)*.70));
-  float fhi=heroSurfaceMacro(p+d*hi,solidness,crystalRatio);
-  if(fhi>=0.){
-   for(int k=0;k<3;k++){
-    float m=(lo+hi)*.5,fm=heroSurfaceMacro(p+d*m,solidness,crystalRatio);
-    if(fm<0.){lo=m;flo=fm;}else{hi=m;fhi=fm;}
-   }
-   depth=mix(lo,hi,clamp(-flo/max(1.e-7,fhi-flo),0.,1.));
-   return true;
-  }
-  lo=hi;flo=fhi;
- }
- depth=clamp(lo,.028,2.8);return false;
-}
-vec3 hgThrough(vec3 d,vec3 exitN,float ior,float lenRay,vec3 sigma){
- float f=hgFresnel(-dot(d,exitN),ior);
- vec3 outD=refract(d,exitN,ior),bounce=reflect(d,exitN);
- vec3 bounced=hgStudio(bounce)*exp(-sigma*(lenRay+.24))*.72;
- if(dot(outD,outD)<1.e-6)return bounced;
- return mix(hgStudio(outD)*exp(-sigma*lenRay),bounced,f);
-}
-// Index table is a design prescription: rock habits do not guarantee a material.
-// Quartz uses the visible ordinary/extraordinary split reported by Ghosh (1999).
-vec2 hgCrystalIndex(){
- if(uRegime.z==0)return vec2(1.544,.009);
- if(uRegime.z==1)return vec2(2.05,0.);
- if(uRegime.z==2)return vec2(1.77,0.);
- if(uRegime.z==3)return vec2(1.544,0.);
- return vec2(1.52,.010);
-}
-float hgChemistry(vec3 p){
- vec3 q=uOrient*p;
- // BZ-inspired kinematic scroll wave, not a reaction-diffusion solve. Integer
- // winding makes the azimuth branch cut invisible, and the core is regularized.
- if(uChem.x<.5){
-  float rad=length(q.xz);
-  float az=rad>1.e-5?atan(q.z,q.x):0.;
-  float arms=1.+floor(clamp(uChem.y,0.,.99999)*3.);
-  float v=cos(5.8*rad-3.*uDrift.z+arms*az+mix(1.6,4.2,uChem.z)*q.y);
-  return .5+.5*v*smoothstep(.03,.22,rad);
- }
- // Four equal-norm tetrahedral Fourier modes near the instability shell,
- // sharpened to illustrate domains without claiming a phase-field evolution.
- vec3 b=q*mix(4.3,7.2,uChem.y)*.577350269;
- float v=cos(b.x+b.y+b.z+uDrift.x)
-        +cos(b.x-b.y-b.z-uDrift.y)
-        +cos(-b.x+b.y-b.z+uDrift.z)
-        +cos(-b.x-b.y+b.z-uDrift.w);
- return .5+.5*tanh(v*mix(.35,.65,uChem.z));
-}
-vec3 hgFilm(float ci,float no,vec3 p){
- // Coherent symmetric Airy slab, as a restrained spectral tint on studio
- // reflections only. Wavelengths and coating thickness are both in microns.
- const float nf=1.36;
- float ct=sqrt(max(0.,1.-(1.-ci*ci)/(nf*nf)));
- float refl=clamp(hgFresnel(ci,1./nf),.001,.83);
- float finesse=4.*refl/((1.-refl)*(1.-refl));
- float h=mix(.22,.39,uChem.w)+.018*sin(dot(p,vec3(.9,-.7,.55))+uDrift.w);
- vec3 phase=(6.283185307*nf*h*ct)/vec3(.64,.55,.46);
- vec3 wave=sin(phase);
- vec3 airy=(finesse*wave*wave)/(1.+finesse*wave*wave);
- float graze=(1.-smoothstep(.14,.52,ci))*smoothstep(.006,.085,ci);
- vec3 band=mix(vec3(1.,.67,.27),vec3(.29,.72,1.),airy.b);
- return mix(vec3(1.),band,graze*.16*airy.g*clamp(no-1.,0.,1.));
-}
-float hgCleavage(vec3 p){
- vec3 q=uOrient*p;
- // Three broad persistent internal lamellae; avoid subpixel repeated bands.
- float a=abs(dot(q,vec3(.786,.619,0.))-.23);
- float b=abs(dot(q,vec3(-.393,.619,.681))+.16);
- float c=abs(dot(q,vec3(-.393,.619,-.681))-.06);
- return 1.-smoothstep(.014,.056,min(a,min(b,c)));
-}
-vec3 hgAiry(float ci,float thicknessNm){
- // Air / nondispersive soap / air. Unpolarized, wavelength-specific
- // multi-bounce power reflectance for one physical slab (not its air cavity).
- const float nf=1.35;
- ci=clamp(ci,.001,1.);
- float ct=sqrt(max(0.,1.-(1.-ci*ci)/(nf*nf)));
- float rs=(ci-nf*ct)/(ci+nf*ct);
- float rp=(nf*ci-ct)/(nf*ci+ct);
- float rs2=min(.998,rs*rs),rp2=min(.998,rp*rp);
- float fs=4.*rs2/((1.-rs2)*(1.-rs2));
- float fp=4.*rp2/((1.-rp2)*(1.-rp2));
- vec3 phi=(6.28318530718*nf*thicknessNm*ct)/vec3(645.,541.,457.);
- vec3 q=sin(phi);q*=q;
- return .5*(fs*q/(1.+fs*q)+fp*q/(1.+fp*q));
-}
-float hgFilmThickness(vec3 p){
- vec3 q=uOrient*p;
- #if HERO_ATLAS == 1
-  float m=texture(uVolumeNoise3D,q*.46+sin(uDrift.xyz*vec3(4.,5.,6.))*.09).b;
- #else
-  float m=heroCoarse(q*1.28);
- #endif
- float sweep=.5+.5*sin(7.2*q.x+4.3*q.z+6.*uDrift.w+2.5*m);
- return mix(260.,880.,clamp(.52*m+.48*sweep,0.,1.));
-}
-vec3 hgSpectral(float ci,float thicknessNm){
- vec3 R=hgAiry(ci,thicknessNm);
- #if HERO_ATLAS == 1
-  // Atlas RGB carries the integrated display tint. Keep the analytically
-  // bounded Airy energy and gently resolve the three-band metamer.
-  vec3 tint=texture(uThinFilmLUT,vec2(clamp(ci,0.,1.),(thicknessNm-100.)/1300.)).rgb;
-  float mean=max(.08,dot(tint,vec3(.2126,.7152,.0722)));
-  R=min(vec3(.995),R*mix(vec3(1.),tint/mean,.20));
- #endif
- return R;
-}
-vec3 hgFilmStudio(vec3 r){
+import { OPTICS_FRESNEL } from './optics/core/fresnel.glsl';
+import { OPTICS_SURFACE_TRACE } from './optics/transport/surfaceTrace.glsl';
+import { OPTICS_INTERNAL_BOUNCE } from './optics/transport/internalBounce.glsl';
+import { OPTICS_CRYSTAL_INDEX } from './optics/materials/birefringence.glsl';
+import { OPTICS_CHEMISTRY, OPTICS_CLEAVAGE } from './optics/materials/materialPatterns.glsl';
+import { OPTICS_STUDIO_FILM } from './optics/materials/studioFilm.glsl';
+import { OPTICS_THIN_FILM } from './optics/materials/thinFilm.glsl';
+
+/** Material-specific composition for the Observatory hero. The physical
+ * primitives are emitted with this adapter into the same shader program.
+ */
+const HERO_SURFACE_SHADING = /* glsl */ `vec3 hgFilmStudio(vec3 r){
  // A broad upper strip and restrained cool fill light the two film
  // reflections, not their transparent cavity. Light strength is multiplied
  // by spectral reflectance; the transmitted background remains visible.
@@ -270,3 +155,13 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
  return color;
 }
 `;
+
+export const HERO_GLASS = OPTICS_FRESNEL
+  + OPTICS_SURFACE_TRACE
+  + OPTICS_INTERNAL_BOUNCE
+  + OPTICS_CRYSTAL_INDEX
+  + OPTICS_CHEMISTRY
+  + OPTICS_STUDIO_FILM
+  + OPTICS_CLEAVAGE
+  + OPTICS_THIN_FILM
+  + HERO_SURFACE_SHADING;

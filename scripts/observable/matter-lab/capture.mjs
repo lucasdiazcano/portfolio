@@ -12,13 +12,66 @@ try{
  p.on('console',m=>{if(m.type()==='error'&&/WebGL|shader|GL_INVALID/i.test(m.text()))errors.push(m.text())});
  await p.goto(pathToFileURL(dir+'/index.html').href);
  await p.waitForFunction(()=>typeof window.paintMatter==='function');
- async function paint(t,q,w,h,alpha,yaw,name,exhibit="cycle",debug="beauty",seed=0){
-  const r=await p.evaluate(args=>({metrics:window.paintMatter(...args),src:document.querySelector('canvas').toDataURL()}),[t,q,w,h,alpha,yaw,exhibit,debug,seed]);
+ async function paint(t,q,w,h,alpha,yaw,name,exhibit="cycle",debug="beauty",seed=0,experiment=""){
+  const r=await p.evaluate(args=>({metrics:window.paintMatter(...args),src:document.querySelector('canvas').toDataURL()}),[t,q,w,h,alpha,yaw,exhibit,debug,seed,experiment]);
   logs.push({t,q,w,h,yaw,exhibit,debug,...r.metrics});
   if(name)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(r.src.split(',')[1],'base64'));
   return r;
  }
- if(process.env.MATTER_EXHIBIT==="atlas"){
+ if(process.env.MATTER_EXHIBIT==="optics"){
+  const bake=await p.evaluate(()=>window.bakeMatterAtlas(true));
+  assert.ok(bake.ready);
+  for(const q of [1,0]){
+   const [w,h]=q?[360,270]:[240,310];
+   async function optic(t,suffix,query){
+    const img=await paint(t,q,w,h,true,.13,`optics-${q}-${suffix}`,'header-front','beauty',0,query);
+    assert.equal(img.metrics.triangles,12);
+    const vapor=['cloud','condensing','sublimating'].includes(img.metrics.state);
+    assert.equal(img.metrics.calls,vapor?2:1);
+    return img.src;
+   }
+   const off=await optic(1,'off','');
+   const bent=await optic(1,'bent','materia=schlieren');
+   const physical=await optic(1,'physical','materia=schlieren&escala=fisica');
+   assert.notEqual(off,bent);
+   assert.notEqual(physical,bent);
+   const emissions=new Set();
+   for(const species of ['H','Na','Ne','Hg','He','Ar']){
+    emissions.add(await optic(1,species,`materia=plasma&elemento=${species}`));
+   }
+   assert.equal(emissions.size,6);
+   assert.ok(!emissions.has(off));
+   await optic(1,'both','materia=ambos&elemento=Hg');
+   await optic(15.3,'release','materia=ambos&elemento=Ne');
+   for(const [t,stage] of [[6,'liquid'],[12.2,'crystal']]){
+    const a=await optic(t,stage+'-baseline','');
+    const b=await optic(t,stage+'-control','materia=ambos&elemento=Ar');
+    const delta=await p.evaluate(async ([a,b])=>{
+      const read=async url=>{
+        const img=new Image();
+        img.src=url;
+        await img.decode();
+        const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+        const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        return ctx.getImageData(0,0,c.width,c.height).data;
+      };
+      const [x,y]=await Promise.all([read(a),read(b)]);
+      let max=0,count=0;
+      for(let i=0;i<x.length;i++){
+        const difference=Math.abs(x[i]-y[i]);
+        max=Math.max(max,difference);
+        if(difference)count++;
+      }
+      return {max,count,channels:x.length};
+    },[a,b]);
+    // SwiftShader varies a few least-significant channels in repeated
+    // readbacks even though this branch has the exact same material.
+    assert.ok(delta.max<=2&&delta.count<=delta.channels*.00025,
+      `pure ${stage} phase differs beyond readback tolerance: ${JSON.stringify(delta)}`);
+   }
+  }
+  assert.equal(await p.evaluate(()=>window.disposeMatterAtlas()),false);
+ }else if(process.env.MATTER_EXHIBIT==="atlas"){
   const full=process.env.MATTER_ATLAS_DESKTOP==="1";
   const baseline=await paint(1,0,228,290,true,.13,'atlas-fallback','header-front');
   assert.equal(baseline.metrics.calls,1);
