@@ -1,15 +1,18 @@
 /** Asset-local GLSL composed into the existing WebGL material. */
 export const HERO_VOLUME_TRANSPORT= /* glsl */ `vec4 heroTextureDetail(vec3 p){
  #if HERO_ATLAS
-  vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.092;
-  vec4 c1=texture(uCurl3D,p*.28+drift);
-  vec3 p1=p-(2.*c1.rgb-1.)*.42;
-  vec4 c2=texture(uCurl3D,p1*.68-drift.yzx*.8);
-  vec3 silk=p1-(2.*c2.rgb-1.)*.16;
-  vec4 a=texture(uVolumeNoise3D,silk*.61+drift);
-  vec4 b=texture(uVolumeNoise3D,silk*1.05+drift.yzx);
-  float lace=smoothstep(.51,.94,b.b)*smoothstep(.12,.48,b.g);
-  return vec4(mix(a.r,b.r,.21),lace,b.a,mix(a.g,c1.a*c2.a,.22));
+  vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.085;
+  // Gentle divergence-free curl keeps Worley cauliflower lobes plump & convex.
+  vec4 c1=texture(uCurl3D,p*.26+drift);
+  vec3 pBillow=p-(2.*c1.rgb-1.)*.13;
+  vec4 a=texture(uVolumeNoise3D,pBillow*.50+drift);
+  vec4 b=texture(uVolumeNoise3D,pBillow*1.12-drift.yzx*.65);
+  float macroShape=mix(a.r,b.r,.26);
+  float puffs=clamp(a.g*.68+b.g*.32,0.,1.);
+  float cauliflower=mix(macroShape,puffs,.38);
+  // Wispy silk filaments reserved for the outer translucent skirt.
+  float lace=smoothstep(.46,.92,b.b)*smoothstep(.10,.46,b.g);
+  return vec4(cauliflower,lace,b.a,puffs);
  #else
   // Cheap analytic witness when no complete atlas is available.
   vec3 q=heroCldWarp(p);
@@ -22,16 +25,20 @@ float heroDensity(vec3 p,float coarse,float d,vec4 noise){
  if(d>.30)return 0.;
  float vapor=1.-uStates.x;
  float billow=mix(float(uGasModes.x==0),float(uGasModes.y==0),uCloudBlend);
- // Low-frequency cellular billows shape the silhouette; high frequencies
- // are reserved for faint strands instead of punching holes in every crest.
- float f=mix(.52+.16*(coarse-.5),noise.r,smoothstep(-.30,.06,d));
- float erosion=(f-.46)*mix(mix(.82,.53,vapor),.36,billow)+.13*(coarse-.5)+.042*billow;
- float shell=smoothstep(-.04,mix(.25,.17,billow),-d+erosion);
- float bulk=smoothstep(.07,.43,-d+.05*(coarse-.50));
- float strands=noise.y*exp(-11.*abs(d+.025))*.18;
- float soft=1.-smoothstep(-.06,.17,heroRegimeCage(p));
- soft*=1.-smoothstep(.18,.30,d);
- float rho=mix(5.15,7.35,billow)*max(shell*(.62+.56*f),bulk*.91);
+ // Deep Worley-Perlin cauliflower sculpting at the silhouette; dense core inside.
+ float f=mix(.52+.14*(coarse-.5),noise.x,smoothstep(-.34,.04,d));
+ float puff=noise.w;
+ float erosion=(f-.44)*mix(mix(.76,.56,vapor),.62,billow)
+              +(puff-.48)*mix(.18,.26,billow)
+              +.08*(coarse-.5)+.05*billow;
+ float shell=smoothstep(-.02,mix(.145,.095,billow),-d+erosion);
+ float bulk=smoothstep(.14,.46,-d+.14*(puff-.48));
+ // Translucent wisps trailing outside the puffy cauliflower boundary.
+ float skirt=exp(-9.5*abs(d-.035))*(1.-.72*shell);
+ float strands=noise.y*skirt*.42;
+ float soft=1.-smoothstep(-.05,.17,heroRegimeCage(p));
+ soft*=1.-smoothstep(.19,.30,d);
+ float rho=mix(7.6,10.2,billow)*max(shell*(.68+.54*puff),bulk*.96);
  return (rho+strands)*soft;
 }
 float heroShadowDensity(vec3 p){
@@ -42,7 +49,7 @@ float heroShadowDensity(vec3 p){
  if(uCloudBlend>0.&&uCloudBlend<1.)d=mix(d,heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes),uCloudBlend);
  float coarse=heroCoarse(p);
  float vapor=uStates.x>=.9999?1.:(1.-smoothstep(.35,.92,heroLocalPhase(p,coarse)));
- return smoothstep(-.065,.43,-d+.17*(coarse-.5))*(2.15+.68*coarse)*vapor;
+ return smoothstep(-.07,.38,-d+.14*(coarse-.5))*(3.35+.85*coarse)*vapor;
 }
 float heroCldHG(float c,float g){
  float k=max(.04,1.+g*g-2.*g*c);
@@ -51,50 +58,57 @@ float heroCldHG(float c,float g){
 float heroSunDepth(vec3 p,vec3 key){
  float tau=0.;
  #if HERO_ATLAS
-  const float taps[6]=float[6](.06,.14,.28,.55,.95,1.50);
-  const float widths[6]=float[6](.10,.11,.205,.335,.475,.55);
-  vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.092;
+  const float taps[6]=float[6](.035,.095,.20,.40,.75,1.28);
+  const float widths[6]=float[6](.075,.11,.17,.28,.40,.52);
+  vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.085;
   for(int j=0;j<6;j++){
-   float lod=float(j)*.55;
+   float lod=float(j)*.42;
    vec3 q=p+key*taps[j];
-   vec4 n=textureLod(uVolumeNoise3D,q*.42+drift,lod);
-   float details=mix(.52,1.24,smoothstep(.16,.64,n.r));
-   tau+=heroShadowDensity(q)*widths[j]*details*(1.+.32*smoothstep(.55,.9,n.a));
+   vec4 n=textureLod(uVolumeNoise3D,q*.50+drift,lod);
+   float puffOcc=mix(n.r,n.g,.42);
+   float details=mix(.22,1.62,smoothstep(.20,.74,puffOcc));
+   tau+=heroShadowDensity(q)*widths[j]*details*(1.+.28*smoothstep(.52,.88,n.a));
   }
  #else
-  for(int j=0;j<3;j++)tau+=heroShadowDensity(p+key*((float(j)+.60)*.43))*.43;
+  for(int j=0;j<3;j++)tau+=heroShadowDensity(p+key*((float(j)+.55)*.38))*.48;
  #endif
  return tau;
 }
-vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body,vec3 stream,vec3 rimBase,vec3 sublBase,vec4 detail){
- float beer=exp(-tau),powder=1.-exp(-2.2*tau);
- float t0=beer*mix(1.,1.85*powder,.60);
- float t1=.50*exp(-.50*tau),t2=.25*exp(-.25*tau);
+vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,float sunCos,vec3 body,vec3 stream,vec3 rimBase,vec3 sublBase,vec4 detail){
+ float beer=exp(-tau),powder=1.-exp(-2.0*tau);
+ // Schneider Beer-Powder: keep sunlit crests luminous, deepen side/back crevices.
+ float powderMix=smoothstep(.45,-.35,sunCos)*.55;
+ float t0=beer*mix(1.,1.90*powder,powderMix);
+ // 3-octave Wrenninge multi-scattering energy conservation.
+ float t1=.44*exp(-.42*tau),t2=.22*exp(-.18*tau);
  vec3 q=heroCldWarp(p);
- float ribbons=sin(3.1*q.y+2.5*q.z+2.*uDrift.y);
- float seam=q.x+.32*ribbons+.15*sin(7.*q.y-4.*q.z+5.*uDrift.w);
+ float ribbons=sin(2.9*q.y+2.3*q.z+2.*uDrift.y);
+ float seam=q.x+.28*ribbons+.14*sin(6.5*q.y-3.8*q.z+5.*uDrift.w);
  float filaments=detail.y;
- float split=smoothstep(-.30,.48,seam+.77*(detail.w-.46)+.28*(filaments-.25));
- float dust=smoothstep(.57,.84,detail.z)*smoothstep(.12,.52,density);
+ float split=smoothstep(-.30,.48,seam+.72*(detail.w-.46)+.24*(filaments-.25));
+ float dust=smoothstep(.58,.86,detail.z)*smoothstep(.16,.65,density);
  vec3 pigment=mix(body,stream,split);
- float bright=smoothstep(.58,.97,beer);
- vec3 rim=mix(pigment,rimBase,.08+.31*bright);
- float above=smoothstep(-.85,1.04,p.y);
- float directional=.31+.69*min(phase,2.4);
- float edge=1.-smoothstep(.54,2.65,density);
+ float bright=smoothstep(.42,.92,beer);
+ vec3 rim=mix(pigment,rimBase,.12+.44*bright);
+ float above=smoothstep(-.95,1.05,p.y);
+ float directional=.34+.66*min(phase,2.2);
+ float edge=1.-smoothstep(.65,3.60,density);
  float orbital=sign(wave)*smoothstep(.002,.058,abs(wave));
  vec3 orbitalTint=orbital<0.?body:stream;
  pigment=mix(pigment,orbitalTint,abs(orbital));
  rim=mix(rim,mix(orbitalTint,rimBase,.30),abs(orbital));
  vec3 sublimating=sublBase*edge*uStates.w*.16*t0*min(phase,2.);
- float folds=.73+.27*sin(9.1*q.y-4.9*q.z+.9*sin(4.2*q.x)+4.*uDrift.z);
- float veil=mix(1.,folds,.20+.16*edge)*(1.-.19*dust);
- // Broad curl shading supports the shadow march, without an extra atlas fetch.
- float billow=smoothstep(.21,.74,detail.w);
- float ceiling=smoothstep(-.95,.88,p.y+.27*p.x);
- return pigment*(.028+.23*t1+.20*t2)*(.66+.34*above)
-       +rim*(1.24*t0*directional+(.14+.27*edge)*t1)*(.63+.37*ceiling)*veil*mix(.46,1.38,billow)+sublimating
-       +rim*(.04+.07*edge)*filaments*powder;
+ float folds=.76+.24*sin(8.5*q.y-4.6*q.z+.8*sin(4.0*q.x)+4.*uDrift.z);
+ float veil=mix(1.,folds,.16+.14*edge)*(1.-.18*dust);
+ // Cauliflower crevice AO + height-dependent sky bounce + backlit silver lining.
+ float puffCrest=smoothstep(.20,.78,detail.w);
+ float puffAO=mix(.24,1.0,puffCrest);
+ float ceiling=smoothstep(-.88,.92,p.y+.28*p.x);
+ float silver=smoothstep(.15,.92,sunCos);
+ vec3 multiScatter=pigment*(.018+.22*t1+.19*t2)*mix(.38,1.0,above)*puffAO;
+ vec3 direct=rim*(1.38*t0*directional+(.12+.32*edge)*t1*(1.+.55*silver))*mix(.42,1.0,ceiling)*veil*mix(.40,1.28,puffCrest);
+ vec3 wisps=rim*(.05+.11*edge)*filaments*(.45+.55*powder);
+ return multiScatter+direct+sublimating+wisps;
 }
 
 `;

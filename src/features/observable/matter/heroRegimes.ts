@@ -20,15 +20,15 @@ float hrEllipsoid(vec3 p, vec3 radii) {
 float heroRegimeCage(vec3 p) { return hrEllipsoid(p, vec3(1.88, 1.14, 1.04)); }
 
 float heroRegimeCumulus(vec3 p, vec4 m, vec3 lobes[6]) {
-  float shear = p.y + .5;
-  p.x -= (0.10 + .12*m.y) * shear * shear;
-  float d = hrEllipsoid(p - vec3(.18,.06,  .16) - lobes[0], vec3(.76,.61,.64));
-  d = heroSminC2(d,hrEllipsoid(p - vec3(-.60,.03,-.16) - lobes[1],vec3(.66,.49,.49)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(.77,.07,  .33) - lobes[2],vec3(.53,.45,.48)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(-.82,.43, .24) - lobes[3],vec3(.47,.35,.38)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(.27,.56, -.20) - lobes[4],vec3(.51,.46,.46)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(-.40,-.34,.16) - lobes[5],vec3(.68,.32,.40)),.42);
-  return d * .64;
+  float shear = p.y + .45;
+  p.x -= (0.07 + .09*m.y) * shear * shear;
+  float d = hrEllipsoid(p - vec3(.14,.14,  .12) - lobes[0], vec3(.68,.66,.60));
+  d = heroSminC2(d,hrEllipsoid(p - vec3(-.58,.08,-.14) - lobes[1],vec3(.58,.54,.50)),.26);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(.72,.04,  .28) - lobes[2],vec3(.50,.46,.46)),.26);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(-.70,.48, .20) - lobes[3],vec3(.44,.44,.40)),.25);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(.22,.62, -.14) - lobes[4],vec3(.48,.52,.45)),.25);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(-.18,-.36,.10) - lobes[5],vec3(.82,.30,.46)),.28);
+  return d * .66;
 }
 
 // Real regular solid harmonics (normalizations omitted for display). For the
@@ -113,15 +113,15 @@ float hrShadowQuadric(vec3 p,vec3 inverseRadii,float halfMinRadius){
 }
 float heroRegimeGasShadow(vec3 p,int mode,vec4 m,vec4 w,vec3 lobes[6]){
   if(mode==0){
-    float y=p.y+.5;
-    p.x-=(.10+.12*m.y)*y*y;
-    float a=hrShadowQuadric(p-vec3(.40,.22,.12)-(.60*lobes[0]+.22*lobes[2]+.18*lobes[4]),
-             vec3(1.01,1.34,1.65),.304);
-    float b=hrShadowQuadric(p-vec3(-.66,.20,-.01)-(.58*lobes[1]+.42*lobes[3]),
-             vec3(1.31,1.83,2.08),.241);
-    float c=hrShadowQuadric(p-vec3(-.34,-.27,.08)-lobes[5],
-             vec3(1.21,2.91,2.16),.173);
-    return min(min(a,b),c)*.93;
+    float y=p.y+.45;
+    p.x-=(.07+.09*m.y)*y*y;
+    float a=hrShadowQuadric(p-vec3(.32,.28,.10)-(.58*lobes[0]+.20*lobes[2]+.22*lobes[4]),
+             vec3(1.04,1.22,1.62),.310);
+    float b=hrShadowQuadric(p-vec3(-.62,.24,.01)-(.56*lobes[1]+.44*lobes[3]),
+             vec3(1.36,1.66,2.04),.250);
+    float c=hrShadowQuadric(p-vec3(-.18,-.30,.08)-lobes[5],
+             vec3(1.12,2.85,2.08),.175);
+    return min(min(a,b),c)*.92;
   }
   if(mode==1){
     // The sheet controls most low-frequency shadowing; a broad traveling

@@ -56,12 +56,11 @@ uniform int uQuality;
 const vec3 heroExtent=vec3(2.30,1.45,1.35);
 ${heroRegimesGLSL}
 vec3 heroGasDomain(vec3 p){
- // A broader envelope with coupled shears, not a screen-space scale. Y
- // pulls the plume up while the counterflow opens a second filament.
- vec3 q=(p-vec3(.075,.10,0.))*vec3(.77,.70,.84);
- q.z-=.15*sin(3.2*q.y-3.0*uDrift.x);
- q.x-=.19*sin(3.9*q.y+2.1*q.z+4.0*uDrift.y);
- q.y-=.105*sin(4.3*q.z-2.5*q.x+4.0*uDrift.z);
+ // Broad envelope with gentle convective shears that preserve rounded domes.
+ vec3 q=(p-vec3(.05,.08,0.))*vec3(.78,.72,.84);
+ q.z-=.09*sin(2.8*q.y-3.0*uDrift.x);
+ q.x-=.11*sin(3.2*q.y+1.8*q.z+4.0*uDrift.y);
+ q.y-=.065*sin(3.6*q.z-2.2*q.x+4.0*uDrift.z);
  return q;
 }
 float heroGas(vec3 p,int mode,mat3 axes,vec4 morph){
@@ -241,7 +240,7 @@ void main(){
  float T=1.;
  vec3 sunDir=normalize(vec3(-.48+.21*uLightShift.x,.68+.16*uLightShift.y,-.53));
  float sunCos=dot(rd,sunDir);
- float phaseHG=mix(heroCldHG(sunCos,.72),heroCldHG(sunCos,-.25),.30);
+ float phaseHG=mix(heroCldHG(sunCos,.65),heroCldHG(sunCos,-.25),.32);
  vec3 body=mix(uGasBodyA,uGasBodyB,uCloudBlend);
  vec3 stream=mix(uGasStreamA,uGasStreamB,uCloudBlend);
  vec3 rimBase=mix(uGasRimA,uGasRimB,uCloudBlend);
@@ -294,8 +293,8 @@ void main(){
      alphaVapor=1.-exp(-rho*nextStep);
      // Share the smooth shadow envelope only across nearby samples of this
      // same view ray; feature erosion and absorption still update per sample.
-     if(t-shadowT>=max(.11,baseStep*1.95)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
-     scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream,rimBase,sublBase,detail);
+     if(t-shadowT>=max(.065,baseStep*1.15)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
+     scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,sunCos,body,stream,rimBase,sublBase,detail);
      #if HERO_PLASMA
       scatter=heroPlasmaSource(p,detail,rho,scatter);
      #endif
