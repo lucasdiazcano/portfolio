@@ -1,32 +1,515 @@
 WEBVTT
 
-00:00:00.112 --> 00:00:02.060
-Three shots. Three takes.
+00:00:00.042 --> 00:00:03.544
+Imagine walking through a forest just before sunrise.
 
-00:00:02.195 --> 00:00:07.453
-The engine checks the files, syncs the
-audio and exports the film. Here's the
-result.
+00:00:03.639 --> 00:00:08.092
+The air is full of water droplets, the road disappears into mist,
 
-00:00:08.110 --> 00:00:11.168
-A ship sends a pulse of sound toward the
-seafloor.
+00:00:08.092 --> 00:00:11.243
+and the distant trees are hard to distinguish.
 
-00:00:11.320 --> 00:00:14.448
-It can't see the bottom, but sound
-travels through water.
+00:00:11.583 --> 00:00:13.909
+Light from the sun scatters in that fog.
 
-00:00:15.110 --> 00:00:18.308
-The pulse hits the bottom. Some sound
-returns as an echo.
+00:00:14.004 --> 00:00:19.585
+The amount reaching your eye depends on the material, the illumination, and the distance.
 
-00:00:18.510 --> 00:00:20.588
-The clock measures both legs of the trip.
+00:00:19.680 --> 00:00:24.505
+Yet within moments you experience a landscape with shapes, surfaces, and depth.
 
-00:00:22.120 --> 00:00:25.276
-Depth is the speed of sound times half
-the travel time.
+00:00:24.833 --> 00:00:30.554
+Inside each eye, a curved cornea and a lens focus incoming light onto the retina.
 
-00:00:27.650 --> 00:00:30.828
-Each new echo adds a point to the
-seafloor profile.
+00:00:30.648 --> 00:00:34.380
+This delicate tissue converts the patterns of light into
+
+00:00:34.380 --> 00:00:38.645
+electrical and chemical signals that the nervous system can use.
+
+00:00:38.958 --> 00:00:42.624
+A transparent object makes the challenge especially clear.
+
+00:00:42.719 --> 00:00:46.081
+Through this glass, the background seems to shift and bend.
+
+00:00:46.176 --> 00:00:50.974
+Your visual system must infer which apparent shapes belong to the object,
+
+00:00:50.974 --> 00:00:53.078
+and which arise from refraction.
+
+00:00:53.417 --> 00:00:55.666
+Let's test a few of these problems,
+
+00:00:55.666 --> 00:00:59.715
+and follow the journey from light outside to experience inside.
+
+00:01:00.042 --> 00:01:03.015
+A surface reflects some of the light that falls on it.
+
+00:01:03.110 --> 00:01:07.165
+More photons can reach your eye because the surface reflects more,
+
+00:01:07.165 --> 00:01:09.807
+or because a stronger light illuminates it.
+
+00:01:10.125 --> 00:01:12.918
+Different wavelengths also stimulate the three
+
+00:01:12.918 --> 00:01:15.650
+types of cone cells in different proportions.
+
+00:01:15.745 --> 00:01:18.932
+Each cone responds to a broad range of wavelengths.
+
+00:01:19.027 --> 00:01:23.247
+We obtain information about color from their overlapping responses,
+
+00:01:23.247 --> 00:01:25.199
+together with later processing.
+
+00:01:25.542 --> 00:01:28.538
+This is a real photograph of a human retina.
+
+00:01:28.633 --> 00:01:33.784
+The pale circular region is the optic disc, where the nerve fibers leave the eye.
+
+00:01:33.879 --> 00:01:36.712
+The darker central area supports fine detail.
+
+00:01:37.042 --> 00:01:39.130
+Photoreceptors respond to light.
+
+00:01:39.226 --> 00:01:42.074
+Other retinal cells combine local signals,
+
+00:01:42.074 --> 00:01:46.212
+and ganglion cells send their activity along the optic nerve.
+
+00:01:46.307 --> 00:01:50.357
+The brain receives signals already shaped by retinal processing.
+
+00:01:50.708 --> 00:01:53.729
+For example, equal gray patches can appear different
+
+00:01:53.729 --> 00:01:56.459
+when surrounded by different brightness levels.
+
+00:01:56.554 --> 00:01:59.706
+Watch what happens as the surrounding panels change.
+
+00:02:00.042 --> 00:02:04.330
+Here is an adaptation of Edward Adelson's checker shadow demonstration.
+
+00:02:04.425 --> 00:02:08.055
+Look at square A outside the shadow, then square B inside it.
+
+00:02:08.150 --> 00:02:09.326
+Which looks lighter?
+
+00:02:09.421 --> 00:02:11.828
+Decide before we reveal the measurement.
+
+00:02:13.958 --> 00:02:16.428
+Now watch the bridge connect the two squares.
+
+00:02:16.523 --> 00:02:20.215
+Its gray is exactly the same as the centers of A and B.
+
+00:02:20.310 --> 00:02:23.385
+On this rendered image, the two central regions
+
+00:02:23.385 --> 00:02:26.721
+have identical digital red, green, and blue values.
+
+00:02:27.000 --> 00:02:28.594
+Why did they seem different?
+
+00:02:28.689 --> 00:02:32.271
+A shadow normally lowers the light arriving from a surface.
+
+00:02:32.366 --> 00:02:37.783
+Nearby tiles and the apparent shadow help the visual system estimate surface lightness.
+
+00:02:38.083 --> 00:02:43.453
+In an ordinary room, when a lamp grows brighter, your white cup usually still looks white.
+
+00:02:43.548 --> 00:02:48.066
+This stability helps us recognize objects as illumination changes.
+
+00:02:48.333 --> 00:02:51.520
+The illusion creates a situation where contextual
+
+00:02:51.520 --> 00:02:54.316
+information leads to a surprising estimate.
+
+00:02:54.411 --> 00:02:59.776
+The illusion reveals how perception works; it does not imply the world is imaginary.
+
+00:03:00.042 --> 00:03:01.436
+Try another experiment.
+
+00:03:01.531 --> 00:03:02.977
+If you can comfortably do so,
+
+00:03:02.977 --> 00:03:06.066
+cover your left eye and look at the cross with your right eye.
+
+00:03:06.161 --> 00:03:10.631
+Move the screen closer or farther away slowly while keeping your gaze on the cross.
+
+00:03:11.333 --> 00:03:14.513
+At a particular distance, the dot to the right may disappear.
+
+00:03:14.608 --> 00:03:18.008
+Screen size and distance matter; pause if you need more time.
+
+00:03:18.103 --> 00:03:22.146
+It is a demonstration of the natural blind spot, not a medical test.
+
+00:03:24.667 --> 00:03:28.288
+At the optic disc there are no light detecting photoreceptors.
+
+00:03:28.383 --> 00:03:32.189
+With both eyes open, their visual fields overlap extensively.
+
+00:03:32.284 --> 00:03:35.626
+With one eye, the surrounding pattern can appear to fill that gap.
+
+00:03:35.875 --> 00:03:39.479
+Your nervous system also represents things that are partially hidden.
+
+00:03:39.574 --> 00:03:42.013
+When a ball passes behind an opaque screen,
+
+00:03:42.013 --> 00:03:44.850
+you usually expect it to emerge on the other side.
+
+00:03:44.945 --> 00:03:47.975
+The visible fragments support a single moving object.
+
+00:03:48.250 --> 00:03:49.849
+Look at these three dark shapes.
+
+00:03:49.944 --> 00:03:52.355
+An apparent white triangle can emerge even
+
+00:03:52.355 --> 00:03:55.110
+though we have drawn no outline along its sides.
+
+00:03:55.205 --> 00:03:59.785
+The arrangement of the surrounding edges provides evidence for a surface in front of them.
+
+00:04:00.042 --> 00:04:03.657
+A distant large object and a small nearby object
+
+00:04:03.657 --> 00:04:07.121
+can cast the same sized image onto the retina.
+
+00:04:07.417 --> 00:04:10.653
+Here two bars have the same width in screen pixels.
+
+00:04:10.748 --> 00:04:14.946
+The converging lines suggest a path receding into the distance.
+
+00:04:15.041 --> 00:04:18.206
+Many observers experience the upper bar as longer,
+
+00:04:18.206 --> 00:04:21.878
+because the surrounding scene suggests it is farther away.
+
+00:04:22.208 --> 00:04:24.320
+As the viewpoint moves sideways,
+
+00:04:24.320 --> 00:04:28.478
+nearby objects sweep across the field faster than distant ones.
+
+00:04:28.573 --> 00:04:30.561
+This is called motion parallax.
+
+00:04:30.656 --> 00:04:34.790
+Together with binocular differences, this helps estimate distance.
+
+00:04:35.083 --> 00:04:38.243
+A wire frame cube can be seen in two different
+
+00:04:38.243 --> 00:04:41.676
+orientations without changing the projected lines.
+
+00:04:41.772 --> 00:04:43.667
+Try to see its front face change.
+
+00:04:43.762 --> 00:04:47.846
+Bistability means one stimulus supports two possible percepts.
+
+00:04:49.167 --> 00:04:51.326
+Seen through this narrow window,
+
+00:04:51.326 --> 00:04:55.375
+a diagonal stripe appears to move perpendicular to its edge.
+
+00:04:55.470 --> 00:04:59.713
+Open the window and the true horizontal motion becomes clear.
+
+00:05:00.042 --> 00:05:01.363
+Now look at this desk.
+
+00:05:01.458 --> 00:05:04.517
+There is a bottle, a notebook and a stone on a dish.
+
+00:05:04.612 --> 00:05:07.926
+We will gently interrupt the image with a blank interval.
+
+00:05:08.021 --> 00:05:10.742
+Try to notice what changes between the two views.
+
+00:05:11.042 --> 00:05:13.324
+The first scene returns, then the second.
+
+00:05:13.419 --> 00:05:17.265
+The blank interval hides the movement that would draw your attention.
+
+00:05:17.360 --> 00:05:21.102
+You can pause or continue watching until you spot the difference.
+
+00:05:23.292 --> 00:05:25.647
+The object on the right has changed color.
+
+00:05:25.742 --> 00:05:28.690
+Without the interruption, the transition is obvious.
+
+00:05:28.785 --> 00:05:32.636
+With it, you may have looked elsewhere and missed the change entirely,
+
+00:05:32.636 --> 00:05:35.441
+despite the fact that both views reached your eyes.
+
+00:05:35.708 --> 00:05:39.583
+In a real experiment, Simons and Levin replaced a man asking
+
+00:05:39.583 --> 00:05:43.716
+for directions while a door passed between him and a pedestrian.
+
+00:05:43.811 --> 00:05:46.915
+Some pedestrians failed to report the substitution.
+
+00:05:47.208 --> 00:05:49.021
+This is called change blindness.
+
+00:05:49.116 --> 00:05:53.221
+It is evidence that detecting differences depends on attention,
+
+00:05:53.221 --> 00:05:56.088
+memory, and the available comparison signal.
+
+00:05:56.183 --> 00:05:59.746
+Unattended objects may still be represented in the brain.
+
+00:06:00.042 --> 00:06:04.973
+In everyday life, the eyes repeatedly make very fast movements called saccades.
+
+00:06:05.068 --> 00:06:08.830
+They move the region of sharp central vision towards objects.
+
+00:06:08.925 --> 00:06:11.751
+The world usually seems stable throughout this process.
+
+00:06:12.042 --> 00:06:17.771
+At fixation, fine branches are easier to resolve. Peripheral detail is more limited.
+
+00:06:17.866 --> 00:06:22.115
+This is a simplified demonstration, not a literal view of your vision.
+
+00:06:22.417 --> 00:06:25.888
+Networks of neurons exchange information over time.
+
+00:06:25.983 --> 00:06:28.251
+Incoming patterns influence activity,
+
+00:06:28.251 --> 00:06:33.646
+while feedback and lateral interactions can influence how later signals are interpreted.
+
+00:06:33.958 --> 00:06:36.474
+When a moving object is briefly occluded,
+
+00:06:36.474 --> 00:06:40.769
+its trajectory supplies evidence about where it is likely to reappear.
+
+00:06:40.864 --> 00:06:44.879
+The dashed path illustrates an expectation based on recent motion.
+
+00:06:45.167 --> 00:06:47.513
+An expectation can sometimes be wrong.
+
+00:06:47.608 --> 00:06:50.419
+If the object changes course behind the screen,
+
+00:06:50.419 --> 00:06:52.992
+the next observation provides new evidence.
+
+00:06:53.087 --> 00:06:57.377
+Predictive models describe interactions between expectations and errors.
+
+00:06:57.377 --> 00:06:59.760
+They do not fully explain consciousness.
+
+00:07:00.042 --> 00:07:02.888
+Uncertainty changes what information is useful.
+
+00:07:02.983 --> 00:07:06.306
+Imagine approaching a rock when the view is obscured by fog.
+
+00:07:06.401 --> 00:07:10.962
+As the mist clears, visual information about the rock becomes more reliable.
+
+00:07:11.250 --> 00:07:13.699
+In a laboratory, Ernst and Banks asked people
+
+00:07:13.699 --> 00:07:16.802
+to estimate properties of objects using vision and touch.
+
+00:07:16.897 --> 00:07:21.054
+Their judgments resembled a model weighting each cue by its measured uncertainty.
+
+00:07:21.333 --> 00:07:23.961
+Here is a simplified numerical illustration.
+
+00:07:24.056 --> 00:07:28.602
+The broad blue curve is a less precise cue; the narrow gold curve is more precise.
+
+00:07:28.697 --> 00:07:32.293
+Combining independent cues gives more weight to the precise cue,
+
+00:07:32.293 --> 00:07:33.811
+and can reduce uncertainty.
+
+00:07:34.083 --> 00:07:36.424
+Now reverse the reliability of each cue.
+
+00:07:36.519 --> 00:07:40.185
+The resulting estimate shifts towards the newly reliable measurement.
+
+00:07:40.280 --> 00:07:44.278
+This is a mathematical description of behavior, not conscious algebra.
+
+00:07:44.542 --> 00:07:47.691
+The world constrains perception through sensory evidence,
+
+00:07:47.691 --> 00:07:50.012
+but that evidence is incomplete and noisy.
+
+00:07:50.107 --> 00:07:53.552
+Patterns learned through experience, relationships among cues,
+
+00:07:53.552 --> 00:07:56.442
+and the current task provide additional constraints.
+
+00:07:56.537 --> 00:07:59.752
+Different processes contribute to different perceptual tasks.
+
+00:08:00.042 --> 00:08:05.580
+A liquid surface continuously changes its reflected highlights and refracted background.
+
+00:08:05.675 --> 00:08:11.064
+Interpreting these changing signals as a transparent liquid requires combining cues.
+
+00:08:11.333 --> 00:08:13.780
+A faceted crystal produces sharp edges,
+
+00:08:13.780 --> 00:08:18.800
+reflections and sometimes differences in the direction of refracted wavelengths.
+
+00:08:18.895 --> 00:08:21.474
+Clouds instead scatter light throughout a volume.
+
+00:08:21.569 --> 00:08:24.919
+Your experience distinguishes these very different structures.
+
+00:08:25.208 --> 00:08:30.376
+Notice how these procedural models retain their identity as the illumination moves.
+
+00:08:30.471 --> 00:08:33.788
+These procedural simulations isolate optical cues;
+
+00:08:33.788 --> 00:08:36.974
+they are not footage of a real phase transition.
+
+00:08:37.250 --> 00:08:38.691
+Perception helps you act.
+
+00:08:38.786 --> 00:08:42.285
+Reaching for an object changes the evidence from vision;
+
+00:08:42.285 --> 00:08:44.784
+making contact adds evidence from touch.
+
+00:08:44.879 --> 00:08:46.788
+Both senses help guide the action.
+
+00:08:47.083 --> 00:08:50.420
+In this way, the nervous system operates within a loop:
+
+00:08:50.420 --> 00:08:54.788
+sensing the environment, acting, and obtaining new sensory consequences.
+
+00:08:54.883 --> 00:08:59.753
+Seeing is an active process in an organism interacting with the physical world.
+
+00:09:00.042 --> 00:09:01.552
+Let's return to the beginning.
+
+00:09:01.647 --> 00:09:06.101
+The light that reached your eyes contained information about reflected wavelengths,
+
+00:09:06.101 --> 00:09:08.302
+scattering, apparent edges, and movement.
+
+00:09:08.397 --> 00:09:11.968
+Those signals did not uniquely specify their physical causes.
+
+00:09:12.250 --> 00:09:14.539
+The checkerboard showed that identical image
+
+00:09:14.539 --> 00:09:17.087
+values can lead to different perceived lightness.
+
+00:09:17.182 --> 00:09:19.900
+The blind spot showed that an absence of sensory
+
+00:09:19.900 --> 00:09:22.392
+stimulation need not appear as a black hole.
+
+00:09:22.487 --> 00:09:25.365
+The desk showed how easily a change can escape detection.
+
+00:09:25.625 --> 00:09:30.066
+The ambiguous cube showed how one unchanging pattern can support different percepts.
+
+00:09:30.161 --> 00:09:34.127
+The experiments combining vision and touch showed that uncertainty matters.
+
+00:09:34.417 --> 00:09:38.399
+So the experience you have of a world is shaped by the living nervous system,
+
+00:09:38.399 --> 00:09:41.088
+continuously constrained by what happens around you.
+
+00:09:41.183 --> 00:09:44.293
+Evidence supports this broad idea while the mechanisms
+
+00:09:44.293 --> 00:09:48.036
+of perception and consciousness remain active research questions.
+
+00:09:48.333 --> 00:09:50.759
+The next time you look at an ordinary object,
+
+00:09:50.759 --> 00:09:53.778
+consider the enormous work that makes it seem so simple.
+
+00:09:53.873 --> 00:09:57.670
+Light, biology, experience, and action meet in the present moment.
+
+00:09:57.765 --> 00:09:59.754
+The world is there for you to explore again.
+

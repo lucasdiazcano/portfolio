@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "assets:city": "node scripts/optimize-city-portrait.mjs",
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/assemble-media.mjs && next dev",
+    "build": "node scripts/assemble-media.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "lint:city": "eslint src/features/city scripts/test-city.mjs 'src/app/[locale]/city/page.tsx'",
     "test:city": "node scripts/test-city.mjs",
-    "typecheck": "tsc --noEmit --incremental false"
+    "typecheck": "tsc --noEmit --incremental false",
+    "assets:perception": "node scripts/assemble-media.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",

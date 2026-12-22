@@ -1,31 +1,524 @@
 WEBVTT
 
-00:00:00.112 --> 00:00:02.060
-Tres planos. Tres tomas.
+00:00:00.042 --> 00:00:03.544
+Imaginá caminar por un bosque antes del amanecer.
 
-00:00:02.195 --> 00:00:07.453
-El motor revisa los archivos, sincroniza
-el audio y exporta el corto. Así quedó.
+00:00:03.639 --> 00:00:06.219
+El aire está lleno de gotitas de agua,
 
-00:00:08.110 --> 00:00:11.168
-Un barco envía un pulso de sonido
-hacia el fondo del mar.
+00:00:06.219 --> 00:00:11.243
+el camino desaparece en la niebla y cuesta distinguir los árboles lejanos.
 
-00:00:11.320 --> 00:00:14.448
-No ve el fondo, pero el sonido
-viaja por el agua.
+00:00:11.583 --> 00:00:13.909
+La luz del sol se dispersa en esa niebla.
 
-00:00:15.110 --> 00:00:18.308
-El pulso toca el fondo. Parte del
-sonido vuelve como un eco.
+00:00:14.004 --> 00:00:19.585
+La cantidad que llega a tu ojo depende del material, la iluminación y la distancia.
 
-00:00:18.510 --> 00:00:20.588
-El reloj mide la ida y la vuelta.
+00:00:19.680 --> 00:00:24.505
+Sin embargo, enseguida experimentás un paisaje con formas, superficies y profundidad.
 
-00:00:22.120 --> 00:00:25.276
-La profundidad es la velocidad del sonido
-por la mitad del tiempo de viaje.
+00:00:24.833 --> 00:00:28.039
+Dentro de cada ojo, la córnea curva y el cristalino
 
-00:00:27.650 --> 00:00:30.828
-Cada eco agrega un punto
-al perfil del fondo marino.
+00:00:28.039 --> 00:00:30.554
+enfocan la luz entrante sobre la retina.
+
+00:00:30.648 --> 00:00:34.985
+Este tejido delicado convierte los patrones luminosos en señales
+
+00:00:34.985 --> 00:00:38.645
+eléctricas y químicas que utiliza el sistema nervioso.
+
+00:00:38.958 --> 00:00:42.624
+Un objeto transparente deja el problema especialmente claro.
+
+00:00:42.719 --> 00:00:46.081
+A través del vidrio, el fondo parece desplazarse y curvarse.
+
+00:00:46.176 --> 00:00:49.914
+Tu sistema visual debe inferir qué formas pertenecen
+
+00:00:49.914 --> 00:00:53.078
+al objeto y cuáles surgen por la refracción.
+
+00:00:53.417 --> 00:00:56.768
+Probemos algunos de estos problemas y sigamos el recorrido
+
+00:00:56.768 --> 00:00:59.715
+desde la luz exterior hasta la experiencia interna.
+
+00:01:00.042 --> 00:01:03.015
+Una superficie refleja parte de la luz que recibe.
+
+00:01:03.110 --> 00:01:06.552
+Pueden llegar más fotones a tu ojo porque la superficie
+
+00:01:06.552 --> 00:01:09.807
+refleja más o porque la ilumina una luz más intensa.
+
+00:01:10.125 --> 00:01:12.772
+Distintas longitudes de onda también estimulan
+
+00:01:12.772 --> 00:01:15.650
+los tres tipos de conos en distintas proporciones.
+
+00:01:15.745 --> 00:01:18.932
+Cada cono responde a un rango amplio de longitudes de onda.
+
+00:01:19.027 --> 00:01:21.647
+Obtenemos información sobre el color a partir
+
+00:01:21.647 --> 00:01:25.199
+de sus respuestas superpuestas y del procesamiento posterior.
+
+00:01:25.542 --> 00:01:28.538
+Esta es una fotografía real de una retina humana.
+
+00:01:28.633 --> 00:01:33.784
+La región circular clara es el disco óptico, donde salen las fibras nerviosas del ojo.
+
+00:01:33.879 --> 00:01:36.712
+La zona central más oscura permite captar detalles finos.
+
+00:01:37.042 --> 00:01:39.130
+Los fotorreceptores responden a la luz.
+
+00:01:39.226 --> 00:01:42.186
+Otras células retinianas combinan señales locales,
+
+00:01:42.186 --> 00:01:46.212
+y las células ganglionares envían su actividad por el nervio óptico.
+
+00:01:46.307 --> 00:01:50.357
+El cerebro recibe señales ya modificadas por el procesamiento retiniano.
+
+00:01:50.708 --> 00:01:53.432
+Por ejemplo, dos parches grises iguales pueden parecer
+
+00:01:53.432 --> 00:01:56.459
+diferentes si están rodeados de distintos niveles de brillo.
+
+00:01:56.554 --> 00:01:59.706
+Observá qué sucede cuando cambian los paneles circundantes.
+
+00:02:00.042 --> 00:02:04.330
+Esta es una adaptación de la demostración del tablero con sombra de Edward Adelson.
+
+00:02:04.425 --> 00:02:08.055
+Mirá el cuadrado A fuera de la sombra y después el B dentro de ella.
+
+00:02:08.150 --> 00:02:09.326
+¿Cuál parece más claro?
+
+00:02:09.421 --> 00:02:11.828
+Decidí antes de que mostremos la medición.
+
+00:02:13.958 --> 00:02:16.428
+Ahora mirá cómo el puente conecta los dos cuadrados.
+
+00:02:16.523 --> 00:02:20.215
+Su gris es exactamente el mismo que el centro de A y B.
+
+00:02:20.310 --> 00:02:21.928
+En esta imagen renderizada,
+
+00:02:21.928 --> 00:02:26.721
+las regiones centrales tienen idénticos valores digitales de rojo, verde y azul.
+
+00:02:27.000 --> 00:02:28.594
+¿Por qué parecían distintos?
+
+00:02:28.689 --> 00:02:32.271
+Una sombra normalmente reduce la luz que llega desde una superficie.
+
+00:02:32.366 --> 00:02:37.783
+Las baldosas cercanas y la sombra aparente ayudan al sistema visual a estimar la claridad.
+
+00:02:38.083 --> 00:02:40.894
+En una habitación, cuando una lámpara aumenta su brillo,
+
+00:02:40.894 --> 00:02:43.453
+tu taza blanca normalmente sigue pareciendo blanca.
+
+00:02:43.548 --> 00:02:48.066
+Esta estabilidad ayuda a reconocer objetos cuando cambia la iluminación.
+
+00:02:48.333 --> 00:02:51.355
+La ilusión crea una situación donde la información
+
+00:02:51.355 --> 00:02:54.316
+contextual conduce a una estimación sorprendente.
+
+00:02:54.411 --> 00:02:59.776
+La ilusión revela cómo funciona la percepción; no implica que el mundo sea imaginario.
+
+00:03:00.042 --> 00:03:01.436
+Probá otro experimento.
+
+00:03:01.531 --> 00:03:06.066
+Si podés hacerlo cómodamente, tapate el ojo izquierdo y mirá la cruz con el derecho.
+
+00:03:06.161 --> 00:03:10.631
+Acercá o alejá lentamente la pantalla mientras mantenés la mirada en la cruz.
+
+00:03:11.333 --> 00:03:14.513
+A cierta distancia, el punto de la derecha puede desaparecer.
+
+00:03:14.608 --> 00:03:18.008
+La distancia y el tamaño importan. Pausá si hace falta.
+
+00:03:18.103 --> 00:03:22.146
+Esto demuestra el punto ciego natural, no es una prueba médica.
+
+00:03:24.667 --> 00:03:28.288
+En el disco óptico no hay fotorreceptores que detecten luz.
+
+00:03:28.383 --> 00:03:32.189
+Con ambos ojos abiertos, sus campos visuales se superponen en gran medida.
+
+00:03:32.284 --> 00:03:35.626
+Con un ojo, el patrón circundante puede parecer llenar ese hueco.
+
+00:03:35.875 --> 00:03:39.479
+Tu sistema nervioso también representa cosas parcialmente ocultas.
+
+00:03:39.574 --> 00:03:42.345
+Cuando una pelota pasa detrás de una pantalla opaca,
+
+00:03:42.345 --> 00:03:44.850
+normalmente esperás que salga por el otro lado.
+
+00:03:44.945 --> 00:03:47.975
+Los fragmentos visibles sugieren un solo objeto móvil.
+
+00:03:48.250 --> 00:03:49.849
+Mirá estas tres formas oscuras.
+
+00:03:49.944 --> 00:03:52.388
+Puede aparecer un triángulo blanco aparente,
+
+00:03:52.388 --> 00:03:55.110
+aunque no dibujamos ningún contorno en sus lados.
+
+00:03:55.205 --> 00:03:57.569
+La disposición de los bordes circundantes aporta
+
+00:03:57.569 --> 00:03:59.785
+evidencia de una superficie delante de ellas.
+
+00:04:00.042 --> 00:04:03.515
+Un objeto grande lejano y uno pequeño cercano pueden
+
+00:04:03.515 --> 00:04:07.121
+proyectar una imagen del mismo tamaño sobre la retina.
+
+00:04:07.417 --> 00:04:10.653
+Estas dos barras tienen el mismo ancho en píxeles de pantalla.
+
+00:04:10.748 --> 00:04:14.946
+Las líneas convergentes sugieren un camino que se aleja.
+
+00:04:15.041 --> 00:04:18.606
+Muchos observadores perciben la barra superior como más larga
+
+00:04:18.606 --> 00:04:21.878
+porque la escena circundante sugiere que está más lejos.
+
+00:04:22.208 --> 00:04:24.592
+Al desplazarse lateralmente el punto de vista,
+
+00:04:24.592 --> 00:04:28.478
+los objetos cercanos atraviesan el campo visual más rápido que los lejanos.
+
+00:04:28.573 --> 00:04:30.561
+Esto se llama paralaje de movimiento.
+
+00:04:30.656 --> 00:04:34.790
+Junto con las diferencias entre ambos ojos, esto ayuda a estimar la distancia.
+
+00:04:35.083 --> 00:04:38.514
+Un cubo de alambre puede verse en dos orientaciones
+
+00:04:38.514 --> 00:04:41.676
+distintas sin modificar las líneas proyectadas.
+
+00:04:41.772 --> 00:04:43.667
+Intentá invertir su cara frontal.
+
+00:04:43.762 --> 00:04:47.846
+La biestabilidad significa que un estímulo admite dos perceptos posibles.
+
+00:04:49.167 --> 00:04:51.215
+Visto por esta ventana estrecha,
+
+00:04:51.215 --> 00:04:55.375
+una franja diagonal parece moverse perpendicularmente a su borde.
+
+00:04:55.470 --> 00:04:59.713
+Al abrir la ventana, se distingue el verdadero movimiento horizontal.
+
+00:05:00.042 --> 00:05:01.363
+Ahora mirá este escritorio.
+
+00:05:01.458 --> 00:05:04.517
+Hay una botella, un cuaderno y una piedra sobre un plato.
+
+00:05:04.612 --> 00:05:07.926
+Interrumpiremos suavemente la imagen con un intervalo en blanco.
+
+00:05:08.021 --> 00:05:10.742
+Intentá detectar qué cambia entre las dos vistas.
+
+00:05:11.042 --> 00:05:13.324
+La primera escena vuelve y después la segunda.
+
+00:05:13.419 --> 00:05:17.265
+El intervalo en blanco oculta el movimiento que atraería tu atención.
+
+00:05:17.360 --> 00:05:21.102
+Podés pausar o seguir mirando hasta detectar la diferencia.
+
+00:05:23.292 --> 00:05:25.647
+El objeto de la derecha cambió de color.
+
+00:05:25.742 --> 00:05:28.690
+Sin la interrupción, la transición es obvia.
+
+00:05:28.785 --> 00:05:32.753
+Con ella, quizás miraste otra parte y no detectaste el cambio,
+
+00:05:32.753 --> 00:05:35.441
+aunque ambas imágenes llegaron a tus ojos.
+
+00:05:35.708 --> 00:05:39.473
+En un experimento real, Simons y Levin reemplazaron a un hombre
+
+00:05:39.473 --> 00:05:43.716
+que pedía indicaciones mientras una puerta pasaba entre él y un peatón.
+
+00:05:43.811 --> 00:05:46.915
+Algunos peatones no informaron el reemplazo.
+
+00:05:47.208 --> 00:05:49.021
+Esto se llama ceguera al cambio.
+
+00:05:49.116 --> 00:05:53.136
+Es evidencia de que detectar diferencias depende de la atención,
+
+00:05:53.136 --> 00:05:56.088
+la memoria y la señal disponible para comparar.
+
+00:05:56.183 --> 00:05:59.746
+Los objetos desatendidos pueden seguir estando representados en el cerebro.
+
+00:06:00.042 --> 00:06:04.973
+En la vida cotidiana, los ojos realizan movimientos muy rápidos llamados sacadas.
+
+00:06:05.068 --> 00:06:08.830
+Desplazan la región de visión central nítida hacia los objetos.
+
+00:06:08.925 --> 00:06:11.751
+El mundo normalmente parece estable durante este proceso.
+
+00:06:12.042 --> 00:06:15.352
+En la fijación, las ramas finas se distinguen mejor.
+
+00:06:15.352 --> 00:06:17.771
+El detalle periférico es más limitado.
+
+00:06:17.866 --> 00:06:22.115
+Esta es una demostración simplificada, no una vista literal de tu visión.
+
+00:06:22.417 --> 00:06:25.888
+Las redes neuronales intercambian información a lo largo del tiempo.
+
+00:06:25.983 --> 00:06:28.742
+Las señales entrantes modifican la actividad.
+
+00:06:28.742 --> 00:06:33.646
+La retroalimentación y las conexiones laterales influyen en señales posteriores.
+
+00:06:33.958 --> 00:06:37.029
+Cuando un objeto en movimiento queda oculto brevemente,
+
+00:06:37.029 --> 00:06:40.769
+su trayectoria aporta evidencia de dónde probablemente reaparecerá.
+
+00:06:40.864 --> 00:06:44.879
+La trayectoria punteada ilustra una expectativa basada en el movimiento reciente.
+
+00:06:45.167 --> 00:06:47.513
+Una expectativa a veces puede ser incorrecta.
+
+00:06:47.608 --> 00:06:52.992
+Si el objeto cambia de rumbo detrás de la pantalla, la nueva observación aporta evidencia.
+
+00:06:53.087 --> 00:06:57.479
+Los modelos predictivos describen interacciones entre expectativas y errores.
+
+00:06:57.479 --> 00:06:59.760
+No explican completamente la conciencia.
+
+00:07:00.042 --> 00:07:02.888
+La incertidumbre cambia qué información resulta útil.
+
+00:07:02.983 --> 00:07:06.306
+Imaginá acercarte a una roca cuando la niebla oculta la vista.
+
+00:07:06.401 --> 00:07:10.962
+Al despejarse la niebla, la información visual sobre la roca se vuelve más confiable.
+
+00:07:11.250 --> 00:07:13.932
+En un laboratorio, Ernst y Banks pidieron a participantes
+
+00:07:13.932 --> 00:07:16.802
+estimar propiedades de objetos mediante la visión y el tacto.
+
+00:07:16.897 --> 00:07:21.054
+Sus juicios se parecían a un modelo que ponderaba cada pista por su incertidumbre medida.
+
+00:07:21.333 --> 00:07:23.961
+Esta es una ilustración numérica simplificada.
+
+00:07:24.056 --> 00:07:28.602
+La curva azul ancha es una pista menos precisa; la dorada estrecha es más precisa.
+
+00:07:28.697 --> 00:07:31.097
+Combinar pistas independientes otorga más peso
+
+00:07:31.097 --> 00:07:33.811
+a la pista precisa y puede reducir la incertidumbre.
+
+00:07:34.083 --> 00:07:36.424
+Ahora invertimos la confiabilidad de cada pista.
+
+00:07:36.519 --> 00:07:40.185
+La estimación resultante se desplaza hacia la medición ahora más confiable.
+
+00:07:40.280 --> 00:07:44.278
+Es una descripción matemática de la conducta, no álgebra consciente.
+
+00:07:44.542 --> 00:07:47.772
+El mundo restringe la percepción mediante evidencia sensorial,
+
+00:07:47.772 --> 00:07:50.012
+pero esa evidencia es incompleta y ruidosa.
+
+00:07:50.107 --> 00:07:51.569
+Los patrones aprendidos,
+
+00:07:51.569 --> 00:07:56.442
+las relaciones entre pistas y la tarea actual aportan restricciones adicionales.
+
+00:07:56.537 --> 00:07:59.752
+Distintos procesos contribuyen a distintas tareas perceptivas.
+
+00:08:00.042 --> 00:08:05.580
+La superficie de un líquido cambia continuamente sus reflejos y el fondo refractado.
+
+00:08:05.675 --> 00:08:08.130
+Interpretar estas señales cambiantes como
+
+00:08:08.130 --> 00:08:11.064
+un líquido transparente requiere combinar pistas.
+
+00:08:11.333 --> 00:08:13.555
+Un cristal facetado produce aristas,
+
+00:08:13.555 --> 00:08:18.800
+reflejos y a veces diferencias en la dirección de las longitudes de onda refractadas.
+
+00:08:18.895 --> 00:08:21.474
+Las nubes, en cambio, dispersan luz en todo su volumen.
+
+00:08:21.569 --> 00:08:24.919
+Tu experiencia distingue estas estructuras tan diferentes.
+
+00:08:25.208 --> 00:08:27.849
+Notá cómo estos modelos procedurales conservan
+
+00:08:27.849 --> 00:08:30.376
+su identidad cuando se mueve la iluminación.
+
+00:08:30.471 --> 00:08:33.847
+Estas simulaciones procedurales aíslan pistas ópticas;
+
+00:08:33.847 --> 00:08:36.974
+no son filmaciones de una transición de fase real.
+
+00:08:37.250 --> 00:08:38.691
+Percibir te ayuda a actuar.
+
+00:08:38.786 --> 00:08:44.784
+Alcanzar un objeto cambia la evidencia visual; hacer contacto aporta evidencia táctil.
+
+00:08:44.879 --> 00:08:46.788
+Ambos sentidos ayudan a guiar la acción.
+
+00:08:47.083 --> 00:08:50.849
+De este modo, el sistema nervioso funciona dentro de un circuito:
+
+00:08:50.849 --> 00:08:54.788
+siente el entorno, actúa y obtiene nuevas consecuencias sensoriales.
+
+00:08:54.883 --> 00:08:59.753
+Ver es un proceso activo en un organismo que interactúa con el mundo físico.
+
+00:09:00.042 --> 00:09:01.552
+Volvamos al comienzo.
+
+00:09:01.647 --> 00:09:06.101
+La luz que llegó a tus ojos contenía información sobre longitudes de onda reflejadas,
+
+00:09:06.101 --> 00:09:08.302
+dispersión, bordes aparentes y movimiento.
+
+00:09:08.397 --> 00:09:11.968
+Esas señales no especificaban de forma única sus causas físicas.
+
+00:09:12.250 --> 00:09:14.620
+El tablero mostró que valores de imagen idénticos
+
+00:09:14.620 --> 00:09:17.087
+pueden producir distintas percepciones de claridad.
+
+00:09:17.182 --> 00:09:19.670
+El punto ciego mostró que la ausencia de estimulación
+
+00:09:19.670 --> 00:09:22.392
+sensorial no necesariamente aparece como un agujero negro.
+
+00:09:22.487 --> 00:09:25.365
+El escritorio mostró lo fácil que es pasar por alto un cambio.
+
+00:09:25.625 --> 00:09:30.066
+El cubo ambiguo mostró cómo un patrón invariable admite distintos perceptos.
+
+00:09:30.161 --> 00:09:34.127
+Los experimentos que combinan visión y tacto mostraron que importa la incertidumbre.
+
+00:09:34.417 --> 00:09:38.106
+Así, tu experiencia del mundo está moldeada por el sistema nervioso vivo,
+
+00:09:38.106 --> 00:09:41.088
+continuamente restringido por lo que sucede a tu alrededor.
+
+00:09:41.183 --> 00:09:43.328
+La evidencia apoya esta idea amplia,
+
+00:09:43.328 --> 00:09:48.036
+mientras los mecanismos de la percepción y la conciencia siguen investigándose.
+
+00:09:48.333 --> 00:09:50.623
+La próxima vez que mires un objeto cotidiano,
+
+00:09:50.623 --> 00:09:53.778
+considerá el enorme trabajo que hace que parezca tan sencillo.
+
+00:09:53.873 --> 00:09:57.670
+Luz, biología, experiencia y acción se encuentran en el presente.
+
+00:09:57.765 --> 00:09:59.754
+El mundo está ahí para explorarlo otra vez.
+

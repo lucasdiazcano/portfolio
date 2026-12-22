@@ -21,10 +21,10 @@ const copy = {
     back: 'Todos los proyectos',
     status: '01 / Experimento en vivo · En desarrollo',
     thesis: 'Del material original al corte final.',
-    promise: 'Un motor de producción local para documentales y videos de ciencia. En la demo, el motor ensambla y verifica un corto completo sobre cómo el sonido permite medir la profundidad.',
+    promise: 'Un motor de producción local para documentales y videos de ciencia. En la demo, el motor ensambla y verifica un documental de diez minutos sobre la percepción y el trabajo continuo del sistema nervioso.',
     work: 'El banco de montaje',
     procedure: [
-      ['Material de origen','Tres planos animados originales y una voz en inglés, preparados por separado. Ésta es la materia prima, no la salida automática de un generador.'],
+      ['Material de origen','Cincuenta escenas combinan experimentos visuales, fotografías con licencia, microscopía, renders Blender y materiales procedurales. La narración inglesa y los subtítulos se preparan por separado.'],
       ['Montaje reproducible','El motor lee un manifiesto de edición y compone el corte en local. Documentary Studio permite editar un proyecto y ejecutar una vista previa.'],
       ['Revisión y entrega','El flujo comprueba la exportación. Las decisiones editoriales y la aprobación siguen siendo humanas.'],
     ],
@@ -37,10 +37,10 @@ const copy = {
     back: 'All projects',
     status: '01 / Live experiment · In development',
     thesis: 'From original material to final cut.',
-    promise: 'A local-first production engine for documentaries and science explainers. In the demo, the engine assembles and checks a full short film about using sound to measure depth.',
+    promise: 'A local-first production engine for documentaries and science explainers. In the demo, the engine assembles and checks a ten-minute film about perception and the continuous work of the nervous system.',
     work: 'Inside the edit',
     procedure: [
-      ['Source material','Three original animated shots and English narration, prepared separately. These are the inputs, not automatically generated footage.'],
+      ['Source material','Fifty scenes combine visual experiments, licensed photographs, microscopy, Blender renders and procedural materials. English narration and captions are prepared separately.'],
       ['Reproducible edit','The engine reads an edit manifest and assembles the cut locally. Documentary Studio lets you edit a project and run a preview.'],
       ['Review and delivery','The workflow verifies the export. Editorial decisions and approval remain human.'],
     ],
@@ -66,21 +66,21 @@ export default async function DocumentaryPage({ params }: Props) {
               <p className={spatial.sectionTag}>{t.status}</p>
               <h1>Documentary<br />Engine<span>.</span></h1>
               <h2>{t.thesis}</h2><p className={spatial.body}>{t.promise}</p>
-              <a className={spatial.link} href="#product-demo">{locale==='es'?'Ver el corto terminado':'Watch the finished film'} ↓</a>
+              <a className={spatial.link} href="#product-demo">{locale==='es'?'Ver el documental':'Watch the finished film'} ↓</a>
             </div>
             <Exhibit id="documentary" view="case" priority/>
           </header>
           <Explore id="documentary" caption={locale === 'es' ? 'MODELO EXPLICATIVO / PIPELINE LOCAL' : 'EXPLANATORY MODEL / LOCAL PIPELINE'}
             steps={locale === 'es' ? [
-              ['Material de origen', 'Tres planos animados originales y una locución preparados como fuentes.'],
+              ['Material de origen', 'Cincuenta escenas originales y una locución inglesa preparada como fuente.'],
               ['Manifiesto', 'El montaje usa instrucciones versionables que fijan qué material entra y en qué orden.'],
               ['Montaje', 'El motor sincroniza imágenes y sonido y ensambla la película en local.'],
-              ['Control y exportación', 'El flujo verifica la salida; el criterio editorial sigue siendo humano. Mirá el corto terminado abajo.'],
+              ['Control y exportación', 'El flujo verifica la salida; el criterio editorial sigue siendo humano. Mirá el documental de diez minutos abajo.'],
             ] : [
-              ['Source material', 'Three original animated shots and a voice track are prepared as inputs.'],
+              ['Source material', 'Fifty original scenes and an English voice track are prepared as inputs.'],
               ['Manifest', 'Versionable edit instructions determine what goes into the film and in what order.'],
               ['Assembly', 'The engine syncs picture and sound and assembles the film locally.'],
-              ['Verification and export', 'The workflow validates the output; editorial approval is human. Watch the finished film below.'],
+              ['Verification and export', 'The workflow validates the output; editorial approval is human. Watch the ten-minute film below.'],
             ]}/>
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
           <section className={styles.cutBench} aria-labelledby="edit-bench">
