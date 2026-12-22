@@ -40,8 +40,9 @@ Compact: 24 / 2 / 2 / 3. Empty cloud regions skip early; the hash jitter
 is spatially stable. Both states provide scene-linear color to Three's
 `tonemapping_fragment` and `colorspace_fragment`. No additional screen passes.
 
-Cycle: 0–14 cloud, 14–26 condense, 26–38 liquid, 38–50 evaporate,
-50–56 cloud hold. Position, illumination warp and field close at the seam.
+Cycle after timing feedback: 0–1.5 s cloud, 1.5–4 condense, 4–6.1 liquid,
+6.1–8.8 evaporate, 8.8–10 cloud hold. The field still takes one periodic
+analytic trajectory per loop; the authored timebase maps 10 seconds onto it. Position, illumination warp and field close at the seam.
 Camera orbit, pointer light and the pause clock remain independent.
 The software browser is a correctness/visual witness, not device FPS.
 Existing historical lab contracts are preserved.

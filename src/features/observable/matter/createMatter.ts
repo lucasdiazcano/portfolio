@@ -6,7 +6,7 @@ import { createMatterPlasma } from './plasma';
 import { matterAt } from './cycle';
 import { createMatterInk } from './ink';
 import { inkCue, MATTER_WITH_INK_DURATION } from './inkCue';
-import {HOME_MATTER_DURATION,homeMatterAt} from './homeMatter';
+import {HERO_LOOP_SECONDS,homeMatterAt} from './homeMatter';
 import {createCloudLiquidHero} from './cloudLiquidHero';
 export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;lightX?:number;lightY?:number};
 
@@ -48,10 +48,12 @@ export function createMatter(){
   if(!hero){hero=createCloudLiquidHero();root.add(hero.root);}
   const cue=homeMatterAt(seconds);
   hero.root.scale.set(compact?.62:.985,compact?.70:1.15,compact?.66:1.01);
-  hero.update(cue.t,cue.phase,compact?0:q,lightX,lightY);
+  // The shader parameter spans one native periodic field cycle, whatever
+  // duration the directorial cue uses for real wall time.
+  hero.update(cue.heroTime*56/HERO_LOOP_SECONDS,cue.phase,compact?0:q,lightX,lightY);
   stage=cue.state;
   beat=cue.state==='cloud'?0:cue.state==='condensing'?1:cue.state==='liquid'?2:3;
-  const a=cue.t*2*Math.PI/HOME_MATTER_DURATION;
+  const a=cue.heroTime*2*Math.PI/HERO_LOOP_SECONDS;
   root.rotation.set(.035*Math.sin(a),.08+.15*Math.sin(a),-.025);
  }
  return {root,backdrop,parts:[],stage:()=>stage,beat:()=>beat,
