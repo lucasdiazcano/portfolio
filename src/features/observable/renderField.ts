@@ -5,6 +5,7 @@ import {
   Vector3, WebGLRenderer, Color,
 } from 'three';
 import { mountObjectOrbit } from './objectOrbit';
+import { fieldSuspension } from './fieldVisibility';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit } from './proceduralExhibits';
@@ -71,7 +72,8 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   const scenes = new Map<ArtifactId, Exhibit>();
   const pending = new Set<ArtifactId>();
   const failed = new Set<ArtifactId>();
-  let sleeping = false;
+  let sleeping = document.hidden;
+  let nativeFullscreenVideo: HTMLVideoElement | null = null;
   let disposed = false;
   let contextLost = false;
   let frame = 0;
@@ -698,13 +700,32 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     wake(260);
   };
   const visibility = () => {
-    sleeping = document.hidden;
+    const fullscreen = document.fullscreenElement ??
+      (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement ?? null;
+    const reason = fieldSuspension(document.hidden, fullscreen, canvas, Boolean(nativeFullscreenVideo?.isConnected));
+    sleeping = Boolean(reason);
+    if (reason) canvas.dataset.renderSuspended = reason;
+    else delete canvas.dataset.renderSuspended;
     if (sleeping) { flight = null; controls.cancel(); }
     last = 0;
     if (sleeping && frame) { cancelAnimationFrame(frame); frame = 0; }
     if (!sleeping) wake();
   };
+  const nativeFullscreenStart = (event: Event) => {
+    if (!(event.target instanceof HTMLVideoElement)) return;
+    nativeFullscreenVideo = event.target;
+    visibility();
+  };
+  const nativeFullscreenEnd = (event: Event) => {
+    if (event.target !== nativeFullscreenVideo) return;
+    nativeFullscreenVideo = null;
+    visibility();
+  };
   const mutation = new MutationObserver((records) => {
+    if (nativeFullscreenVideo && !nativeFullscreenVideo.isConnected) {
+      nativeFullscreenVideo = null;
+      visibility();
+    }
     let stageChanged = false;
     for (const m of records) {
       if (m.type === 'attributes' && m.attributeName === 'data-stage') {
@@ -754,7 +775,11 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   window.addEventListener('scroll', resize, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
   document.addEventListener('visibilitychange', visibility);
-  wake();
+  document.addEventListener('fullscreenchange', visibility);
+  document.addEventListener('webkitfullscreenchange', visibility);
+  document.addEventListener('webkitbeginfullscreen', nativeFullscreenStart, true);
+  document.addEventListener('webkitendfullscreen', nativeFullscreenEnd, true);
+  visibility();
   return () => {
     disposed = true;
     bootController?.abort();
@@ -771,6 +796,11 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     window.removeEventListener('scroll', resize);
     window.removeEventListener('pointermove', onPointer);
     document.removeEventListener('visibilitychange', visibility);
+    document.removeEventListener('fullscreenchange', visibility);
+    document.removeEventListener('webkitfullscreenchange', visibility);
+    document.removeEventListener('webkitbeginfullscreen', nativeFullscreenStart, true);
+    document.removeEventListener('webkitendfullscreen', nativeFullscreenEnd, true);
+    delete canvas.dataset.renderSuspended;
     canvas.removeEventListener('webglcontextlost', lost);
     canvas.removeEventListener('webglcontextrestored', restored);
     restorePosters();
