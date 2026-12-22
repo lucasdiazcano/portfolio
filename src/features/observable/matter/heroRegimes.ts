@@ -170,15 +170,22 @@ float hrKnotBranch(vec3 p,float theta,float n,float turns,float r,float w) {
 
 float heroRegimeLiquid(vec3 p, int mode, vec4 m, vec4 w) {
   if (mode == 0) {
-    // Three reciprocal lattice wavevectors at 120 degrees (hexagonal).
-    vec2 z=p.xz*mix(6.6,8.8,m.y);
-    float h=cos(z.x+w.x)+cos(dot(z,vec2(-.5,.8660254))+w.y)
-      +cos(dot(z,vec2(-.5,-.8660254))-w.x-w.y);
-    float b=pow(clamp(h/6.0+.5,0.0,1.0),4.2);
-    float lobed=hrEllipsoid(p,vec3(1.27,.31,.73));
-    float crest=hrEllipsoid(p-vec3(0,.09+.09*sin(w.z),0),vec3(1.21,.34,.66))-.44*b;
-    float edge=(length(p.xz/vec2(1.55,.89))-1.0)*.74;
-    return heroSmaxC2(heroSminC2(lobed,crest,.08),edge,.14)*.48;
+    // Organic zero-gravity natural liquid: buoyant surface-tension lobes with
+    // gentle capillary undulation and floating detached satellite droplets.
+    vec3 a0=vec3(.44*sin(w.x+m.x*4.2),.24*cos(w.y+m.y*3.8),.20*sin(w.z));
+    vec3 a1=vec3(-.52*cos(w.y*.9+m.z*4.5),-.26*sin(w.x+m.w*3.1),.22*cos(w.w));
+    vec3 a2=vec3(.18*cos(w.z+m.y*5.1),.38*sin(w.w+m.x*4.4),-.28*sin(w.x));
+    float d=hrEllipsoid(p-a0,vec3(.78,.62,.58)*mix(.88,1.12,m.x));
+    d=heroSminC2(d,hrEllipsoid(p-a1,vec3(.68,.54,.52)*mix(.88,1.12,m.y)),.34);
+    d=heroSminC2(d,hrEllipsoid(p-a2,vec3(.56,.64,.50)*mix(.86,1.10,m.z)),.32);
+    // Gentle natural capillary wave modulation along the fluid skin.
+    float ripple=.028*sin(3.4*p.x+2.6*p.y+w.x)*cos(2.9*p.z-2.1*p.y+w.y);
+    d+=ripple;
+    // Floating satellite water droplets pinched off around the main body.
+    d=heroSminC2(d,length(p-vec3(.92+.14*sin(w.y),.46+.11*cos(w.x),.18))-(.11+.04*m.w),.085);
+    d=heroSminC2(d,length(p-vec3(-.98+.12*cos(w.z),-.34+.13*sin(w.w),-.20))-(.13+.04*m.x),.09);
+    d=heroSminC2(d,length(p-vec3(.24+.16*cos(w.w),-.72+.09*sin(w.y),.32))-(.095+.035*m.y),.075);
+    return d*.72;
   }
   if (mode == 1) {
     // kR<1 in the seeded range. The clipped negative radius pinches off
@@ -258,17 +265,18 @@ vec3 hrSortAbs(vec3 p) {
 float heroRegimeCrystal(vec3 p, int mode, vec4 c, vec4 w) {
   vec3 a=hrSortAbs(p);
   if (mode==0) {
-    // Trigonal {10-10}/{10-11}; fold with the two prism normal families,
-    // then alternate positive/negative termination distances.
-    float b=.8660254038*abs(p.z);
-    float rA=max(p.x,-.5*p.x+b),rB=max(-p.x,.5*p.x+b);
+    // Trigonal {10-10}/{10-11} with continuous c/a habit elongation.
+    float stretch=mix(.82,1.24,c.x);
+    vec3 ps=vec3(p.x,p.y/stretch,p.z);
+    float b=.8660254038*abs(ps.z);
+    float rA=max(ps.x,-.5*ps.x+b),rB=max(-ps.x,.5*ps.x+b);
     float r=max(rA,rB);
-    float height=mix(.63,.84,c.y);
+    float height=mix(.63,.86,c.y);
     float asym=mix(.022,.072,c.w);
-    float tipA=.7856*rA+abs(.6187*p.y+asym)-height;
-    float tipB=.7856*rB+abs(.6187*p.y-asym)-height;
+    float tipA=.7856*rA+abs(.6187*ps.y+asym)-height;
+    float tipB=.7856*rB+abs(.6187*ps.y-asym)-height;
     float tip=heroSmaxC2(tipA,tipB,.024);
-    return heroSmaxC2(r-mix(.55,.69,c.z),tip,.024)*.69;
+    return heroSmaxC2(r-mix(.50,.68,c.z),tip,.024)*.66;
   }
   if (mode==1) {
     // Octahedron {111} graded continuously into truncated {100}.
@@ -291,13 +299,14 @@ float heroRegimeCrystal(vec3 p, int mode, vec4 c, vec4 w) {
     float terr=a.x-size+rim*stair;
     return heroSmaxC2(terr,a.x-size,.024)*.53;
   }
-  // Monoclinic oblique plate and 54° penetration twin.
-  vec3 p2=vec3(.587785252*p.x+.809016994*p.y,
-              -.809016994*p.x+.587785252*p.y,p.z);
+  // Monoclinic oblique crystal with genome-driven twin-law angle (38°..68°).
+  float twinAng=mix(.66,1.19,c.w);
+  float ct=cos(twinAng),st=sin(twinAng);
+  vec3 p2=vec3(ct*p.x+st*p.y,-st*p.x+ct*p.y,p.z);
   vec3 n=vec3(.8855,.4646,0);
   vec3 nn=vec3(-.3894,.9211,0);
-  float d1=heroSmaxC2(abs(dot(p,n))-mix(.78,.95,c.y),abs(dot(p,nn))-.235,.024);
-  float d2=heroSmaxC2(abs(dot(p2,n))-.73,abs(dot(p2,nn))-.238,.024);
+  float d1=heroSmaxC2(abs(dot(p,n))-mix(.76,.96,c.y),abs(dot(p,nn))-mix(.20,.28,c.z),.024);
+  float d2=heroSmaxC2(abs(dot(p2,n))-mix(.68,.84,c.x),abs(dot(p2,nn))-mix(.20,.27,c.z),.024);
   d1=heroSmaxC2(d1,abs(p.z)-.50,.024);
   d2=heroSmaxC2(d2,abs(p2.z)-.48,.024);
   return heroSminC2(d1,d2,.055);

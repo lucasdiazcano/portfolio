@@ -63,16 +63,7 @@ float heroSunDepth(vec3 p,vec3 key){
  #endif
  return tau;
 }
-void heroDye(int mode,vec4 g,out vec3 body,out vec3 stream){
- // Curated scene-linear colors. Families are selected independently
- // from geometric cloud habits; amber never carries the retired teal stripe.
- if(mode==0){body=vec3(.95,.04,.11);stream=vec3(.01,.62,1.05);}
- else if(mode==1){body=vec3(.13,.15,.20);stream=vec3(.11,.40,.79);}
- else if(mode==2){body=mix(vec3(.61,.40,.83),vec3(.76,.60,.89),g.y);stream=vec3(.14,.37,.64);}
- else if(mode==3){body=vec3(.98,.42,.03);stream=vec3(.17,.14,.12);}
- else{body=vec3(.34,.04,.92);stream=vec3(.92,.08,.58);}
-}
-vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body,vec3 stream,vec4 detail){
+vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body,vec3 stream,vec3 rimBase,vec3 sublBase,vec4 detail){
  float beer=exp(-tau),powder=1.-exp(-2.2*tau);
  float t0=beer*mix(1.,1.85*powder,.60);
  float t1=.50*exp(-.50*tau),t2=.25*exp(-.25*tau);
@@ -84,15 +75,15 @@ vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body
  float dust=smoothstep(.57,.84,detail.z)*smoothstep(.12,.52,density);
  vec3 pigment=mix(body,stream,split);
  float bright=smoothstep(.42,1.,beer);
- vec3 rim=mix(pigment,vec3(.92,.77,.68),.065+.10*bright);
+ vec3 rim=mix(pigment,rimBase,.10+.14*bright);
  float above=smoothstep(-.85,1.04,p.y);
  float directional=.31+.69*min(phase,2.4);
  float edge=1.-smoothstep(.54,2.65,density);
  float orbital=sign(wave)*smoothstep(.002,.058,abs(wave));
- vec3 orbitalTint=orbital<0.?vec3(.85,.32,.068):vec3(.055,.48,.92);
+ vec3 orbitalTint=orbital<0.?body:stream;
  pigment=mix(pigment,orbitalTint,abs(orbital));
- rim=mix(rim,mix(orbitalTint,vec3(.82,.90,.96),.27),abs(orbital));
- vec3 sublimating=vec3(.40,.67,.98)*edge*uStates.w*.14*t0*min(phase,2.);
+ rim=mix(rim,mix(orbitalTint,rimBase,.30),abs(orbital));
+ vec3 sublimating=sublBase*edge*uStates.w*.16*t0*min(phase,2.);
  float folds=.73+.27*sin(9.1*q.y-4.9*q.z+.9*sin(4.2*q.x)+4.*uDrift.z);
  float veil=mix(1.,folds,.25+.27*edge)*(1.-.44*dust);
  float ceiling=smoothstep(-.95,.88,p.y+.27*p.x);

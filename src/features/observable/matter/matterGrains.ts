@@ -6,9 +6,11 @@ import {
   Points,
   ShaderMaterial,
   Vector2,
+  Vector3,
   Vector4,
 } from 'three';
 import type { MatterAtlas } from './matterAtlas';
+import type { MatterChromophore } from './optics/materials/chromophore';
 
 const DESKTOP_GRAINS = 65_536;
 const COMPACT_GRAINS = 24_576;
@@ -22,20 +24,13 @@ const VERTEX = /* glsl */ `
   uniform float uSeconds, uLayerAlpha, uPixelRatio, uPaletteMix;
   uniform vec4 uFlow;
   uniform vec2 uLightShift;
-  uniform int uPreset, uNextPreset;
+  uniform vec3 uGrainHotA, uGrainColdA, uGrainHotB, uGrainColdB;
   in vec4 aAttr;
   out vec3 vGrainColor;
   out float vGrainAlpha;
 
   vec4 grainCurl(vec3 p) {
     return texture(uCurl3D, p*.28 + uFlow.xyz*.055 + vec3(.37,.11,.82));
-  }
-  vec3 grainTint(int preset, bool hot) {
-    if(preset==1) return hot ? vec3(.12,.46,.87) : vec3(.08,.15,.25);
-    if(preset==2) return hot ? vec3(.83,.38,.87) : vec3(.27,.51,.79);
-    if(preset==3) return hot ? vec3(1.02,.45,.058) : vec3(.095,.072,.058);
-    if(preset==4) return hot ? vec3(.66,.13,1.15) : vec3(.18,.61,.97);
-    return hot ? vec3(.97,.13,.17) : vec3(.025,.57,.92);
   }
 
   void main() {
@@ -70,7 +65,7 @@ const VERTEX = /* glsl */ `
     float flow=smoothstep(.53,.91,field.b + .17*k1.a);
     float lit=.22+.78*exp(-1.55*shadow)*smoothstep(-1.25,1.25,dot(q,key)+.35);
     bool hot=field.r+aAttr.w*.35>.60;
-    vec3 c=mix(grainTint(uPreset,hot),grainTint(uNextPreset,hot),uPaletteMix);
+    vec3 c=mix(hot ? uGrainHotA : uGrainColdA, hot ? uGrainHotB : uGrainColdB, uPaletteMix);
     c*=.37+.95*lit;
     vGrainColor=mix(c,c+vec3(.23,.28,.36),smoothstep(.91,.997,aAttr.w)*.62);
     // Thin curled stream bands, with a rare brighter spray. This avoids a
@@ -156,8 +151,10 @@ export function createMatterGrains(atlas: MatterAtlas) {
     uLightShift: {value: lightShift},
     uPixelRatio: {value: 1},
     uLayerAlpha: {value: 0},
-    uPreset: {value: 0},
-    uNextPreset: {value: 0},
+    uGrainHotA: {value: new Vector3(.97, .13, .17)},
+    uGrainColdA: {value: new Vector3(.025, .57, .92)},
+    uGrainHotB: {value: new Vector3(.97, .13, .17)},
+    uGrainColdB: {value: new Vector3(.025, .57, .92)},
     uPaletteMix: {value: 0},
   };
   const material = new ShaderMaterial({
@@ -182,12 +179,12 @@ export function createMatterGrains(atlas: MatterAtlas) {
     update(
       seconds: number,
       states: readonly [number, number, number, number],
-      preset: number,
+      current: MatterChromophore,
       compact: boolean,
       lightX = 0,
       lightY = 0,
       pixelRatio = 1,
-      nextPreset = preset,
+      next: MatterChromophore = current,
       paletteMix = 0,
     ) {
       if (disposed) return;
@@ -201,10 +198,11 @@ export function createMatterGrains(atlas: MatterAtlas) {
       uniforms.uVolumeNoise3D.value = atlas.volumeNoise3D;
       uniforms.uSeconds.value = t % 1024;
       uniforms.uPixelRatio.value = pixelRatio;
-      const emphasis = (preset===3 ? .45 : .25)*(1-paletteMix) + (nextPreset===3 ? .45 : .25)*paletteMix;
-      uniforms.uLayerAlpha.value = Math.min(.66, cloud * (emphasis + .30*sublimation));
-      uniforms.uPreset.value = preset;
-      uniforms.uNextPreset.value = nextPreset;
+      uniforms.uLayerAlpha.value = Math.min(.66, cloud * (.31 + .30*sublimation));
+      uniforms.uGrainHotA.value.fromArray(current.grainHot);
+      uniforms.uGrainColdA.value.fromArray(current.grainCold);
+      uniforms.uGrainHotB.value.fromArray(next.grainHot);
+      uniforms.uGrainColdB.value.fromArray(next.grainCold);
       uniforms.uPaletteMix.value = paletteMix;
       lightShift.set(lightX, lightY);
       flow.set(Math.sin(t*.31), Math.sin(t*.21), Math.cos(t*.27), Math.sin(t*.17));

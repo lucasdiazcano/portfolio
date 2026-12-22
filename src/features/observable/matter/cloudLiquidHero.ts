@@ -8,6 +8,7 @@ import type {MatterAtlas} from './matterAtlas';
 import type {HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
 import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
+import {chromophoreFromAxes,type MatterChromophore} from './optics/materials/chromophore';
 import {HERO_SCHLIEREN} from './optics/transport/gradientIndex.glsl';
 import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import {heroRegimesGLSL} from './heroRegimes';
@@ -29,9 +30,12 @@ void main(){
 const fragmentShader = /* glsl */ `
 varying vec3 vLocal,vEye;
 uniform vec4 uStates;
-uniform vec4 uDrift,uMorph,uCrystal,uChem,uGasA,uGasB;
+uniform vec4 uDrift,uMorph,uCrystal,uChem,uGasA,uGasB,uFilmParams;
+uniform vec3 uGasBodyA,uGasStreamA,uGasRimA,uSublTintA;
+uniform vec3 uGasBodyB,uGasStreamB,uGasRimB,uSublTintB;
+uniform vec3 uLiquidSigma,uCrystalSigma,uChemSigma,uCrystalAccent;
 uniform ivec3 uRegime;
-uniform ivec2 uGasModes,uPresets;
+uniform ivec2 uGasModes;
 uniform float uFrame;
 #if HERO_PLASMA
  uniform vec3 uAtomicA,uAtomicAHot,uAtomicB,uAtomicBHot;
@@ -238,14 +242,10 @@ void main(){
  vec3 sunDir=normalize(vec3(-.48+.21*uLightShift.x,.68+.16*uLightShift.y,-.53));
  float sunCos=dot(rd,sunDir);
  float phaseHG=mix(heroCldHG(sunCos,.72),heroCldHG(sunCos,-.25),.30);
- vec3 body=vec3(0.),stream=vec3(0.);
- if(hasCloud){
-  heroDye(uPresets.x,uGasA,body,stream);
-  if(uCloudBlend>0.){
-   vec3 a,b;heroDye(uPresets.y,uGasB,a,b);
-   body=mix(body,a,uCloudBlend);stream=mix(stream,b,uCloudBlend);
-  }
- }
+ vec3 body=mix(uGasBodyA,uGasBodyB,uCloudBlend);
+ vec3 stream=mix(uGasStreamA,uGasStreamB,uCloudBlend);
+ vec3 rimBase=mix(uGasRimA,uGasRimB,uCloudBlend);
+ vec3 sublBase=mix(uSublTintA,uSublTintB,uCloudBlend);
  float shadowT=-1.e4,sunDepth=0.;
  for(int i=0;i<72;i++){
   if(i>=count||t>exitRay||T<.008)break;
@@ -295,7 +295,7 @@ void main(){
      // Share the smooth shadow envelope only across nearby samples of this
      // same view ray; feature erosion and absorption still update per sample.
      if(t-shadowT>=max(.11,baseStep*1.95)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
-     scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream,detail);
+     scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream,rimBase,sublBase,detail);
      #if HERO_PLASMA
       scatter=heroPlasmaSource(p,detail,rho,scatter);
      #endif
@@ -362,8 +362,13 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
  const rotation=new Matrix4(),euler=new Euler();
  const uniforms={uStates:{value:stateWeights},uQuality:{value:1},uLightShift:{value:light},
   uDrift:{value:new Vector4()},uMorph:{value:new Vector4()},uCrystal:{value:new Vector4()},uChem:{value:new Vector4()},
+  uFilmParams:{value:new Vector4(350,780,1.36,7.2)},
+  uGasBodyA:{value:new Vector3()},uGasStreamA:{value:new Vector3()},uGasRimA:{value:new Vector3()},uSublTintA:{value:new Vector3()},
+  uGasBodyB:{value:new Vector3()},uGasStreamB:{value:new Vector3()},uGasRimB:{value:new Vector3()},uSublTintB:{value:new Vector3()},
+  uLiquidSigma:{value:new Vector3(.65,.34,.18)},uCrystalSigma:{value:new Vector3(.92,.40,.16)},
+  uChemSigma:{value:new Vector3(.55,.48,.75)},uCrystalAccent:{value:new Vector3(.72,.88,1.)},
   uRegime:{value:new Vector3()},uOrient:{value:new Matrix3()},
-  uGasA:{value:new Vector4()},uGasB:{value:new Vector4()},uGasModes:{value:new Vector2()},uPresets:{value:new Vector2()},
+  uGasA:{value:new Vector4()},uGasB:{value:new Vector4()},uGasModes:{value:new Vector2()},
   uVolumeNoise3D:{value:atlas?.volumeNoise3D??null},uCurl3D:{value:atlas?.curl3D??null},uThinFilmLUT:{value:atlas?.thinFilmLUT??null},uFrame:{value:0},
   uGasOrientA:{value:new Matrix3()},uGasOrientB:{value:new Matrix3()},
   uLobes:{value:Array.from({length:6},()=>new Vector3())},uCloudBlend:{value:0},
@@ -374,6 +379,7 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
   out.setFromMatrix4(rotation.makeRotationFromEuler(euler));
  }
  let activeId='',cloudPair='',emissionPair='';
+ let chromaA:MatterChromophore|undefined,chromaB:MatterChromophore|undefined;
  let experiment:MatterExperiment=NO_MATTER_EXPERIMENT;
  let desktopRefraction=false;
  const programs=new Map<number,ShaderMaterial>();
@@ -429,14 +435,19 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     if(atlas){grains=createMatterGrains(atlas);root.add(grains.root);}
    }
    uniforms.uFrame.value=(Math.floor(seconds*60)%4096);
-   grains?.update(seconds,[states.cloud,states.liquid,states.crystal,sublimation],current.preset,compact,x,y,pixelRatio,next.preset,cloudBlend);
    if(activeId!==active.id){
     activeId=active.id;
     const a=active.axes;
+    const ch=chromophoreFromAxes(a);
     uniforms.uMorph.value.fromArray(a,0);
     uniforms.uCrystal.value.fromArray(a,4);
     uniforms.uChem.value.fromArray(a,8);
     uniforms.uRegime.value.set(...active.regime);
+    uniforms.uLiquidSigma.value.fromArray(ch.liquidSigma);
+    uniforms.uCrystalSigma.value.fromArray(ch.crystalSigma);
+    uniforms.uChemSigma.value.fromArray(ch.chemSigma);
+    uniforms.uCrystalAccent.value.fromArray(ch.crystalAccent);
+    uniforms.uFilmParams.value.fromArray(ch.filmParams);
     orient(uniforms.uOrient.value,a);
    }
    const pair=current.id+'/'+next.id;
@@ -452,12 +463,24 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
    }
    if(cloudPair!==pair){
     cloudPair=pair;
+    chromaA=chromophoreFromAxes(current.axes);
+    chromaB=chromophoreFromAxes(next.axes);
     uniforms.uGasA.value.fromArray(current.axes);
     uniforms.uGasB.value.fromArray(next.axes);
     uniforms.uGasModes.value.set(current.regime[0],next.regime[0]);
-    uniforms.uPresets.value.set(current.preset,next.preset);
+    uniforms.uGasBodyA.value.fromArray(chromaA.gasBody);
+    uniforms.uGasStreamA.value.fromArray(chromaA.gasStream);
+    uniforms.uGasRimA.value.fromArray(chromaA.gasRim);
+    uniforms.uSublTintA.value.fromArray(chromaA.sublTint);
+    uniforms.uGasBodyB.value.fromArray(chromaB.gasBody);
+    uniforms.uGasStreamB.value.fromArray(chromaB.gasStream);
+    uniforms.uGasRimB.value.fromArray(chromaB.gasRim);
+    uniforms.uSublTintB.value.fromArray(chromaB.sublTint);
     orient(uniforms.uGasOrientA.value,current.axes);
     orient(uniforms.uGasOrientB.value,next.axes);
+   }
+   if(chromaA&&chromaB){
+    grains?.update(seconds,[states.cloud,states.liquid,states.crystal,sublimation],chromaA,compact,x,y,pixelRatio,chromaB,cloudBlend);
    }
    for(let i=0;i<6;i++){
     const d=drift[i%4]+i*2.399963229728653;

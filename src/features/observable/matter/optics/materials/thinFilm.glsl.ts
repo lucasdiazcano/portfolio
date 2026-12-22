@@ -2,7 +2,7 @@
 export const OPTICS_THIN_FILM = /* glsl */ `vec3 hgAiry(float ci,float thicknessNm){
  // Air / nondispersive soap / air. Unpolarized, wavelength-specific
  // multi-bounce power reflectance for one physical slab (not its air cavity).
- const float nf=1.35;
+ float nf=clamp(uFilmParams.z,1.31,1.52);
  ci=clamp(ci,.001,1.);
  float ct=sqrt(max(0.,1.-(1.-ci*ci)/(nf*nf)));
  float rs=(ci-nf*ct)/(ci+nf*ct);
@@ -21,8 +21,9 @@ float hgFilmThickness(vec3 p){
  #else
   float m=heroCoarse(q*1.28);
  #endif
- float sweep=.5+.5*sin(7.2*q.x+4.3*q.z+6.*uDrift.w+2.5*m);
- return mix(260.,880.,clamp(.52*m+.48*sweep,0.,1.));
+ float f=max(3.5,uFilmParams.w);
+ float sweep=.5+.5*sin(f*q.x+(f*.62)*q.z+6.*uDrift.w+2.5*m);
+ return mix(uFilmParams.x,uFilmParams.y,clamp(.52*m+.48*sweep,0.,1.));
 }
 vec3 hgSpectral(float ci,float thicknessNm){
  vec3 R=hgAiry(ci,thicknessNm);

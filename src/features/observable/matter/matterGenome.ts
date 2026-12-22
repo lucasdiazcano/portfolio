@@ -29,7 +29,7 @@ export type MatterGenomeFrame = Readonly<{
 }>;
 
 const GAS = ['cumulus', 'stuart-cat-eye', 'lenticular', 'widnall-ring', '4f-orbital'] as const;
-const LIQUID = ['ferrofluid', 'capillary-neck', 'beltrami', 'minimal-surface', 'harmonic-knot'] as const;
+const LIQUID = ['organic-drop', 'capillary-neck', 'beltrami', 'minimal-surface', 'harmonic-knot'] as const;
 const CRYSTAL = ['trigonal-quartz', 'octahedral-spinel', 'rhombic-garnet', 'hopper-bismuth', 'monoclinic-twin'] as const;
 
 function visitSeed() {

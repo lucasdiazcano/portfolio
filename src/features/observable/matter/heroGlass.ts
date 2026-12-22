@@ -38,37 +38,23 @@ vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,bool sin
  coverage=clamp(1.-dot(T,vec3(.2126,.7152,.0722)),.0001,1.);
  return outLight/coverage;
 }
-vec3 hgObsidian(vec3 p,vec3 n,vec3 ray,float ci){
- vec3 F0=vec3(.90,.94,.99);
- float falloff=pow(1.-ci,4.);
- vec3 coat=F0+(1.-F0)*falloff;
- vec3 r=reflect(ray,n);
- float tilt=smoothstep(-.64,.78,n.y);
- vec3 obsidian=vec3(.012,.015,.022)*(.50+.50*tilt);
- vec3 prism=mix(vec3(1.),.50+1.2*hgSpectral(ci,hgFilmThickness(p)),.24*falloff);
- vec3 studio=hgStudio(r);
- float luminance=dot(studio,vec3(.2126,.7152,.0722));
- vec3 chrome=mix(vec3(luminance),studio,.20+.30*falloff);
- return obsidian+chrome*coat*prism+pow(1.-ci,6.)*vec3(.045,.18,.44);
-}
 vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out float coverage){
  float cry=heroLocalCrystal(p,crystalRatio);
  coverage=1.;
  if(dot(n,ray)>0.)n=-n;
  float ci=clamp(-dot(n,ray),0.,1.);
  #if HERO_HULL != 1
-  // The locally freezing wall extinguishes the fluid treatment gradually.
-  // Do not send rays through opaque magnetic liquid before this blend.
+  // Soap thin-film shell (mode 2) transitions smoothly into solid crystal.
   float mineral=smoothstep(.018,.29,cry);
   float fluidCoverage=1.;
   vec3 fluid=vec3(0.);
-  bool special=(uRegime.y==0||uRegime.y==2)&&mineral<.9999;
+  bool special=(uRegime.y==2)&&mineral<.9999;
   if(special){
-   fluid=uRegime.y==0?hgObsidian(p,n,ray,ci):hgSoap(p,n,ray,ci,solidness,crystalRatio,mineral>.0001,fluidCoverage);
+   fluid=hgSoap(p,n,ray,ci,solidness,crystalRatio,mineral>.0001,fluidCoverage);
    if(mineral<=.0001){coverage=fluidCoverage;return fluid;}
   }
  #endif
- float liquidIor=uRegime.y==0?1.60:1.333;
+ float liquidIor=mix(1.333,1.385,uChem.z);
  vec2 crystalIndex=hgCrystalIndex();
  float ior=mix(liquidIor,crystalIndex.x,cry);
  vec3 iors=vec3(ior)+mix(vec3(-.007,0.,.013),vec3(-.028,0.,.028),cry);
@@ -81,26 +67,17 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
  bool hit=hgExit(start,gIn,solidness,crystalRatio,chord);
  vec3 midP=start+gIn*(chord*.5);
  float pigment=hgChemistry(midP);
- // Positive spectral coefficients; long chords absorb more, independent of
- // display tone mapping. Keep the red/blue separation inside editorial colors.
- vec3 chemical=mix(vec3(.61,.46,.71),vec3(1.44,.32,.12),pigment);
- vec3 liquidSigma=uRegime.y==0?vec3(2.20,1.16,.62):vec3(.96,.34,.12);
- // Composition changes with the genome, not from frame to frame.
- if(uRegime.y==1)liquidSigma*=vec3(.73,.69,1.30);
- if(uRegime.y==2)liquidSigma*=vec3(.51,1.42,.84);
- if(uRegime.y==3)liquidSigma*=vec3(.42,.89,1.92);
- if(uRegime.y==4)liquidSigma*=vec3(.45,1.50,.73);
- vec3 crystalSigma=vec3(.92,.40,.16);
- if(uRegime.z==2)crystalSigma=vec3(.49,.82,.23);
- if(uRegime.z==3)crystalSigma=vec3(.36,.56,.78);
- if(uRegime.z==4)crystalSigma=vec3(.79,.41,.69);
- vec3 sigma=mix(liquidSigma,crystalSigma,cry)*mix(vec3(1.),chemical,.46),transmitted;
+ // Continuous Beer-Lambert absorption derived from the cycle's shared ChromophoreSeed:
+ // dilute in natural zero-G liquid, concentrated in mineral crystal, with natural
+ // bi-colored internal zoning (uChemSigma) along the chemical field.
+ vec3 baseSigma=mix(uLiquidSigma,uCrystalSigma,cry);
+ vec3 sigma=mix(baseSigma,uChemSigma,pigment*.48),transmitted;
  vec3 interior=vec3(0.);
  if(hit){
   vec3 exitN=heroExitNormal(start+gIn*chord,solidness,crystalRatio);
   if(dot(gIn,exitN)>0.)exitN=-exitN;
   transmitted=hgThrough(gIn,exitN,iors.g,chord,sigma);
-  interior=vec3(.78,.92,1.)*pow(max(0.,dot(-exitN,key)),7.)*exp(-sigma*chord*.55)*(.16+.38*cry);
+  interior=uCrystalAccent*pow(max(0.,dot(-exitN,key)),7.)*exp(-sigma*chord*.55)*(.16+.38*cry);
   if(uQuality!=0){
    vec3 redT=hgThrough(refract(ray,n,1./iors.r),exitN,iors.r,chord,sigma);
    vec3 blueT=hgThrough(refract(ray,n,1./iors.b),exitN,iors.b,chord,sigma);
@@ -116,24 +93,20 @@ vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio,out flo
  }else transmitted=hgStudio(gIn)*exp(-sigma*chord)*.72;
  float frost=4.*cry*(1.-cry)*smoothstep(.23,.48,cry)*(1.-smoothstep(.55,.77,cry));
  // Anisotropic frost needles confined to the transient crystallization band.
- // The lamellae represent a morphological instability, not a heat solver.
  vec3 ice=uOrient*p;
  vec2 v=vec2(ice.x*.86+ice.z*.50,ice.y)*4.5;
  float arm=max(0.,1.-abs(sin(v.x+v.y))*.94);
  float branch=max(0.,1.-abs(sin(v.x-v.y*1.73))*.96);
  float needles=smoothstep(.62,.99,arm)*(.42+.58*smoothstep(.39,.97,branch));
- vec3 freeze=vec3(.84,.93,1.)*frost*(.12+.45*f)*(.42+.45*needles+.13*heroCoarse(p*3.));
- // Broad, cool studio transmission keeps the largest facets readable without
- // flattening their dark blue planes or baking light into a separate layer.
+ vec3 freeze=mix(vec3(.86,.93,1.),uCrystalAccent,.35)*frost*(.12+.45*f)*(.42+.45*needles+.13*heroCoarse(p*3.));
+ // Broad studio transmission keeps facets readable in the crystal's own mineral hue.
  float glaze=pow(max(0.,dot(n,normalize(vec3(.19,.42,.89)))),1.7);
- vec3 glacial=vec3(.064,.145,.219)*cry*(.28+.72*glaze)*exp(-sigma*min(chord,2.2)*.48);
- vec3 star=pow(max(0.,dot(r,rim)),48.)*vec3(2.4,1.9,1.25)*cry*.45;
+ vec3 glacial=uCrystalAccent*.24*cry*(.28+.72*glaze)*exp(-sigma*min(chord,2.2)*.48);
+ vec3 star=pow(max(0.,dot(r,rim)),48.)*mix(vec3(2.3,1.95,1.45),uCrystalAccent*2.4,.35)*cry*.45;
  float cleavage=hgCleavage(midP)*cry*(hit?1.:0.);
- vec3 cleavageLight=vec3(.25,.47,.62)*cleavage*(.15+.85*pow(max(0.,dot(r,key)),12.))*exp(-sigma*chord*.65);
- // Narrow highlights move with the local normals. Remove the artificial
- // interior glow from the water branch without changing the crystal branch.
+ vec3 cleavageLight=uCrystalAccent*.58*cleavage*(.15+.85*pow(max(0.,dot(r,key)),12.))*exp(-sigma*chord*.65);
  vec3 specular=hgStudio(r);
- vec3 strip=vec3(.82,1.42,1.78)*hgPanel(r,normalize(vec3(.28,.67,.69)),vec2(.082,.40));
+ vec3 strip=mix(vec3(.92,1.32,1.58),uCrystalAccent*1.65,.42)*hgPanel(r,normalize(vec3(.28,.67,.69)),vec2(.082,.40));
  if(uRegime.y==2||uRegime.y==4){
   // Interference along the transparent ribbon, using wavelength-specific
   // phase differences in a varying film, never a rainbow overlay.
