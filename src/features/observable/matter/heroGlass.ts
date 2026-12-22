@@ -1,0 +1,150 @@
+/** Analytic studio optics for the single-pass matter hero. */
+export const HERO_GLASS = /* glsl */ `
+float hgFresnel(float ci,float eta){
+ ci=clamp(ci,.0001,1.);
+ float t2=eta*eta*(1.-ci*ci);
+ if(t2>=1.)return 1.;
+ float ct=sqrt(max(0.,1.-t2));
+ float s=(eta*ci-ct)/(eta*ci+ct),p=(ci-eta*ct)/(ci+eta*ct);
+ return .5*(s*s+p*p);
+}
+bool hgExit(vec3 p,vec3 d,float solidness,float crystalRatio,out float depth){
+ float lo=0.,flo=heroSurfaceMacro(p,solidness,crystalRatio);
+ depth=.028;
+ if(flo>=0.)return false;
+ int budget=uQuality==0?7:9;
+ for(int j=0;j<9;j++){
+  if(j>=budget)break;
+  float hi=lo+max(.036+.028*float(j),min(.53,abs(flo)*.70));
+  float fhi=heroSurfaceMacro(p+d*hi,solidness,crystalRatio);
+  if(fhi>=0.){
+   for(int k=0;k<3;k++){
+    float m=(lo+hi)*.5,fm=heroSurfaceMacro(p+d*m,solidness,crystalRatio);
+    if(fm<0.){lo=m;flo=fm;}else{hi=m;fhi=fm;}
+   }
+   depth=mix(lo,hi,clamp(-flo/max(1.e-7,fhi-flo),0.,1.));
+   return true;
+  }
+  lo=hi;flo=fhi;
+ }
+ depth=clamp(lo,.028,2.8);return false;
+}
+vec3 hgThrough(vec3 d,vec3 exitN,float ior,float lenRay,vec3 sigma){
+ float f=hgFresnel(-dot(d,exitN),ior);
+ vec3 outD=refract(d,exitN,ior),bounce=reflect(d,exitN);
+ vec3 bounced=hgStudio(bounce)*exp(-sigma*(lenRay+.24))*.72;
+ if(dot(outD,outD)<1.e-6)return bounced;
+ return mix(hgStudio(outD)*exp(-sigma*lenRay),bounced,f);
+}
+// Index table is a design prescription: rock habits do not guarantee a material.
+// Quartz uses the visible ordinary/extraordinary split reported by Ghosh (1999).
+vec2 hgCrystalIndex(){
+ if(uRegime.z==0)return vec2(1.544,.009);
+ if(uRegime.z==1)return vec2(2.05,0.);
+ if(uRegime.z==2)return vec2(1.77,0.);
+ if(uRegime.z==3)return vec2(1.544,0.);
+ return vec2(1.52,.010);
+}
+float hgChemistry(vec3 p){
+ vec3 q=uOrient*p;
+ // BZ-inspired kinematic scroll wave, not a reaction-diffusion solve. Integer
+ // winding makes the azimuth branch cut invisible, and the core is regularized.
+ if(uChem.x<.5){
+  float rad=length(q.xz);
+  float az=rad>1.e-5?atan(q.z,q.x):0.;
+  float arms=1.+floor(clamp(uChem.y,0.,.99999)*3.);
+  float v=cos(5.8*rad-3.*uDrift.z+arms*az+mix(1.6,4.2,uChem.z)*q.y);
+  return .5+.5*v*smoothstep(.03,.22,rad);
+ }
+ // Four equal-norm tetrahedral Fourier modes near the instability shell,
+ // sharpened to illustrate domains without claiming a phase-field evolution.
+ vec3 b=q*mix(4.3,7.2,uChem.y)*.577350269;
+ float v=cos(b.x+b.y+b.z+uDrift.x)
+        +cos(b.x-b.y-b.z-uDrift.y)
+        +cos(-b.x+b.y-b.z+uDrift.z)
+        +cos(-b.x-b.y+b.z-uDrift.w);
+ return .5+.5*tanh(v*mix(.35,.65,uChem.z));
+}
+vec3 hgFilm(float ci,float no,vec3 p){
+ // Coherent symmetric Airy slab, as a restrained spectral tint on studio
+ // reflections only. Wavelengths and coating thickness are both in microns.
+ const float nf=1.36;
+ float ct=sqrt(max(0.,1.-(1.-ci*ci)/(nf*nf)));
+ float refl=clamp(hgFresnel(ci,1./nf),.001,.83);
+ float finesse=4.*refl/((1.-refl)*(1.-refl));
+ float h=mix(.22,.39,uChem.w)+.018*sin(dot(p,vec3(.9,-.7,.55))+uDrift.w);
+ vec3 phase=(6.283185307*nf*h*ct)/vec3(.64,.55,.46);
+ vec3 wave=sin(phase);
+ vec3 airy=(finesse*wave*wave)/(1.+finesse*wave*wave);
+ float graze=(1.-smoothstep(.14,.52,ci))*smoothstep(.006,.085,ci);
+ vec3 band=mix(vec3(1.,.67,.27),vec3(.29,.72,1.),airy.b);
+ return mix(vec3(1.),band,graze*.16*airy.g*clamp(no-1.,0.,1.));
+}
+float hgCleavage(vec3 p){
+ vec3 q=uOrient*p;
+ // Three broad persistent internal lamellae; avoid subpixel repeated bands.
+ float a=abs(dot(q,vec3(.786,.619,0.))-.23);
+ float b=abs(dot(q,vec3(-.393,.619,.681))+.16);
+ float c=abs(dot(q,vec3(-.393,.619,-.681))-.06);
+ return 1.-smoothstep(.014,.056,min(a,min(b,c)));
+}
+vec3 heroGlass(vec3 p,vec3 n,vec3 ray,float solidness,float crystalRatio){
+ float cry=heroLocalCrystal(p,crystalRatio);
+ float liquidIor=uRegime.y==0?1.60:1.333;
+ vec2 crystalIndex=hgCrystalIndex();
+ float ior=mix(liquidIor,crystalIndex.x,cry);
+ vec3 iors=vec3(ior)+mix(vec3(-.007,0.,.013),vec3(-.028,0.,.028),cry);
+ vec3 key=normalize(vec3(-.48+.13*uLightShift.x,.62+.10*uLightShift.y,.62));
+ vec3 rim=normalize(vec3(.53+.10*uLightShift.x,.38+.10*uLightShift.y,-.72));
+ if(dot(n,ray)>0.)n=-n;
+ vec3 r=reflect(ray,n);
+ float ci=clamp(-dot(n,ray),0.,1.);
+ float f=hgFresnel(ci,1./ior);
+ vec3 gIn=refract(ray,n,1./ior),start=p-n*.008+gIn*.002;
+ float chord;
+ bool hit=hgExit(start,gIn,solidness,crystalRatio,chord);
+ vec3 midP=start+gIn*(chord*.5);
+ float pigment=hgChemistry(midP);
+ // Positive spectral coefficients; long chords absorb more, independent of
+ // display tone mapping. Keep the red/blue separation inside editorial colors.
+ vec3 chemical=mix(vec3(.61,.46,.71),vec3(1.44,.32,.12),pigment);
+ vec3 liquidSigma=uRegime.y==0?vec3(2.72,1.55,.79):vec3(1.59,.52,.21);
+ vec3 sigma=mix(liquidSigma,vec3(.92,.40,.16),cry)*mix(vec3(1.),chemical,.46),transmitted;
+ vec3 interior=vec3(0.);
+ if(hit){
+  vec3 exitN=heroExitNormal(start+gIn*chord,solidness,crystalRatio);
+  if(dot(gIn,exitN)>0.)exitN=-exitN;
+  transmitted=hgThrough(gIn,exitN,iors.g,chord,sigma);
+  interior=vec3(.78,.92,1.)*pow(max(0.,dot(-exitN,key)),7.)*exp(-sigma*chord*.55)*(.16+.38*cry);
+  if(uQuality!=0){
+   vec3 redT=hgThrough(refract(ray,n,1./iors.r),exitN,iors.r,chord,sigma);
+   vec3 blueT=hgThrough(refract(ray,n,1./iors.b),exitN,iors.b,chord,sigma);
+   transmitted=mix(transmitted,vec3(redT.r,transmitted.g,blueT.b),mix(.60,.82,cry));
+   if(cry>1.e-4&&abs(crystalIndex.y)>1.e-5){
+    float axis=clamp((uOrient*gIn).y,-1.,1.);
+    float extraordinary=ior+cry*crystalIndex.y*(1.-axis*axis);
+    // A second optical evaluation at the ordinary exit, not a second trace.
+    vec3 ex=hgThrough(refract(ray,n,1./extraordinary),exitN,extraordinary,chord,sigma);
+    transmitted=mix(transmitted,ex,.25*cry);
+   }
+  }
+ }else transmitted=hgStudio(gIn)*exp(-sigma*chord)*.72;
+ float frost=4.*cry*(1.-cry)*smoothstep(.23,.48,cry)*(1.-smoothstep(.55,.77,cry));
+ // Anisotropic frost needles confined to the transient crystallization band.
+ // The lamellae represent a morphological instability, not a heat solver.
+ vec3 ice=uOrient*p;
+ vec2 v=vec2(ice.x*.86+ice.z*.50,ice.y)*4.5;
+ float arm=max(0.,1.-abs(sin(v.x+v.y))*.94);
+ float branch=max(0.,1.-abs(sin(v.x-v.y*1.73))*.96);
+ float needles=smoothstep(.62,.99,arm)*(.42+.58*smoothstep(.39,.97,branch));
+ vec3 freeze=vec3(.84,.93,1.)*frost*(.12+.45*f)*(.42+.45*needles+.13*heroCoarse(p*3.));
+ // Broad, cool studio transmission keeps the largest facets readable without
+ // flattening their dark blue planes or baking light into a separate layer.
+ float glaze=pow(max(0.,dot(n,normalize(vec3(.19,.42,.89)))),1.7);
+ vec3 glacial=vec3(.064,.145,.219)*cry*(.28+.72*glaze)*exp(-sigma*min(chord,2.2)*.48);
+ vec3 star=pow(max(0.,dot(r,rim)),48.)*vec3(2.4,1.9,1.25)*cry*.45;
+ float cleavage=hgCleavage(midP)*cry*(hit?1.:0.);
+ vec3 cleavageLight=vec3(.25,.47,.62)*cleavage*(.15+.85*pow(max(0.,dot(r,key)),12.))*exp(-sigma*chord*.65);
+ return (1.-f)*transmitted+f*hgStudio(r)*hgFilm(ci,ior,p)+interior+freeze+glacial+star+cleavageLight;
+}
+`;

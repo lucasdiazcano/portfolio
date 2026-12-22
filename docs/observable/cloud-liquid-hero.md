@@ -1,4 +1,4 @@
-# One surface, two optical states
+# Observable: one evolving cloud, liquid and crystal field
 
 The home has one Three.js box proxy `(4.6, 2.9, 2.7)` and one transparent
 draw. The profile and the remaining legacy exhibit still use the previous
@@ -7,8 +7,8 @@ Only clock, phase, quality and pointer light offset update on the CPU.
 There are no fluid time steps, density grids, simulation arrays, or texture
 uploads for the home sculpture.
 
-Seven smoothly joined ellipsoids establish the asymmetrical shared 3D
-envelope. A periodic analytic curl warps gradient/cellular (Perlin–Worley
+In the original version, seven smoothly joined ellipsoids established the shared 3D
+envelope. An analytic curl warps gradient/cellular (Perlin–Worley
 style) FBM around the fringes; bulk evaluation takes a cheaper path.
 The view loop integrates extinction and Beer–Powder light, with a double
 Henyey–Greenstein phase and three weighted energy terms. Shadow rays
@@ -44,6 +44,7 @@ Previous two-state cycle: 0–1.5 s cloud, 1.5–4 condense, 4–6.1 liquid,
 6.1–8.8 evaporate, 8.8–10 cloud hold. The field still takes one periodic
 analytic trajectory per loop; the authored timebase maps 10 seconds onto it. Position, illumination warp and field close at the seam.
 Camera orbit, pointer light and the pause clock remain independent.
+The previous timings below are historical, not measurements of the genome renderer.
 The software browser is a correctness/visual witness, not device FPS.
 Existing historical lab contracts are preserved.
 
@@ -51,7 +52,7 @@ Sources: [Schneider and Vos, Nubis](https://www.guerrilla-games.com/read/nubis-a
 [Bridson et al., Curl-Noise](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf);
 [Pharr et al., Specular Reflection and Transmission](https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission).
 
-## Crystal and direct sublimation (18 seconds)
+## 18-second phase score and direct sublimation
 
 `uStates=(cloud,liquid,crystal)` is a partition of one with at most two
 non-zero components. `solidness=liquid+crystal` controls the spatial
@@ -124,3 +125,86 @@ crystalline phases have no baseline in the two-state renderer.
 Specialization produced byte-identical readbacks vs the unspecialized
 three-state candidate at six distinct key times plus both loop endpoints
 in both profiles. The timings are not FPS or an end-to-end 2× guarantee.
+
+
+## Moving genome
+
+Only the **phase score** repeats. The material morph coordinates are sampled
+from a 16-dimensional Weyl orbit using the requested base 1.0453567932525329;
+the base is a design input, not the root of `x^17=x+1`. A seeded, carry-safe
+permutation visits the 125 discrete triples before repeating and changes
+each adjacent gas, liquid and crystal family. Integer seeds reproduce a
+render. Each real scene instance without a seed uses browser entropy plus
+the clock once, never persisted or transmitted. The four wrapped CPU
+Float64 angles keep changing across the 18-second state-score seam.
+No finite browser or 32-bit seed can guarantee an infinite set of distinct
+rendered images or collision-free visits.
+
+The first three `uStates` components conserve their sum; the fourth is a
+non-mass sublimation pulse. Morph, crystal, chemistry and orientation stay
+fixed until 17.4 s, when those surfaces are invisible. The vapor envelope
+interpolates at 16.8–18 s using the same A/B fields and orientations on
+either side of that switch. `data-matter-genome` and `data-matter-species`
+are diagnostics rather than UI. Neither the profile nor the retired ink
+contract uses the new genome.
+
+| Phase | Analytical field families |
+| --- | --- |
+| Gas | Sheared cumulus lobes, Stuart cat-eye streamfunction, stacked lenticular bands, azimuthal vortex ring, real hydrogenic orbitals |
+| Liquid | Hexagonal ferrofluid crests, capillary neck and droplets, ABC split-shear ribbon, gyroid/Schwarz-P nodal sheets, spherical harmonics/torus knots |
+| Crystal | Alternating trigonal facets, truncated octahedra, rhombic garnet planes, hopper terraces, oblique penetration twins |
+
+A normalized plane maximum defines the unrounded convex boundary;
+its value is not the exact Euclidean distance at edges. The cubic smooth
+min has weights in [0,1] summing to one, so it preserves a shared Lipschitz
+bound when both inputs have it. Nonlinear warps, finite stride floors,
+intercomponent blends and approximated distances are not exact SDFs.
+The inexpensive common cage bound skips empty rays in every regime;
+vapor extinction and lower-frequency self-shadowing use the active gas
+envelope. Only illuminated cloud shell samples can pay for a third
+erosion octave. There is still a single box draw with 12 triangles and
+no sculpture-derived textures; the existing fast quality fallback still
+activates after about four sustained frames above 90 ms.
+
+These are mathematically motivated visual models, not simulations of
+weather, heat/mass transfer or chemical kinetics. Orbital density is
+shaped from the squared real amplitude; different lobe hues encode sign,
+not charge or radiation. The ABC split uses volume-preserving coordinate
+shears rather than claiming plain explicit midpoint preserves volume. The
+TPMS equations are nodal approximations, not exact H=0 surfaces. Optical
+absorption is modulated by BZ-inspired scrolls or a tetrahedral Fourier
+field, with bounded Airy tint on studio reflection. The extraordinary
+branch reuses the ordinary exit. Rough shape and IOR are not a material
+identification (in particular, the hopper is a dielectric artistic
+stand-in, not metallic bismuth). The frost pattern is inspired by a
+directional instability; it does not solve Mullins–Sekerka.
+
+Primary references: [J.T. Stuart's finite-amplitude periodic vortices](https://doi.org/10.1017/S0022112067000941),
+[Lord Rayleigh's capillary instability](https://doi.org/10.1112/plms/s1-10.1.4),
+[Dombre et al., ABC flows](https://doi.org/10.1017/S0022112086002859),
+[Schoen's NASA report on periodic minimal surfaces](https://ntrs.nasa.gov/citations/19700020472),
+[Herring on equilibrium crystal shape](https://doi.org/10.1103/PhysRev.82.87),
+and [Hart on sphere tracing](https://doi.org/10.1007/s003710050084).
+
+### Reproduce the visual checks
+
+Bundle the existing `scripts/observable/matter-lab/entry.ts` with esbuild
+into the lab HTML directory, then run `capture.mjs` with
+`MATTER_EXHIBIT=genome` and `MATTER_LAB_DIR` pointing there. Optional
+`MATTER_SEED` changes the deterministic session (default 0). This renders
+each of six phases in cycles 0–2 in both profiles, verifies one draw and
+12 triangles, and saves frames before/at/after the 17.4 s swap and 18 s
+seam. The CPU contracts also check 101 unique genomes, the complete
+125-triple traversal, the contrast floor, seed separation, and the
+solid lock in all mixed phases. `check-matter-browser.mjs` verifies the
+app's telemetry, pause and routes; set `OBS_VALIDATE_LIQUID=1` to wait
+for all six phases and the next genome.
+
+The view-ray exclusion is an analytic intersection with the containment
+ellipsoid expanded to the farthest possible vapor support. Surface exit
+tracking uses the macro field and its normal, without the fine terracing
+or frost displacement. Low-frequency optical depth may be reused for
+adjacent samples of the same ray; the density and orbital sign are
+evaluated per sample. These are application-level optimizations, not
+a promise of improved frame rates for every regime. Actual performance
+on mobile hardware remains a separate test from software WebGL correctness.

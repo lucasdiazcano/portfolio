@@ -27,6 +27,7 @@ type Exhibit = {
   update: (tSec: number, activity: number, matter?: MatterControls) => void;
   matterStage?: () => string;
   matterBeat?: () => number;
+  matterGenome?: () => {id:string;species:string}|undefined;
   dispose: () => void;
 };
 type Record = { el: HTMLElement; id: ArtifactId };
@@ -259,6 +260,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         update: built.update,
         matterStage: built.matterStage,
         matterBeat: built.matterBeat,
+        matterGenome: built.matterGenome,
         dispose: built.dispose,
       });
       wake(520);
@@ -282,7 +284,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       ...slot, r: slot.el.getBoundingClientRect(), pose: poseFor(slot.el.dataset.observableView),
     })).filter(({r}) => clipped(r,w,h)).slice(0,8);
     const url = location.pathname;
-    if (flight && flight.start === null && now - flight.captured > DESTINATION_WAIT_MS) flight = null;
+    // A slow renderer or route load may miss the cosmetic flight window.
+    // Keep the manually chosen pose briefly even when the animation expires.
+    if (flight && flight.start === null && now - flight.captured > 8000) flight = null;
     if (flight && url !== lastUrl && url !== flight.pathname) flight = null;
     lastUrl = url;
     if (flight && url === flight.pathname) {
@@ -297,8 +301,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         } else {
           if (!flight.landing && flight.rotation) controls.set(arrival.el, flight.rotation);
           flight.landing = arrival.el;
+          const late = flight.start === null && now - flight.captured > DESTINATION_WAIT_MS;
           flight.start ??= now;
-          const progress = Math.min(1,(now-flight.start)/FLIGHT_MS);
+          const progress = late ? 1 : Math.min(1,(now-flight.start)/FLIGHT_MS);
           if (progress < 1) {
             const t = ease(progress);
             const r = mixFrame(flight.frame,target,t);
@@ -362,7 +367,7 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
     const headerMatter=Boolean(heroSlot);
     const home=/^\/(?:es|en)\/?$/.test(url)||url==="/";
-    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;}
+    if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;}
     const heroQuiet = heroSlot ? bounded((heroSlot.r.top + heroSlot.r.height) / (h * .65), 0, 1) : 0;
     let calls=0,triangles=0;
     // The home has no background point cloud, flat halo, or dusty overlays.
@@ -489,9 +494,12 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         if(card){
           canvas.dataset.matterHeader="cloud-liquid-sculpture";
           delete canvas.dataset.matterBackdrop;
+          const genome=exhibit.matterGenome?.();
+          if(genome&&canvas.dataset.matterGenome!==genome.id)canvas.dataset.matterGenome=genome.id;
+          if(genome&&canvas.dataset.matterSpecies!==genome.species)canvas.dataset.matterSpecies=genome.species;
           const beat=String(exhibit.matterBeat?.()??0);
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
-        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;}
+        }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
       } else exhibit.update(tSec, view);
       exhibit.shadow.visible=!(card&&id==="identity");

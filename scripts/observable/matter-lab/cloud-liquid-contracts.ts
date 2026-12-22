@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {HERO_LOOP_SECONDS,homeMatterAt} from '../../../src/features/observable/matter/homeMatter';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
+import {createMatterGenome,genomeDistance} from '../../../src/features/observable/matter/matterGenome';
 
 assert.equal(HERO_LOOP_SECONDS,18);
 const phases=[
@@ -26,6 +27,36 @@ for(let i=0;i<=1800;i++){
  if(a.state==='sublimating')assert.equal(a.states.liquid,0,'No liquid during sublimation');
 }
 assert.deepEqual(homeMatterAt(0).states,homeMatterAt(18).states);
+// Form and drift do not share the periodic cue clock.
+for(const seed of [0,101,202,0xffffffff]){
+ const genome=createMatterGenome(seed);
+ const order=Array.from({length:125},(_,i)=>genome(i*18).current);
+ assert.equal(new Set(order.slice(0,101).map(x=>JSON.stringify(x.axes))).size,101);
+ assert.equal(new Set(order.map(x=>x.regime.join(','))).size,125);
+ const minDistance=Math.min(...order.slice(1).map((current,i)=>genomeDistance(current,order[i])));
+ assert.ok(minDistance>=.42);
+ for(let cycle=0;cycle<125;cycle++){
+  const g=order[cycle],next=genome((cycle+1)*18).current;
+  g.regime.forEach((regime,i)=>assert.notEqual(regime,next.regime[i]));
+  for(const t of [1,3.2,6,9,12.2,15.3,16.799,17.399]){
+   const f=genome(18*cycle+t);
+   assert.deepEqual(f.active,g);
+   assert.ok(f.drift.every(x=>Number.isFinite(x)&&x>=0&&x<2*Math.PI));
+  }
+  const start=genome(18*cycle+16.8),swap=genome(18*cycle+17.4);
+  assert.ok(start.cloudBlend<1e-12);
+  assert.ok(Math.abs(swap.cloudBlend-.5)<1e-10);
+  assert.deepEqual(swap.active,next);
+  const preSeam=genome(18*(cycle+1)-1e-6),postSeam=genome(18*(cycle+1));
+  assert.ok(1-preSeam.cloudBlend<1e-12);
+  assert.deepEqual(preSeam.next,postSeam.current);
+  assert.ok(postSeam.drift.every((x,i)=>Math.abs(Math.sin(x)-Math.sin(preSeam.drift[i]))<1e-6));
+ }
+ assert.deepEqual(genome(0).current,createMatterGenome(seed)(0).current);
+}
+assert.notDeepEqual(createMatterGenome(101)(0).current.axes,createMatterGenome(202)(0).current.axes);
+assert.notDeepEqual(createMatterGenome(0)(0).drift,createMatterGenome(0)(18).drift);
+assert.ok(createMatterGenome(0)(72*60*60).drift.every(x=>x>=0&&x<2*Math.PI));
 const m=createMatter();
 for(const [t,state] of phases){
  m.inspect(t,1,500,true);
@@ -48,4 +79,4 @@ assert.equal(clock.stage(),'cloud');
 clock.update(7,0,{header:true});clock.update(8,0,{header:true});
 assert.equal(clock.stage(),'condensing');
 clock.dispose();
-console.log('18 seconds, six phases, pairwise weights, direct sublimation, one proxy, independent legacy/clock/disposal');
+console.log('18 seconds, six phases, pairwise weights, direct sublimation, unique Weyl genomes, cloud-only handoff, one proxy, independent legacy/clock/disposal');

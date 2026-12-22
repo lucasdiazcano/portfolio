@@ -26,13 +26,19 @@ try {
     assert.equal(await page.locator('[data-prism-counter]').count(),0);
     assert.equal(await canvas.getAttribute('data-matter-header'),'cloud-liquid-sculpture');
     assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
+    const initialGenome=await canvas.getAttribute('data-matter-genome');
+    const initialSpecies=await canvas.getAttribute('data-matter-species');
+    assert.match(initialGenome||'',/^c\d+-[0-9a-f]{8}$/);
+    assert.equal(initialSpecies?.split(' · ').length,3);
     assert.equal(await button.innerText().then(t=>/\d/.test(t)),false);
     assert.match(await button.getAttribute('aria-label'),mobile?/Pause Prisma/:/Pausar la metamorfosis/);
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'true');
     const frozen=await canvas.getAttribute('data-matter-beat');
+    const frozenGenome=await canvas.getAttribute('data-matter-genome');
     await page.waitForTimeout(3600);
     assert.equal(await canvas.getAttribute('data-matter-beat'),frozen);
+    assert.equal(await canvas.getAttribute('data-matter-genome'),frozenGenome);
     assert.equal(await canvas.getAttribute('data-matter-header'),'cloud-liquid-sculpture');
     assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
     await orbit.focus();
@@ -68,7 +74,10 @@ try {
       }
       assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
 
-      console.log('The actual portfolio entered all six states and returned to cloud');
+      await page.waitForFunction(id=>document.querySelector('[data-observable-canvas]')?.dataset.matterGenome!==id,initialGenome,{timeout:95000});
+      const nextSpecies=await canvas.getAttribute('data-matter-species');
+      assert.notEqual(nextSpecies,initialSpecies);
+      console.log('The actual portfolio entered all six states and advanced to another set of forms');
     }
     if (!mobile) {
       const recovery = await page.evaluate(() => {
@@ -89,7 +98,10 @@ try {
       const initial = +(await page.locator('[data-observable="identity"][data-composition="hero"]').getAttribute('data-object-yaw'));
       await page.locator('a[data-art-flight="identity"]').first().click();
       await page.waitForURL(new URL('/es/profile',base).href);
-      await page.waitForFunction(()=>!document.querySelector('[data-observable-canvas]')?.hasAttribute('data-matter-header'));
+      await page.waitForFunction(()=>{
+        const ds=document.querySelector('[data-observable-canvas]')?.dataset;
+        return ds&&!ds.matterHeader&&!ds.matterGenome&&!ds.matterSpecies;
+      });
       await page.waitForFunction(yaw=>{
         const next=Number(document.querySelector('[data-observable-view="profile"]')?.dataset.objectYaw);
         return Number.isFinite(next) && Math.abs(next-yaw)<.15;
