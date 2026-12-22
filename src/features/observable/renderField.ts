@@ -284,7 +284,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       ...slot, r: slot.el.getBoundingClientRect(), pose: poseFor(slot.el.dataset.observableView),
     })).filter(({r}) => clipped(r,w,h)).slice(0,8);
     const url = location.pathname;
-    if (flight && flight.start === null && now - flight.captured > DESTINATION_WAIT_MS) flight = null;
+    // A slow renderer or route load may miss the cosmetic flight window.
+    // Keep the manually chosen pose briefly even when the animation expires.
+    if (flight && flight.start === null && now - flight.captured > 8000) flight = null;
     if (flight && url !== lastUrl && url !== flight.pathname) flight = null;
     lastUrl = url;
     if (flight && url === flight.pathname) {
@@ -299,8 +301,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
         } else {
           if (!flight.landing && flight.rotation) controls.set(arrival.el, flight.rotation);
           flight.landing = arrival.el;
+          const late = flight.start === null && now - flight.captured > DESTINATION_WAIT_MS;
           flight.start ??= now;
-          const progress = Math.min(1,(now-flight.start)/FLIGHT_MS);
+          const progress = late ? 1 : Math.min(1,(now-flight.start)/FLIGHT_MS);
           if (progress < 1) {
             const t = ease(progress);
             const r = mixFrame(flight.frame,target,t);
