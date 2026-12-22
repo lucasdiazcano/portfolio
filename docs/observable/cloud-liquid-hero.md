@@ -332,3 +332,7 @@ coarse cellular signal shapes density, crests and shadow contrast using the
 existing atlas taps. No extra volume pass or samples were added. Pure clouds
 draw only the volume; the separate grain accent fades in and out with
 sublimation. Existing liquid/crystal optics and the legacy exhibit are unchanged.
+
+The gas labels are permuted so visits open on a cumulus, with a different
+seeded shape and palette. The 125-combination traversal and adjacency
+constraints are unchanged; the thinner gas studies appear in later cycles.

@@ -46,6 +46,7 @@ assert.deepEqual(homeMatterAt(0).states,homeMatterAt(18).states);
 for(const seed of [0,101,202,0xffffffff]){
  const genome=createMatterGenome(seed);
  const order=Array.from({length:125},(_,i)=>genome(i*18).current);
+ assert.equal(order[0].regime[0],0,'Every visit starts with the cumulus silhouette');
  assert.equal(new Set(order.slice(0,101).map(x=>JSON.stringify(x.axes))).size,101);
  assert.equal(new Set(order.map(x=>x.regime.join(','))).size,125);
  const minDistance=Math.min(...order.slice(1).map((current,i)=>genomeDistance(current,order[i])));
