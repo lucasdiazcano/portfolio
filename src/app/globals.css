@@ -67,8 +67,11 @@ body {
   --obs-cyan-bright: #b6ebff;
   --obs-brass: #e8c48b;
   --obs-brass-bright: #f5dbb0;
-  --obs-hairline: rgba(142, 194, 228, 0.18);
-  --obs-sheen: rgba(216, 242, 255, 0.28);
+  --obs-hairline: rgba(241, 247, 254, 0.11);
+  --obs-hairline-strong: rgba(241, 247, 254, 0.22);
+  --obs-surface-veil: rgba(4, 8, 15, 0.44);
+  --obs-surface-veil-strong: rgba(4, 8, 15, 0.68);
+  --obs-sheen: rgba(241, 247, 254, 0.14);
   /* Light mode colors - neutral grayscale palette */
   --background: oklch(0.98 0 0);
   --foreground: oklch(0.09 0 0);
@@ -232,7 +235,7 @@ body {
   text-decoration: line-through;
 }
 
-/* Spatial 3D glass & bezel cards (driven via rAF CSS vars in SpatialRuntime) */
+/* Editorial monograph surfaces: clean hairline borders, zero glassmorphism or tilt glare */
 html[data-spatial-motion="on"] main :is(
   [data-spatial-card],
   [class*="caveat"],
@@ -245,16 +248,7 @@ html[data-spatial-motion="on"] main :is(
 ) {
   position: relative;
   z-index: 3;
-  transform-style: preserve-3d;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease,
-    box-shadow 0.28s ease;
-  backdrop-filter: blur(10px) saturate(118%);
-  -webkit-backdrop-filter: blur(10px) saturate(118%);
-  box-shadow:
-    inset 0 1px 0 rgba(216, 242, 255, 0.22),
-    inset 0 0 0 1px rgba(142, 194, 228, 0.14),
-    0 20px 50px -24px rgba(0, 5, 13, 0.88);
+  transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
 /* Cards that host a live 3D exhibit must stay behind the z-index:2 WebGL canvas
@@ -273,11 +267,7 @@ html[data-spatial-motion="on"] main :is(
   transform-style: flat;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  transition: border-color 0.25s ease, box-shadow 0.28s ease;
-  box-shadow:
-    inset 0 1px 0 rgba(216, 242, 255, 0.22),
-    inset 0 0 0 1px rgba(142, 194, 228, 0.14),
-    0 20px 50px -24px rgba(0, 5, 13, 0.88);
+  transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
 html[data-spatial-motion="on"] main :is([class*="minor"] article, [class*="clientRow"], [class*="labGrid"] article) > :not([data-observable]) {
@@ -294,35 +284,7 @@ html[data-spatial-motion="on"] main :is([class*="minor"] article, [class*="clien
     [class*="clientRow"],
     [class*="labGrid"] article
   ) {
-    transform: perspective(980px)
-      rotateX(var(--tilt-x, 0deg))
-      rotateY(var(--tilt-y, 0deg))
-      translateZ(var(--tilt-z, 0px));
-    transition: transform 0.08s linear, box-shadow 0.2s ease, border-color 0.2s ease;
-    border-color: rgba(159, 224, 255, 0.48);
-    box-shadow:
-      inset 0 1px 0 rgba(226, 245, 255, 0.34),
-      inset 0 0 0 1px rgba(159, 224, 255, 0.28),
-      0 28px 72px -24px rgba(0, 9, 22, 0.94),
-      0 0 40px -14px rgba(135, 219, 255, 0.3);
-  }
-
-  html[data-spatial-motion="on"] main [data-spatial-hover="true"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 4;
-    border-radius: inherit;
-    background: radial-gradient(
-      440px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-      rgba(182, 235, 255, 0.16),
-      rgba(232, 196, 139, 0.085) 28%,
-      rgba(135, 219, 255, 0.03) 48%,
-      transparent 66%
-    );
-    opacity: var(--glare-a, 0);
-    transition: opacity 0.22s ease;
+    border-color: rgba(232, 196, 139, 0.42);
   }
 }
 
