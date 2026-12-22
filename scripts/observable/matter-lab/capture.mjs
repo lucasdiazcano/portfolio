@@ -49,9 +49,9 @@ try{
    const [w,h]=q?[360,270]:[240,310];
    async function optic(t,suffix,query){
     const img=await paint(t,q,w,h,true,.13,`optics-${q}-${suffix}`,'header-front','beauty',0,query);
-    const granular=img.metrics.state==='sublimating';
-    assert.equal(img.metrics.triangles,12+(granular?2*(q?28_672:9_216):0));
-    assert.equal(img.metrics.calls,granular?2:1);
+    const granular=img.metrics.state==='granular';
+    assert.equal(img.metrics.triangles,granular?2*(q?28_672:9_216):12);
+    assert.equal(img.metrics.calls,1);
     return img.src;
    }
    const off=await optic(1,'off','');
@@ -94,9 +94,9 @@ try{
    const [w,h]=q?[360,260]:[228,290];
    for(const [i,t] of [1,3.2,6,9,12.2,15.3,19,24,37,42,55,60,73,78].entries()){
     const {metrics,src}=await paint(t,q,w,h,true,.13,`atlas-${q}-${i}`,'header-front');
-    const hasGrains=metrics.state==='sublimating';
-    assert.equal(metrics.triangles,12+(hasGrains?2*(q?28_672:9_216):0));
-    assert.equal(metrics.calls,hasGrains?2:1);
+    const hasGrains=metrics.state==='granular';
+    assert.equal(metrics.triangles,hasGrains?2*(q?28_672:9_216):12);
+    assert.equal(metrics.calls,1);
     assert.equal(metrics.points,0);
     frames.add(src);
    }
@@ -122,7 +122,7 @@ try{
    const genomes=new Set(),images=new Set();
    for(let cycle=0;cycle<3;cycle++){
     for(const [i,t] of times.entries()){
-     const {metrics,src}=await paint(cycle*18+t,q,w,h,true,.13,`genome-${q}-${cycle}-${i}`,'header-front','beauty',seed);
+     const {metrics,src}=await paint(cycle*22+t,q,w,h,true,.13,`genome-${q}-${cycle}-${i}`,'header-front','beauty',seed);
      assert.equal(metrics.state,stages[i]);
      assert.equal(metrics.calls,1);
      assert.equal(metrics.triangles,12);
@@ -132,7 +132,7 @@ try{
    }
    assert.equal(genomes.size,3);
    assert.equal(images.size,18);
-   for(const t of [17.39,17.4,17.41,17.99,18,18.01]){
+   for(const t of [21.39,21.4,21.41,21.99,22,22.01]){
     await paint(t,q,w,h,true,.13,`seam-${q}-${t}`,'header-front','beauty',seed);
    }
   }

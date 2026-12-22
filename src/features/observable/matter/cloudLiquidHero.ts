@@ -5,7 +5,7 @@ import {HERO_ATMOSPHERE_FIELD} from "./optics/transport/volumetricField.glsl";
 import { BackSide, BoxGeometry, Group, Mesh, Scene, ShaderMaterial, Euler, Matrix3, Matrix4, Vector2, Vector3, Vector4, type Camera, type WebGLRenderer } from 'three';
 import {createMatterGrains} from './matterGrains';
 import type {MatterAtlas} from './matterAtlas';
-import {grainSublimation,type HeroStates} from './homeMatter';
+import type {HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
 import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
 import {cloudPigments,chromophoreFromAxes,studioLightsFromAxes,type MatterChromophore} from './optics/materials/chromophore';
@@ -508,7 +508,9 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     orient(uniforms.uGasOrientB.value,next.axes);
    }
    if(chromaA&&chromaB){
-    grains?.update(seconds,[states.cloud,states.liquid,states.crystal,grainSublimation(sublimation)],chromaA,compact||q===0,x,y,pixelRatio,chromaB,cloudBlend);
+    const granular=states.granular>.999&&!!atlas?.ready;
+    mesh.visible=!granular;
+    grains?.update(seconds,granular?1:0,chromaA,compact||q===0,x,y,pixelRatio,chromaB,cloudBlend);
    }
    const invBlend=1-cloudBlend;
    for(let i=0;i<6;i++){

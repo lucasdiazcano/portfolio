@@ -68,10 +68,11 @@ const VERTEX = /* glsl */ `
     float clusterDensity=1.-smoothstep(.18,1.,length(home-center)/max(.01,aHome.w));
     float jam=smoothstep(.30,.70,mix(field.a,clusterDensity,.48))*(1.-smoothstep(.31,.79,k1.a));
     float sizeClass=aSeed.y;
-    vec3 q=trajectory(home,center,t,jam,speed,phase);
+    float framing=mix(1.,.82,uCompact);
+    vec3 q=trajectory(home,center,t,jam,speed,phase)*framing;
     // The periodic age resets at zero opacity; avoid an artificial long streak there.
     float dt=.025;
-    vec3 next=trajectory(home,center,t+dt,jam,speed,phase);
+    vec3 next=trajectory(home,center,t+dt,jam,speed,phase)*framing;
     vec3 vel=(next-q)/dt;
     if(age+dt*speed>=1.)vel=vec3(0.);
     vec3 key=normalize(vec3(-.48+.21*uLightShift.x,.68+.16*uLightShift.y,.53));
@@ -106,7 +107,7 @@ const VERTEX = /* glsl */ `
     float energy=pow(rBase/rEff,2.)/sqrt(aspect);
     float peripheral=smoothstep(.48,.98,length(q.xy/vec2(1.75,1.10)));
     float nearCamera=smoothstep(-.42,.60,uFocusDist+v.z);
-    float core= mix(.045,1.,max(peripheral,nearCamera*.38));
+    float core=mix(.78,1.,max(peripheral,nearCamera*.38));
     float grainMass=mix(.26,1.,smoothstep(.55,.93,sizeClass));
     float alpha=uLayerAlpha*life*envelope*energy*mix(.30,.96,jam)*(.70+.30*lit)*core*grainMass;
     alpha=max(alpha,uLayerAlpha*life*envelope*energy*core*smoothstep(.85,.97,sizeClass)*1.6);
@@ -184,7 +185,7 @@ export function geometryForGrains() {
     const y = 1 - 2*(i+.5)/CLUSTERS;
     const a = i * Math.PI*(3-Math.sqrt(5));
     const r = Math.sqrt(1-y*y);
-    const shell = .78 + .22*rnd();
+    const shell = .30 + .65*Math.sqrt((i+.5)/CLUSTERS) + .04*rnd();
     return new Vector3(1.48*r*Math.cos(a)*shell, .91*y*shell, .94*r*Math.sin(a)*shell);
   });
   const homes = new Float32Array(DESKTOP_GRAINS*4);
@@ -233,18 +234,18 @@ export function createMatterGrains(atlas: MatterAtlas) {
     uniforms.uFocusDist.value=Math.max(.5,-focus.z-.12);
   };
   let disposed=false;
-  return {root,update(seconds:number,states:readonly [number,number,number,number],current:MatterChromophore,
+  return {root,update(seconds:number,weight:number,current:MatterChromophore,
     compact:boolean,lightX=0,lightY=0,pixelRatio=1,next:MatterChromophore=current,paletteMix=0){
     if(disposed)return;
-    const cloud=Math.max(0,Math.min(1,states[0])),sublimation=Math.max(0,Math.min(1,states[3]));
-    root.visible=atlas.ready&&cloud>.003&&states[2]>.003&&sublimation>.003;
+    const granular=Math.max(0,Math.min(1,weight));
+    root.visible=atlas.ready&&granular>.003;
     if(!root.visible)return;
     const t=Number.isFinite(seconds)?Math.max(0,seconds):0;
     geometry.instanceCount=compact?COMPACT_GRAINS:DESKTOP_GRAINS;
     uniforms.uSeconds.value=t%1024;
     uniforms.uCompact.value=compact?1:0;
     uniforms.uBokehGain.value=(compact?.85:1.4)*Math.min(1.5,Math.max(.65,pixelRatio));
-    uniforms.uLayerAlpha.value=sublimation*.82;
+    uniforms.uLayerAlpha.value=granular*.84;
     uniforms.uGrainHotA.value.fromArray(current.grainHot);uniforms.uGrainColdA.value.fromArray(current.grainCold);
     uniforms.uGrainHotB.value.fromArray(next.grainHot);uniforms.uGrainColdB.value.fromArray(next.grainCold);
     uniforms.uPaletteMix.value=paletteMix;lightShift.set(lightX,lightY);

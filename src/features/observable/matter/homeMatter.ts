@@ -22,37 +22,36 @@ export const INK_LOOKS: readonly InkLook[] = [
 ];
 // The retired ink cue contract still uses this period.
 export const HOME_MATTER_DURATION = 56;
-export const HERO_LOOP_SECONDS = 18;
-export const HERO_HANDOFF_START = 16.8;
-export const HERO_HANDOFF_SWAP = 17.4;
+export const HERO_LOOP_SECONDS = 22;
+export const HERO_HANDOFF_START = 20.8;
+export const HERO_HANDOFF_SWAP = 21.4;
 export const HERO_HANDOFF_END = HERO_LOOP_SECONDS;
-export type HeroStates = {cloud:number;liquid:number;crystal:number};
-export type HeroState = "cloud"|"condensing"|"liquid"|"crystallizing"|"crystal"|"sublimating";
+export type HeroStates = {cloud:number;liquid:number;crystal:number;granular:number};
+export type HeroState = "cloud"|"condensing"|"liquid"|"crystallizing"|"crystal"|"sublimating"|"granular";
 export const INK_LOOK_SECONDS = 2.45;
-// Wider granular exposure without altering the shared volumetric/surface cue.
-export function grainSublimation(pulse:number) {
-  return Math.pow(Math.max(0,Math.min(1,pulse)),.65);
-}
 const ease = (x: number, a: number, b: number) => smoothMatter((x - a) / (b - a));
 export function homeMatterAt(seconds: number) {
   const t=Number.isFinite(seconds)?((seconds%HOME_MATTER_DURATION)+HOME_MATTER_DURATION)%HOME_MATTER_DURATION:0;
   const local=Number.isFinite(seconds)?seconds%HERO_LOOP_SECONDS:0;
   const heroTime=local<0?local+HERO_LOOP_SECONDS:local;
   let state:HeroState='cloud';
-  let states:HeroStates={cloud:1,liquid:0,crystal:0};
+  let states:HeroStates={cloud:1,liquid:0,crystal:0,granular:0};
   if(heroTime>=1.8&&heroTime<4.6){
     const f=ease(heroTime,1.8,4.6);
-    state='condensing';states={cloud:1-f,liquid:f,crystal:0};
+    state='condensing';states={cloud:1-f,liquid:f,crystal:0,granular:0};
   }else if(heroTime>=4.6&&heroTime<7.4){
-    state='liquid';states={cloud:0,liquid:1,crystal:0};
+    state='liquid';states={cloud:0,liquid:1,crystal:0,granular:0};
   }else if(heroTime>=7.4&&heroTime<10.6){
     const f=ease(heroTime,7.4,10.6);
-    state='crystallizing';states={cloud:0,liquid:1-f,crystal:f};
+    state='crystallizing';states={cloud:0,liquid:1-f,crystal:f,granular:0};
   }else if(heroTime>=10.6&&heroTime<13.8){
-    state='crystal';states={cloud:0,liquid:0,crystal:1};
-  }else if(heroTime>=13.8&&heroTime<HERO_HANDOFF_START){
-    const f=ease(heroTime,13.8,HERO_HANDOFF_START);
-    state='sublimating';states={cloud:f,liquid:0,crystal:1-f};
+    state='crystal';states={cloud:0,liquid:0,crystal:1,granular:0};
+  }else if(heroTime>=13.8&&heroTime<16.8){
+    const f=ease(heroTime,13.8,16.8);
+    state='sublimating';states={cloud:f,liquid:0,crystal:1-f,granular:0};
+  }else if(heroTime+1e-10>=17.6&&heroTime+1e-10<HERO_HANDOFF_START){
+    // A distinct exhibit/phase: grains do not share any cloud or glass pixels.
+    state='granular';states={cloud:0,liquid:0,crystal:0,granular:1};
   }
   const phase=1-states.cloud;
   const sublimation=state==='sublimating'?4*states.cloud*states.crystal:0;

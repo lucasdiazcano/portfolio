@@ -52,9 +52,9 @@ Sources: [Schneider and Vos, Nubis](https://www.guerrilla-games.com/read/nubis-a
 [Bridson et al., Curl-Noise](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf);
 [Pharr et al., Specular Reflection and Transmission](https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission).
 
-## 18-second phase score and direct sublimation
+## 22-second phase score and direct sublimation
 
-`uStates=(cloud,liquid,crystal)` is a partition of one with at most two
+`HeroStates=(cloud,liquid,crystal,granular)` is a partition of one with at most two
 non-zero components. `solidness=liquid+crystal` controls the spatial
 vapor/surface coupling; the internal material ratio is `crystal/solidness`
 when a surface exists. With no liquid weight on the returning leg, the
@@ -69,7 +69,9 @@ runs back through the liquid branch during sublimation.
 | 7.4–10.6 | Crystallizing |
 | 10.6–13.8 | Crystal |
 | 13.8–16.8 | Sublimating |
-| 16.8–18 | Cloud |
+| 16.8–17.6 | Cloud |
+| 17.6–20.8 | Granular (exclusive) |
+| 20.8–22 | Cloud (handoff) |
 
 Crystal facets are normalized planar hexagonal prisms with sloping
 terminations, smoothly cut at small bevels and joined with the same
@@ -136,14 +138,14 @@ permutation visits the 125 discrete triples before repeating and changes
 each adjacent gas, liquid and crystal family. Integer seeds reproduce a
 render. Each real scene instance without a seed uses browser entropy plus
 the clock once, never persisted or transmitted. The four wrapped CPU
-Float64 angles keep changing across the 18-second state-score seam.
+Float64 angles keep changing across the 22-second state-score seam.
 No finite browser or 32-bit seed can guarantee an infinite set of distinct
 rendered images or collision-free visits.
 
-The first three `uStates` components conserve their sum; the fourth is a
+The first three `uStates` components conserve their sum whenever the volume is visible; the fourth is a
 non-mass sublimation pulse. Morph, crystal, chemistry and orientation stay
-fixed until 17.4 s, when those surfaces are invisible. The vapor envelope
-interpolates at 16.8–18 s using the same A/B fields and orientations on
+fixed until 21.4 s, when those surfaces are invisible. The vapor envelope
+interpolates at 20.8–22 s using the same A/B fields and orientations on
 either side of that switch. `data-matter-genome` and `data-matter-species`
 are diagnostics rather than UI. Neither the profile nor the retired ink
 contract uses the new genome.
@@ -233,7 +235,7 @@ is authored lighting/absorption, not a new aerosol or materials solver.
 
 The current home renderer supersedes the earlier zero-texture and one-draw
 experiment above. One analytic box traversal remains unchanged. During
-sublimation only, a second draw submits 28,672 desktop or 9,216 compact
+the independent granular state, the volume proxy is hidden and one draw submits 28,672 desktop or 9,216 compact
 instanced quads (two triangles each). Sixteen seeded Fibonacci clusters
 contain staggered close-packed jittered grains. A density/vorticity gate
 contracts or releases the grains; two midpoint field samples per trajectory
@@ -245,12 +247,12 @@ aspect. Facets use a hexagonal SDF (diamond on compact), with specular color
 sampled from the existing Airy thin-film LUT. No new textures or per-frame
 particle buffer uploads. The film table is a spectral approximation, not
 a complete microfacet BRDF (see [Belcour & Barla, SIGGRAPH 2017](https://doi.org/10.1145/3072959.3073620)).
-Premultiplied alpha uses ordered over-compositing, without per-grain sorting
-or exact occlusion by the participating medium. The granular pulse is widened
-independently as `pow(4*cloud*crystal, .65)`; phase boundaries and the cloud,
-liquid and crystal shaders remain unchanged. Pure states and condensation
-submit no granular draw. The previous analytic path remains available when
-the complete atlas is absent, with one draw and no granular pass.
+Premultiplied alpha uses ordered over-compositing, without per-grain sorting.
+Granular matter occupies 17.6–20.8 s by itself. It uses a clean match cut into
+and out of its independent exhibit, with no overlap, never a grain overlay
+on cloud, liquid, crystal, condensation or sublimation. The original first
+16.8 s and cloud shaders are unchanged. When the atlas is absent the phase
+falls back to clean analytic cloud with one draw.
 
 Atlas builds tileable linear RGBA volume and curl targets. The production
 resolutions are 128³/64³, or 64³/32³ in compact mode. The baker computes
@@ -342,14 +344,16 @@ and rose; the ring pairs blue and amber, and smoky plumes retain mauve and cyan.
 These are art-directed pigments, independent of opt-in atomic emission. A
 coarse cellular signal shapes density, crests and shadow contrast using the
 existing atlas taps. No extra volume pass or samples were added. Pure clouds
-draw only the volume; the separate grain accent fades in and out with
-sublimation. Existing liquid/crystal optics and the legacy exhibit are unchanged.
+draw only the volume; grains are showcased in a separate material state,
+never during sublimation. Existing liquid/crystal optics and the legacy exhibit are unchanged.
 
 The gas labels are permuted so visits open on a cumulus, with a different
 seeded shape and palette. The 125-combination traversal and adjacency
 constraints are unchanged; the thinner gas studies appear in later cycles.
 
-### Granular macro-optics validation (2026-12-22)
+### Historical granular macro-optics overlay validation (2026-12-22)
+
+This overlay was superseded by the exclusive granular phase at the owner’s request; these measurements describe the earlier implementation.
 
 Compared the original `1cb5a74` with the instanced candidate using the same
 seed (0), camera, time and atlas (desktop 128³/64³, compact 64³/32³).
@@ -370,3 +374,16 @@ full-repository lint retains the same 25 errors and 11 warnings as the
 untouched base (outside these files). Software renderer readback time is
 not a hardware FPS benchmark. No new texture, dependency or per-particle
 CPU simulation was added.
+
+### Exclusive granular state (2026-12-22)
+
+Owner correction: no grains are composited over other matter. The cycle is
+22 s, with the original 0–16.8 s unchanged. Independent granular mode runs
+17.6–20.8 s with the volume mesh hidden; clean cloud handoff is 20.8–22 s.
+The original cloud, liquid and crystal at t=1, 6 and 12.2 s were pixel
+identical in all six matched desktop/compact atlas readbacks versus
+`b022062`. Sublimation at t=15.3 s now has one draw/12 triangles (no grains).
+Granular at t=19 s has one draw/57,344 desktop or 18,432 compact triangles
+and zero Points; compact framing is independently reduced by 18%.
+Both views were inspected. No shader error. Typecheck, build, changed-file
+lint, observable tests and phase contracts passed; no GPU FPS assertion.

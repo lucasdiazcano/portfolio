@@ -56,10 +56,12 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
   const cue=homeMatterAt(seconds);
   hero.root.scale.set(compact?.62:.985,compact?.70:1.15,compact?.66:1.01);
   const frame=genome(seconds);
-  hero.update(frame,cue.states,compact?0:q,lightX,lightY,cue.sublimation,seconds,compact,pixelRatio,experiment);
+  const granularFallback=cue.state==='granular'&&!atlas?.ready;
+  const states=granularFallback?{cloud:1,liquid:0,crystal:0,granular:0}:cue.states;
+  hero.update(frame,states,compact?0:q,lightX,lightY,cue.sublimation,seconds,compact,pixelRatio,experiment);
   if(telemetry?.id!==frame.active.id)telemetry={id:frame.active.id,species:frame.active.species};
-  stage=cue.state;
-  beat={cloud:0,condensing:1,liquid:2,crystallizing:3,crystal:4,sublimating:5}[cue.state];
+  stage=granularFallback?'cloud':cue.state;
+  beat={cloud:0,condensing:1,liquid:2,crystallizing:3,crystal:4,sublimating:5,granular:6}[granularFallback?'cloud':cue.state];
   root.rotation.set(.035*Math.sin(frame.drift[2]),.08+.14*Math.sin(frame.drift[1]),-.025);
 
  }
