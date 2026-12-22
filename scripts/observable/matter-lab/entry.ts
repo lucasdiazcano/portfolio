@@ -24,7 +24,8 @@ let w0=0,h0=0;
 function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",debug:Debug="beauty"){
  const start=performance.now();
  if(w!==w0||h!==h0){renderer.setSize(w,h,false);w0=w;h0=h;}
- camera.aspect=w/h;camera.position.set(5.5*Math.sin(yaw),.22,5.5*Math.cos(yaw));camera.lookAt(0,0,0);
+ const radius=exhibit==='header'||exhibit==='header-front'?6.3:5.5;
+ camera.aspect=w/h;camera.position.set(radius*Math.sin(yaw),.22,radius*Math.cos(yaw));camera.lookAt(0,0,0);
  camera.updateProjectionMatrix();renderer.setClearColor(0x080c18,alpha?0:1);
  const isNebula=exhibit==="nebula",isInk=exhibit==="ink";
  engine.root.visible=!isNebula&&!isInk;
@@ -33,7 +34,7 @@ function paint(t:number,q:0|1=1,w=440,h=360,alpha=false,yaw=.13,exhibit="cycle",
  const ink=inks[q];
  inks[0].root.visible=inks[1].root.visible=false;
  if(isInk){ink.update(t,1,q);ink.setView(debug==="depth"?"beauty":debug);}
- if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,exhibit!=="header-front");
+ if(engine.root.visible)engine.inspect(t,q,h,exhibit==="header"||exhibit==="header-front",w<h,0,0);
  else engine.backdrop.visible=false;
  nebula.setView(debug);
  renderer.render(scene,camera);

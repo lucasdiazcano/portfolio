@@ -330,8 +330,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const dt = last ? now - last : 16.67;
     const dtSec = bounded(dt, 1, 64) * 0.001;
     last = now;
+    const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (visible.some(x => scenes.has(x.id))) {
-      if (dt > 38 && dt < 200) { busy++; fast = 0; }
+      if (dt > 38 && dt < (heroSlot ? 4000 : 200)) { busy++; fast = 0; }
       else if (dt < 23) { fast++; busy = Math.max(0, busy - 1); }
       if (busy > 16) { quality = Math.max(.56, quality - .17); busy = 0; }
       if (fast > 160) { quality = Math.min(1, quality + .12); fast = 0; }
@@ -355,7 +356,6 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
     const tSec = now * 0.001;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
     const scrollProgress = bounded(window.scrollY / maxScroll, 0, 1);
-    const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     const headerMatter=Boolean(heroSlot);
     const home=/^\/(?:es|en)\/?$/.test(url)||url==="/";
     if(!headerMatter){delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;}
@@ -408,8 +408,8 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
       );
       camera.lookAt(0, desktopHero ? 0 : .13, 0);
       if (desktopHero) {
-        const targetX = w >= 1200 ? .74 : .72;
-        const targetY = .48;
+        const targetX = w >= 1200 ? .67 : .65;
+        const targetY = .49;
         camera.setViewOffset(r.width, r.height, (0.5 - targetX) * r.width, (0.5 - targetY) * r.height, r.width, r.height);
       } else {
         camera.clearViewOffset();
@@ -437,8 +437,9 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
 
       // Weightless levitation & micro-tilt
       const seed = id.charCodeAt(0) * 0.73 + id.length * 0.31;
-      exhibit.orbit.position.y = Math.sin(tSec * 1.15 + seed) * 0.085 + (1 - ent) * -0.35;
-      const microTiltZ = Math.cos(tSec * 0.85 + seed) * 0.025 + filteredX * 0.03;
+      const homeSculpture=card&&id==='identity';
+      exhibit.orbit.position.y = (homeSculpture?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
+      const microTiltZ=(homeSculpture?0:Math.cos(tSec*.85+seed)*.025)+filteredX*.03;
 
       // Cursor-tracking dynamic specular sweep light & hover telemetry
       const isHovered = hasPointer && clientX >= r.left && clientX <= r.left + r.width && clientY >= r.top && clientY <= r.top + r.height;
@@ -478,12 +479,12 @@ export function mountField(canvas: HTMLCanvasElement): () => void {
           quality: prismQuality,
           engagement: nextHover,
           viewport: r.height*dpr,
-          header:card, compact:w<680,
+          header:card, compact:w<680, lightX:filteredX, lightY:filteredY,
         });
         const state=exhibit.matterStage?.();
         if(card){
-          canvas.dataset.matterHeader="liquid-scene";
-          canvas.dataset.matterBackdrop="ink";
+          canvas.dataset.matterHeader="cloud-liquid-sculpture";
+          delete canvas.dataset.matterBackdrop;
           const beat=String(exhibit.matterBeat?.()??0);
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
         }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;}

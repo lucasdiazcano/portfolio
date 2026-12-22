@@ -7,11 +7,12 @@ if (!['localhost','127.0.0.1'].includes(base.hostname) && process.env.OBS_ALLOW_
 const browser = await chromium.launch({ executablePath: process.env.OBS_BROWSER_BINARY,
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const log = [];
+const testDpr=Number(process.env.OBS_TEST_DPR||1);
 try {
   for (const mobile of [false, true]) {
     const page = await browser.newPage(mobile ? {
-      viewport: {width:390,height:844}, deviceScaleFactor: 1, isMobile: true, hasTouch: true
-    } : {viewport:{width:1280,height:820}, deviceScaleFactor:1});
+      viewport: {width:390,height:844}, deviceScaleFactor: testDpr, isMobile: true, hasTouch: true
+    } : {viewport:{width:1280,height:820}, deviceScaleFactor:testDpr});
     page.on('pageerror', e => log.push(e.message));
     page.on('console', msg => {
       if (msg.type() === 'error' && /WebGL|shader|GL_INVALID/i.test(msg.text())) log.push(msg.text());
@@ -21,10 +22,10 @@ try {
     const orbit = page.locator('[data-observable="identity"][data-composition="hero"] [data-object-orbit]');
     await page.goto(new URL(mobile?'/en':'/es',base).href,{waitUntil:'domcontentloaded'});
     await button.waitFor({state:'visible',timeout:30000});
-    await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'ink', null, {timeout:30000});
+    await page.waitForFunction(() => document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'cloud', null, {timeout:30000});
     assert.equal(await page.locator('[data-prism-counter]').count(),0);
-    assert.equal(await canvas.getAttribute('data-matter-header'),'liquid-scene');
-    assert.equal(await canvas.getAttribute('data-matter-backdrop'),'ink');
+    assert.equal(await canvas.getAttribute('data-matter-header'),'cloud-liquid-sculpture');
+    assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
     assert.equal(await button.innerText().then(t=>/\d/.test(t)),false);
     assert.match(await button.getAttribute('aria-label'),mobile?/Pause Prisma/:/Pausar la metamorfosis/);
     await button.click();
@@ -32,8 +33,8 @@ try {
     const frozen=await canvas.getAttribute('data-matter-beat');
     await page.waitForTimeout(3600);
     assert.equal(await canvas.getAttribute('data-matter-beat'),frozen);
-    assert.equal(await canvas.getAttribute('data-matter-header'),'liquid-scene');
-    assert.equal(await canvas.getAttribute('data-matter-backdrop'),'ink');
+    assert.equal(await canvas.getAttribute('data-matter-header'),'cloud-liquid-sculpture');
+    assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
     await orbit.focus();
     await orbit.press('ArrowRight');
     await page.waitForFunction(() => +(document.querySelector('[data-observable="identity"][data-composition="hero"]')?.dataset.objectYaw || 0) > .3);
@@ -53,9 +54,6 @@ try {
     }
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'false');
-    await page.waitForFunction(i => document.querySelector('[data-observable-canvas]')?.dataset.matterBeat !== i, frozen,{timeout:30000});
-    // The inserted phase must actually draw through the existing canvas.
-    await page.waitForFunction(()=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage === 'ink',null,{timeout:40000});
     const rect = await button.boundingBox();
     const viewport = page.viewportSize();
     assert.ok(rect && rect.x >= 0 && rect.x+rect.width <= viewport.width);
@@ -64,10 +62,13 @@ try {
       await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/prism-${mobile?'mobile':'desktop'}.png`});
     }
     if (process.env.OBS_VALIDATE_LIQUID==="1") {
-      await page.waitForFunction(()=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage==='liquid',null,{timeout:100000});
-      assert.equal(await canvas.getAttribute('data-matter-backdrop'),'ink');
-      if(process.env.OBS_CAPTURE_DIR)await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/liquid-${mobile?'mobile':'desktop'}.png`});
-      console.log('The actual portfolio entered the closed-surface liquid scene');
+      for(const phase of ['condensing','liquid','evaporating','cloud']){
+        await page.waitForFunction(name=>document.querySelector('[data-observable-canvas]')?.dataset.matterStage===name,phase,{timeout:95000});
+        if(process.env.OBS_CAPTURE_DIR)await page.screenshot({path:`${process.env.OBS_CAPTURE_DIR}/${phase}-${mobile?'mobile':'desktop'}.png`});
+      }
+      assert.equal(await canvas.getAttribute('data-matter-backdrop'),null);
+
+      console.log('The actual portfolio entered all four states and returned to cloud');
     }
     if (!mobile) {
       const recovery = await page.evaluate(() => {

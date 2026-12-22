@@ -20,45 +20,21 @@ export const INK_LOOKS: readonly InkLook[] = [
   {roseLow:'#662817',roseHigh:'#f4b89f',roseScale:1.10,cyanLow:'#164034',cyanHigh:'#83e9c7',cyanScale:.94,lean:.14,lift:.05},
   {roseLow:'#512486',roseHigh:'#d2acff',roseScale:.95,cyanLow:'#8f214e',cyanHigh:'#ff86bf',cyanScale:1.11,lean:-.08,lift:-.02},
 ];
-export const HOME_MATTER_DURATION = 42;
+export const HOME_MATTER_DURATION = 56;
 export const INK_LOOK_SECONDS = 2.45;
 const ease = (x: number, a: number, b: number) => smoothMatter((x - a) / (b - a));
 export function homeMatterAt(seconds: number) {
-  const t = Number.isFinite(seconds)
-    ? ((seconds % HOME_MATTER_DURATION) + HOME_MATTER_DURATION) % HOME_MATTER_DURATION
-    : 0;
-  const returning = t >= 40;
-  const intent = returning ? 0 : Math.min(9, Math.floor(t / INK_LOOK_SECONDS));
-  const blend = intent < 9 && !returning ? ease(t - intent * INK_LOOK_SECONDS, 1.42, INK_LOOK_SECONDS) : 0;
-
-  // Continuous liquid <-> gas phase wave (0 = cohesive liquid, 1 = billowy cloud/gas).
-  // Two gentle cycles per 42s loop give repeated boiling & condensation transitions.
-  const theta = (t / HOME_MATTER_DURATION) * Math.PI * 2;
-  const rawPhase = 0.5 - 0.44 * Math.cos(theta * 2.0 + 0.55) + 0.08 * Math.sin(theta * 3.0);
-  const phase = Math.max(0, Math.min(1, rawPhase));
-
-  // Keep the 3D Navier-Stokes liquid/gas hybrid active as the hero from t=0,
-  // handing off gracefully during the optional short splash window near the end.
-  const splashMix = ease(t, 34.5, 35.6) * (1 - ease(t, 39.4, 40.9));
-  const diffusion = (0.76 + 0.22 * (1 - phase * 0.4)) * (1 - splashMix * 0.85);
-  const splash = splashMix * (1 - ease(t, 40.2, 41.8));
-  const veil = Math.min(1, diffusion + splash * 0.5);
-
-  // Clouds/ink breath in harmony with the gaseous phase so the hero reads as
-  // a single unified substance oscillating between cloud and living liquid.
-  const ink = (0.20 + 0.56 * phase) * (1 - splashMix * 0.72);
-
-  return {
-    t,
-    intent,
-    blend,
-    phase,
-    veil,
-    diffusion,
-    splash,
-    ink,
-    inkTime: returning ? Math.max(0, t - 41.2) : t + 0.8,
-    veilTime: t,
-    splashTime: Math.max(0, t - 34.5),
-  };
+  const t=Number.isFinite(seconds)?((seconds%HOME_MATTER_DURATION)+HOME_MATTER_DURATION)%HOME_MATTER_DURATION:0;
+  const phase=ease(t,14,26)*(1-ease(t,38,50));
+  const state=t<14||t>=50?'cloud':t<26?'condensing':t<38?'liquid':'evaporating';
+  // Compatibility witnesses for the retired layered design. The new renderer
+  // consumes only t, phase and state; no ink/splash weights reach WebGL.
+  const returnInk=t>=40;
+  const intent=returnInk?0:Math.min(9,Math.floor(t/INK_LOOK_SECONDS));
+  const blend=intent<9&&!returnInk?ease(t-intent*INK_LOOK_SECONDS,1.42,INK_LOOK_SECONDS):0;
+  const veil=ease(t,24.15,26.2)*(1-ease(t,40,41.92));
+  const splashMix=ease(t,32.75,33.6);
+  return {t,phase,state,intent,blend,veil,diffusion:veil*(1-splashMix),
+    splash:veil*splashMix,ink:1-veil,inkTime:returnInk?Math.max(0,t-(HOME_MATTER_DURATION-.8)):t+.8,
+    veilTime:Math.max(0,t-24.15),splashTime:Math.max(0,t-32.75)};
 }
