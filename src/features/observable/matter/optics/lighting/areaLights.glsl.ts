@@ -12,8 +12,8 @@ vec3 hgStudio(vec3 d){
  vec3 fill=normalize(vec3(.71+.08*s.x,-.19+.10*s.y,.58));
  vec3 sky=mix(vec3(.004,.008,.015),vec3(.020,.040,.066),smoothstep(-.50,.58,d.y));
  sky+=vec3(.093,.164,.225)*pow(max(0.,dot(d,key)),4.);
- return sky+vec3(8.4,7.8,7.0)*hgPanel(d,key,vec2(.58,.095))
-           +vec3(7.3,5.9,4.1)*hgPanel(d,rim,vec2(.069,.55))
-           +vec3(1.45,4.60,7.4)*hgPanel(d,fill,vec2(.074,.53));
+   return sky+uKeyLight*hgPanel(d,key,vec2(.58,.095))
+             +uRimLight*hgPanel(d,rim,vec2(.069,.55))
+             +uFillLight*hgPanel(d,fill,vec2(.074,.53));
 }
 `;

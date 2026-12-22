@@ -8,7 +8,7 @@ import type {MatterAtlas} from './matterAtlas';
 import type {HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
 import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
-import {cloudPigments,chromophoreFromAxes,type MatterChromophore} from './optics/materials/chromophore';
+import {cloudPigments,chromophoreFromAxes,studioLightsFromAxes,type MatterChromophore} from './optics/materials/chromophore';
 import {HERO_SCHLIEREN} from './optics/transport/gradientIndex.glsl';
 import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import {heroRegimesGLSL} from './heroRegimes';
@@ -34,6 +34,7 @@ uniform vec4 uDrift,uMorph,uCrystal,uChem,uGasA,uGasB,uFilmParams;
 uniform vec3 uGasBodyA,uGasStreamA,uGasRimA,uSublTintA;
 uniform vec3 uGasBodyB,uGasStreamB,uGasRimB,uSublTintB;
 uniform vec3 uLiquidSigma,uCrystalSigma,uChemSigma,uCrystalAccent;
+uniform vec3 uKeyLight,uRimLight,uFillLight;
 uniform ivec3 uRegime;
 uniform ivec2 uGasModes;
 uniform float uFrame;
@@ -366,6 +367,7 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
   uGasBodyB:{value:new Vector3()},uGasStreamB:{value:new Vector3()},uGasRimB:{value:new Vector3()},uSublTintB:{value:new Vector3()},
   uLiquidSigma:{value:new Vector3(.65,.34,.18)},uCrystalSigma:{value:new Vector3(.92,.40,.16)},
   uChemSigma:{value:new Vector3(.55,.48,.75)},uCrystalAccent:{value:new Vector3(.72,.88,1.)},
+  uKeyLight:{value:new Vector3(8.4,7.8,7.0)},uRimLight:{value:new Vector3(7.3,5.9,4.1)},uFillLight:{value:new Vector3(1.45,4.60,7.4)},
   uRegime:{value:new Vector3()},uOrient:{value:new Matrix3()},
   uGasA:{value:new Vector4()},uGasB:{value:new Vector4()},uGasModes:{value:new Vector2()},
   uVolumeNoise3D:{value:atlas?.volumeNoise3D??null},uCurl3D:{value:atlas?.curl3D??null},uThinFilmLUT:{value:atlas?.thinFilmLUT??null},uFrame:{value:0},
@@ -373,6 +375,18 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
   uLobes:{value:Array.from({length:6},()=>new Vector3())},uCloudBlend:{value:0},
   uAtomicA:{value:new Vector3()},uAtomicAHot:{value:new Vector3()},
   uAtomicB:{value:new Vector3()},uAtomicBHot:{value:new Vector3()},uSchlierenGain:{value:0}};
+ const lobeBaseA=Array.from({length:6},()=>new Vector3());
+ const lobeBaseB=Array.from({length:6},()=>new Vector3());
+ function seedLobes(out:Vector3[],axes:readonly number[]){
+  for(let i=0;i<6;i++){
+   const ax=axes[(i*2)%axes.length];
+   const ay=axes[(i*2+5)%axes.length];
+   const az=axes[(i*3+11)%axes.length];
+   // Bounded offsets keep all 6 fluffy cumulonimbus domes inside heroRegimeCage
+   // while giving every cycle a genuinely distinct silhouette and volume.
+   out[i].set((ax-.5)*.46,(ay-.5)*.34,(az-.5)*.28);
+  }
+ }
  function orient(out:Matrix3,axes:readonly number[]){
   euler.set((axes[12]-.5)*.56,(axes[13]-.5)*.8,(axes[14]-.5)*.65+(axes[15]-.5)*.18);
   out.setFromMatrix4(rotation.makeRotationFromEuler(euler));
@@ -438,6 +452,7 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     activeId=active.id;
     const a=active.axes;
     const ch=chromophoreFromAxes(a);
+    const lights=studioLightsFromAxes(a);
     uniforms.uMorph.value.fromArray(a,0);
     uniforms.uCrystal.value.fromArray(a,4);
     uniforms.uChem.value.fromArray(a,8);
@@ -447,6 +462,9 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     uniforms.uChemSigma.value.fromArray(ch.chemSigma);
     uniforms.uCrystalAccent.value.fromArray(ch.crystalAccent);
     uniforms.uFilmParams.value.fromArray(ch.filmParams);
+    uniforms.uKeyLight.value.fromArray(lights.key);
+    uniforms.uRimLight.value.fromArray(lights.rim);
+    uniforms.uFillLight.value.fromArray(lights.fill);
     orient(uniforms.uOrient.value,a);
    }
    const pair=current.id+'/'+next.id;
@@ -477,15 +495,23 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     uniforms.uGasStreamB.value.fromArray(gasB.stream);
     uniforms.uGasRimB.value.fromArray(gasB.rim);
     uniforms.uSublTintB.value.fromArray(chromaB.sublTint);
+    seedLobes(lobeBaseA,current.axes);
+    seedLobes(lobeBaseB,next.axes);
     orient(uniforms.uGasOrientA.value,current.axes);
     orient(uniforms.uGasOrientB.value,next.axes);
    }
    if(chromaA&&chromaB){
     grains?.update(seconds,[states.cloud,states.liquid,states.crystal,sublimation],chromaA,compact,x,y,pixelRatio,chromaB,cloudBlend);
    }
+   const invBlend=1-cloudBlend;
    for(let i=0;i<6;i++){
     const d=drift[i%4]+i*2.399963229728653;
-    uniforms.uLobes.value[i].set(.11*Math.sin(d),.08*Math.cos(d+drift[(i+1)%4]),.09*Math.sin(d+drift[(i+2)%4]));
+    const ba=lobeBaseA[i],bb=lobeBaseB[i];
+    uniforms.uLobes.value[i].set(
+     ba.x*invBlend+bb.x*cloudBlend+.11*Math.sin(d),
+     ba.y*invBlend+bb.y*cloudBlend+.08*Math.cos(d+drift[(i+1)%4]),
+     ba.z*invBlend+bb.z*cloudBlend+.09*Math.sin(d+drift[(i+2)%4]),
+    );
    }
    uniforms.uDrift.value.set(...drift);
    uniforms.uCloudBlend.value=cloudBlend;

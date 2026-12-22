@@ -29,6 +29,12 @@ export interface MatterChromophore {
   readonly filmParams: Vec4Tuple;
 }
 
+export interface StudioLights {
+  readonly key: Vec3Tuple;
+  readonly rim: Vec3Tuple;
+  readonly fill: Vec3Tuple;
+}
+
 const TAU = Math.PI * 2;
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -212,3 +218,26 @@ export function chromophoreFromAxes(axes: readonly number[]): MatterChromophore 
     filmParams: [dMin, dMax, nf, sweepFreq],
   };
 }
+
+/**
+ * Derives physically balanced HDR studio panel temperatures (key / rim / fill)
+ * from the 16D Weyl genome axes so every cycle shifts the lighting mood subtly
+ * between crisp daylight, warm tungsten, champagne/bronze, and twilight cyan/indigo.
+ */
+export function studioLightsFromAxes(axes: readonly number[]): StudioLights {
+  const k = axes[6] ?? 0.5;   // Key temperature: warm tungsten <-> cool starlight
+  const r = axes[7] ?? 0.5;   // Rim hue shift: amber/brass <-> rose/silver <-> glacial
+  const f = axes[10] ?? 0.5;  // Fill hue shift: ice-cyan <-> deep sapphire/teal
+
+  // Key: balanced near-white HDR (~8.0) swinging warmly or coolly
+  const key = oklchToLinear(0.95, 0.02 + Math.abs(k - 0.5) * 0.07, k < 0.5 ? 1.25 : 4.25, 8.2);
+  // Rim: energetic accent (~6.4) along curated editorial temperatures
+  const rimHue = (35 + r * 60 + (r > 0.72 ? 150 : 0)) * (Math.PI / 180);
+  const rim = oklchToLinear(0.86, 0.08 + (r * 0.05), rimHue, 6.8);
+  // Fill: cool atmospheric counter-light (~6.0)
+  const fillHue = (210 + (f - 0.5) * 65) * (Math.PI / 180);
+  const fill = oklchToLinear(0.76, 0.11 + (f * 0.05), fillHue, 6.2);
+
+  return { key, rim, fill };
+}
+
