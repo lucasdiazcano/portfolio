@@ -290,13 +290,16 @@ unit-area Gaussian display broadening and one CIE-to-linear-RGB integration
 per profile. Authored low/high excitation strengths are **not** universal
 line intensities, measured temperatures, or an atom/ion kinetics simulation.
 Emissive power varies locally along advected ridges in the existing volume
-integrator; it is not a bloom overlay.
+integrator; it is not a bloom overlay. This is a restrained extra source,
+not a replacement for the existing cloud's scattered light.
 
 The Schlieren witness bends rays using the component of `∇n` transverse
 to the direction, taking five bounded midpoint steps on an analytically
 differentiated coarse density proxy. It observes the bend against a virtual
 studio light pattern and composites the signed difference behind surviving
-vapor. It never captures or blurs the page, the text, or the DOM. Visual
+vapor. It never captures or blurs the page, the text, or the DOM. It is
+enabled only in high desktop quality and omitted entirely in the compact
+or adaptive low tier. Visual
 gain is 36×; append `&escala=fisica` for the much subtler 1× dry-air
 Gladstone–Dale control at the modeled scale. See
 [NASA's background-oriented Schlieren survey](https://ntrs.nasa.gov/citations/20240014988).
