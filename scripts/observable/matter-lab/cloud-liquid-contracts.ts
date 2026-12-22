@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict';
 import {HERO_LOOP_SECONDS,homeMatterAt} from '../../../src/features/observable/matter/homeMatter';
+import {cloudPigments} from '../../../src/features/observable/matter/optics/materials/chromophore';
 import {createMatter} from '../../../src/features/observable/matter/createMatter';
 import {createMatterGenome,genomeDistance} from '../../../src/features/observable/matter/matterGenome';
 
 assert.equal(HERO_LOOP_SECONDS,18);
+for(const seed of [0,101,202]){
+ const genome=createMatterGenome(seed);
+ for(let cycle=0;cycle<125;cycle++){
+  const {axes,regime}=genome(cycle*18).current;
+  const gas=cloudPigments(axes,regime[0]);
+  assert.deepEqual(gas,cloudPigments(axes,regime[0]));
+  assert.ok(Object.values(gas).flat().every(value=>Number.isFinite(value)&&value>=0&&value<=1.55));
+  assert.ok(Math.hypot(...gas.body.map((c,i)=>c-gas.stream[i]))>.13);
+  if(regime[0]===0){
+   assert.ok(gas.body[2]>gas.body[1]&&gas.body[1]>gas.body[0],'Cumulus has cyan-blue shadows');
+   assert.ok(gas.stream[0]>gas.stream[1]&&gas.stream[2]>gas.stream[1],'Cumulus retains rose pigment');
+  }
+ }
+}
 const phases=[
  [1,'cloud',[1,0,0]],[3.2,'condensing',[.5,.5,0]],[6,'liquid',[0,1,0]],
  [9,'crystallizing',[0,.5,.5]],[12.2,'crystal',[0,0,1]],[15.3,'sublimating',[.5,0,.5]],

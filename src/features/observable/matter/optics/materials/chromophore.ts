@@ -82,6 +82,25 @@ export function oklchToLinear(L: number, C: number, H: number, gain = 1): Vec3Tu
 }
 
 /**
+ * Bounded gas art direction: broad cool ink, warm curls, and nearly neutral
+ * crests. The genome varies the hues within each family, without rotating
+ * cyan and rose into yellow-green. Surface absorption is kept independent.
+ */
+export function cloudPigments(axes: readonly number[], mode: number) {
+  const a = axes[12] ?? .5, b = axes[15] ?? .5;
+  const ink = (l: number, c: number, h: number, gain = 1) =>
+    oklchToLinear(l, c, h * TAU / 360, gain);
+  // Keep rose/cyan on the round cumulus and gold/blue across the ring.
+  const pairs = [[246, 349], [258, 200], [216, 325], [253, 63], [277, 50]] as const;
+  const [cool, warm] = pairs[mode] ?? pairs[0];
+  return {
+    body: ink(.61 + .045 * b, .154, cool + 15 * (a - .5), 1.45),
+    stream: ink(.70 + .06 * a, mode === 3 ? .16 : .145, warm + 19 * (b - .5), 1.55),
+    rim: ink(.91, .026 + .018 * a, mode === 3 ? 75 : 248, 1.35),
+  };
+}
+
+/**
  * Converts a target transmission color (scene-linear) into strictly positive
  * Beer-Lambert spectral absorption coefficients sigma = -ln(T_ref) * density.
  */

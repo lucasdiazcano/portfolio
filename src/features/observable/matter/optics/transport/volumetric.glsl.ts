@@ -3,13 +3,13 @@ export const HERO_VOLUME_TRANSPORT= /* glsl */ `vec4 heroTextureDetail(vec3 p){
  #if HERO_ATLAS
   vec3 drift=sin(uDrift.xyz+vec3(.3,1.1,2.6))*.092;
   vec4 c1=texture(uCurl3D,p*.28+drift);
-  vec3 p1=p-(2.*c1.rgb-1.)*.48;
+  vec3 p1=p-(2.*c1.rgb-1.)*.42;
   vec4 c2=texture(uCurl3D,p1*.68-drift.yzx*.8);
-  vec3 silk=p1-(2.*c2.rgb-1.)*.20;
-  vec4 a=texture(uVolumeNoise3D,silk*.42+drift);
+  vec3 silk=p1-(2.*c2.rgb-1.)*.16;
+  vec4 a=texture(uVolumeNoise3D,silk*.61+drift);
   vec4 b=texture(uVolumeNoise3D,silk*1.05+drift.yzx);
   float lace=smoothstep(.51,.94,b.b)*smoothstep(.12,.48,b.g);
-  return vec4(mix(a.r,b.r,.22),lace,b.a,(c1.a*c2.a)*.81+.19*b.b);
+  return vec4(mix(a.r,b.r,.21),lace,b.a,mix(a.g,c1.a*c2.a,.22));
  #else
   // Cheap analytic witness when no complete atlas is available.
   vec3 q=heroCldWarp(p);
@@ -21,15 +21,18 @@ export const HERO_VOLUME_TRANSPORT= /* glsl */ `vec4 heroTextureDetail(vec3 p){
 float heroDensity(vec3 p,float coarse,float d,vec4 noise){
  if(d>.30)return 0.;
  float vapor=1.-uStates.x;
- float edgeMask=smoothstep(-.32,-.04,d);
- float f=mix(.53+.095*(coarse-.5),noise.r,edgeMask);
- float erosion=(f-.40)*mix(.87,.55,vapor)+.13*(coarse-.5);
- float shell=smoothstep(-.015,.24,-d+erosion);
- float bulk=smoothstep(.06,.47,-d+.065*(coarse-.50));
- float strands=noise.y*exp(-20.*abs(d+.02))*.72;
- float soft=1.-smoothstep(-.04,.17,heroRegimeCage(p));
- float rho=4.65*max(shell*(.53+.70*f),bulk*.92);
- return (rho+strands*1.8)*soft;
+ float billow=mix(float(uGasModes.x==0),float(uGasModes.y==0),uCloudBlend);
+ // Low-frequency cellular billows shape the silhouette; high frequencies
+ // are reserved for faint strands instead of punching holes in every crest.
+ float f=mix(.52+.16*(coarse-.5),noise.r,smoothstep(-.30,.06,d));
+ float erosion=(f-.46)*mix(mix(.82,.53,vapor),.36,billow)+.13*(coarse-.5)+.042*billow;
+ float shell=smoothstep(-.04,mix(.25,.17,billow),-d+erosion);
+ float bulk=smoothstep(.07,.43,-d+.05*(coarse-.50));
+ float strands=noise.y*exp(-11.*abs(d+.025))*.18;
+ float soft=1.-smoothstep(-.06,.17,heroRegimeCage(p));
+ soft*=1.-smoothstep(.18,.30,d);
+ float rho=mix(5.15,7.35,billow)*max(shell*(.62+.56*f),bulk*.91);
+ return (rho+strands)*soft;
 }
 float heroShadowDensity(vec3 p){
  if(heroRegimeCage(p)>.17)return 0.;
@@ -55,7 +58,7 @@ float heroSunDepth(vec3 p,vec3 key){
    float lod=float(j)*.55;
    vec3 q=p+key*taps[j];
    vec4 n=textureLod(uVolumeNoise3D,q*.42+drift,lod);
-   float details=mix(.55,1.05,smoothstep(.13,.48,n.r));
+   float details=mix(.52,1.24,smoothstep(.16,.64,n.r));
    tau+=heroShadowDensity(q)*widths[j]*details*(1.+.32*smoothstep(.55,.9,n.a));
   }
  #else
@@ -71,11 +74,11 @@ vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body
  float ribbons=sin(3.1*q.y+2.5*q.z+2.*uDrift.y);
  float seam=q.x+.32*ribbons+.15*sin(7.*q.y-4.*q.z+5.*uDrift.w);
  float filaments=detail.y;
- float split=smoothstep(-.14,.30,seam+.85*(detail.w-.39)+.56*(filaments-.25)+.50*(detail.x-.35));
+ float split=smoothstep(-.30,.48,seam+.77*(detail.w-.46)+.28*(filaments-.25));
  float dust=smoothstep(.57,.84,detail.z)*smoothstep(.12,.52,density);
  vec3 pigment=mix(body,stream,split);
- float bright=smoothstep(.42,1.,beer);
- vec3 rim=mix(pigment,rimBase,.10+.14*bright);
+ float bright=smoothstep(.58,.97,beer);
+ vec3 rim=mix(pigment,rimBase,.08+.31*bright);
  float above=smoothstep(-.85,1.04,p.y);
  float directional=.31+.69*min(phase,2.4);
  float edge=1.-smoothstep(.54,2.65,density);
@@ -85,11 +88,13 @@ vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body
  rim=mix(rim,mix(orbitalTint,rimBase,.30),abs(orbital));
  vec3 sublimating=sublBase*edge*uStates.w*.16*t0*min(phase,2.);
  float folds=.73+.27*sin(9.1*q.y-4.9*q.z+.9*sin(4.2*q.x)+4.*uDrift.z);
- float veil=mix(1.,folds,.25+.27*edge)*(1.-.44*dust);
+ float veil=mix(1.,folds,.20+.16*edge)*(1.-.19*dust);
+ // Broad curl shading supports the shadow march, without an extra atlas fetch.
+ float billow=smoothstep(.21,.74,detail.w);
  float ceiling=smoothstep(-.95,.88,p.y+.27*p.x);
- return pigment*(.050+.27*t1+.19*t2)*(.66+.34*above)
-       +rim*(1.05*t0*directional+(.14+.27*edge)*t1)*(.63+.37*ceiling)*veil+sublimating
-       +rim*(.14+.17*edge)*filaments*powder;
+ return pigment*(.028+.23*t1+.20*t2)*(.66+.34*above)
+       +rim*(1.24*t0*directional+(.14+.27*edge)*t1)*(.63+.37*ceiling)*veil*mix(.46,1.38,billow)+sublimating
+       +rim*(.04+.07*edge)*filaments*powder;
 }
 
 `;

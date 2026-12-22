@@ -321,3 +321,14 @@ physical deflection and only readback-level differences in liquid/crystal endpoi
 Run `scripts/observable/matter-lab/optics-core-browser.mjs` for
 Fresnel, Snell and total-internal-reflection checks on WebGL, and
 bundle `atomic-emission-contracts.ts` for numeric spectral checks.
+
+### Billowing cloud look
+
+Gas colors use bounded, seeded cool/warm pigment families rather than inheriting
+the unbounded hue wheel used for surface absorption. Cumulus restores cyan-blue
+and rose; the ring pairs blue and amber, and smoky plumes retain mauve and cyan.
+These are art-directed pigments, independent of opt-in atomic emission. A
+coarse cellular signal shapes density, crests and shadow contrast using the
+existing atlas taps. No extra volume pass or samples were added. Pure clouds
+draw only the volume; the separate grain accent fades in and out with
+sublimation. Existing liquid/crystal optics and the legacy exhibit are unchanged.
