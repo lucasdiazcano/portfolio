@@ -35,7 +35,9 @@ float heroRegimeCumulus(vec3 p, vec4 m, vec3 lobes[6]) {
 // 4d branch rhoTwice=2*(2r/na0), so L^5_1 is proportional to 12-rhoTwice.
 // Shape-space units are scaled for the artwork, not in angstroms.
 float heroRegimeWave(vec3 p, vec4 m) {
-  vec3 q = p * mix(1.0, 1.20, m.y);
+  // Put the polar axis in the image plane at the resting camera so the
+  // opposite-sign belt does not project directly over the axial lobes.
+  vec3 q = vec3(p.x,-p.z,p.y) * mix(.88, 1.08, m.y);
   float r2 = dot(q,q);
   float r = sqrt(r2);
   float d = 3.0*q.z*q.z - r2;

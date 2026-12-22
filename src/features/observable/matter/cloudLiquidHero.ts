@@ -203,7 +203,7 @@ vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase){
  float edge=1.-smoothstep(.48,2.18,density);
  vec3 sublimating=vec3(.49,.73,1.)*edge*uStates.w*.19*t0*min(phase,2.);
  float orbital=sign(wave)*smoothstep(.0,.045,abs(wave));
- sun=mix(sun,orbital<0.?warm:vec3(.242,.708,1.),.72*abs(orbital));
+ sun=mix(sun,orbital<0.?warm:vec3(.242,.708,1.),.82*abs(orbital));
  return sky+sublimating+sun*(1.08*t0*directional+(.13+.17*edge)*t1+.105*t2)*(.55+.45*above);
 }
 
@@ -307,9 +307,9 @@ void main(){
     float wave2=mix(a*a,b*b,uCloudBlend);
     // Separate sign (hue only) from the squared amplitude (extinction).
     // Normalize display exposure, not the quantum mechanical units.
-    float node=1.-exp(-7.*wave2/max(.001,weight));
+    float probability=wave2/max(.001,weight);
     float envelope=1.-smoothstep(-.04,.17,dBound);
-    rho=mix(rho,2.8*node*envelope,weight);
+    rho=mix(rho,min(3.25,7.0*probability)*envelope,weight);
    }
    rho*=vapor;
    if(rho>.019){
