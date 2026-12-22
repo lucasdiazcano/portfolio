@@ -19,33 +19,7 @@ try{
   return r;
  }
  if(process.env.MATTER_EXHIBIT==="optics"){
-  const bake=await p.evaluate(()=>window.bakeMatterAtlas(true));
-  assert.ok(bake.ready);
-  for(const q of [1,0]){
-   const [w,h]=q?[360,270]:[240,310];
-   async function optic(t,suffix,query){
-    const img=await paint(t,q,w,h,true,.13,`optics-${q}-${suffix}`,'header-front','beauty',0,query);
-    assert.equal(img.metrics.triangles,12);
-    const vapor=['cloud','condensing','sublimating'].includes(img.metrics.state);
-    assert.equal(img.metrics.calls,vapor?2:1);
-    return img.src;
-   }
-   const off=await optic(1,'off','');
-   const bent=await optic(1,'bent','materia=schlieren');
-   const physical=await optic(1,'physical','materia=schlieren&escala=fisica');
-   assert.notEqual(off,bent);
-   assert.notEqual(physical,bent);
-   const emissions=new Set();
-   for(const species of ['H','Na','Ne','Hg','He','Ar']){
-    emissions.add(await optic(1,species,`materia=plasma&elemento=${species}`));
-   }
-   assert.equal(emissions.size,6);
-   assert.ok(!emissions.has(off));
-   await optic(1,'both','materia=ambos&elemento=Hg');
-   await optic(15.3,'release','materia=ambos&elemento=Ne');
-   for(const [t,stage] of [[6,'liquid'],[12.2,'crystal']]){
-    const a=await optic(t,stage+'-baseline','');
-    const b=await optic(t,stage+'-control','materia=ambos&elemento=Ar');
+  async function nearIdentical(a,b,label){
     const delta=await p.evaluate(async ([a,b])=>{
       const read=async url=>{
         const img=new Image();
@@ -67,7 +41,42 @@ try{
     // SwiftShader varies a few least-significant channels in repeated
     // readbacks even though this branch has the exact same material.
     assert.ok(delta.max<=2&&delta.count<=delta.channels*.00025,
-      `pure ${stage} phase differs beyond readback tolerance: ${JSON.stringify(delta)}`);
+      `${label} differs beyond readback tolerance: ${JSON.stringify(delta)}`);
+  }
+  const bake=await p.evaluate(()=>window.bakeMatterAtlas(true));
+  assert.ok(bake.ready);
+  for(const q of [1,0]){
+   const [w,h]=q?[360,270]:[240,310];
+   async function optic(t,suffix,query){
+    const img=await paint(t,q,w,h,true,.13,`optics-${q}-${suffix}`,'header-front','beauty',0,query);
+    assert.equal(img.metrics.triangles,12);
+    const vapor=['cloud','condensing','sublimating'].includes(img.metrics.state);
+    assert.equal(img.metrics.calls,vapor?2:1);
+    return img.src;
+   }
+   const off=await optic(1,'off','');
+   const bent=await optic(1,'bent','materia=schlieren');
+   const physical=await optic(1,'physical','materia=schlieren&escala=fisica');
+   if(q===1){
+    assert.notEqual(off,bent);
+    assert.notEqual(physical,bent);
+   }else{
+    await nearIdentical(off,bent,'compact Schlieren');
+    await nearIdentical(off,physical,'compact physical Schlieren');
+   }
+   const emissions=new Set();
+   for(const species of ['H','Na','Ne','Hg','He','Ar']){
+    emissions.add(await optic(1,species,`materia=plasma&elemento=${species}`));
+   }
+   assert.equal(emissions.size,6);
+   assert.ok(!emissions.has(off));
+   const both=await optic(1,'both','materia=ambos&elemento=Hg');
+   if(q===0)await nearIdentical(both,await optic(1,'fallback-plasma','materia=plasma&elemento=Hg'),'compact combined mode equals plasma only');
+   await optic(15.3,'release','materia=ambos&elemento=Ne');
+   for(const [t,stage] of [[6,'liquid'],[12.2,'crystal']]){
+    const a=await optic(t,stage+'-baseline','');
+    const b=await optic(t,stage+'-control','materia=ambos&elemento=Ar');
+    await nearIdentical(a,b,`pure ${stage}`);
    }
   }
   assert.equal(await p.evaluate(()=>window.disposeMatterAtlas()),false);

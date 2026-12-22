@@ -339,7 +339,7 @@ void main(){
  #if HERO_REFRACTION
   // Observe the curved ray against an analytic studio light field at exit.
   // Nothing in the DOM is captured; surviving cloud transmittance gates it.
-  if(hasCloud&&T>.018){
+  if(hasCloud&&uQuality==1&&T>.018){
    vec4 refracted=heroSchlieren(vEye,rd,enter,exitRay,uStates.x,uSchlierenGain,uDrift);
    accum+=T*refracted.a*refracted.rgb;
    T*=1.-refracted.a;
@@ -375,11 +375,12 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
  }
  let activeId='',cloudPair='',emissionPair='';
  let experiment:MatterExperiment=NO_MATTER_EXPERIMENT;
+ let desktopRefraction=false;
  const programs=new Map<number,ShaderMaterial>();
  function materialAt(media:number,hull:number){
   const baked=atlas?.ready?1:0;
   const plasma=media!==1&&(experiment.mode==='plasma'||experiment.mode==='both')?1:0;
-  const refraction=media!==1&&experiment.schlierenGain>0?1:0;
+  const refraction=media!==1&&desktopRefraction&&experiment.schlierenGain>0?1:0;
   const key=9*baked+3*media+hull+18*plasma+36*refraction;
   let material=programs.get(key);
   if(!material){
@@ -416,6 +417,7 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
    if(disposed)return;
    root.visible=true;
    experiment=effect;
+   desktopRefraction=!compact;
    uniforms.uSchlierenGain.value=effect.schlierenGain;
    const {current,next,active,drift,cloudBlend}=frame;
    if(boundAtlas!==atlas){
