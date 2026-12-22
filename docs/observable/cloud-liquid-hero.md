@@ -208,3 +208,23 @@ adjacent samples of the same ray; the density and orbital sign are
 evaluated per sample. These are application-level optimizations, not
 a promise of improved frame rates for every regime. Actual performance
 on mobile hardware remains a separate test from software WebGL correctness.
+
+### Liquid motion pass
+
+A phase-local flow map deforms only the liquid hull. It composes three
+coordinate shears, each with determinant one, and combines them with
+travelling capillary detail and small satellite drops. This preserves the
+material-coordinate volume under the shear map itself; the full changing
+implicit volume, soft unions and cage are not a volume-conserving solver.
+Integer harmonics preserve continuity across the wrapped drift angles.
+The coarse refracted chord follows the moving hull without the fine
+capillary relief. The flow fades inside the crystallization front, and
+the extra liquid reflection is a narrow analytic studio strip. Camera orbit and the single proxy are unchanged.
+
+The cloud envelope now spans a wider fraction of the containment volume.
+Its warm/cool pigment split is advected within one volume: rose/cyan,
+violet/teal, amber/smoke and copper/green are families, not stacked meshes.
+The optical palette blends together with the cloud field during handoff;
+orbital hue still distinguishes the sign of the real wavefunction.
+A few liquid and crystalline regimes have their own color response. This
+is authored lighting/absorption, not a new aerosol or materials solver.

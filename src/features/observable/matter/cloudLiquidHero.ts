@@ -30,8 +30,17 @@ uniform float uCloudBlend;
 uniform int uQuality;
 const vec3 heroExtent=vec3(2.30,1.45,1.35);
 ${heroRegimesGLSL}
+vec3 heroGasDomain(vec3 p){
+ // A broader envelope with coupled shears, not a screen-space scale. Y
+ // pulls the plume up while the counterflow opens a second filament.
+ vec3 q=(p-vec3(.075,.10,0.))*vec3(.79,.77,.86);
+ q.z-=.15*sin(3.2*q.y-3.0*uDrift.x);
+ q.x-=.19*sin(3.9*q.y+2.1*q.z+4.0*uDrift.y);
+ q.y-=.105*sin(4.3*q.z-2.5*q.x+4.0*uDrift.z);
+ return q;
+}
 float heroGas(vec3 p,int mode,mat3 axes,vec4 morph){
- vec3 q=axes*p;
+ vec3 q=axes*(mode==4?p*vec3(.84,.82,.90):heroGasDomain(p));
  if(mode==0)return heroRegimeCumulus(q,morph,uLobes);
  return heroRegimeGas(q,mode,morph,uDrift);
 }
@@ -56,10 +65,12 @@ vec3 heroCldHash(vec3 p){
  return fract((p.xxy+p.yzz)*p.zyx);
 }
 vec3 heroCldWarp(vec3 p){
- float t=uDrift.x;
+ float t=3.*uDrift.x;
  vec3 v=cos(vec3(1.23*p.y+.81*p.z+t,1.16*p.z+.70*p.x-uDrift.y,1.30*p.x+.78*p.y+uDrift.z+.71));
  vec3 curl=vec3(.78*v.z-1.16*v.y,.81*v.x-1.30*v.z,.70*v.y-1.23*v.x);
- return p+.126*curl+.086*vec3(cos(t),sin(t),sin(uDrift.w));
+ vec3 q=p+.19*curl+.070*vec3(cos(t),sin(t),sin(3.*uDrift.w));
+ float swirl=5.2*q.y-4.8*q.z+3.*uDrift.z;
+ return q+.090*vec3(cos(swirl),sin(4.9*q.x+2.5*q.z-3.*uDrift.y),sin(swirl));
 }
 float heroCldPW(vec3 p){
  vec3 i=floor(p),f=fract(p);
@@ -93,6 +104,38 @@ float heroLocalCrystal(vec3 p,float crystalRatio){
  // Fade the spatial bias at the two ends so pure state does not pop.
  return mix(crystalRatio,local,smoothstep(0.,.17,crystalRatio)*(1.-smoothstep(.83,1.,crystalRatio)));
 }
+#if HERO_HULL != 1
+float heroFlowingLiquid(vec3 q,float motion,bool fine){
+ // Inverse composing three coordinate shears. Each has determinant one
+ // before the cage intersection; motion travels through the volume rather
+ // than scaling the entire object like a gel. Integer phase harmonics
+ // stay continuous when a long-running drift angle wraps at 2π.
+ vec4 w=uDrift*vec4(8.,7.,9.,10.);
+ vec3 b=q;
+ b.y-=motion*.26*sin(3.7*b.x+w.x+.55*sin(2.6*b.z-w.y));
+ b.z-=motion*.19*sin(3.3*b.y-4.4*b.x+w.z);
+ b.x-=motion*.20*sin(4.2*b.z-2.8*b.y+w.y);
+ float d=heroRegimeLiquid(b,uRegime.y,uMorph,w);
+ if(fine){
+  // Traveling capillary corrugation, from a slower body wave to finer
+  // ripples; the macro chord deliberately omits the high frequencies.
+  float wave=sin(11.6*b.x-7.4*b.z-w.w)*sin(8.2*b.y+5.1*b.z+w.z);
+  d+=.010*motion*wave;
+ }
+ // Rounded satellites follow separate paths, stretching at the attachment
+ // point via smooth min. Bound checks avoid evaluating tiny shapes far away.
+ for(int j=0;j<3;j++){
+  float k=float(j),a=uDrift.x*6.+k*2.399963;
+  vec3 c=vec3((1.13+.16*sin(w.y+k))*cos(a),.65*sin(a)+.11*cos(w.z+k),.39*sin(w.w+k*1.7));
+  float size=(.065+.07*(.5+.5*sin(w.y-k*1.37)))*motion*motion;
+  if(size>.002){
+   float drop=length(q-c)-size;
+   d=heroSminC2(d,drop*.69,.09*motion);
+  }
+ }
+ return .76*d;
+}
+#endif
 float heroSurfaceField(vec3 p,float solidness,float ratio,bool fine){
  float cage=heroRegimeCage(p);
  // Outside the cage the lower bound is independent of the material.
@@ -103,11 +146,11 @@ float heroSurfaceField(vec3 p,float solidness,float ratio,bool fine){
  q/=shrink;
  float f=0.;
  #if HERO_HULL == 0
-  f=heroRegimeLiquid(q,uRegime.y,uMorph,uDrift);
+  f=heroFlowingLiquid(q,1.,fine);
  #elif HERO_HULL == 1
   f=heroCrystalField(q,uRegime.z,uCrystal,uDrift,fine);
  #else
-  float liquid=heroRegimeLiquid(q,uRegime.y,uMorph,uDrift);
+  float liquid=heroFlowingLiquid(q,1.-lc,fine);
   float ice=heroCrystalField(q,uRegime.z,uCrystal,uDrift,fine);
   f=mix(liquid,ice,lc);
   if(fine){
@@ -158,18 +201,20 @@ float heroDensity(vec3 p,float coarse,float d,float T){
   else edge+=.069;
   f=mix(f,edge,smoothstep(-.35,-.23,d));
  }
- float erosion=(f-.43)*mix(.87,.55,uStates.y+uStates.z)+.085*(coarse-.5);
- float shell=smoothstep(.018,.245,-d+erosion);
+ float vapor=1.-uStates.x;
+ float erosion=(f-.40)*mix(.78,.49,vapor)+.13*(coarse-.5);
+ float shell=smoothstep(-.032,.23,-d+erosion);
  float bulk=smoothstep(.08,.51,-d+.085*(coarse-.50));
  // The cage attenuates all lobes before the proxy box wall.
  float soft=1.-smoothstep(-.04,.17,heroRegimeCage(p));
- float rho=2.95*max(shell*(.45+.90*f),bulk*.79);
+ float rho=4.20*max(shell*(.48+.72*f),bulk*.92);
  return rho*soft;
 }
 float heroShadowDensity(vec3 p){
  if(heroRegimeCage(p)>.17)return 0.;
- float d=heroRegimeGasShadow(uGasOrientA*p,uGasModes.x,uGasA,uDrift,uLobes);
- if(uCloudBlend>0.)d=mix(d,heroRegimeGasShadow(uGasOrientB*p,uGasModes.y,uGasB,uDrift,uLobes),uCloudBlend);
+ vec3 q=heroGasDomain(p);
+ float d=heroRegimeGasShadow(uGasOrientA*q,uGasModes.x,uGasA,uDrift,uLobes);
+ if(uCloudBlend>0.)d=mix(d,heroRegimeGasShadow(uGasOrientB*q,uGasModes.y,uGasB,uDrift,uLobes),uCloudBlend);
  float coarse=heroCoarse(p);
  float vapor=uStates.x>=.9999?1.:(1.-smoothstep(.35,.92,heroLocalPhase(p,coarse)));
  return smoothstep(-.065,.43,-d+.17*(coarse-.5))*(2.15+.68*coarse)*vapor;
@@ -188,23 +233,39 @@ float heroSunDepth(vec3 p,vec3 key){
  }
  return tau;
 }
-vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase){
+void heroDye(int mode,vec4 g,out vec3 body,out vec3 stream){
+ // Scene-linear complements. Core and stream stay spatially distinct;
+ // their colors are transported within the same volume rather than overlaid.
+ if(mode==0){body=mix(vec3(.88,.015,.064),vec3(.74,.023,.22),g.y);stream=vec3(.006,.21,.57);}
+ else if(mode==1){body=mix(vec3(.29,.029,.72),vec3(.51,.045,.42),g.w);stream=vec3(.010,.42,.55);}
+ else if(mode==2){body=vec3(.84,.29,.041);stream=mix(vec3(.105,.18,.20),vec3(.017,.23,.21),g.z);}
+ else if(mode==3){body=vec3(.022,.46,.37);stream=mix(vec3(.62,.15,.021),vec3(.74,.057,.16),g.x);}
+ else{body=vec3(.76,.27,.065);stream=vec3(.044,.38,.74);}
+}
+vec3 heroScatter(vec3 p,float density,float wave,float tau,float phase,vec3 body,vec3 stream){
  float beer=exp(-tau),powder=1.-exp(-2.*tau);
- float t0=beer*mix(1.,1.85*powder,.65);
- float t1=.38*exp(-.48*tau),t2=.19*exp(-.22*tau);
-
+ float t0=beer*mix(1.,1.85*powder,.60);
+ float t1=.41*exp(-.48*tau),t2=.18*exp(-.22*tau);
+ vec3 q=heroCldWarp(p);
+ float ribbons=sin(3.1*q.y+2.5*q.z+2.*uDrift.y);
+ float seam=q.x+.32*ribbons+.15*sin(7.*q.y-4.*q.z+5.*uDrift.w);
+ float split=smoothstep(-.22,.38,seam);
+ vec3 pigment=mix(body,stream,split);
+ float bright=smoothstep(.42,1.,beer);
+ vec3 rim=mix(pigment,vec3(.92,.77,.68),.065+.10*bright);
  float above=smoothstep(-.85,1.04,p.y);
- vec3 deep=vec3(.00243,.00651,.01938),mid=vec3(.0152,.0578,.1470);
- vec3 crest=vec3(.7913,.8963,1.),warm=vec3(.8879,.6654,.3864);
- vec3 sky=mix(deep,mid,.18+.75*above)*(.62+.58*(t1+t2));
- float exposed=smoothstep(.20,.95,beer)*smoothstep(-.62,.81,p.y+.11*p.x);
- vec3 sun=mix(crest,warm,.05+.27*exposed);
- float directional=.25+.75*min(phase,3.);
- float edge=1.-smoothstep(.48,2.18,density);
- vec3 sublimating=vec3(.49,.73,1.)*edge*uStates.w*.19*t0*min(phase,2.);
- float orbital=sign(wave)*smoothstep(.0,.045,abs(wave));
- sun=mix(sun,orbital<0.?warm:vec3(.242,.708,1.),.82*abs(orbital));
- return sky+sublimating+sun*(1.08*t0*directional+(.13+.17*edge)*t1+.105*t2)*(.55+.45*above);
+ float directional=.31+.69*min(phase,2.4);
+ float edge=1.-smoothstep(.54,2.65,density);
+ float orbital=sign(wave)*smoothstep(.002,.058,abs(wave));
+ vec3 orbitalTint=orbital<0.?vec3(.85,.32,.068):vec3(.055,.48,.92);
+ pigment=mix(pigment,orbitalTint,abs(orbital));
+ rim=mix(rim,mix(orbitalTint,vec3(.82,.90,.96),.27),abs(orbital));
+ vec3 sublimating=vec3(.40,.67,.98)*edge*uStates.w*.14*t0*min(phase,2.);
+ float folds=.73+.27*sin(9.1*q.y-4.9*q.z+.9*sin(4.2*q.x)+4.*uDrift.z);
+ float veil=mix(1.,folds,.36+.47*edge);
+ float ceiling=smoothstep(-.95,.88,p.y+.27*p.x);
+ return pigment*(.050+.27*t1+.19*t2)*(.66+.34*above)
+       +rim*(1.00*t0*directional+(.13+.20*edge)*t1)*(.63+.37*ceiling)*veil+sublimating;
 }
 
 float hgPanel(vec3 d,vec3 a,vec2 size){
@@ -277,6 +338,14 @@ void main(){
  vec3 sunDir=normalize(vec3(-.48+.21*uLightShift.x,.68+.16*uLightShift.y,-.53));
  float sunCos=dot(rd,sunDir);
  float phaseHG=mix(heroCldHG(sunCos,.72),heroCldHG(sunCos,-.25),.30);
+ vec3 body=vec3(0.),stream=vec3(0.);
+ if(hasCloud){
+  heroDye(uGasModes.x,uGasA,body,stream);
+  if(uCloudBlend>0.){
+   vec3 a,b;heroDye(uGasModes.y,uGasB,a,b);
+   body=mix(body,a,uCloudBlend);stream=mix(stream,b,uCloudBlend);
+  }
+ }
  float shadowT=-1.e4,sunDepth=0.;
  for(int i=0;i<40;i++){
   if(i>=count||t>exitRay||T<.008)break;
@@ -301,8 +370,8 @@ void main(){
    float rho=weight<1.?heroDensity(p,coarse,macro,T):0.;
    float wave=0.;
    if(weight>0.){
-    float a=uGasModes.x==4?heroRegimeWave(uGasOrientA*p,uGasA):0.;
-    float b=uCloudBlend>0.&&uGasModes.y==4?heroRegimeWave(uGasOrientB*p,uGasB):0.;
+    float a=uGasModes.x==4?heroRegimeWave(uGasOrientA*(p*vec3(.84,.82,.90)),uGasA):0.;
+    float b=uCloudBlend>0.&&uGasModes.y==4?heroRegimeWave(uGasOrientB*(p*vec3(.84,.82,.90)),uGasB):0.;
     wave=mix(a,b,uCloudBlend);
     float wave2=mix(a*a,b*b,uCloudBlend);
     // Separate sign (hue only) from the squared amplitude (extinction).
@@ -317,7 +386,7 @@ void main(){
     // Share the smooth shadow envelope only across nearby samples of this
     // same view ray; feature erosion and absorption still update per sample.
     if(t-shadowT>=max(.11,baseStep*1.95)){sunDepth=heroSunDepth(p,sunDir);shadowT=t;}
-    scatter=heroScatter(p,rho,wave,sunDepth,phaseHG);
+    scatter=heroScatter(p,rho,wave,sunDepth,phaseHG,body,stream);
    }
   }
   float nextStep=baseStep;
