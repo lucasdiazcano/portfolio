@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { graphicsChanged, setStaticPreferred, staticPreferred } from './graphicsPreference';
 import styles from './Observable.module.css';
 
-export default function GraphicsControl({ locale }: { locale: 'es' | 'en' }) {
+export default function GraphicsControl({ locale, compact = false }: { locale: 'es' | 'en'; compact?: boolean }) {
+  const noteId = useId();
+  const label = locale === 'es' ? 'Vista estática' : 'Static view';
   const [state,setState] = useState<boolean | null>(null);
   const [reduce,setReduce] = useState(false);
   useEffect(() => {
@@ -24,10 +26,10 @@ export default function GraphicsControl({ locale }: { locale: 'es' | 'en' }) {
     };
   },[]);
   if (state === null) return null;
-  return <button className={styles.graphicsToggle} type="button" aria-pressed={state || reduce} disabled={reduce}
-    onClick={() => setStaticPreferred(!state)} aria-describedby={reduce ? 'observable-motion-note' : undefined}>
-    <span aria-hidden="true">◈</span> {locale === 'es' ? 'Vista estática' : 'Static view'}
-    {reduce && <span id="observable-motion-note" className={styles.visuallyHidden}>
+  return <button className={compact ? `${styles.graphicsToggle} ${styles.graphicsCompact}` : styles.graphicsToggle} type="button" aria-pressed={state || reduce} disabled={reduce}
+    onClick={() => setStaticPreferred(!state)} aria-label={label} title={label} aria-describedby={reduce ? noteId : undefined}>
+    <span aria-hidden="true">◈</span> {compact ? <span aria-hidden="true">{state || reduce ? '2D' : '3D'}</span> : label}
+    {reduce && <span id={noteId} className={styles.visuallyHidden}>
       {locale === 'es' ? 'Activa por tu preferencia de movimiento reducido.' : 'Enabled by your reduced motion preference.'}
     </span>}
   </button>;

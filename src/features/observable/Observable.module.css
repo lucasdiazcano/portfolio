@@ -743,6 +743,15 @@
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
+.graphicsCompact {
+  min-width: 44px;
+  justify-content: center;
+  gap: 0.28rem;
+  padding-inline: 0.62rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
 .graphicsToggle:hover {
   border-color: rgba(159, 224, 255, 0.5);
   color: #f1f7fe;

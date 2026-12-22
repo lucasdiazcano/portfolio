@@ -45,6 +45,7 @@ export function PortfolioNav({ locale, current }: { locale: Locale; current: str
         <div className={styles.side}>
           <Link prefetch={false} href="/city">CITY<span aria-hidden="true">↗</span></Link>
           <Link prefetch={false} href="/pipboy">PIP-BOY<span aria-hidden="true">↗</span></Link>
+          <GraphicsControl locale={locale} compact />
         </div>
       </nav>
     </header>
