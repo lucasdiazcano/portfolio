@@ -20,13 +20,16 @@ export const INK_LOOKS: readonly InkLook[] = [
   {roseLow:'#662817',roseHigh:'#f4b89f',roseScale:1.10,cyanLow:'#164034',cyanHigh:'#83e9c7',cyanScale:.94,lean:.14,lift:.05},
   {roseLow:'#512486',roseHigh:'#d2acff',roseScale:.95,cyanLow:'#8f214e',cyanHigh:'#ff86bf',cyanScale:1.11,lean:-.08,lift:-.02},
 ];
+// The retired ink cue contract still uses this period.
 export const HOME_MATTER_DURATION = 56;
+export const HERO_LOOP_SECONDS = 10;
 export const INK_LOOK_SECONDS = 2.45;
 const ease = (x: number, a: number, b: number) => smoothMatter((x - a) / (b - a));
 export function homeMatterAt(seconds: number) {
   const t=Number.isFinite(seconds)?((seconds%HOME_MATTER_DURATION)+HOME_MATTER_DURATION)%HOME_MATTER_DURATION:0;
-  const phase=ease(t,14,26)*(1-ease(t,38,50));
-  const state=t<14||t>=50?'cloud':t<26?'condensing':t<38?'liquid':'evaporating';
+  const heroTime=Number.isFinite(seconds)?((seconds%HERO_LOOP_SECONDS)+HERO_LOOP_SECONDS)%HERO_LOOP_SECONDS:0;
+  const phase=ease(heroTime,1.5,4)*(1-ease(heroTime,6.1,8.8));
+  const state=heroTime<1.5||heroTime>=8.8?'cloud':heroTime<4?'condensing':heroTime<6.1?'liquid':'evaporating';
   // Compatibility witnesses for the retired layered design. The new renderer
   // consumes only t, phase and state; no ink/splash weights reach WebGL.
   const returnInk=t>=40;
@@ -34,7 +37,7 @@ export function homeMatterAt(seconds: number) {
   const blend=intent<9&&!returnInk?ease(t-intent*INK_LOOK_SECONDS,1.42,INK_LOOK_SECONDS):0;
   const veil=ease(t,24.15,26.2)*(1-ease(t,40,41.92));
   const splashMix=ease(t,32.75,33.6);
-  return {t,phase,state,intent,blend,veil,diffusion:veil*(1-splashMix),
+  return {t,heroTime,phase,state,intent,blend,veil,diffusion:veil*(1-splashMix),
     splash:veil*splashMix,ink:1-veil,inkTime:returnInk?Math.max(0,t-(HOME_MATTER_DURATION-.8)):t+.8,
     veilTime:Math.max(0,t-24.15),splashTime:Math.max(0,t-32.75)};
 }
