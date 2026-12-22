@@ -124,10 +124,18 @@ vec3 hgSpectral(float ci,float thicknessNm){
  #endif
  return R;
 }
+vec3 hgFilmStudio(vec3 r){
+ // A broad upper strip and restrained cool fill light the two film
+ // reflections, not their transparent cavity. Light strength is multiplied
+ // by spectral reflectance; the transmitted background remains visible.
+ vec3 softBox=normalize(vec3(.19,.64,.75));
+ float soft=pow(max(0.,dot(r,softBox)),3.);
+ return hgStudio(r)+vec3(.10,.12,.16)+vec3(.62,.53,.40)*soft;
+}
 vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,out float coverage){
  vec3 R1=hgSpectral(ci,hgFilmThickness(p));
  vec3 T1=(1.-R1)*.94;
- vec3 lit=hgStudio(reflect(ray,n));
+ vec3 lit=hgFilmStudio(reflect(ray,n));
  // Broad fill just above black: at normal incidence the membrane can
  // almost disappear rather than filling the cavity with opaque blue.
  vec3 outLight=R1*(lit+vec3(.022,.026,.035));
@@ -139,7 +147,7 @@ vec3 hgSoap(vec3 p,vec3 n,vec3 ray,float ci,float solidness,float ratio,out floa
   vec3 exitN=heroExitNormal(rear,solidness,ratio);
   if(dot(exitN,ray)>0.)exitN=-exitN;
   vec3 R2=hgSpectral(clamp(-dot(exitN,ray),0.,1.),hgFilmThickness(rear));
-  outLight+=T1*R2*(hgStudio(reflect(ray,exitN))+vec3(.022,.026,.035));
+  outLight+=T1*R2*(hgFilmStudio(reflect(ray,exitN))+vec3(.022,.026,.035));
   T=T1*(1.-R2)*.94;
  }
  coverage=clamp(1.-dot(T,vec3(.2126,.7152,.0722)),.0001,1.);
