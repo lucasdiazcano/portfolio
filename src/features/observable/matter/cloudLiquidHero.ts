@@ -8,7 +8,7 @@ import type {MatterAtlas} from './matterAtlas';
 import type {HeroStates} from './homeMatter';
 import type {MatterGenomeFrame} from './matterGenome';
 import {ATOMIC_EMISSION_RGB,ATOMIC_EMISSION_RGB_EXCITED} from './optics/materials/emissionSpectra';
-import {chromophoreFromAxes,type MatterChromophore} from './optics/materials/chromophore';
+import {cloudPigments,chromophoreFromAxes,type MatterChromophore} from './optics/materials/chromophore';
 import {HERO_SCHLIEREN} from './optics/transport/gradientIndex.glsl';
 import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import {heroRegimesGLSL} from './heroRegimes';
@@ -58,7 +58,7 @@ ${heroRegimesGLSL}
 vec3 heroGasDomain(vec3 p){
  // A broader envelope with coupled shears, not a screen-space scale. Y
  // pulls the plume up while the counterflow opens a second filament.
- vec3 q=(p-vec3(.075,.10,0.))*vec3(.79,.77,.86);
+ vec3 q=(p-vec3(.075,.10,0.))*vec3(.77,.70,.84);
  q.z-=.15*sin(3.2*q.y-3.0*uDrift.x);
  q.x-=.19*sin(3.9*q.y+2.1*q.z+4.0*uDrift.y);
  q.y-=.105*sin(4.3*q.z-2.5*q.x+4.0*uDrift.z);
@@ -468,13 +468,15 @@ export function createCloudLiquidHero(atlas?:MatterAtlas){
     uniforms.uGasA.value.fromArray(current.axes);
     uniforms.uGasB.value.fromArray(next.axes);
     uniforms.uGasModes.value.set(current.regime[0],next.regime[0]);
-    uniforms.uGasBodyA.value.fromArray(chromaA.gasBody);
-    uniforms.uGasStreamA.value.fromArray(chromaA.gasStream);
-    uniforms.uGasRimA.value.fromArray(chromaA.gasRim);
+    const gasA=cloudPigments(current.axes,current.regime[0]);
+    const gasB=cloudPigments(next.axes,next.regime[0]);
+    uniforms.uGasBodyA.value.fromArray(gasA.body);
+    uniforms.uGasStreamA.value.fromArray(gasA.stream);
+    uniforms.uGasRimA.value.fromArray(gasA.rim);
     uniforms.uSublTintA.value.fromArray(chromaA.sublTint);
-    uniforms.uGasBodyB.value.fromArray(chromaB.gasBody);
-    uniforms.uGasStreamB.value.fromArray(chromaB.gasStream);
-    uniforms.uGasRimB.value.fromArray(chromaB.gasRim);
+    uniforms.uGasBodyB.value.fromArray(gasB.body);
+    uniforms.uGasStreamB.value.fromArray(gasB.stream);
+    uniforms.uGasRimB.value.fromArray(gasB.rim);
     uniforms.uSublTintB.value.fromArray(chromaB.sublTint);
     orient(uniforms.uGasOrientA.value,current.axes);
     orient(uniforms.uGasOrientB.value,next.axes);

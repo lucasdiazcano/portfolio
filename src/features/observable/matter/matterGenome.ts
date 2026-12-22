@@ -67,6 +67,10 @@ export function createMatterGenome(seed = visitSeed()) {
   const regimeOffset = Math.floor(prng() * REGIME_COUNT);
   const regimeStride = REGIME_STRIDES[Math.floor(prng() * REGIME_STRIDES.length)];
   const lowStep = regimeStride % 5;
+  // The opening silhouette is always a full cumulus, not a thin study or
+  // orbital. Rotate gas labels as a permutation: the seed still drives its
+  // shape, color, material pairing, and all subsequent regime choices.
+  const openingGas = regimeOffset % 5;
   const carrySafeShear = (place: number) => {
     const q = Math.floor(regimeStride / place);
     return [1, 2, 3, 4].find(n => (q + n * lowStep) % 5 !== 0 && (q + 1 + n * lowStep) % 5 !== 0)!;
@@ -76,7 +80,7 @@ export function createMatterGenome(seed = visitSeed()) {
   const at = (cycle: number): MatterGenome => {
     const index = (regimeOffset + ((cycle % REGIME_COUNT) * regimeStride) % REGIME_COUNT) % REGIME_COUNT;
     const a = index % 5, b = Math.floor(index / 5) % 5, c = Math.floor(index / 25);
-    const regime: MatterRegime = [a, (b + liquidShear * a) % 5, (c + crystalShear * a) % 5];
+    const regime: MatterRegime = [(a + 5 - openingGas) % 5, (b + liquidShear * a) % 5, (c + crystalShear * a) % 5];
     return {
       axes: offsets.map((offset, i) => fract(offset + (cycle + 1) * stride * ALPHA[i])),
       regime,

@@ -22,12 +22,12 @@ float heroRegimeCage(vec3 p) { return hrEllipsoid(p, vec3(1.88, 1.14, 1.04)); }
 float heroRegimeCumulus(vec3 p, vec4 m, vec3 lobes[6]) {
   float shear = p.y + .5;
   p.x -= (0.10 + .12*m.y) * shear * shear;
-  float d = hrEllipsoid(p - vec3(.22,.06,  .02) - lobes[0], vec3(.87,.65,.58));
-  d = heroSminC2(d,hrEllipsoid(p - vec3(-.57,.10,-.08) - lobes[1],vec3(.69,.48,.46)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(.67,.06,  .15) - lobes[2],vec3(.58,.43,.47)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(-.87,.35, .08) - lobes[3],vec3(.47,.35,.38)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(.30,.44, -.05) - lobes[4],vec3(.53,.43,.46)),.42);
-  d = heroSminC2(d,hrEllipsoid(p - vec3(-.46,-.34,.08) - lobes[5],vec3(.68,.32,.40)),.42);
+  float d = hrEllipsoid(p - vec3(.18,.06,  .16) - lobes[0], vec3(.76,.61,.64));
+  d = heroSminC2(d,hrEllipsoid(p - vec3(-.60,.03,-.16) - lobes[1],vec3(.66,.49,.49)),.42);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(.77,.07,  .33) - lobes[2],vec3(.53,.45,.48)),.42);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(-.82,.43, .24) - lobes[3],vec3(.47,.35,.38)),.42);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(.27,.56, -.20) - lobes[4],vec3(.51,.46,.46)),.42);
+  d = heroSminC2(d,hrEllipsoid(p - vec3(-.40,-.34,.16) - lobes[5],vec3(.68,.32,.40)),.42);
   return d * .64;
 }
 
@@ -115,9 +115,9 @@ float heroRegimeGasShadow(vec3 p,int mode,vec4 m,vec4 w,vec3 lobes[6]){
   if(mode==0){
     float y=p.y+.5;
     p.x-=(.10+.12*m.y)*y*y;
-    float a=hrShadowQuadric(p-vec3(.38,.17,.06)-(.60*lobes[0]+.22*lobes[2]+.18*lobes[4]),
+    float a=hrShadowQuadric(p-vec3(.40,.22,.12)-(.60*lobes[0]+.22*lobes[2]+.18*lobes[4]),
              vec3(1.01,1.34,1.65),.304);
-    float b=hrShadowQuadric(p-vec3(-.67,.18,-.02)-(.58*lobes[1]+.42*lobes[3]),
+    float b=hrShadowQuadric(p-vec3(-.66,.20,-.01)-(.58*lobes[1]+.42*lobes[3]),
              vec3(1.31,1.83,2.08),.241);
     float c=hrShadowQuadric(p-vec3(-.34,-.27,.08)-lobes[5],
              vec3(1.21,2.91,2.16),.173);

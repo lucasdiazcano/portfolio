@@ -190,7 +190,8 @@ export function createMatterGrains(atlas: MatterAtlas) {
       if (disposed) return;
       const cloud = Math.max(0, Math.min(1, states[0]));
       const sublimation = Math.max(0, Math.min(1, states[3]));
-      root.visible = atlas.ready && cloud > .003;
+      // Grains represent the escaping front, not glitter over a pure cloud.
+      root.visible = atlas.ready && cloud > .003 && sublimation > .003;
       if (!root.visible) return;
       const t = Number.isFinite(seconds) ? Math.max(0,seconds) : 0;
       geometry.setDrawRange(0, compact ? COMPACT_GRAINS : DESKTOP_GRAINS);
@@ -198,7 +199,7 @@ export function createMatterGrains(atlas: MatterAtlas) {
       uniforms.uVolumeNoise3D.value = atlas.volumeNoise3D;
       uniforms.uSeconds.value = t % 1024;
       uniforms.uPixelRatio.value = pixelRatio;
-      uniforms.uLayerAlpha.value = Math.min(.66, cloud * (.31 + .30*sublimation));
+      uniforms.uLayerAlpha.value = Math.min(.66, cloud * .54 * sublimation);
       uniforms.uGrainHotA.value.fromArray(current.grainHot);
       uniforms.uGrainColdA.value.fromArray(current.grainCold);
       uniforms.uGrainHotB.value.fromArray(next.grainHot);
