@@ -59,7 +59,7 @@ export default async function DocumentaryPage({ params }: Props) {
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects/documentary-engine" />
-        <main id="portfolio-main">
+        <main id="portfolio-main" tabIndex={-1}>
           <header className={`${spatial.detailHero} ${spatial.filmHero}`}>
             <div className={spatial.detailCopy}>
               <Link className={styles.back} href="/projects">← {t.back}</Link>

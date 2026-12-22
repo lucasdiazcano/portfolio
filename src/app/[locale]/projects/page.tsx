@@ -32,7 +32,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects" />
-        <main id="portfolio-main">
+        <main id="portfolio-main" tabIndex={-1}>
           <header className={`${styles.indexIntro} ${display.intro}`}>
             <p className={styles.mono}>{es ? 'Archivo de proyectos / Lucas Díaz Cano' : 'Case archive / Lucas Díaz Cano'}</p>
             <h1>{es ? <>Proyectos.<br /><span>Por dentro.</span></> : <>Projects.<br /><span>From the inside.</span></>}</h1>

@@ -58,7 +58,7 @@ export default function BlogPostPage() {
     <div className={`${editorial.shell} ${s.shell}`}>
       <div className={editorial.wrap}>
         <PortfolioNav locale={locale} current={`/blog/${params.id}`} />
-        <main id="portfolio-main" className={`${s.content} ${s.reading}`}>
+        <main id="portfolio-main" tabIndex={-1} className={`${s.content} ${s.reading}`}>
           <Link className={s.backLink} href="/blog"><span aria-hidden>←</span> {es ? 'Volver al archivo' : 'Back to the archive'}</Link>
           <div className={display.readerBand}><Exhibit id="archive" view="archive"/></div>
           {!current ? <p className={s.notice} role="status">{es ? 'Cargando entrada…' : 'Loading entry…'}</p> : current.failed ? <header className={s.articleHeading}>

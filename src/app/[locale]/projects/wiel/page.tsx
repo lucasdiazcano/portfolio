@@ -56,13 +56,14 @@ export default async function WielPage({ params }: Props) {
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects/wiel" />
-        <main id="portfolio-main">
+        <main id="portfolio-main" tabIndex={-1}>
           <header className={`${spatial.detailHero} ${spatial.signalHero}`}>
             <div className={spatial.detailCopy}>
               <Link className={styles.back} href="/projects">← {t.back}</Link>
               <p className={spatial.sectionTag}>{t.id}</p>
               <h1>Wiel<span>.</span></h1>
               <h2>{t.title}</h2><p className={spatial.body}>{t.premise}</p>
+              <a className={spatial.link} href="#product-demo">{locale==='es'?'Ver la demo':'Watch the demo'} ↓</a>
             </div>
             <Exhibit id="wiel" view="case" priority/>
             <p className={spatial.signalNote}>{t.simulation}</p>

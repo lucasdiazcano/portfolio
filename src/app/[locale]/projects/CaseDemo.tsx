@@ -25,11 +25,11 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
   const src = `/demos/${project}-en`;
   const label = wiel ? (es ? 'Wiel en acción' : 'Wiel in action') : (es ? 'El eco que dibuja el fondo del mar' : 'The echo that maps the seafloor');
   return (
-    <section className={styles.demo} aria-labelledby="product-demo">
+    <section id="product-demo" className={styles.demo} aria-labelledby="product-demo-title" tabIndex={-1}>
       <div className={styles.demoHeading}>
         <div>
           <p className={styles.mono}>{wiel ? (es ? 'Demo del producto' : 'Product demo') : (es ? 'Mini documental y flujo local' : 'Mini-documentary and local workflow')}</p>
-          <h2 id="product-demo">{label}</h2>
+          <h2 id="product-demo-title">{label}</h2>
         </div>
         <p className={styles.mono}>{es ? 'Narración en inglés' : 'English narration'}</p>
       </div>

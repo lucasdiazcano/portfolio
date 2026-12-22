@@ -421,3 +421,25 @@
     transition: none;
   }
 }
+
+/* Case and editorial pages place the sticky station directly before main.
+   Native fragment links and keyboard skip targets must clear that station.
+   Keep the home (wrapped header) and independent CITY/PIP-BOY routes untouched. */
+.chrome + :global(#portfolio-main),
+.chrome + :global(#portfolio-main) :global([id]) {
+  scroll-margin-block-start: 5.5rem;
+}
+
+@media (min-width: 681px) and (max-width: 1080px) {
+  .chrome + :global(#portfolio-main),
+  .chrome + :global(#portfolio-main) :global([id]) {
+    scroll-margin-block-start: 9rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .chrome + :global(#portfolio-main),
+  .chrome + :global(#portfolio-main) :global([id]) {
+    scroll-margin-block-start: 0.75rem;
+  }
+}

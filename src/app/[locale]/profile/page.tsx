@@ -19,7 +19,7 @@ export default function Profile() {
     <div className={`${editorial.shell} ${s.shell}`}>
       <div className={editorial.wrap}>
         <PortfolioNav locale={locale} current="/profile" />
-        <main id="portfolio-main" className={s.content}>
+        <main id="portfolio-main" tabIndex={-1} className={s.content}>
           <header className={s.profileHero}>
             <div>
               <p className={s.kicker}>01 / {es ? 'Sobre mí' : 'About'}</p>
