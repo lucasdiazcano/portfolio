@@ -1247,3 +1247,34 @@
 @media (prefers-reduced-motion: reduce) {
   .bootOverlay { display: none; }
 }
+
+/* An explicit touch/keyboard reset, present only after a manual rotation. */
+.orbitReset {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  top: 3.6rem;
+  right: .75rem;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(159, 224, 255, .37);
+  border-radius: 999px;
+  background: rgba(6, 15, 26, .88);
+  color: #d7edfa;
+  font: 600 1.25rem/1 ui-monospace, monospace;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.field[data-observable-ready="true"][data-object-yaw] .orbitReset {
+  display: inline-grid;
+  place-items: center;
+}
+.orbitReset:hover { border-color: #a7e8ff; color: #f5dbb0; }
+.orbitReset:focus-visible { outline: 2px solid #87dbff; outline-offset: 3px; }
+.heroField .orbitReset { right: calc(.75rem + 52px); }
+@media (min-width: 801px) {
+  .heroField .orbitReset { top: 4.1rem; right: calc(clamp(1rem, 4vw, 5rem) + 52px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field[data-observable-ready="true"][data-object-yaw] .orbitReset { display: none; }
+}

@@ -105,6 +105,20 @@ export function mountObjectOrbit(wake: () => void, canInteract: () => boolean) {
     wake();
   };
   const up = (e: PointerEvent) => { if (drag?.pointer === e.pointerId) cancel(); };
+  const reset = (seat: HTMLElement) => {
+    if (drag?.seat === seat) cancel();
+    const state = states.get(seat);
+    if (!state) return;
+    // Wrap the visible angle, then return along the shortest arc to zero.
+    state.yaw = ((((state.yaw + Math.PI) % TURN) + TURN) % TURN) - Math.PI;
+    state.targetYaw = 0;
+    state.targetPitch = 0;
+    state.vy = 0;
+    state.vp = 0;
+    state.dragging = false;
+    state.resetting = true;
+    wake();
+  };
   const key = (e: KeyboardEvent) => {
     const hit = target(e);
     if (!hit || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -113,25 +127,23 @@ export function mountObjectOrbit(wake: () => void, canInteract: () => boolean) {
       case 'ArrowRight': impulse(hit.seat, STEP, 0); break;
       case 'ArrowUp': impulse(hit.seat, 0, -STEP / 2); break;
       case 'ArrowDown': impulse(hit.seat, 0, STEP / 2); break;
-      case 'Home': {
-        const state = states.get(hit.seat);
-        if (state) {
-          state.yaw = ((((state.yaw + Math.PI) % TURN) + TURN) % TURN) - Math.PI;
-          state.targetYaw = 0;
-          state.targetPitch = 0;
-          state.vy = 0;
-          state.vp = 0;
-          state.dragging = false;
-          state.resetting = true;
-          wake();
-        }
-        break;
-      }
+      case 'Home': reset(hit.seat); break;
       default: return;
     }
     e.preventDefault();
   };
   const click = (e: MouseEvent) => {
+    if (canInteract() && e.target instanceof Element) {
+      const button = e.target.closest<HTMLButtonElement>('button[data-object-reset]');
+      const seat = button?.closest<HTMLElement>('[data-observable-ready="true"]');
+      if (button && seat) {
+        // The reset button hides when the orientation settles; retain focus on
+        // the model's interaction surface instead of dropping it to the page.
+        seat.querySelector<HTMLButtonElement>('button[data-object-orbit]')?.focus({ preventScroll: true });
+        reset(seat);
+        return;
+      }
+    }
     const hit = target(e);
     if (!hit) return;
     if (skipClick === hit.surface && e.detail > 0) { skipClick = undefined; return; }

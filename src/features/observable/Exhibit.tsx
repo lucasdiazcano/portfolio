@@ -24,10 +24,15 @@ export function Exhibit({ id, hero = false, priority = false, view }: { id: Arti
       aria-describedby={instructions}>
       <span aria-hidden="true"><b>↻</b> {es ? 'Arrastrá para girar' : 'Drag to rotate'}</span>
     </button>
+    <button className={s.orbitReset} type="button" data-object-reset
+      aria-label={es ? `Restablecer orientación: ${name}` : `Reset orientation: ${name}`}
+      title={es ? 'Restablecer orientación' : 'Reset orientation'}>
+      <span aria-hidden="true">↺</span>
+    </button>
     {hero && id === 'identity' && <button className={s.prismControl} type="button" data-prism-pause
       aria-pressed="false" aria-label={es ? 'Pausar la metamorfosis de Prisma' : 'Pause Prisma’s metamorphosis'}>
       <span aria-hidden="true"><b>Ⅱ</b><i>▶</i></span>
     </button>}
-    <span id={instructions} className={s.visuallyHidden}>{es ? 'Arrastrá o usá las flechas. Inicio restablece la vista.' : 'Drag or use the arrow keys. Home resets the view.'}</span>
+    <span id={instructions} className={s.visuallyHidden}>{es ? 'Arrastrá o usá las flechas. Inicio o el botón de restablecer recuperan la vista.' : 'Drag or use the arrow keys. Home or the reset button restores the view.'}</span>
   </div>;
 }
