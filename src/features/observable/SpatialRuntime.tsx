@@ -72,7 +72,7 @@ function HomeBoot({ target, english }: { target: RefObject<HTMLCanvasElement | n
 
 export default function SpatialRuntime() {
   const path = usePathname();
-  const enabled = /^\/(?:es|en)(?:\/(?:projects(?:\/(?:wiel|documentary-engine))?|profile|blog(?:\/[^/]+)?))?\/?$/.test(path);
+  const enabled = /^\/(?:es|en)(?:\/(?:projects(?:\/(?:wiel|documentary-engine|spatial-asset-engine))?|profile|blog(?:\/[^/]+)?))?\/?$/.test(path);
   const target = useRef<HTMLCanvasElement>(null);
   const [motion, setMotion] = useState(false);
 

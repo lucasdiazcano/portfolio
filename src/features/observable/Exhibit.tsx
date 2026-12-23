@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { artifacts, type ArtifactId } from './artifacts';
 import s from './Observable.module.css';
 
-export function Exhibit({ id, hero = false, priority = false, view }: { id: ArtifactId; hero?: boolean; priority?: boolean; view?: 'case' | 'profile' | 'archive' }) {
+export function Exhibit({ id, hero = false, priority = false, view, poster }: { id: ArtifactId; hero?: boolean; priority?: boolean; view?: 'case' | 'profile' | 'archive'; poster?: string }) {
   const instructions = useId();
   const es = useLocale() === 'es';
   const spec = artifacts[id];
@@ -16,7 +16,7 @@ export function Exhibit({ id, hero = false, priority = false, view }: { id: Arti
       <source media="(max-width: 680px)" srcSet="/observable/matter-cloud-narrow.webp" />
       <Image className={s.poster} src="/observable/matter-cloud-wide.webp" alt="" fill loading="eager" fetchPriority="high"
         sizes="100vw" unoptimized />
-    </picture> : <Image className={s.poster} src={`/observable/${id}.webp`} alt="" fill priority={priority}
+    </picture> : <Image className={s.poster} src={poster ?? `/observable/${id}.webp`} alt="" fill priority={priority}
       sizes="(max-width: 750px) 100vw, 58vw" unoptimized />}
     {!hero && <span className={s.fieldLabel} aria-hidden="true">{artifacts[id].tag}</span>}
     <button className={s.orbitControl} type="button" data-object-orbit

@@ -8,7 +8,7 @@ import { mountObjectOrbit } from './objectOrbit';
 import { fieldSuspension } from './fieldVisibility';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
-import { buildProceduralExhibit } from './proceduralExhibits';
+import { buildProceduralExhibit, type ProceduralExhibit } from './proceduralExhibits';
 import type { MatterControls } from './matter/createMatter';
 import { readMatterExperiment } from './matter/opticalExperiments';
 import { createMatterAtlas, type MatterAtlas } from './matter/matterAtlas';
@@ -234,15 +234,29 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   };
   const controls = mountObjectOrbit(() => wake(260), () => !sleeping && !disposed && !contextLost);
   function load(id: ArtifactId) {
-    if (scenes.has(id) || failed.has(id) || disposed) return;
+    if (scenes.has(id) || failed.has(id) || disposed || pending.has(id)) return;
+    if (id === 'spatial') {
+      pending.add(id);
+      void import('./spatialScanExhibit').then(m=>m.loadSpatialScan())
+        .then(built=>finishLoad(id,built))
+        .catch(()=>{if(!disposed)failed.add(id);})
+        .finally(()=>{pending.delete(id);if(!disposed&&!contextLost)wake();});
+      return;
+    }
     try {
-      const built = buildProceduralExhibit(id, id==='identity' && atlas?.ready ? atlas : undefined);
+      finishLoad(id,buildProceduralExhibit(id, id==='identity' && atlas?.ready ? atlas : undefined));
+    } catch { failed.add(id); }
+  }
+
+  function finishLoad(id: ArtifactId,built: ProceduralExhibit) {
+    if(disposed || contextLost || scenes.has(id)){built.dispose();return;}
+    try {
       const b = id==="identity"?null:new Box3().setFromObject(built.root);
       const size = b?.getSize(new Vector3());
       const length = size?Math.max(size.x,size.y,size.z):1;
       if (!Number.isFinite(length) || length < 0.0001) { built.dispose(); failed.add(id); return; }
       const base = new Group();
-      const baseScale = id === 'identity' ? 1.58 : 4.25 / length;
+      const baseScale = id === 'identity' ? 1.58 : (id === 'spatial' ? 3.15 : 4.25) / length;
       if (b) built.root.position.sub(b.getCenter(new Vector3()));
       base.scale.setScalar(baseScale);
       base.add(built.root);
@@ -373,6 +387,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       });
       wake(520);
     } catch {
+      built.dispose();
       failed.add(id);
     }
   }
@@ -535,6 +550,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
       exhibit.stage = damp(exhibit.stage, goal, 10.5, dtSec);
       const view = exhibit.stage;
+      const cameraView = id === 'spatial' ? 0 : view;
       const phase = bounded((h * .6 - r.top) / Math.max(h, r.height), -.7, 1.2);
       const camera = exhibit.camera;
       camera.aspect = r.width / r.height;
@@ -542,9 +558,9 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       const desktopHero = card && w > 800;
       const dist = (w < 680 ? (card ? .86 : .96) : 1.0) * pose.dolly;
       camera.position.set(
-        (base[0] + .95 * view) * dist,
-        (base[1] - .65 * phase + pose.lift + .35 * Math.sin(view * 1.15)) * dist,
-        (base[2] - .68 * view) * dist,
+        (base[0] + .95 * cameraView) * dist,
+        (base[1] - .65 * phase + pose.lift + .35 * Math.sin(cameraView * 1.15)) * dist,
+        (base[2] - .68 * cameraView) * dist,
       );
       camera.lookAt(0, desktopHero ? 0 : .13, 0);
       if (desktopHero) {
@@ -555,8 +571,8 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         camera.clearViewOffset();
       }
       camera.updateProjectionMatrix();
-      const stageYaw = view * .42;
-      const stagePitch = Math.min(view, 3) * .06;
+      const stageYaw = cameraView * .42;
+      const stagePitch = Math.min(cameraView, 3) * .06;
       const goalAngle = filteredX * .112 + phase * .32 + pose.turn + stageYaw;
       exhibit.angle = damp(exhibit.angle, goalAngle, arrival !== undefined ? 28 : 9.2, dtSec);
       exhibit.key.intensity = 3.35 * Math.max(.95, pose.key);
@@ -637,7 +653,10 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
         }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;delete canvas.dataset.matterExperiment;delete canvas.dataset.matterSchlieren;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
-      } else exhibit.update(tSec, view);
+      } else {
+        exhibit.update(tSec, view);
+        if(id==='spatial')el.dataset.spatialScanMode=String(Math.max(0,Math.min(3,Math.round(view))));
+      }
       exhibit.shadow.visible=!(card&&id==="identity");
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;

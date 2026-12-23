@@ -2134,7 +2134,7 @@ function buildArchive(scope: ResourceScope, pal: Palette): ProceduralExhibit {
 /*  Public Factory                                                            */
 /* -------------------------------------------------------------------------- */
 
-export function buildProceduralExhibit(id: ArtifactId,atlas?:MatterAtlas): ProceduralExhibit {
+export function buildProceduralExhibit(id: Exclude<ArtifactId,'spatial'>,atlas?:MatterAtlas): ProceduralExhibit {
   if (id === 'identity') {
     const matter=createMatter(undefined,atlas);
     return {...matter,matterStage:matter.stage,matterBeat:matter.beat};

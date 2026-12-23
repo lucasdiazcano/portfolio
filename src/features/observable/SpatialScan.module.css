@@ -1,0 +1,12 @@
+.section {position:relative;margin:clamp(2rem,5vw,4rem) 0;color:#f1f7fe;}
+.heading{max-width:65ch;}
+.heading h2 {font-size:clamp(2rem,4vw,3.7rem);line-height:1.05;letter-spacing:-.035em;margin:.5rem 0 .65rem;}
+.heading>p:last-child{color:#b8cde0;font-size:1rem;line-height:1.6;}
+.section :global([data-observable-panel]){margin-top:1.4rem;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;border-top:1px solid rgba(241,247,254,.22);padding-top:.8rem;margin:1rem 0;}
+.metrics dt {color:#9db8c8;font:500 .66rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;}
+.metrics dd {font:650 .84rem/1.4 ui-monospace,monospace;color:#eaf4fc;margin:.15rem 0 0;}
+.note {font-size:.82rem;color:#acc4d6;line-height:1.5;}
+.links {display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;}
+.links a {text-decoration:none;color:#e8c48b;border-bottom:1px solid #58748a;padding:.4rem 0;font-size:.86rem;font-weight:650;}
+.links a:focus-visible{outline:2px solid #e8c48b;outline-offset:3px;}

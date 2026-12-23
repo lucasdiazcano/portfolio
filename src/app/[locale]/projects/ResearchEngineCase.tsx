@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/routing';
 import { EnginePlate } from '@/features/observable/EnginePlate';
+import { SpatialScan } from '@/features/observable/SpatialScan';
 import { getFeaturedCase, type CaseLocale } from '@/features/observable/caseRegistry';
 import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
@@ -29,14 +30,14 @@ const content = {
         ['Referencia y componentes', 'Preparar una fuente geométrica o visual, conservar las piezas y distinguir los datos conocidos de lo inferido.'],
         ['Geometría interoperable', 'Procesar mallas y materiales con herramientas locales y exportar un activo GLB/glTF que pueda inspeccionarse.'],
         ['Comprobación', 'Validar estructura, representación y metadatos antes de que el activo se utilice en otro motor.'],
-      ], evidence: 'El flujo está orientado a activos reutilizables para gráficos interactivos y producción audiovisual. La demostración de esta página es esquemática; no representa una reconstrucción neuronal.', limits: 'Proyecto en desarrollo. La reconstrucción basada en modelos depende del hardware y de los proveedores disponibles; no garantiza convertir cualquier fotografía en una malla idéntica. El repositorio es privado.', github: '',
+      ], evidence: 'El flujo está orientado a activos reutilizables para gráficos interactivos y producción audiovisual. La cámara de esta página es una geometría paramétrica validada; no representa una reconstrucción neuronal.', limits: 'Proyecto en desarrollo. La reconstrucción basada en modelos depende del hardware y de los proveedores disponibles; no garantiza convertir cualquier fotografía en una malla idéntica. El repositorio es privado.', github: '',
     },
     en: {
       heading: 'From asset to consumer', steps: [
         ['Reference and components', 'Prepare a geometric or visual input, preserve components, and distinguish known data from inferred data.'],
         ['Interoperable geometry', 'Process meshes and materials with local tools and export an inspectable GLB/glTF asset.'],
         ['Verification', 'Validate structure, representation and metadata before another engine consumes the asset.'],
-      ], evidence: 'The pipeline is designed for reusable assets in interactive graphics and audiovisual production. The diagram on this page is schematic; it is not the output of a neural reconstruction.', limits: 'Work in development. Model-based reconstruction depends on available hardware and providers; arbitrary photographs cannot be guaranteed to produce identical meshes. The repository is private.', github: '',
+      ], evidence: 'The pipeline is designed for reusable assets in interactive graphics and audiovisual production. The camera on this page is validated parametric geometry; it is not the output of a neural reconstruction.', limits: 'Work in development. Model-based reconstruction depends on available hardware and providers; arbitrary photographs cannot be guaranteed to produce identical meshes. The repository is private.', github: '',
     },
   },
 };
@@ -62,6 +63,7 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
             </div>
             <EnginePlate kind={kind} locale={locale} instance="case" />
           </header>
+          {kind==='spatial' && <SpatialScan locale={locale} />}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow">{t.heading}</h2></Reveal>
             <ol>{t.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><Reveal delay={i*60}><h3>{title}</h3><p>{body}</p></Reveal></li>)}</ol>

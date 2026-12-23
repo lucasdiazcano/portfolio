@@ -1,0 +1,33 @@
+{
+  "label": "Parametric camera fixture",
+  "source": "Spatial Asset Engine local procedural preset; commercial-compatible generated asset, no photo input",
+  "variant": "web_high",
+  "sha256": "ac329d7a142c49c369704a8f37307be7ba3fbf59c0fa63fe2db8a4753a8debed",
+  "sizeBytes": 29076,
+  "components": [
+    "Body",
+    "TopPlate",
+    "LensBarrel",
+    "LensGlass",
+    "ShutterButton",
+    "Dial",
+    "Viewfinder"
+  ],
+  "meshes": 7,
+  "triangles": 548,
+  "vertices": 600,
+  "materialCount": 7,
+  "dimensionsMm": [
+    140.0,
+    118.0,
+    103.0
+  ],
+  "invalidIndices": 0,
+  "degenerateFaces": 0,
+  "externalUris": [],
+  "axis": "Y-up, right-handed",
+  "internalValidation": "passed",
+  "khronosValidator": "not installed; not run",
+  "compression": "uncompressed GLB; optimizer unavailable",
+  "notes": "Metric procedural sample, not reconstructed from imagery. Visual inspection via actual imported asset."
+}
