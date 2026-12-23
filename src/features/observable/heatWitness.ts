@@ -22,14 +22,16 @@ export function heatLevelRadius(mass:number){
   return Math.sqrt(-2*Math.log1p(-mass));
 }
 
-type Vec3=readonly [number,number,number];
+export type Vec3=readonly [number,number,number];
 type Tensor3=readonly [Vec3,Vec3,Vec3];
 // Use the original eigenbasis instead of rounded off-diagonal constants.
-export function heatTensor(mode:HeatMode):Tensor3 {
+function rotationBasis():Tensor3 {
  const a=34*Math.PI/180,b=-23*Math.PI/180;
- const r:Tensor3=[[Math.cos(a)*Math.cos(b),-Math.sin(a),Math.cos(a)*Math.sin(b)],
+ return [[Math.cos(a)*Math.cos(b),-Math.sin(a),Math.cos(a)*Math.sin(b)],
  [Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)],[-Math.sin(b),0,Math.cos(b)]];
- const v=[.28,.065,.018];
+ }
+export function heatTensor(mode:HeatMode):Tensor3 {
+ const r=rotationBasis(),v=[.28,.065,.018];
  const d=r.map((row,i)=>r.map((col,j)=>mode==='isotropic'?(i===j?.121:0):mode==='diagonal'&&i!==j?0:row.reduce((sum,k,l)=>sum+k*col[l]*v[l],0))) as unknown as Tensor3;
  return d;
 }
@@ -51,4 +53,45 @@ export function heatVolumeProjection(mode:HeatMode,t:number,camera:HeatCamera){
  const disc=Math.hypot(xx-yy,2*xy);
  return {xx,xy,yy,zz,invX,invY,invXY,regX,regY,conditionalVariance,
   peak:1/(2*Math.PI*Math.sqrt(det)),ratio:Math.sqrt((xx+yy+disc)/(xx+yy-disc)),angle:Math.atan2(2*xy,xx-yy)/2};
+}
+
+/** Instantaneous flux of normalized heat under the constant-tensor infinite-domain model.
+ * J=-D grad(T)=T D Sigma^-1 x. Flux streamlines below are spatial integral
+ * curves, not trajectories of heat particles or an additional time integrator.
+ */
+export function heatEigenbasis(mode:HeatMode):{axes:Tensor3;rates:Vec3}{
+ const identity:Tensor3=[[1,0,0],[0,1,0],[0,0,1]];
+ if(mode==='isotropic')return {axes:identity,rates:[.121,.121,.121]};
+ if(mode==='diagonal'){const d=heatTensor(mode);return {axes:identity,rates:[d[0][0],d[1][1],d[2][2]]};}
+ const r=rotationBasis();
+ return {axes:[[r[0][0],r[1][0],r[2][0]],[r[0][1],r[1][1],r[2][1]],[r[0][2],r[1][2],r[2][2]]],rates:[.28,.065,.018]};
+}
+export function heatFlux(mode:HeatMode,t:number,point:Vec3){
+ if(!Number.isFinite(t)||t<0||t>endTime||point.some(x=>!Number.isFinite(x)))throw new RangeError('invalid flux state');
+ const {axes,rates}=heatEigenbasis(mode);const variance=rates.map(d=>sigma0*sigma0+2*t*d);
+ const local=axes.map(axis=>dot(axis,point)),q=local.reduce((a,x,i)=>a+x*x/variance[i],0);
+ const density=Math.exp(-.5*q)/Math.sqrt((2*Math.PI)**3*variance.reduce((a,b)=>a*b,1));
+ const flux=[0,1,2].map(j=>axes.reduce((a,axis,i)=>a+density*rates[i]*local[i]/variance[i]*axis[j],0)) as unknown as Vec3;
+ return {density,flux,q};
+}
+export function heatFluxLines(mode:HeatMode,t:number,count=42){
+ if(!Number.isFinite(t)||t<0||t>endTime||!Number.isSafeInteger(count)||count<1||count>128)throw new RangeError('invalid flux state');
+ const {axes,rates}=heatEigenbasis(mode),v=rates.map(d=>sigma0*sigma0+2*t*d);
+ const lambda=rates.map((d,i)=>d/v[i]),maxLambda=Math.max(...lambda),phi=Math.PI*(3-Math.sqrt(5));
+ const norm0=.121/(sigma0*(2*Math.PI*sigma0*sigma0)**1.5)*Math.exp(-.5);
+ return Array.from({length:count},(_,i)=>{
+  const y=1-2*(i+.5)/count,r=Math.sqrt(1-y*y),theta=phi*i;
+  const seed:Vec3=[.14*r*Math.cos(theta),.14*y,.14*r*Math.sin(theta)];
+  const local=axes.map(ax=>dot(ax,seed));
+  const vertices:{point:Vec3;strength:number}[]=[];
+  for(let j=0;j<=40;j++){
+   const s=j/40*3.9/maxLambda,c=local.map((x,k)=>x*Math.exp(lambda[k]*s));
+   const q=c.reduce((a,x,k)=>a+x*x/v[k],0);if(q>10.5)break;
+   const point=[0,1,2].map(k=>axes.reduce((a,ax,l)=>a+ax[k]*c[l],0)) as unknown as Vec3;
+   const density=Math.exp(-.5*q)/Math.sqrt((2*Math.PI)**3*v.reduce((a,b)=>a*b,1));
+   const strength=density*Math.hypot(...c.map((x,k)=>lambda[k]*x))/norm0;
+   vertices.push({point,strength});
+  }
+  return vertices;
+ });
 }

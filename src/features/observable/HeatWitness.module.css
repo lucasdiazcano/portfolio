@@ -33,3 +33,4 @@
 .orbitControls input{width:100%;min-height:25px;accent-color:#e8c48b;}
 .orbitControls button{padding:.5rem .75rem;min-height:38px;border:1px solid #59748c;background:#132335;color:#f1f7fe;cursor:pointer;}
 .orbitControls button:focus-visible,.orbitControls input:focus-visible{outline:2px solid #e8c48b;outline-offset:3px;}
+.orbitControls button[aria-pressed=true]{color:#081322;background:#a4dbe8;border-color:#a4dbe8;}

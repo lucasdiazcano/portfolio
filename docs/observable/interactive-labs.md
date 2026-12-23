@@ -9,3 +9,6 @@ The four project exhibits are independent browser experiences. The portfolio doe
 - **Spatial Asset Engine:** original synthetic camera with actual material-batched GLB, 7 logical assemblies, detailed mechanical geometry, validation ledger and interactive material, topology, exploded and bounds inspection. See [spatial-lab.md](spatial-lab.md).
 
 Quality gates: scope-limited browser tests, desktop/mobile inspection, reduced-motion poster paths, build and typecheck; no paid external service. Software WebGL timing is not evidence of physical GPU performance. Rejected capillary sphere and opaque quartz cluster prototypes were not integrated.
+
+## Heat flux extension
+The viewer can toggle the 3D isodensity shell and instantaneous heat-flux integral curves. With constant SPD diffusivity, \(J=-D\nabla T=T D\Sigma^{-1}x\). In the eigenbasis, each integral curve is proportional to \(x_i(s)=x_i(0)\exp(d_i s/(\sigma_0^2+2td_i))\). The parameter is a spatial curve parameter, not time or a heat-particle trajectory. Line brightness uses a common log-scaled flux magnitude referenced to the initial isotropic peak. The default camera now shows the anisotropy more clearly; the XY view remains available. Independent centered finite differences check the flux sign and components.

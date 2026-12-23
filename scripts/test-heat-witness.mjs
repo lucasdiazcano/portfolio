@@ -34,3 +34,22 @@ test('rotatable 3D Gaussian marginal recovers original XY projection and isotrop
   }
  }
 });
+
+import {heatFlux,heatFluxLines} from '../src/features/observable/heatWitness.ts';
+test('instantaneous heat flux agrees with independent finite difference gradient',()=>{
+ for(const mode of ['isotropic','anisotropic','diagonal'])for(const t of [.0,.45,1.2]){
+  const p=[.16,-.24,.12],h=1e-5,d=heatTensor(mode),grad=p.map((_,i)=>{
+   const plus=[...p],minus=[...p];plus[i]+=h;minus[i]-=h;return (heatFlux(mode,t,plus).density-heatFlux(mode,t,minus).density)/(2*h);
+  });
+  const exact=heatFlux(mode,t,p).flux;
+  for(let j=0;j<3;j++)assert.ok(Math.abs(exact[j]+d[j].reduce((a,b,k)=>a+b*grad[k],0))<1e-7);
+  for(const line of heatFluxLines(mode,t)){
+   assert.ok(line.length>2);
+   for(let i=1;i<line.length;i++){
+    const a=line[i-1].point,b=line[i].point;
+    assert.ok(heatFlux(mode,t,b).q>heatFlux(mode,t,a).q);
+    assert.ok(line[i].strength>=0);
+   }
+  }
+ }
+});

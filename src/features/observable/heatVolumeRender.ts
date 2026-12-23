@@ -1,11 +1,11 @@
-import { heatCamera, heatVolumeProjection, heatLevelRadius, heatTensor, sigma0, type HeatMode } from './heatWitness';
+import { heatCamera, heatVolumeProjection, heatLevelRadius, heatTensor, heatFluxLines, sigma0, type HeatMode } from './heatWitness';
 
 /**
  * Exact orthographic Gaussian marginal plus shaded ellipsoidal level surfaces.
  * Hue/opacity are an editorial transfer function, not measured temperature.
  * No sampling grid, GPU context, or numerical diffusion.
  */
-export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:number,yaw:number,pitch:number){
+export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:number,yaw:number,pitch:number,showFlux=false){
  const w=ctx.canvas.width,h=ctx.canvas.height,scale=h/4.5,cx=w*.5,cy=h*.48;
  const camera=heatCamera(yaw,pitch),p=heatVolumeProjection(mode,t,camera);
  const img=ctx.createImageData(w,h),data=img.data;
@@ -29,12 +29,16 @@ export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:nu
    const inner=Math.exp(-Math.pow((q-core)/.085,2))*.42,outer=Math.exp(-Math.pow((q-shell)/.13,2))*.36;
    const xx=(i-cx)/w,yy=(j-cy)/h,base=Math.exp(-5*(xx*xx+yy*yy));
    const edge=Math.exp(-q*.13)*surface;
-   const hot=Math.pow(tone,1.55);
+   const warm=clamp((tone-.31)/.38),hot=warm*warm*(3-2*warm);
+   const glowAlpha=Math.pow(tone,.94);
+   const coldR=18+12*tone,coldG=75+110*tone,coldB=140+92*tone;
+   const hotR=255,hotG=145+90*tone,hotB=44+90*tone;
+   const rColor=coldR+(hotR-coldR)*hot,gColor=coldG+(hotG-coldG)*hot,bColor=coldB+(hotB-coldB)*hot;
    const shine=edge*light*1.3;
    const o=4*(j*w+i);
-   data[o]=Math.min(255,4+8*base+glow*10+hot*250+shine*36+inner*227+outer*45);
-   data[o+1]=Math.min(255,9+12*base+glow*140+hot*160+shine*95+inner*168+outer*185);
-   data[o+2]=Math.min(255,17+19*base+glow*205+hot*23+shine*147+inner*85+outer*245);
+   data[o]=Math.min(255,4+8*base+glow*8+glowAlpha*rColor+shine*36+inner*227+outer*45);
+   data[o+1]=Math.min(255,9+12*base+glow*33+glowAlpha*gColor+shine*95+inner*168+outer*185);
+   data[o+2]=Math.min(255,17+19*base+glow*72+glowAlpha*bColor+shine*147+inner*85+outer*245);
    data[o+3]=255;
   }
  }
@@ -56,6 +60,7 @@ export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:nu
   return {p:project(...v),depth:v[0]*camera.depth[0]+v[1]*camera.depth[1]+v[2]*camera.depth[2]};
  };
  ctx.lineWidth=.6;
+ if(!showFlux){
  for(let k=0;k<9;k++){
   const lat=(k-4)*Math.PI/10;
   let prev=surfacePoint(lat,0);
@@ -72,6 +77,40 @@ export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:nu
    ctx.strokeStyle=next.depth>0?'rgba(169,226,248,.24)':'rgba(169,226,248,.045)';
    line(prev.p,next.p);prev=next;
   }
+ }
+ }else {
+  // Instantaneous integral curves of J=-D grad(T). Back-to-front order
+  // preserves the three-dimensional cue; stroke opacity encodes flux strength.
+  const segments:{a:number[];b:number[];depth:number;strength:number}[]=[];
+  const curves=heatFluxLines(mode,t,34);
+  for(const curve of curves){
+   for(let i=1;i<curve.length;i++){
+    const a=curve[i-1],b=curve[i],depth=b.point[0]*camera.depth[0]+b.point[1]*camera.depth[1]+b.point[2]*camera.depth[2];
+    segments.push({a:project(...a.point),b:project(...b.point),depth,strength:.5*(a.strength+b.strength)});
+   }
+  }
+  segments.sort((a,b)=>a.depth-b.depth);
+  ctx.lineCap='round';
+  for(const seg of segments){
+   const energy=Math.min(1,Math.log1p(600*seg.strength)/Math.log(601));
+   const visibility=seg.depth<0?.34:1,alpha=(.86*energy)*visibility;
+   const red=Math.round(80+170*energy),green=Math.round(177+35*energy),blue=Math.round(240-110*energy);
+   ctx.strokeStyle=`rgba(${red},${green},${blue},${alpha*.18})`;
+   ctx.lineWidth=2.6+3*energy;line(seg.a,seg.b);
+   ctx.strokeStyle=`rgba(${red},${green},${blue},${alpha})`;
+   ctx.lineWidth=.65+1.15*energy;line(seg.a,seg.b);
+  }
+  // Arrowheads on selected integral curves mark outward flux, not particles.
+  for(const curve of curves.filter((_,i)=>i%3===0)){
+   const n=Math.floor(curve.length*.57);if(n<1)continue;
+   const a=project(...curve[n-1].point),b=project(...curve[n].point),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+   if(len<.25)continue;
+   const ux=dx/len,uy=dy/len,h=4.2;
+   ctx.strokeStyle='rgba(233,232,196,.78)';ctx.lineWidth=.8;
+   line(b,[b[0]-h*ux+h*.50*uy,b[1]-h*uy-h*.50*ux]);
+   line(b,[b[0]-h*ux-h*.50*uy,b[1]-h*uy+h*.50*ux]);
+  }
+  ctx.lineCap='butt';
  }
  ctx.strokeStyle='rgba(170,205,224,.45)';
  line(project(-2,-1.72,-2),project(2,-1.72,-2));line(project(2,-1.72,-2),project(2,-1.72,2));
