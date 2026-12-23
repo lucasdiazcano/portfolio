@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/routing';
 import { EnginePlate } from '@/features/observable/EnginePlate';
+import { HeatWitness } from '@/features/observable/HeatWitness';
 import { SpatialScan } from '@/features/observable/SpatialScan';
 import { getFeaturedCase, type CaseLocale } from '@/features/observable/caseRegistry';
 import spatial from '@/features/observable/Observable.module.css';
@@ -64,6 +65,7 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
             <EnginePlate kind={kind} locale={locale} instance="case" />
           </header>
           {kind==='spatial' && <SpatialScan locale={locale} />}
+          {kind==='matter' && <HeatWitness locale={locale} />}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow">{t.heading}</h2></Reveal>
             <ol>{t.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><Reveal delay={i*60}><h3>{title}</h3><p>{body}</p></Reveal></li>)}</ol>

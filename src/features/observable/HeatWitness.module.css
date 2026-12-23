@@ -1,0 +1,27 @@
+.section{margin:clamp(3rem,7vw,6rem) 0;color:#f1f7fe;min-width:0;}
+.kicker{font:650 .68rem/1.4 ui-monospace,monospace;letter-spacing:.13em;color:#e8c48b;}
+.section h2{font-size:clamp(2rem,4vw,3.6rem);line-height:1.05;letter-spacing:-.04em;margin:.55rem 0;}
+.lead{max-width:68ch;color:#b8cde0;line-height:1.6;}
+.control{display:grid;gap:.65rem;margin:1.5rem 0;padding:1rem;border:1px solid #405267;background:#0b1522c9;}
+.control label{display:flex;justify-content:space-between;align-items:center;font:600 .86rem ui-monospace,monospace;}
+.control output{color:#e8c48b;font-size:1.1rem;}
+.control input{width:100%;accent-color:#e8c48b;min-height:28px;cursor:ew-resize;}
+.buttons{display:flex;gap:.5rem;flex-wrap:wrap;}
+.buttons button{font:600 .75rem/1.45 system-ui,sans-serif;color:#d7e5ee;background:#132335;border:1px solid #59748c;padding:.6rem .8rem;cursor:pointer;min-height:44px;}
+.buttons button[aria-pressed=true]{color:#0b1522;background:#e8c48b;border-color:#e8c48b;}
+.buttons button:focus-visible,.method a:focus-visible,.control input:focus-visible{outline:2px solid #e8c48b;outline-offset:3px;}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:1rem;}
+.sample{min-width:0;background:#0b1522b8;border:1px solid #41546a;padding:.8rem;}
+.sample h3{font-size:1.02rem;letter-spacing:.015em;line-height:1.4;margin:.2rem 0 .55rem;}
+.sample svg{display:block;width:100%;max-height:330px;}
+.sample dl{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.8rem 0 0;}
+.sample dt{color:#adc3d6;font-size:.72rem;}
+.sample dd{color:#f1f7fe;font:700 1rem ui-monospace,monospace;margin:.25rem 0;}
+.legend{display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;color:#adc3d6;font-size:.77rem;line-height:1.5;margin:.9rem 0;}
+.legend span{display:inline-flex;gap:.55rem;align-items:center;}
+.legend i{display:inline-block;width:20px;border-top:2px solid #f3d5ac;}
+.legend span:nth-child(2) i{border-top:2px dashed #8ed9ff;}
+.finding{border-left:2px solid #e8c48b;padding:.7rem .9rem;background:#132335;color:#f1f7fe;line-height:1.5;}
+.method{border-top:1px solid #41546a;padding:.8rem 0;color:#b8cde0;line-height:1.6;font-size:.9rem;}
+.method summary{cursor:pointer;color:#f1f7fe;font-weight:600;padding:.45rem 0;}
+.method a{color:#e8c48b;}
