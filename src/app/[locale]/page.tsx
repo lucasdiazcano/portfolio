@@ -5,6 +5,8 @@ import { PortfolioNav, PortfolioFooter } from './components/PortfolioNav';
 import { Reveal } from './components/ObservatoryMotion';
 import { wielLinks } from './components/WielFeature';
 import { Exhibit } from '@/features/observable/Exhibit';
+import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
+import { EnginePlate } from '@/features/observable/EnginePlate';
 import s from '@/features/observable/Observable.module.css';
 
 type Work = { title: string; client: string; description: string; technologies: string[] };
@@ -17,16 +19,8 @@ const copy = {
     me: 'Perfil e historia',
     work: 'Sistemas que se pueden inspeccionar.',
     career: 'Sistemas en producción.',
-    science: 'De una pregunta a una película verificada.',
-    scienceBody: 'Documentary Engine ensambla y valida documentales de ciencia en local a partir de manifiestos versionables. Incluye un corto completo de diez minutos sobre percepción con renders Blender, experimentos visuales y locución en inglés.',
     watchFilm: 'Ver documental',
-    wiel: 'Una intención antes de una orden.',
-    wielBody: 'Terminal de simulación financiera construida en HackaIOL 2026. Convierte voz o texto en una intención revisable y evalúa estrategias con reglas deterministas y dinero virtual.',
     liveDemo: 'Demo en vivo',
-    matter: 'El motor atmosférico detrás de esta página.',
-    matterBody: 'Prisma es el runtime WebGL/GLSL que impulsa el campo espacial detrás de este observatorio: ruido curl 3D, óptica refractiva y presupuesto adaptativo de cuadros por dispositivo.',
-    matterArchitecture: 'Ver arquitectura',
-    matterPlate: 'FIG 03 · CAMPO VOLUMÉTRICO CURL / ÓPTICA',
     open: 'Explorar el caso',
     clientLink: 'Ver en archivo',
     lab: 'Mundos independientes',
@@ -35,14 +29,9 @@ const copy = {
       'Interfaz terminal retro-interactiva.',
       'Ensayos técnicos, registros y apuntes de campo.',
     ],
-    end: 'Abrir el archivo completo (01–04)',
+    end: 'Abrir el archivo completo',
     archive: 'Notas',
     portrait: 'Instrumento abstracto de percepción · No es un retrato',
-    modeLabel: 'Modo',
-    scaleLabel: 'Escala',
-    flowLabel: 'Flujo',
-    eventLabel: 'Origen',
-    stackLabel: 'Stack',
   },
   en: {
     role: 'Senior frontend engineering, human perception and executable systems.',
@@ -50,16 +39,8 @@ const copy = {
     me: 'Profile & history',
     work: 'Systems you can inspect.',
     career: 'Systems in production.',
-    science: 'From a question to a verified film.',
-    scienceBody: 'Documentary Engine assembles and validates science films locally from versionable edit manifests. Includes a ten-minute documentary on perception combining Blender renders, visual experiments and English narration.',
     watchFilm: 'Watch film',
-    wiel: 'An intent before an order.',
-    wielBody: 'Paper-trading terminal built during HackaIOL 2026. Turns voice or text into an inspectable intent and evaluates strategies using deterministic rules and virtual money.',
     liveDemo: 'Live demo',
-    matter: 'The atmospheric engine behind this page.',
-    matterBody: 'Prisma is the WebGL/GLSL runtime driving the live field behind this observatory: 3D curl noise, refractive liquid optics and adaptive frame budgeting per device.',
-    matterArchitecture: 'Inspect pipeline',
-    matterPlate: 'FIG 03 · VOLUMETRIC CURL FIELD / OPTICS',
     open: 'Explore the case',
     clientLink: 'Open in archive',
     lab: 'Independent worlds',
@@ -68,58 +49,11 @@ const copy = {
       'Interactive retro terminal interface.',
       'Technical essays, logs and field notes.',
     ],
-    end: 'Open the complete archive (01–04)',
+    end: 'Open the complete archive',
     archive: 'Notes',
     portrait: 'Abstract perception instrument · Not a portrait',
-    modeLabel: 'Mode',
-    scaleLabel: 'Scale',
-    flowLabel: 'Pipeline',
-    eventLabel: 'Origin',
-    stackLabel: 'Stack',
   },
 };
-
-function MatterSchematicPlate({ caption }: { caption: string }) {
-  return (
-    <div className={s.schematicPlate} aria-hidden="true">
-      <svg viewBox="0 0 480 340" fill="none" focusable="false">
-        <defs>
-          <pattern id="obs-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-            <path d="M32 0H0V32" stroke="rgba(241,247,254,0.06)" strokeWidth="1" />
-          </pattern>
-          <linearGradient id="obs-ray" x1="64" y1="170" x2="416" y2="170" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#87dbff" stopOpacity="0.25" />
-            <stop offset="0.5" stopColor="#87dbff" stopOpacity="0.92" />
-            <stop offset="1" stopColor="#e8c48b" stopOpacity="0.88" />
-          </linearGradient>
-        </defs>
-        <rect width="480" height="340" fill="url(#obs-grid)" />
-        <line x1="28" y1="170" x2="452" y2="170" stroke="rgba(241,247,254,0.16)" strokeDasharray="4 6" />
-        <line x1="240" y1="28" x2="240" y2="312" stroke="rgba(241,247,254,0.14)" strokeDasharray="4 6" />
-        <circle cx="240" cy="170" r="112" stroke="rgba(135,219,255,0.22)" strokeWidth="1" />
-        <circle cx="240" cy="170" r="76" stroke="rgba(232,196,139,0.28)" strokeWidth="1" strokeDasharray="6 6" />
-        <path
-          d="M52 212 C112 108, 178 232, 240 170 C302 108, 368 232, 428 128"
-          stroke="url(#obs-ray)"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M52 134 C122 192, 182 112, 240 170 C298 228, 358 148, 428 206"
-          stroke="rgba(135,219,255,0.42)"
-          strokeWidth="1.2"
-        />
-        <polygon points="240,118 292,170 240,222 188,170" stroke="#e8c48b" strokeWidth="1.4" fill="rgba(135,219,255,0.05)" />
-        <circle cx="240" cy="170" r="5" fill="#e8c48b" />
-        <text x="42" y="48" fill="rgba(190,213,230,0.78)" fontSize="10" fontFamily="ui-monospace, monospace" letterSpacing="1.6">01 CURL FIELD</text>
-        <text x="192" y="48" fill="rgba(232,196,139,0.88)" fontSize="10" fontFamily="ui-monospace, monospace" letterSpacing="1.6">02 OPTICS</text>
-        <text x="350" y="48" fill="rgba(190,213,230,0.78)" fontSize="10" fontFamily="ui-monospace, monospace" letterSpacing="1.6">03 BUDGET</text>
-        <circle cx="80" cy="170" r="2.5" fill="#87dbff" />
-        <circle cx="400" cy="170" r="2.5" fill="#e8c48b" />
-      </svg>
-      <p className={s.schematicTag}>{caption}</p>
-    </div>
-  );
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return portfolioShareMetadata('home', (await params).locale);
@@ -131,6 +65,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = await getTranslations({ locale });
   const work = t.raw('projects.list') as Work[];
   const c = copy[locale];
+  const documentary = getFeaturedCase('documentary-engine');
+  const wiel = getFeaturedCase('wiel');
+  const matter = getFeaturedCase('matter-engine');
+  const spatial = getFeaturedCase('spatial-asset-engine');
   const labItems = [
     { id: 'city', href: '/city', label: 'CITY', sub: c.labSubs[0] },
     { id: 'pipboy', href: '/pipboy', label: 'PIP-BOY', sub: c.labSubs[1] },
@@ -162,22 +100,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className={s.sectionTag}>I / {locale === 'es' ? 'MOTORES Y EXHIBICIÓN' : 'ENGINES & EXHIBITION'}</p>
             <h2 id="observable-work">{c.work}</h2>
             <nav className={s.indexJump} aria-label={locale === 'es' ? 'Saltar a motor' : 'Jump to engine'}>
-              <a href="#documentary-engine"><b>01</b>Documentary Engine</a>
-              <a href="#wiel"><b>02</b>Wiel</a>
-              <a href="#matter-engine"><b>03</b>Matter Engine</a>
+              {featuredCases.map(item => <a key={item.id} href={`#${item.id}`}><b>{item.number}</b>{item.title}</a>)}
             </nav>
           </Reveal>
 
           <article className={s.feature} id="documentary-engine">
             <Exhibit id="documentary" />
             <Reveal className={s.bodyCopy}>
-              <p className={s.sectionTag}><b>01</b>Documentary Engine</p>
-              <h3>{c.science}</h3>
-              <p className={s.body}>{c.scienceBody}</p>
+              <p className={s.sectionTag}><b>{documentary.number}</b>{documentary.title}</p>
+              <h3>{documentary.thesis[locale]}</h3>
+              <p className={s.body}>{documentary.summary[locale]}</p>
               <dl className={s.specStrip}>
-                <div><dt>{c.modeLabel}</dt><dd>LOCAL-FIRST</dd></div>
-                <div><dt>{c.scaleLabel}</dt><dd>50 SCENES / 10 MIN</dd></div>
-                <div><dt>{c.flowLabel}</dt><dd>MANIFEST → VERIFY → EXPORT</dd></div>
+                {documentary.facts.map(([label,value]) => <div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}
               </dl>
               <div className={s.featureActions}>
                 <Link className={s.link} href="/projects/documentary-engine" data-art-flight="documentary">{c.open} ↗</Link>
@@ -189,13 +123,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <article className={s.feature} id="wiel">
             <Exhibit id="wiel" />
             <Reveal className={s.bodyCopy} delay={60}>
-              <p className={s.sectionTag}><b>02</b>Wiel · Dragonfly</p>
-              <h3>{c.wiel}</h3>
-              <p className={s.body}>{c.wielBody}</p>
+              <p className={s.sectionTag}><b>{wiel.number}</b>{wiel.title}</p>
+              <h3>{wiel.thesis[locale]}</h3>
+              <p className={s.body}>{wiel.summary[locale]}</p>
               <dl className={s.specStrip}>
-                <div><dt>{c.eventLabel}</dt><dd>HACKAIOL 2026</dd></div>
-                <div><dt>{c.stackLabel}</dt><dd>NEXT.JS / FASTAPI / MCP</dd></div>
-                <div><dt>{c.flowLabel}</dt><dd>VOICE → INTENT → RULES</dd></div>
+                {wiel.facts.map(([label,value]) => <div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}
               </dl>
               <div className={s.featureActions}>
                 <Link className={s.link} href="/projects/wiel" data-art-flight="wiel">{c.open} ↗</Link>
@@ -205,19 +137,28 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </article>
 
           <article className={s.feature} id="matter-engine">
-            <MatterSchematicPlate caption={c.matterPlate} />
+            <EnginePlate kind="matter" locale={locale} />
             <Reveal className={s.bodyCopy} delay={90}>
-              <p className={s.sectionTag}><b>03</b>Matter Engine · Prisma</p>
-              <h3>{c.matter}</h3>
-              <p className={s.body}>{c.matterBody}</p>
+              <p className={s.sectionTag}><b>{matter.number}</b>{matter.title}</p>
+              <h3>{matter.thesis[locale]}</h3>
+              <p className={s.body}>{matter.summary[locale]}</p>
               <dl className={s.specStrip}>
-                <div><dt>Runtime</dt><dd>WEBGL / GLSL</dd></div>
-                <div><dt>Core</dt><dd>3D CURL + OPTICS</dd></div>
-                <div><dt>Quality</dt><dd>ADAPTIVE BUDGET</dd></div>
+                {matter.facts.map(([label,value]) => <div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}
               </dl>
               <div className={s.featureActions}>
-                <Link className={s.link} href="/projects#matter-engine">{c.matterArchitecture} ↗</Link>
+                <Link className={s.link} href={matter.route}>{c.open} ↗</Link>
               </div>
+            </Reveal>
+          </article>
+
+          <article className={s.feature} id="spatial-asset-engine">
+            <EnginePlate kind="spatial" locale={locale} />
+            <Reveal className={s.bodyCopy} delay={90}>
+              <p className={s.sectionTag}><b>{spatial.number}</b>{spatial.title}</p>
+              <h3>{spatial.thesis[locale]}</h3>
+              <p className={s.body}>{spatial.summary[locale]}</p>
+              <dl className={s.specStrip}>{spatial.facts.map(([label,value]) => <div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}</dl>
+              <div className={s.featureActions}><Link href={spatial.route} className={s.link}>{c.open} ↗</Link></div>
             </Reveal>
           </article>
 

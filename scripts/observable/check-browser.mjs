@@ -12,7 +12,7 @@ const opts = process.env.OBS_SOFTWARE_WEBGL === '1' ? [
 ] : [];
 const b = await chromium.launch({ executablePath: process.env.OBS_BROWSER_BINARY || undefined, args: opts });
 function pageUrl(locale, route = '') { return new URL(`/${locale}${route}`,base).href; }
-const routes = ['', '/projects', '/projects/documentary-engine', '/projects/wiel', '/profile', '/blog', '/blog/invalid'];
+const routes = ['', '/projects', '/projects/documentary-engine', '/projects/wiel', '/projects/matter-engine', '/projects/spatial-asset-engine', '/profile', '/blog', '/blog/invalid'];
 const viewports = [[2560,1080],[1920,1080],[1440,900],[1280,720],[1024,768],[768,1024],[844,390],[390,844],[360,800],[320,740]];
 try {
   for (const [width,height] of viewports) {
@@ -67,5 +67,5 @@ try {
     assert.equal(await page.locator('[data-observable-canvas]').count(),0);
     await page.close();
   }
-  console.log('140 responsive route checks; keyboard/touch handoff, cached GLB, history and persistent static mode passed.');
+  console.log('180 responsive route checks; keyboard/touch handoff, cached GLB, history and persistent static mode passed.');
 } finally { await b.close(); }

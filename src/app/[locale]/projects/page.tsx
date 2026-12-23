@@ -1,4 +1,5 @@
 import { Exhibit } from '@/features/observable/Exhibit';
+import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
 import display from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
 import { Reveal } from '../components/ObservatoryMotion';
@@ -15,23 +16,9 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'projects' });
   const projects = t.raw('list') as Project[];
 
-  const cases = [{
-    id: 'documentary-engine',
-    title: 'Documentary Engine',
-    type: es ? 'Motor audiovisual local · En desarrollo' : 'Local production engine · In development',
-    summary: es
-      ? 'Del manifiesto de edición al documental verificado. Montaje reproducible, control de salida y una película real de diez minutos sobre percepción.'
-      : 'From edit manifest to verified film. Reproducible assembly, output checks and a real ten-minute documentary on perception.',
-    alt: es ? 'Corte animado del mar en la demo de Documentary Engine' : 'Animated ocean cross-section from the Documentary Engine demo',
-  }, {
-    id: 'wiel',
-    title: 'Wiel',
-    type: es ? 'Simulación financiera · HackaIOL 2026' : 'Financial simulation · HackaIOL 2026',
-    summary: es
-      ? 'Terminal que interpreta voz o texto en intenciones inspeccionables y evalúa reglas deterministas con dinero virtual.'
-      : 'Terminal that parses voice or text into inspectable intents and evaluates deterministic rules with virtual money.',
-    alt: es ? 'Fotograma del recorrido de la terminal Wiel' : 'Frame from the Wiel terminal walkthrough',
-  }] as const;
+  const cases = featuredCases.filter(item => item.id === 'documentary-engine' || item.id === 'wiel');
+  const matter = getFeaturedCase('matter-engine');
+  const spatial = getFeaturedCase('spatial-asset-engine');
 
   const pipeline = es ? [
     ['Campo curl volumétrico', 'Simulación continua en WebGL/GLSL sin geometría pre-horneada que responde al scroll y a la orientación.'],
@@ -54,10 +41,10 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             <div>
               <p className={styles.introAside}>
                 {es
-                  ? 'Tres motores propios inspeccionables, sistemas productivos en banca y salud, y experimentos independientes.'
-                  : 'Three inspectable in-house engines, production banking and healthcare systems, and independent experiments.'}
+                  ? 'Tres motores propios en desarrollo, Wiel como producto independiente, sistemas productivos en banca y salud, y experimentos.'
+                  : 'Three in-house engines in development, Wiel as a separate product, production banking and healthcare systems, and independent experiments.'}
               </p>
-              <span className={styles.mono}>{es ? 'Selección de trabajo / 01–04' : 'Selected work / 01–04'}</span>
+              <span className={styles.mono}>{es ? 'Selección de trabajo / 01–06' : 'Selected work / 01–06'}</span>
             </div>
           </header>
 
@@ -67,14 +54,14 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
                 <Exhibit id={project.id === 'wiel' ? 'wiel' : 'documentary'} />
                 <Link
                   data-art-flight={project.id === 'wiel' ? 'wiel' : 'documentary'}
-                  href={project.id === 'wiel' ? '/projects/wiel' : '/projects/documentary-engine'}
+                  href={project.route}
                   className={styles.deckLink}
                 >
                   <Reveal className={styles.deckCopy} delay={i * 70}>
-                    <span className={styles.deckNumber} aria-hidden="true">0{i + 1}</span>
-                    <p className={styles.mono}>{project.type}</p>
+                    <span className={styles.deckNumber} aria-hidden="true">{project.number}</span>
+                    <p className={styles.mono}>{project.status[locale]}</p>
                     <h2>{project.title}</h2>
-                    <p>{project.summary}</p>
+                    <p>{project.summary[locale]}</p>
                     <span className={styles.routeText}>{es ? 'Abrir el caso' : 'Open the case'} <span aria-hidden="true">↗</span></span>
                   </Reveal>
                 </Link>
@@ -85,17 +72,15 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
           <section id="matter-engine" className={styles.engineBand} aria-labelledby="matter-engine-title">
             <Reveal>
               <div className={styles.engineHeader}>
-                <p className={styles.mono}>{es ? '03 / Runtime gráfico en vivo' : '03 / Live graphics runtime'}</p>
+                <p className={styles.mono}>{es ? '03 / Laboratorio computacional' : '03 / Computational laboratory'}</p>
               </div>
-              <h2 id="matter-engine-title">Matter Engine · Prisma</h2>
-              <p>
-                {es
-                  ? 'El motor WebGL/GLSL que impulsa la atmósfera en tiempo real detrás de este observatorio. Diseñado para convivir con texto editorial nítido sin bloquear scroll, foco ni accesibilidad.'
-                  : 'The WebGL/GLSL runtime powering the live atmosphere behind this observatory. Engineered to coexist with crisp editorial typography without blocking scroll, focus or accessibility.'}
-              </p>
+              <h2 id="matter-engine-title">{matter.title}</h2>
+              <p>{matter.summary[locale]}</p>
+              <Link href={matter.route} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link>
             </Reveal>
 
             <Reveal delay={80}>
+              <p className={styles.mono}>{es ? 'Prisma / Runtime de este sitio' : 'Prisma / This site’s runtime'}</p>
               <ol className={styles.pipelineList}>
                 {pipeline.map(([title, body], idx) => (
                   <li key={title}>
@@ -117,10 +102,23 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             </dl>
           </section>
 
+          <section id="spatial-asset-engine" className={styles.engineBand} aria-labelledby="spatial-asset-engine-title">
+            <Reveal>
+              <p className={styles.mono}>{spatial.number} / {spatial.status[locale]}</p>
+              <h2 id="spatial-asset-engine-title">{spatial.title}</h2>
+              <p>{spatial.summary[locale]}</p>
+              <Link href={spatial.route} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link>
+            </Reveal>
+            <Reveal delay={80}><ol className={styles.pipelineList}>
+              {(es ? [['Entrada','Referencia o geometría local.'],['Preparación','Componentes, materiales y formato interoperable.'],['Validación','Inspección, comprobación y exportación.']] : [['Input','Reference or local geometry.'],['Preparation','Components, materials and interoperable format.'],['Validation','Inspection, checks and export.']]).map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}
+            </ol></Reveal>
+            <dl className={styles.engineTelemetry}>{spatial.facts.map(([label,value])=><div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}</dl>
+          </section>
+
           <section className={styles.clients} aria-labelledby="client-work">
             <header>
               <Reveal>
-                <p className={styles.mono}>04 / Globant</p>
+                <p className={styles.mono}>05 / Globant</p>
                 <h2 id="client-work">{es ? 'Trabajo para clientes' : 'Client work'}</h2>
                 <p>{t('description')}</p>
               </Reveal>
@@ -142,7 +140,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
 
           <section className={display.gallery} aria-labelledby="archive-labs">
             <Reveal>
-              <p className={display.sectionTag}>05 / LAB</p>
+              <p className={display.sectionTag}>06 / LAB</p>
               <h2 id="archive-labs">{es ? 'Experimentos independientes' : 'Independent experiments'}</h2>
             </Reveal>
             <div className={styles.labGrid}>

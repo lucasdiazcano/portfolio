@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { featuredCases, engineCount, getFeaturedCase } from '../src/features/observable/caseRegistry.ts';
+const read = file => readFileSync(new URL('../src/app/[locale]/'+file,import.meta.url),'utf8');
+test('four discoverable cases, exactly three distinct engines',()=>{
+  assert.deepEqual(featuredCases.map(p=>p.id),['documentary-engine','wiel','matter-engine','spatial-asset-engine']);
+  assert.equal(engineCount,3);
+  assert.equal(new Set(featuredCases.map(x=>x.route)).size,4);
+  for(const p of featuredCases){
+    assert.equal(p.route,'/projects/'+p.id);
+    assert.equal(getFeaturedCase(p.id),p);
+    assert.notEqual(p.summary.en,p.summary.es);
+    assert.notEqual(p.status.en,p.status.es);
+    assert.equal(p.facts.length,3);
+  }
+});
+test('research routes reuse a native accessible detail shell',()=>{
+  const c=read('projects/ResearchEngineCase.tsx');
+  assert.match(c,/<main id="portfolio-main" tabIndex=\{-1\}/);
+  assert.match(c,/href="https:\/\/github\.com\/lucasdiazcano\/matter-engine"/);
+  assert.doesNotMatch(c,/github\.com\/lucasdiazcano\/spatial-asset-engine/);
+  for(const id of ['matter-engine','spatial-asset-engine']){
+    const route=read('projects/'+id+'/page.tsx');
+    assert.match(route,/ResearchEngineCase/);
+    assert.match(route,/canonical:/);
+  }
+});
+test('home and project archive share the registry',()=>{
+  assert.match(read('page.tsx'),/featuredCases\.map\(/);
+  assert.match(read('projects/page.tsx'),/featuredCases\.filter\(/);
+  for(const id of ['matter-engine','spatial-asset-engine']){
+    for(const p of ['page.tsx','projects/page.tsx'])assert.match(read(p),new RegExp('id="'+id+'"'));
+  }
+});
