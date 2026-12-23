@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { CareerCaseFacts } from '@/features/observable/CareerCaseFacts';
 import { Exhibit } from '@/features/observable/Exhibit';
@@ -12,6 +14,10 @@ import { MatterEngineDemo } from '../components/demos/MatterEngineDemo';
 import styles from './Casebook.module.css';
 
 type Project = { brandId: string; title: string; client: string; context?: string; description: string; technologies: string[] };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return portfolioShareMetadata('projects', (await params).locale);
+}
 
 export default async function Projects({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale === 'es' ? 'es' : 'en';

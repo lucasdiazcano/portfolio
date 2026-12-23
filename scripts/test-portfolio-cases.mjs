@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { featuredCases, engineCount, getFeaturedCase } from '../src/features/observable/caseRegistry.ts';
+import { portfolioShareMetadata } from '../src/features/observable/shareMetadata.ts';
 const read = file => readFileSync(new URL('../src/app/[locale]/'+file,import.meta.url),'utf8');
 test('four discoverable cases, exactly three distinct engines',()=>{
   assert.deepEqual(featuredCases.map(p=>p.id),['documentary-engine','wiel','matter-engine','spatial-asset-engine']);
@@ -23,7 +24,9 @@ test('research routes reuse a native accessible detail shell',()=>{
   for(const id of ['matter-engine','spatial-asset-engine']){
     const route=read('projects/'+id+'/page.tsx');
     assert.match(route,/ResearchEngineCase/);
-    assert.match(route,/canonical:/);
+    const key=id==='matter-engine'?'matter':'spatial';
+    assert.ok(route.includes("portfolioShareMetadata('"+key+"',"));
+    for(const locale of ['es','en'])assert.equal(portfolioShareMetadata(key,locale).alternates.canonical, 'https://www.lucasdiazcano.com/'+locale+'/projects/'+id);
   }
 });
 test('home and project archive share the registry',()=>{
