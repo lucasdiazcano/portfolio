@@ -17,14 +17,14 @@
   },
   "projects": {
     "title": "Proyectos",
-    "description": "Algunos de mis trabajos recientes",
+    "description": "Sistemas productivos de banca y salud entregados a través de Globant en bases de código compartidas y equipos internacionales.",
     "englishCommunication": "COMUNICACIÓN EN INGLÉS",
     "allTeamEnglish": "Toda la comunicación del equipo en inglés",
     "list": [
       {
         "brandId": "bbva",
         "title": "Banco BBVA - Renovación Mobile & Web",
-        "description": "Mi experiencia de mayor recorrido y donde hoy tengo mayor seniority. Participo como senior en el desarrollo y la entrega de funcionalidades para canales digitales de BBVA, con el contexto acumulado de trabajar sobre el producto.",
+        "description": "Cuenta de mayor recorrido y principal foco de seniority. Ingeniería frontend senior sobre flujos de banca digital con TypeScript, Open Cells y micro-frontends en una base compartida a gran escala.",
         "technologies": ["React", "TypeScript", "Open Cells", "Micro-frontends", "Fintech"],
         "sector": "Fintech",
         "client": "Banco BBVA",
@@ -34,7 +34,7 @@
       {
         "brandId": "johnson-and-johnson",
         "title": "Johnson & Johnson - Visualización de Datos",
-        "description": "Participé como senior en desarrollo frontend para Johnson & Johnson, dentro de un equipo internacional. Mi aporte estuvo en implementar funcionalidades, integrar cambios y participar en las entregas del producto.",
+        "description": "Ingeniería frontend senior dentro de un equipo distribuido (USA & Europa) operando íntegramente en inglés. Implementación de vistas de visualización de datos, integración y entregas planificadas.",
         "technologies": ["React", "TypeScript", "Redux", "Recharts", "Jest", "Healthcare"],
         "sector": "Healthcare & Analytics",
         "client": "Johnson & Johnson",
@@ -45,7 +45,7 @@
       {
         "brandId": "hipotecario",
         "title": "Banco Hipotecario - Core Banking",
-        "description": "Participé como senior en desarrollo frontend para Banco Hipotecario. Trabajé en funcionalidades del producto, integración de cambios y despliegues junto al equipo.",
+        "description": "Ingeniería frontend senior en un producto bancario greenfield. Construcción de módulos centrales con React, Redux y TypeScript, validación con Cypress y despliegues coordinados.",
         "technologies": ["React", "Redux", "TypeScript", "Cypress", "Agile/SCRUM"],
         "sector": "Fintech",
         "client": "Banco Hipotecario",

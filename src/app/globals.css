@@ -297,3 +297,51 @@ html[data-spatial-motion="on"] main :is([class*="heroCopy"], [class*="bodyCopy"]
 html[data-spatial-motion="on"] main :is([class*="coordinate"], [class*="signalNote"]) {
   z-index: 3;
 }
+
+/* Astronomical Observatory Monograph Motion System */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @keyframes obsRouteEnter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Use backwards (never forwards) so no persistent transform containing block remains. */
+  .obs-route-enter {
+    animation: obsRouteEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  html[data-obs-js="ready"] [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--obs-reveal-delay, 0ms);
+  }
+
+  html[data-obs-js="ready"] [data-reveal][data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-route-enter,
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+

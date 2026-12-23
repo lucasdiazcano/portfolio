@@ -6,6 +6,7 @@ import Explore from '@/features/observable/Explore';
 import { Exhibit } from '@/features/observable/Exhibit';
 import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
+import { Reveal } from '../../components/ObservatoryMotion';
 import { CaseDemo } from '../CaseDemo';
 import styles from '../Casebook.module.css';
 
@@ -22,11 +23,16 @@ const copy = {
     status: '01 / Experimento en vivo · En desarrollo',
     thesis: 'Del material original al corte final.',
     promise: 'Un motor de producción local para documentales y videos de ciencia. En la demo, el motor ensambla y verifica un documental de diez minutos sobre la percepción y el trabajo continuo del sistema nervioso.',
+    meta: [
+      ['Runtime', 'LOCAL / CLI'],
+      ['Film', '50 SCENES · 10 MIN'],
+      ['Audio', 'EN NARRATION + CC'],
+    ],
     work: 'El banco de montaje',
     procedure: [
-      ['Material de origen','Cincuenta escenas combinan experimentos visuales, fotografías con licencia, microscopía, renders Blender y materiales procedurales. La narración inglesa y los subtítulos se preparan por separado.'],
-      ['Montaje reproducible','El motor lee un manifiesto de edición y compone el corte en local. Documentary Studio permite editar un proyecto y ejecutar una vista previa.'],
-      ['Revisión y entrega','El flujo comprueba la exportación. Las decisiones editoriales y la aprobación siguen siendo humanas.'],
+      ['Material de origen', 'Cincuenta escenas combinan experimentos visuales, fotografías con licencia, microscopía, renders Blender y materiales procedurales. La narración inglesa y los subtítulos se preparan por separado.'],
+      ['Montaje reproducible', 'El motor lee un manifiesto de edición y compone el corte en local. Documentary Studio permite editar un proyecto y ejecutar una vista previa.'],
+      ['Revisión y entrega', 'El flujo comprueba la exportación. Las decisiones editoriales y la aprobación siguen siendo humanas.'],
     ],
     role: 'Cómo evoluciona',
     agent: 'Distintos agentes de IA proponen, implementan y prueban mejoras en rondas horarias y diarias. Solo se integran los cambios que pasan la validación. El motor de producción corre en local.',
@@ -38,11 +44,16 @@ const copy = {
     status: '01 / Live experiment · In development',
     thesis: 'From original material to final cut.',
     promise: 'A local-first production engine for documentaries and science explainers. In the demo, the engine assembles and checks a ten-minute film about perception and the continuous work of the nervous system.',
+    meta: [
+      ['Runtime', 'LOCAL / CLI'],
+      ['Film', '50 SCENES · 10 MIN'],
+      ['Audio', 'EN NARRATION + CC'],
+    ],
     work: 'Inside the edit',
     procedure: [
-      ['Source material','Fifty scenes combine visual experiments, licensed photographs, microscopy, Blender renders and procedural materials. English narration and captions are prepared separately.'],
-      ['Reproducible edit','The engine reads an edit manifest and assembles the cut locally. Documentary Studio lets you edit a project and run a preview.'],
-      ['Review and delivery','The workflow verifies the export. Editorial decisions and approval remain human.'],
+      ['Source material', 'Fifty scenes combine visual experiments, licensed photographs, microscopy, Blender renders and procedural materials. English narration and captions are prepared separately.'],
+      ['Reproducible edit', 'The engine reads an edit manifest and assembles the cut locally. Documentary Studio lets you edit a project and run a preview.'],
+      ['Review and delivery', 'The workflow verifies the export. Editorial decisions and approval remain human.'],
     ],
     role: 'How it evolves',
     agent: 'Different AI agents propose, build and test improvements in hourly and daily rounds. Only changes that pass validation are integrated. The production engine runs locally.',
@@ -65,12 +76,20 @@ export default async function DocumentaryPage({ params }: Props) {
               <Link className={styles.back} href="/projects">← {t.back}</Link>
               <p className={spatial.sectionTag}>{t.status}</p>
               <h1>Documentary<br />Engine<span>.</span></h1>
-              <h2>{t.thesis}</h2><p className={spatial.body}>{t.promise}</p>
-              <a className={spatial.link} href="#product-demo">{locale==='es'?'Ver el documental':'Watch the finished film'} ↓</a>
+              <h2>{t.thesis}</h2>
+              <p className={spatial.body}>{t.promise}</p>
+              <dl className={styles.metaStrip}>
+                {t.meta.map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+              <a className={spatial.link} href="#product-demo">{locale === 'es' ? 'Ver el documental' : 'Watch the finished film'} ↓</a>
             </div>
-            <Exhibit id="documentary" view="case" priority/>
+            <Exhibit id="documentary" view="case" priority />
           </header>
-          <Explore id="documentary" caption={locale === 'es' ? 'MODELO EXPLICATIVO / PIPELINE LOCAL' : 'EXPLANATORY MODEL / LOCAL PIPELINE'}
+          <Explore
+            id="documentary"
+            caption={locale === 'es' ? 'MODELO EXPLICATIVO / PIPELINE LOCAL' : 'EXPLANATORY MODEL / LOCAL PIPELINE'}
             steps={locale === 'es' ? [
               ['Material de origen', 'Cincuenta escenas originales y una locución inglesa preparada como fuente.'],
               ['Manifiesto', 'El montaje usa instrucciones versionables que fijan qué material entra y en qué orden.'],
@@ -81,16 +100,30 @@ export default async function DocumentaryPage({ params }: Props) {
               ['Manifest', 'Versionable edit instructions determine what goes into the film and in what order.'],
               ['Assembly', 'The engine syncs picture and sound and assembles the film locally.'],
               ['Verification and export', 'The workflow validates the output; editorial approval is human. Watch the ten-minute film below.'],
-            ]}/>
+            ]}
+          />
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
           <section className={styles.cutBench} aria-labelledby="edit-bench">
-            <div className={styles.benchHeading}>
+            <Reveal className={styles.benchHeading}>
               <p className={styles.mono}>01 → 03 / Pipeline</p>
               <h2 id="edit-bench">{t.work}</h2>
-            </div>
-            <ol>{t.procedure.map(([title,body],i) => <li key={title}><span aria-hidden="true">0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol>
+            </Reveal>
+            <ol>
+              {t.procedure.map(([title, body], i) => (
+                <li key={title}>
+                  <span aria-hidden="true">0{i + 1}</span>
+                  <Reveal delay={i * 60}><h3>{title}</h3><p>{body}</p></Reveal>
+                </li>
+              ))}
+            </ol>
           </section>
-          <aside className={styles.caveat}><h2>{t.role}</h2><p>{t.agent}</p><p>{t.limits}</p></aside>
+          <aside className={styles.caveat}>
+            <Reveal>
+              <h2>{t.role}</h2>
+              <p>{t.agent}</p>
+              <p>{t.limits}</p>
+            </Reveal>
+          </aside>
           <Link className={styles.next} href="/projects/wiel">{t.next} <span aria-hidden="true">↗</span></Link>
         </main>
         <PortfolioFooter locale={locale} />

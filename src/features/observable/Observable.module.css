@@ -1241,3 +1241,173 @@
 @media (prefers-reduced-motion: reduce) {
   .field[data-observable-ready="true"][data-object-yaw] .orbitReset { display: none; }
 }
+
+/* Observatory editorial index jump, telemetry spec strip, lab subtitles & Matter Engine plate */
+.indexJump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.4rem;
+  margin: 0 0 1.4rem;
+  padding: 0.72rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.indexJump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  color: #b8cde0;
+  text-decoration: none;
+  font: 600 0.6875rem / 1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.18s ease;
+}
+
+.indexJump a b {
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.indexJump a:hover,
+.indexJump a:focus-visible {
+  color: #f5dbb0;
+}
+
+.indexJump a:focus-visible {
+  outline: 1px solid var(--brass);
+  outline-offset: 4px;
+}
+
+.specStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 1.55rem 0 0.5rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.specStrip > div {
+  min-width: 0;
+  padding: 0.7rem 0.75rem 0.7rem 0;
+}
+
+.specStrip > div + div {
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--line);
+}
+
+.specStrip dt {
+  font: 600 0.625rem / 1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8ba6be;
+  margin: 0 0 0.25rem;
+}
+
+.specStrip dd {
+  font: 600 0.72rem / 1.35 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: #eaf4fc;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.featureActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0.5rem;
+}
+
+.linkSecondary {
+  color: #a9c6dd;
+  font-weight: 600;
+  font-size: 0.82rem;
+  border-bottom-color: rgba(241, 247, 254, 0.18);
+}
+
+.labSub {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #a9c2d8;
+}
+
+.minorLink {
+  margin-top: 0.6rem;
+}
+
+.schematicPlate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 18rem;
+  aspect-ratio: 5 / 4;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 68% 62% at 50% 48%, rgba(135, 219, 255, 0.08) 0%, transparent 66%),
+    rgba(4, 8, 15, 0.36);
+  overflow: hidden;
+}
+
+.schematicPlate svg {
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  display: block;
+}
+
+.schematicTag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.28rem 0.62rem;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: rgba(4, 8, 15, 0.78);
+  font: 600 0.6875rem / 1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #bed5e6;
+}
+
+.archiveLead {
+  margin-top: 2rem;
+}
+
+@media (max-width: 680px) {
+  .specStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .specStrip > div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .schematicPlate {
+    min-height: 14rem;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indexJump a {
+    transition: none;
+  }
+}
+

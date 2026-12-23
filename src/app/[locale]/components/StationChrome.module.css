@@ -443,3 +443,30 @@
     scroll-margin-block-start: 0.75rem;
   }
 }
+
+.progressRail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  overflow: hidden;
+  --scroll-progress: 0;
+}
+
+.progressFill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--chrome-cyan, var(--obs-cyan, #87dbff)), var(--chrome-brass, var(--obs-brass, #e8c48b)));
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressRail {
+    display: none;
+  }
+}
+

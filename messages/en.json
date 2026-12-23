@@ -17,14 +17,14 @@
   },
   "projects": {
     "title": "Projects",
-    "description": "Some of my recent work",
+    "description": "Production banking and healthcare systems delivered through Globant across shared codebases and international teams.",
     "englishCommunication": "ENGLISH COMMUNICATION",
     "allTeamEnglish": "All team communication in English",
     "list": [
       {
         "brandId": "bbva",
         "title": "Banco BBVA - Mobile & Web Renewal",
-        "description": "My longest client experience and where I currently have the greatest seniority. I contribute as a senior engineer to digital banking features at BBVA, drawing on accumulated knowledge of the product.",
+        "description": "Longest-running account and primary area of seniority. Senior frontend engineering on digital banking flows built with TypeScript, Open Cells and micro-frontends inside a large shared codebase.",
         "technologies": ["React", "TypeScript", "Open Cells", "Micro-frontends", "Fintech"],
         "sector": "Fintech",
         "client": "Banco BBVA",
@@ -34,7 +34,7 @@
       {
         "brandId": "johnson-and-johnson",
         "title": "Johnson & Johnson - Data Visualization",
-        "description": "I contributed as a senior frontend engineer for Johnson & Johnson in an international team. My work involved implementing features, integrating changes and participating in product deliveries.",
+        "description": "Senior frontend engineering inside a distributed USA & Europe team working in English. Implemented interactive data-visualization views, validated integrations and shipped scheduled releases.",
         "technologies": ["React", "TypeScript", "Redux", "Recharts", "Jest", "Healthcare"],
         "sector": "Healthcare & Analytics",
         "client": "Johnson & Johnson",
@@ -45,7 +45,7 @@
       {
         "brandId": "hipotecario",
         "title": "Banco Hipotecario - Core Banking",
-        "description": "I contributed as a senior frontend engineer for Banco Hipotecario. I worked on product features, change integration and deployments alongside the team.",
+        "description": "Senior frontend engineering on a greenfield banking product. Built core UI modules with React, Redux and TypeScript, paired with Cypress verification and coordinated deployments.",
         "technologies": ["React", "Redux", "TypeScript", "Cypress", "Agile/SCRUM"],
         "sector": "Fintech",
         "client": "Banco Hipotecario",

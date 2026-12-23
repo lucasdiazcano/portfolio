@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import NProgress from 'nprogress';
 
 NProgress.configure({ 
-  showSpinner: true,
+  showSpinner: false,
   speed: 400,
   minimum: 0.25,
   easing: 'ease',
