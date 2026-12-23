@@ -9,6 +9,7 @@ import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
 import { Reveal } from '../../components/ObservatoryMotion';
 import { CaseDemo } from '../CaseDemo';
+import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
 import styles from '../Casebook.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -106,6 +107,7 @@ export default async function DocumentaryPage({ params }: Props) {
             ]}
           />
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
+          <div style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage /></div>
           <section className={styles.cutBench} aria-labelledby="edit-bench">
             <Reveal className={styles.benchHeading}>
               <p className={styles.mono}>01 → 03 / Pipeline</p>

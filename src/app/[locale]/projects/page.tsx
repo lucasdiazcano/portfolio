@@ -5,6 +5,8 @@ import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
 import { Reveal } from '../components/ObservatoryMotion';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
+import { LiveLabBench } from '../components/demos/LiveLabBench';
+import { MatterEngineDemo } from '../components/demos/MatterEngineDemo';
 import styles from './Casebook.module.css';
 
 type Project = { title: string; client: string; context?: string; description: string; technologies: string[] };
@@ -69,6 +71,18 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             ))}
           </section>
 
+          <LiveLabBench
+            locale={locale}
+            sectionId="interactive-bench"
+            tabsOnly={['documentary', 'wiel']}
+            heading={es ? 'Bancos interactivos.' : 'Interactive benches.'}
+            subheading={
+              es
+                ? 'Probá el flujo Manifiesto → Verificar → Exportar de Documentary Engine o el evaluador determinista de reglas de Wiel sin salir del archivo.'
+                : 'Test Documentary Engine’s Manifest → Verify → Export flow or Wiel’s deterministic rule evaluator right inside the archive.'
+            }
+          />
+
           <section id="matter-engine" className={styles.engineBand} aria-labelledby="matter-engine-title">
             <Reveal>
               <div className={styles.engineHeader}>
@@ -100,6 +114,10 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               <div><dt>{es ? 'Control' : 'Budgeting'}</dt><dd>ADAPTIVE FRAME CAP</dd></div>
               <div><dt>{es ? 'Accesibilidad' : 'Accessibility'}</dt><dd>REDUCED-MOTION SAFE</dd></div>
             </dl>
+
+            <div style={{ marginTop: '1.75rem' }}>
+              <MatterEngineDemo locale={locale} />
+            </div>
           </section>
 
           <section id="spatial-asset-engine" className={styles.engineBand} aria-labelledby="spatial-asset-engine-title">

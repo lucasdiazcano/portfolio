@@ -8,6 +8,7 @@ import { Exhibit } from '@/features/observable/Exhibit';
 import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
 import { EnginePlate } from '@/features/observable/EnginePlate';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
+import { LiveLabBench } from './components/demos/LiveLabBench';
 import s from '@/features/observable/Observable.module.css';
 
 type Work = { title: string; client: string; description: string; technologies: string[] };
@@ -167,6 +168,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
           <Link className={`${s.link} ${s.archiveLead}`} href="/projects">{c.end} ↗</Link>
         </section>
+
+        <div className={s.frame}>
+          <LiveLabBench locale={locale} />
+        </div>
 
         <section className={`${s.frame} ${s.gallery}`} aria-labelledby="observable-career">
           <Reveal>

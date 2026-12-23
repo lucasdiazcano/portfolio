@@ -9,6 +9,7 @@ import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
 import { Reveal } from '../../components/ObservatoryMotion';
 import { wielLinks } from '../../components/WielFeature';
 import { CaseDemo } from '../CaseDemo';
+import { WielDemo } from '../../components/demos/WielDemo';
 import styles from '../Casebook.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -129,6 +130,7 @@ export default async function WielPage({ params }: Props) {
             </ol>
           </section>
           <CaseDemo locale={locale} project="wiel" />
+          <div style={{ marginTop: '1.75rem' }}><WielDemo locale={locale} /></div>
           <section className={styles.caveat}>
             <Reveal>
               <h2>{t.title2}</h2>
