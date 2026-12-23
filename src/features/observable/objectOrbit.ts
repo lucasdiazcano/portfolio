@@ -205,6 +205,10 @@ export function mountObjectOrbit(wake: () => void, canInteract: () => boolean) {
         resetting: false,
       });
     },
+    clear: (seat: HTMLElement) => {
+      if(drag?.seat===seat)cancel();
+      states.delete(seat);
+    },
     step,
     impulse,
     isDragging: (seat: HTMLElement) => states.get(seat)?.dragging === true,

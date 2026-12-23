@@ -13,3 +13,8 @@ node --test scripts/test-spatial-scanner.mjs
 ```
 
 The fixture is a validation witness. It makes no claim about photorealistic reconstruction, external validators or remote provider performance.
+
+## Shared exhibit navigation
+The home and project index now expose the same validated camera GLB with the local material poster as fallback. The case places the model and four inspection controls alongside its title, so entering it can transport the already loaded scene rather than construct a duplicate. The model and controls share a stage container; all four modes still use the original geometry. The gallery, archive and case share a runtime-scoped manual orientation. It is not stored in tracking cookies or on any server. Browser history restores the most recent orientation; the reset control clears it. Native links remain native and never wait for the cosmetic transition. Only Spatial has an arrival slack of up to 1600 ms to allow native scroll restoration; if the seat is offscreen or the renderer is too slow, the model arrives without the animation. Existing identity/documentary/Wiel paths are unchanged.
+
+Regression: `scripts/observable/check-spatial-flight.mjs` uses a local production server and optional Playwright. Checks the same canvas, only one GLB response, real navigation with captured source seat, case view modes and history orientation, plus 18 reduced-motion route/viewport combinations. The case uses a static poster where WebGL is absent or intentionally disabled. Software WebGL observations do not imply target hardware frame rate.

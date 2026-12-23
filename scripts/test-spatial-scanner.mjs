@@ -21,3 +21,10 @@ test('scanner has four actual local fallback posters and uses the shared exhibit
  assert.match(ui,/<Exhibit id="spatial"/);assert.match(ui,/aria-pressed/);assert.doesNotMatch(ui,/<canvas|WebGLRenderer/);
  const draw=read('src/features/observable/spatialScanExhibit.ts').toString();assert.match(draw,/wireframe:true/);assert.match(draw,/Box3Helper/);assert.match(draw,/\.dispose\(/);
 });
+test('spatial camera is a shared native gallery-to-case exhibit and retains a scoped viewing pose',()=>{
+ const home=read('src/app/[locale]/page.tsx').toString(),archive=read('src/app/[locale]/projects/page.tsx').toString(),ui=read('src/features/observable/SpatialScan.tsx').toString(),runtime=read('src/features/observable/renderField.ts').toString();
+ for(const route of [home,archive]){assert.match(route,/<Exhibit id="spatial"[^>]+poster="\/observable\/spatial\/material.webp"/);assert.match(route,/href=\{spatial.route\} data-art-flight="spatial"/);}
+ assert.match(ui,/data-observable-panel data-stage=\{stage\}/);assert.match(ui,/view="case"/);
+ assert.match(runtime,/spatial: \/\^/);assert.match(runtime,/id==='spatial' && spatialSeat!==el/);assert.match(runtime,/if\(id==='spatial'\)spatialRotation=manual/);
+ assert.match(runtime,/Never intercept, await, or rewrite the native link/);
+});

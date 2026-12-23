@@ -156,13 +156,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </article>
 
           <article className={s.feature} id="spatial-asset-engine">
-            <EnginePlate kind="spatial" locale={locale} />
+            <Exhibit id="spatial" poster="/observable/spatial/material.webp" />
             <Reveal className={s.bodyCopy} delay={90}>
               <p className={s.sectionTag}><b>{spatial.number}</b>{spatial.title}</p>
               <h3>{spatial.thesis[locale]}</h3>
               <p className={s.body}>{spatial.summary[locale]}</p>
               <dl className={s.specStrip}>{spatial.facts.map(([label,value]) => <div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}</dl>
-              <div className={s.featureActions}><Link href={spatial.route} className={s.link}>{c.open} ↗</Link></div>
+              <div className={s.featureActions}><Link href={spatial.route} data-art-flight="spatial" className={s.link}>{c.open} ↗</Link></div>
             </Reveal>
           </article>
 

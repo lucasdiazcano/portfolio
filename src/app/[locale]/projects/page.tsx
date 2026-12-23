@@ -120,18 +120,16 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             </div>
           </section>
 
-          <section id="spatial-asset-engine" className={styles.engineBand} aria-labelledby="spatial-asset-engine-title">
+          <article id="spatial-asset-engine" className={`${styles.engineBand} ${styles.spatialBand}`} aria-labelledby="spatial-asset-engine-title">
             <Reveal>
               <p className={styles.mono}>{spatial.number} / {spatial.status[locale]}</p>
               <h2 id="spatial-asset-engine-title">{spatial.title}</h2>
               <p>{spatial.summary[locale]}</p>
-              <Link href={spatial.route} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link>
+              <Link href={spatial.route} data-art-flight="spatial" className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link>
             </Reveal>
-            <Reveal delay={80}><ol className={styles.pipelineList}>
-              {(es ? [['Entrada','Referencia o geometría local.'],['Preparación','Componentes, materiales y formato interoperable.'],['Validación','Inspección, comprobación y exportación.']] : [['Input','Reference or local geometry.'],['Preparation','Components, materials and interoperable format.'],['Validation','Inspection, checks and export.']]).map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}
-            </ol></Reveal>
+            <Exhibit id="spatial" view="archive" poster="/observable/spatial/material.webp" />
             <dl className={styles.engineTelemetry}>{spatial.facts.map(([label,value])=><div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}</dl>
-          </section>
+          </article>
 
           <section className={styles.clients} aria-labelledby="client-work">
             <header>

@@ -47,14 +47,9 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
   const es = locale === 'es';
   const item = getFeaturedCase(kind==='matter'?'matter-engine':'spatial-asset-engine');
   const t = content[kind][locale];
-  return (
-    <div className={styles.caseShell}>
-      <div className={styles.wrap}>
-        <PortfolioNav locale={locale} current={item.route} />
-        <main id="portfolio-main" tabIndex={-1}>
-          <header className={spatial.detailHero}>
+  const introductoryCopy = (
             <div className={spatial.detailCopy}>
-              <Link className={styles.back} href="/projects">← {es?'Todos los proyectos':'All projects'}</Link>
+              <Link className={styles.back} href="/projects" data-art-flight={kind==='spatial'?'spatial':undefined}>← {es?'Todos los proyectos':'All projects'}</Link>
               <p className={spatial.sectionTag}>{item.number} / {item.status[locale]}</p>
               <h1>{item.title}<span>.</span></h1>
               <h2>{item.thesis[locale]}</h2>
@@ -62,9 +57,15 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
               <dl className={styles.metaStrip}>{item.facts.map(([label,value])=><div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}</dl>
               {kind==='matter' && <a href="https://github.com/lucasdiazcano/matter-engine" className={spatial.link} target="_blank" rel="noopener noreferrer">{t.github} ↗</a>}
             </div>
-            <EnginePlate kind={kind} locale={locale} instance="case" />
-          </header>
-          {kind==='spatial' && <SpatialScan locale={locale} />}
+  );
+  return (
+    <div className={styles.caseShell}>
+      <div className={styles.wrap}>
+        <PortfolioNav locale={locale} current={item.route} />
+        <main id="portfolio-main" tabIndex={-1}>
+          {kind==='spatial'
+            ? <SpatialScan locale={locale} intro={introductoryCopy} />
+            : <header className={spatial.detailHero}>{introductoryCopy}<EnginePlate kind={kind} locale={locale} instance="case" /></header>}
           {kind==='matter' && <HeatWitness locale={locale} />}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow">{t.heading}</h2></Reveal>

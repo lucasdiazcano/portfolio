@@ -10,3 +10,19 @@
 .links {display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;}
 .links a {text-decoration:none;color:#e8c48b;border-bottom:1px solid #58748a;padding:.4rem 0;font-size:.86rem;font-weight:650;}
 .links a:focus-visible{outline:2px solid #e8c48b;outline-offset:3px;}
+
+/* The landing seat is above the fold. Never animate or stack the exhibit host. */
+.section{margin:0 0 clamp(2rem,5vw,4rem);}
+.hero{align-items:center;gap:clamp(.6rem,2vw,2rem);}
+.visual{min-width:0;display:flex;flex-direction:column;align-self:center;}
+.visual :global([data-observable="spatial"]){aspect-ratio:1.28;min-height:0;}
+.modeControls{position:relative;z-index:3;padding:.4rem 0 1.1rem;}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;list-style:none;padding:0;margin:.55rem 0;}
+.modes button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.2rem;padding:.5rem .45rem;border:1px solid #476276;color:#dceaf5;background:#0d1a29;font:600 .76rem/1.25 system-ui,sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+.modes button span{font:600 .65rem ui-monospace,monospace;color:#e8c48b;}
+.modes button[aria-pressed="true"]{border-color:#e8c48b;background:#20364a;color:#fff;}
+.modes button:focus-visible{outline:2px solid #e8c48b;outline-offset:2px;}
+.modeDescription{color:#aec3d5;line-height:1.5;min-height:2.8em;font-size:.84rem;}
+.inspection{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(1rem,4vw,3rem);position:relative;z-index:3;margin:clamp(2rem,5vw,4rem) 0 0;}
+.inspection .metrics{align-self:start;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;}
+@media(max-width:680px){.visual :global([data-observable="spatial"]){aspect-ratio:1.38}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.inspection{grid-template-columns:1fr}}

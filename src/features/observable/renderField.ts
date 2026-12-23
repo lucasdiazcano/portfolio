@@ -45,6 +45,7 @@ const handoffPaths = {
   documentary: /^\/(es|en)\/projects\/documentary-engine\/?$/,
   wiel: /^\/(es|en)\/projects\/wiel\/?$/,
   identity: /^\/(es|en)\/profile\/?$/,
+  spatial: /^\/(es|en)\/projects(?:\/spatial-asset-engine)?\/?$/,
 } as const;
 type Transferable = keyof typeof handoffPaths;
 const isTransferable = (id: string | undefined): id is Transferable =>
@@ -233,6 +234,9 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     schedule();
   };
   const controls = mountObjectOrbit(() => wake(260), () => !sleeping && !disposed && !contextLost);
+  // Only the shared, immutable camera fixture remembers a manual viewing pose across routes.
+  let spatialSeat: HTMLElement|undefined;
+  let spatialRotation: {yaw:number;pitch:number}|undefined;
   function load(id: ArtifactId) {
     if (scenes.has(id) || failed.has(id) || disposed || pending.has(id)) return;
     if (id === 'spatial') {
@@ -422,20 +426,26 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     lastUrl = url;
     if (flight && url === flight.pathname) {
       const arrival = slots.find(slot => slot.id === flight?.id &&
-        (slot.el.dataset.observableView === 'case' || slot.el.dataset.observableView === 'profile'));
+        (slot.el.dataset.observableView === 'case' || slot.el.dataset.observableView === 'profile' ||
+          (flight?.id==='spatial' && slot.el.dataset.observableView === 'archive')));
       if (flight.landing && (!arrival || flight.landing !== arrival.el)) {
         flight = null;
       } else if (arrival && flight) {
         const target = arrival.el.getBoundingClientRect();
+        const arrivalBudget = flight.id==='spatial' ? 1600 : DESTINATION_WAIT_MS;
         if (!clipped(target,w,h)) {
-          flight = null;
+          // Native route scroll restoration can lag the first DOM commit. Do not
+          // move an object toward an off-screen seat while waiting for it.
+          if(flight.id!=='spatial' || flight.start!==null || now-flight.captured>arrivalBudget)flight=null;
+          else activeUntil=Math.max(activeUntil,now+160);
         } else {
           if (!flight.landing && flight.rotation) controls.set(arrival.el, flight.rotation);
           flight.landing = arrival.el;
-          const late = flight.start === null && now - flight.captured > DESTINATION_WAIT_MS;
+          const late = flight.start === null && now - flight.captured > arrivalBudget;
           flight.start ??= now;
           const progress = late ? 1 : Math.min(1,(now-flight.start)/FLIGHT_MS);
           if (progress < 1) {
+            if(flight.id==='spatial')canvas.dataset.spatialHandoff='animating';
             const t = ease(progress);
             const r = mixFrame(flight.frame,target,t);
             const pose = mixPose(flight.pose,poseFor(arrival.el.dataset.observableView),t);
@@ -446,6 +456,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
             canvas.dataset.flightProgress = t.toFixed(3);
             activeUntil = Math.max(activeUntil,now+FLIGHT_MS+100);
           } else {
+            if(flight.id==='spatial')canvas.dataset.spatialHandoff=late?'late':'complete';
             flight = null;
           }
         }
@@ -608,7 +619,15 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       const nextHover = prevHover + (hoverGoal - prevHover) * (1 - Math.exp(-bounded(dt, 1, 64) * 0.01));
       hoverLevel.set(el, nextHover);
 
+      if(id==='spatial' && spatialSeat!==el){
+        spatialSeat=el;
+        if(flight?.landing!==el){
+          if(spatialRotation)controls.set(el,spatialRotation);
+          else controls.clear(el);
+        }
+      }
       const manual = controls.step(el, dt);
+      if(id==='spatial')spatialRotation=manual;
       const entranceYaw = (1 - ent) * 0.65;
       exhibit.orbit.rotation.set(
         (manual?.pitch ?? .045 * filteredY) + stagePitch,
@@ -688,6 +707,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const link = event.target.closest<HTMLAnchorElement>('a[href]');
     if (!link) return;
     flight = null;  // a second navigation interrupts the visual only
+    delete canvas.dataset.spatialHandoff;
     const id = link.dataset.artFlight;
     if (!isTransferable(id) || !scenes.has(id) || link.download || (link.target && link.target !== '_self')) return;
     if (link.origin !== location.origin || link.pathname === location.pathname || link.hash ||
@@ -699,6 +719,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     if (!source) return;
     flight = { id, pathname:link.pathname, frame: source.getBoundingClientRect(),
       pose:poseFor(source.dataset.observableView), rotation:controls.get(source), captured:performance.now(),start:null,landing:null };
+    if(id==='spatial')canvas.dataset.spatialHandoff='pending';
     // Never intercept, await, or rewrite the native link.
     wake();
   };
@@ -708,7 +729,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
     wake();
   };
-  const cancelHandoff = () => { flight = null; wake(); };
+  const cancelHandoff = () => { flight = null; delete canvas.dataset.spatialHandoff; wake(); };
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     clientX = e.clientX;
