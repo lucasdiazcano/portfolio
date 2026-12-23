@@ -1,3 +1,5 @@
+import { getCareerEntry } from '@/features/observable/careerRegistry';
+import { CareerCaseFacts } from '@/features/observable/CareerCaseFacts';
 import { Exhibit } from '@/features/observable/Exhibit';
 import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
 import display from '@/features/observable/Observable.module.css';
@@ -9,7 +11,7 @@ import { LiveLabBench } from '../components/demos/LiveLabBench';
 import { MatterEngineDemo } from '../components/demos/MatterEngineDemo';
 import styles from './Casebook.module.css';
 
-type Project = { title: string; client: string; context?: string; description: string; technologies: string[] };
+type Project = { brandId: string; title: string; client: string; context?: string; description: string; technologies: string[] };
 
 export default async function Projects({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale === 'es' ? 'es' : 'en';
@@ -140,17 +142,18 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               </Reveal>
             </header>
             <div>
-              {projects.map((project, index) => (
-                <article id={`client-${(['bbva', 'johnson', 'hipotecario'] as const)[index] ?? index}`} className={styles.clientRow} key={project.title}>
-                  {index < 3 && <Exhibit id={index === 0 ? 'bbva' : index === 1 ? 'johnson' : 'hipotecario'} />}
+              {projects.map((project, index) => {
+                const entry = getCareerEntry(project.brandId);
+                return <article id={`client-${entry?.id ?? index}`} className={styles.clientRow} key={project.brandId}>
+                  {entry && <Exhibit id={entry.id} />}
                   <Reveal delay={index * 60}>
-                    <p className={styles.mono}>{project.client}{project.context ? ` / ${project.context}` : ''}</p>
+                    <p className={styles.mono}>{project.client}{entry ? ` / ${entry.period[locale]} · Globant` : project.context ? ` / ${project.context}` : ''}</p>
                     <h3>{project.title}</h3>
-                    <p>{project.description}</p>
+                    {entry ? <CareerCaseFacts entry={entry} locale={locale}/> : <p>{project.description}</p>}
                     <ul className={styles.tags}>{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul>
                   </Reveal>
-                </article>
-              ))}
+                </article>;
+              })}
             </div>
           </section>
 

@@ -64,3 +64,20 @@ The three career marks are geometric reliefs, not raster overlays. See
 and the [image-to-object skill](../../.agents/skills/image-to-object/SKILL.md).
 Run `scripts/observable/check-orbit.mjs` with local Playwright to exercise the
 nine models, mobile touch scrolling and the route handoff.
+
+## Career record
+
+`careerRegistry.ts` maps public client brand IDs to stable exhibit IDs,
+periods and bilingual context/contribution/method statements. The home cards,
+project archive and profile chronology read that same record instead of
+assuming the translation list has a fixed order. The facts derive from the
+already published client descriptions; they do not add metrics, confidential
+implementation details or claims of sole ownership.
+
+The profile's native stage buttons update the selected exhibit and its
+accessible detail panel. Content animation is limited to the text and is
+disabled by reduced motion; the existing one-context renderer, orbit
+interaction and static posters are unchanged. The archive links retain
+`#client-hipotecario`, `#client-johnson` and `#client-bbva`.
+Run `node --test scripts/test-observable-career.mjs` to check identity
+mapping and bilingual completeness.

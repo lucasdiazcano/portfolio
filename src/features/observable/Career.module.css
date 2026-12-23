@@ -1,0 +1,55 @@
+.timeline {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  margin: 1.2rem 0 0;
+}
+.timeline li {
+  margin: 0;
+  border-top: 1px solid var(--line, #34485b);
+}
+.timeline button {
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1.5rem;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  padding: .55rem .6rem .55rem 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: #b8d4e8;
+  cursor: pointer;
+  transition: color .18s ease, background-color .18s ease;
+}
+.timeline button:hover,
+.timeline button[aria-pressed="true"] { color: #fff2d7; }
+.timeline button[aria-pressed="true"] { background: linear-gradient(90deg, #e8c48b16, transparent); }
+.timeline button:focus-visible { outline: 2px solid #e8c48b; outline-offset: 2px; }
+.marker {
+  display: grid;
+  place-items: center;
+  border: 1px solid #5a7488;
+  border-radius: 50%;
+  height: 1.72rem;
+  width: 1.72rem;
+  font: .69rem ui-monospace, monospace;
+  color: #b8d4e8;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.timeline button[aria-pressed="true"] .marker { background: #e8c48b; border-color: #e8c48b; color: #111a25; }
+.period { display: block; color: #adc8dd; font: .72rem ui-monospace, monospace; margin-bottom: .18rem; }
+.timeline strong { font-size: .92rem; overflow-wrap: anywhere; }
+.arrow { font-size: .95rem; color: #d8b878; opacity: .5; }
+.timeline button[aria-pressed="true"] .arrow { opacity: 1; }
+.detail { border-top: 1px solid #536577; padding-top: 1.1rem; margin-top: .7rem; }
+.detail h3 { color: #f1f7fe; font-size: clamp(1.2rem, 2.3vw, 1.55rem); line-height: 1.2; margin: 0 0 .8rem; }
+.facts { display: grid; gap: .7rem; margin: .7rem 0 1.1rem; padding: 0; }
+.facts div { display: grid; grid-template-columns: minmax(5.7rem, 25%) minmax(0, 1fr); gap: .7rem; border-bottom: 1px solid #49607160; padding-bottom: .6rem; }
+.facts dt { font-size: .7rem; line-height: 1.55; text-transform: uppercase; letter-spacing: .06em; color: #e0bf88; font-weight: 600; }
+.facts dd { margin: 0; font-size: .91rem; line-height: 1.5; color: #b8cfe0; overflow-wrap: anywhere; }
+.content { animation: detailIn .2s ease-out backwards; }
+@keyframes detailIn { from { opacity: .45; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 460px) { .facts div { grid-template-columns: 1fr; gap: .18rem; } }
+@media (prefers-reduced-motion: reduce) { .content { animation: none; } .timeline button, .marker { transition: none; } }

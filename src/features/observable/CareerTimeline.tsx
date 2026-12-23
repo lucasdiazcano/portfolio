@@ -3,33 +3,35 @@
 import { useState } from 'react';
 import { Link } from '@/i18n/routing';
 import { Exhibit } from './Exhibit';
+import { careerEntries } from './careerRegistry';
+import { CareerCaseFacts } from './CareerCaseFacts';
 import styles from './Observable.module.css';
-
-const nodes = {
-  es: [
-    ['hipotecario','2021–2024','Banco Hipotecario','Construcción e integración de funcionalidades de banca digital en un proyecto que arrancó desde cero.'],
-    ['johnson','2024','Johnson & Johnson','Desarrollo frontend y visualización de datos en un equipo internacional.'],
-    ['bbva','2024–presente','BBVA','Desarrollo y entrega de funcionalidades para canales digitales web y mobile.'],
-  ],
-  en: [
-    ['hipotecario','2021–2024','Banco Hipotecario','Building and integrating digital banking features on a greenfield project.'],
-    ['johnson','2024','Johnson & Johnson','Frontend and data visualization work on an international team.'],
-    ['bbva','2024–present','BBVA','Building and delivering features for digital web and mobile banking.'],
-  ],
-} as const;
+import career from './Career.module.css';
 
 export default function CareerTimeline({ locale }: { locale: 'es' | 'en' }) {
-  const [active,setActive] = useState(2);
-  const entries = nodes[locale];
-  return <div className={styles.panel} data-observable-panel data-stage={active}>
-    <Exhibit key={entries[active][0]} id={entries[active][0]} view="profile"/>
+  const [active, setActive] = useState(careerEntries.length - 1);
+  const entry = careerEntries[active];
+  const es = locale === 'es';
+  return <section className={styles.panel} data-observable-panel data-stage={active} aria-labelledby="career-exhibit-heading">
+    <Exhibit key={entry.id} id={entry.id} view="profile"/>
     <div className={styles.deck}>
-      <p className={styles.codex}>Globant / {locale === 'es' ? 'Experiencias para clientes' : 'Client work'}</p>
-      <ol className={styles.controls}>{entries.map(([id, period, label, text],i)=><li key={id}>
-        <button aria-pressed={active===i} type="button" onClick={()=>setActive(i)}><span>{period}</span>{label}</button>
-        <p>{text}</p>
-        <Link className={styles.link} href={`/projects#client-${id}`}>{locale==='es'?'Ver experiencia':'View work'} ↗</Link>
-      </li>)}</ol>
+      <p id="career-exhibit-heading" className={styles.codex}>Globant / {es ? 'Trayectoria en clientes' : 'Client work through Globant'}</p>
+      <ol className={career.timeline} aria-label={es ? 'Etapas profesionales' : 'Career stages'}>
+        {careerEntries.map((item, i) => <li key={item.id}>
+          <button aria-pressed={active === i} aria-controls="career-stage-detail" type="button" onClick={() => setActive(i)}>
+            <span className={career.marker} aria-hidden="true">0{i + 1}</span>
+            <span><span className={career.period}>{item.period[locale]}</span><strong>{item.client}</strong></span>
+            <span className={career.arrow} aria-hidden="true">›</span>
+          </button>
+        </li>)}
+      </ol>
+      <div id="career-stage-detail" className={career.detail} data-career-active={entry.id}>
+        <h3 aria-live="polite">{entry.theme[locale]}</h3>
+        <div key={entry.id} className={career.content}>
+          <CareerCaseFacts entry={entry} locale={locale}/>
+          <Link className={styles.link} href={`/projects#client-${entry.id}`}>{es ? 'Ver caso en el archivo' : 'Open case in the archive'} <span aria-hidden="true">↗︎</span></Link>
+        </div>
+      </div>
     </div>
-  </div>;
+  </section>;
 }

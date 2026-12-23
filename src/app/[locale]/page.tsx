@@ -7,12 +7,13 @@ import { wielLinks } from './components/WielFeature';
 import { Exhibit } from '@/features/observable/Exhibit';
 import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
 import { EnginePlate } from '@/features/observable/EnginePlate';
+import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
 import { LiveLabBench } from './components/demos/LiveLabBench';
 import s from '@/features/observable/Observable.module.css';
 
-type Work = { title: string; client: string; description: string; technologies: string[] };
-const objects = ['bbva', 'johnson', 'hipotecario'] as const;
+type Work = { brandId: string; title: string; client: string; description: string; technologies: string[] };
+
 
 const copy = {
   es: {
@@ -179,17 +180,19 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <h2 id="observable-career">{c.career}</h2>
           </Reveal>
           <div className={s.minor}>
-            {work.slice(0, 3).map((w, i) => (
-              <article key={w.client}>
-                <Exhibit id={objects[i]} />
+            {work.slice(0, 3).map((w, i) => {
+              const entry = getCareerEntry(w.brandId);
+              if (!entry) return null;
+              return <article key={entry.id}>
+                <Exhibit id={entry.id} />
                 <Reveal delay={i * 70}>
-                  <p className={s.sectionTag}>{w.client}</p>
-                  <h3>{w.title}</h3>
-                  <p className={s.body}>{w.description}</p>
-                  <Link className={`${s.link} ${s.minorLink}`} href={`/projects#client-${objects[i]}`}>{c.clientLink} ↗</Link>
+                  <p className={s.sectionTag}>{entry.client} / {entry.period[locale]}</p>
+                  <h3>{entry.theme[locale]}</h3>
+                  <p className={s.body}>{entry.contribution[locale]}</p>
+                  <Link className={`${s.link} ${s.minorLink}`} href={`/projects#client-${entry.id}`}>{c.clientLink} ↗</Link>
                 </Reveal>
-              </article>
-            ))}
+              </article>;
+            })}
           </div>
         </section>
 
