@@ -3,6 +3,7 @@ import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import Explore from '@/features/observable/Explore';
+import { productionEvidence } from '@/features/observable/productionEvidence';
 import { Exhibit } from '@/features/observable/Exhibit';
 import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
@@ -89,6 +90,8 @@ export default async function DocumentaryPage({ params }: Props) {
           </header>
           <Explore
             id="documentary"
+            locale={locale}
+            evidence={productionEvidence[locale]}
             caption={locale === 'es' ? 'MODELO EXPLICATIVO / PIPELINE LOCAL' : 'EXPLANATORY MODEL / LOCAL PIPELINE'}
             steps={locale === 'es' ? [
               ['Material de origen', 'Cincuenta escenas originales y una locución inglesa preparada como fuente.'],

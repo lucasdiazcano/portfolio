@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { documentaryEvidenceEvent } from '@/features/observable/productionEvidence';
 import { DemoTranscript } from './DemoTranscript';
 import styles from './Casebook.module.css';
 
@@ -20,6 +21,15 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
     element.currentTime = seconds;
     // No autoplay or change to the visitor's selected caption track.
   }
+  useEffect(() => {
+    if (project !== 'documentary-engine') return;
+    const listener = (event: Event) => {
+      const seconds = (event as CustomEvent<unknown>).detail;
+      if (typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 && seconds < 600) seek(seconds);
+    };
+    document.addEventListener(documentaryEvidenceEvent, listener);
+    return () => document.removeEventListener(documentaryEvidenceEvent, listener);
+  }, [project]);
   function jumpChapter(seconds: number) {
     seek(seconds);
     video.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
