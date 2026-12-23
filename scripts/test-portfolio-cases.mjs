@@ -33,3 +33,11 @@ test('home and project archive share the registry',()=>{
     for(const p of ['page.tsx','projects/page.tsx'])assert.match(read(p),new RegExp('id="'+id+'"'));
   }
 });
+test('engine atlas exposes native controls and distinguishes experimental relationships',()=>{
+  const atlas=readFileSync(new URL('../src/features/observable/EngineAtlas.tsx',import.meta.url),'utf8');
+  assert.match(atlas,/aria-pressed=\{selected===key\}/);
+  assert.match(atlas,/aria-live="polite"/);
+  assert.match(atlas,/className=\{s\.experimental\}/);
+  assert.match(atlas,/remains experimental/);
+  assert.match(read('page.tsx'),/<EngineAtlas locale=\{locale\}/);
+});

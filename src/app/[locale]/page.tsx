@@ -7,6 +7,7 @@ import { wielLinks } from './components/WielFeature';
 import { Exhibit } from '@/features/observable/Exhibit';
 import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
 import { EnginePlate } from '@/features/observable/EnginePlate';
+import { EngineAtlas } from '@/features/observable/EngineAtlas';
 import s from '@/features/observable/Observable.module.css';
 
 type Work = { title: string; client: string; description: string; technologies: string[] };
@@ -103,6 +104,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {featuredCases.map(item => <a key={item.id} href={`#${item.id}`}><b>{item.number}</b>{item.title}</a>)}
             </nav>
           </Reveal>
+
+          <EngineAtlas locale={locale} />
 
           <article className={s.feature} id="documentary-engine">
             <Exhibit id="documentary" />
