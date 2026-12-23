@@ -1,6 +1,7 @@
 import { Link } from '@/i18n/routing';
 import Image from 'next/image';
 import GraphicsControl from '@/features/observable/GraphicsControl';
+import MobileWorldNav from './MobileWorldNav';
 import { ScrollProgressHairline } from './ObservatoryMotion';
 import styles from './StationChrome.module.css';
 
@@ -40,8 +41,9 @@ export function PortfolioNav({ locale, current }: { locale: Locale; current: str
           </Link>
         ))}
         <div className={styles.side}>
-          <Link prefetch={false} href="/city">CITY<span aria-hidden="true">↗</span></Link>
-          <Link prefetch={false} href="/pipboy">PIP-BOY<span aria-hidden="true">↗</span></Link>
+          <Link className={styles.desktopWorld} prefetch={false} href="/city">CITY<span aria-hidden="true">↗</span></Link>
+          <Link className={styles.desktopWorld} prefetch={false} href="/pipboy">PIP-BOY<span aria-hidden="true">↗</span></Link>
+          <MobileWorldNav locale={locale} />
           <GraphicsControl locale={locale} compact />
         </div>
       </nav>
