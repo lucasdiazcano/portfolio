@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import Image from 'next/image';
 import GraphicsControl from '@/features/observable/GraphicsControl';
 import { ScrollProgressHairline } from './ObservatoryMotion';
 import styles from './StationChrome.module.css';
@@ -12,13 +13,8 @@ const sections = [
 ] as const;
 
 function Mark() {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className={styles.symbol}>
-      <path d="M9 3h22l6 6v22l-6 6H9l-6-6V9l6-6Z" fill="#102236" stroke="#486682" />
-      <path d="M9 16V9h7m8 22h7v-7M14 13v14h11" stroke="#9fe0ff" strokeWidth="1.5" />
-      <path d="M20 13h5l3 3v6l-3 2h-5V13Z" fill="#edf6ff" fillOpacity=".76" />
-    </svg>
-  );
+  return <Image src="/observable/mini-kukino-brand.webp" alt="" aria-hidden="true"
+    width={36} height={48} className={styles.symbol} unoptimized priority />;
 }
 
 export function PortfolioNav({ locale, current }: { locale: Locale; current: string }) {

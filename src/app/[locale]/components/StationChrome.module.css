@@ -55,8 +55,9 @@
 }
 
 .symbol {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.35rem;
+  height: 3rem;
+  object-fit: contain;
   flex: none;
 }
 
