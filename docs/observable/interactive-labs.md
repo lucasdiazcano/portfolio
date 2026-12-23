@@ -12,3 +12,38 @@ Quality gates: scope-limited browser tests, desktop/mobile inspection, reduced-m
 
 ## Heat flux extension
 The viewer can toggle the 3D isodensity shell and instantaneous heat-flux integral curves. With constant SPD diffusivity, \(J=-D\nabla T=T D\Sigma^{-1}x\). In the eigenbasis, each integral curve is proportional to \(x_i(s)=x_i(0)\exp(d_i s/(\sigma_0^2+2td_i))\). The parameter is a spatial curve parameter, not time or a heat-particle trajectory. Line brightness uses a common log-scaled flux magnitude referenced to the initial isotropic peak. The default camera now shows the anisotropy more clearly; the XY view remains available. Independent centered finite differences check the flux sign and components.
+
+### Spectral prism / dispersion (Prisma optical laboratory)
+
+The optional Dispersion mode is a three-dimensional precision optical bench,
+not a new GPU context or a modification of the home sculpture. The screen
+position is the exact intersection of the emergent wavelength ray and the
+plane normal to the 550 nm exit direction, 3.5 cm from that exit. The
+cross-section is an equilateral 60° prism of **amorphous fused silica**, not
+quartz crystal. Malitson's 1965 Sellmeier coefficients are used at 20°C
+([DOI](https://doi.org/10.1364/JOSA.55.001205)); Snell's law and unpolarized
+Fresnel energy loss are computed at each interface, with total internal
+reflection handled explicitly. At 48° incidence the calculated 420–690 nm
+spread is 0.67405 mm, not an art-amplified angular fan. The visible beam
+lines are cross-section guides; their radii and display hues are illustrative,
+not wave optics or a calibrated spectrum. The magnified detector has a fixed
+±0.65 mm scale. The 2D fallback is a static 48° image of the same apparatus;
+its computed detector remains interactive.
+
+The independently selected mode constructs its beveled prism and brushed
+metal apparatus only on first selection, batches rigid deck details by
+material, instances fasteners and beam guides, and updates geometry only
+when incidence changes. It does not bake/require the shared volume atlas.
+Its dedicated stage keys and backdrop are visible only in this mode. The
+original refraction, cloud, liquid, crystal, and cycle modes remain available.
+
+Proof: numerical tests sample all supported angles (42–64° in 0.5° steps),
+independent minimum-deviation and refractive-index checks, Snell tangential
+invariance and energy bounds, and exact plane-intersection scale. In native
+SwiftShader WebGL the 960×620 standalone seat used 51 draw calls and
+20,320 submitted triangles at 42°, 48°, and 64°; the earlier unbatched
+version used 70 calls at nearly identical triangle count. Software render
+plus PNG readback wall times do not establish GPU frame rate.
+The incidence control lives directly beside the magnified detector so a visitor
+can operate it on a narrow screen without scrolling to the unrelated light
+controls. The dispersion curve displays the same evaluated Sellmeier index.

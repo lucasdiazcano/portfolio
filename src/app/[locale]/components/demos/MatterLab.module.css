@@ -25,3 +25,26 @@
 .note { margin:0; border-top:1px solid rgba(135,219,255,.16); padding-top:.75rem; color:#a5becf; }
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.chamber :global([data-observable]){aspect-ratio:1.35;flex:auto;}.control{padding:.8rem}.explain{min-height:0}}
 .note a{color:#e8c48b;text-decoration:underline;text-underline-offset:3px;}
+.chamber[data-dispersion=true] :global([data-observable]) { aspect-ratio:1.57; }
+.detector { position:relative; z-index:3; padding:.9rem; margin:0 .9rem .9rem; border:1px solid rgba(135,219,255,.24); background:linear-gradient(145deg,#102030,#070e17); }
+.detector figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; font:600 .68rem/1.45 ui-monospace,monospace; color:#b9dbe8; letter-spacing:.07em; }
+.detector figcaption b { color:#efca8c; font-size:1rem; font-weight:600; letter-spacing:0; font-variant-numeric:tabular-nums; }
+.detectorSensor { margin-top:.7rem; height:36px; position:relative; overflow:hidden; border-block:1px solid rgba(135,219,255,.32); background:repeating-linear-gradient(90deg,rgba(135,219,255,.09) 0px,rgba(135,219,255,.09) 1px,transparent 1px,transparent 10%),#030911; }
+.detectorSensor::after { content:""; width:1px; height:100%; position:absolute; left:50%; background:rgba(225,242,255,.45); }
+.detectorSensor span { position:absolute; top:4px; height:26px; width:2px; transform:translateX(-50%); box-shadow:0 0 9px currentColor; }
+.detectorAxis { display:flex; justify-content:space-between; margin-top:.25rem; color:#a2bacb; font:500 .65rem/1.45 ui-monospace,monospace; }
+.detector p { color:#aec1d0; font-size:.74rem; margin:.6rem 0 0; line-height:1.4; }
+.opticalReadings {display:grid; gap:.45rem; margin-top:.7rem; padding:.65rem; border:1px solid rgba(135,219,255,.17); background:#08121c;}
+.opticalReadings span {display:flex; align-items:baseline; justify-content:space-between; gap:.4rem; font-size:.75rem; color:#b6cbdc}
+.opticalReadings b {font:500 .77rem ui-monospace,monospace;color:#a7e0f6;font-variant-numeric:tabular-nums}
+.spectralEnds { display:flex; flex-wrap:wrap; justify-content:space-between; margin-top:.45rem; gap:.35rem; font:500 .64rem/1.5 ui-monospace,monospace; }
+.indexGraph { position:relative; z-index:3; padding:.85rem; margin:0 .9rem .9rem; border:1px solid rgba(135,219,255,.16); background:#08131e; }
+.indexGraph figcaption { color:#bedbe8; font:600 .66rem/1.5 ui-monospace,monospace; letter-spacing:.06em; }
+.indexGraph svg { display:block; width:100%; height:auto; margin:.4rem auto .1rem; max-height:150px; }
+.indexGraph svg text {font: 10px ui-monospace,monospace; fill:#aec4d6;}
+.indexGraph p { font-size:.76rem; color:#a8c4d5; line-height:1.45; margin:.25rem 0 0; }
+.incidence { margin-top:.8rem; padding-top:.6rem; border-top:1px solid rgba(135,219,255,.17); }
+.incidence label {display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.82rem; color:#d8e9f3; }
+.incidence output {color:#a2dff5;font-variant-numeric:tabular-nums;}
+.incidence input {width:100%; height:32px; display:block; accent-color:#87dbff;}
+.incidence input:focus-visible {outline:2px solid #e8c48b;outline-offset:3px;}

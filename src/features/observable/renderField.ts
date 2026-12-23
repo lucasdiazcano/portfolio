@@ -434,7 +434,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const home = isHome(url) || url === '/';
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (isHome(url) && heroSlot && !homeReady) prepareHome();
-    const labVisible=visible.some(x=>x.id==='matter-lab'&&x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase!=='refraction');
+    const labVisible=visible.some(x=>x.id==='matter-lab'&&!['refraction','dispersion'].includes(x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase??''));
     // The embedded specimen is smaller than the full hero. Keep its independent atlas bounded.
     if(!home&&labVisible)prepareLabAtlas(true);
     else if(labAtlasController){labAtlasController.abort();labAtlasController=undefined;}
@@ -577,7 +577,8 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       } else {
         renderer.clearDepth();
       }
-      const base = artifacts[id].camera;
+      const dispersionSeat=id==='matter-lab'&&el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase==='dispersion';
+      const base = dispersionSeat?[-2.55,3.15,8.7]:artifacts[id].camera;
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
       exhibit.stage = damp(exhibit.stage, goal, 10.5, dtSec);
       const view = exhibit.stage;
@@ -587,13 +588,13 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       camera.aspect = r.width / r.height;
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
       const desktopHero = card && w > 800;
-      const dist = (w < 680 ? (card ? .86 : .96) : 1.0) * pose.dolly;
+      const dist = (w < 680 ? (dispersionSeat ? .80 : card ? .86 : .96) : dispersionSeat ? .92 : 1.0) * pose.dolly;
       camera.position.set(
         (base[0] + .95 * cameraView) * dist,
         (base[1] - .65 * phase + pose.lift + .35 * Math.sin(cameraView * 1.15)) * dist,
         (base[2] - .68 * cameraView) * dist,
       );
-      camera.lookAt(0, desktopHero ? 0 : .13, 0);
+      camera.lookAt(0, dispersionSeat?-.12:desktopHero?0:.13, 0);
       if (desktopHero) {
         const targetX = w >= 1200 ? .67 : .65;
         const targetY = .49;
@@ -625,8 +626,8 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       // Weightless levitation & micro-tilt
       const seed = id.charCodeAt(0) * 0.73 + id.length * 0.31;
       const homeSculpture=card&&id==='identity';
-      exhibit.orbit.position.y = (homeSculpture?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
-      const microTiltZ=(homeSculpture?0:Math.cos(tSec*.85+seed)*.025)+filteredX*.03;
+      exhibit.orbit.position.y = (homeSculpture||dispersionSeat?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
+      const microTiltZ=dispersionSeat?0:(homeSculpture?0:Math.cos(tSec*.85+seed)*.025)+filteredX*.03;
 
       // Cursor-tracking dynamic specular sweep light & hover telemetry
       const isHovered = hasPointer && clientX >= r.left && clientX <= r.left + r.width && clientY >= r.top && clientY <= r.top + r.height;

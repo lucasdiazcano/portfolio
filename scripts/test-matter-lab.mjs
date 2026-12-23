@@ -23,3 +23,9 @@ test('lab is a separate shared scissor seat, not an extra context or 2D imitatio
  assert.match(renderer,/labAtlasController\?\.abort\(\)/);
  assert.match(renderer,/labAtlas\?\.dispose\(\)/);
 });
+
+test('dispersion is a separate mode with bounded incidence and no phase clock dependence',()=>{
+ assert.deepEqual(readLabControls({labPhase:'dispersion',labIncidence:'99'}),{phase:'dispersion',seed:LAB_SEED,time:1,playing:false,incidence:64});
+ assert.equal(readLabControls({labPhase:'dispersion',labIncidence:'NaN'}).incidence,48);
+ assert.equal(readLabControls({labPhase:'dispersion',labIncidence:'-1'}).incidence,42);
+});

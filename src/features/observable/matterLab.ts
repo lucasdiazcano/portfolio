@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { createPrismSpectrometer } from './prismSpectrometer';
 import { createFilamentLab } from './matterLabSurfaces';
 import type { MatterAtlas } from './matter/matterAtlas';
 import { createCloudLiquidHero } from './matter/cloudLiquidHero';
@@ -10,6 +11,8 @@ import { LAB_SEED, type LabPhase, type MatterLabControls } from './matterLabCont
 /** Actual Prisma shader, independent instance and clock; no modification to the home hero. */
 export function createMatterLab(atlas?:MatterAtlas){
  const hero=createCloudLiquidHero(atlas),root=new Group(),filament=createFilamentLab();
+ const backdrop=new Group();backdrop.add(filament.backdrop);
+ let spectrometer:ReturnType<typeof createPrismSpectrometer>|undefined;
  root.add(hero.root,filament.root);filament.root.visible=false;filament.backdrop.visible=false;
  let seed=LAB_SEED,genome=createMatterGenome(seed),phase:LabPhase='cloud',requested=1,clock=1,prev:number|undefined;
  let state='cloud',telemetry:{id:string;species:string}|undefined,wasPlaying=false;
@@ -20,8 +23,11 @@ export function createMatterLab(atlas?:MatterAtlas){
    const playing=lab.playing&&!c.pause;
    if(playing&&wasPlaying&&prev!==undefined&&t-prev>0&&t-prev<2)clock+=Math.min(.2,t-prev);
    prev=t;wasPlaying=playing;
-   const optical=phase==='refraction';
-   hero.root.visible=!optical;filament.root.visible=optical;filament.backdrop.visible=optical;
+   const optical=phase==='refraction',dispersion=phase==='dispersion';
+   if(dispersion&&!spectrometer){spectrometer=createPrismSpectrometer();root.add(spectrometer.root);backdrop.add(spectrometer.backdrop);}
+   hero.root.visible=!optical&&!dispersion;filament.root.visible=optical;filament.backdrop.visible=optical;
+   if(spectrometer){spectrometer.root.visible=dispersion;spectrometer.backdrop.visible=dispersion;}
+   if(dispersion){const a=lab.incidence??48;state=phase;telemetry={id:a.toFixed(2),species:'fused-silica-spectrometer'};spectrometer!.update(a);return;}
    if(optical){state=phase;telemetry={id:seed.toString(16),species:'capillary-optical-bench'};filament.update(clock+(seed%97)*.05);return;}
    const cue=homeMatterAt(clock);
    let states:HeroStates=phase==='cycle'?cue.states:{cloud:phase==='cloud'?1:0,liquid:phase==='liquid'?1:0,crystal:phase==='crystal'?1:0,granular:0};
@@ -36,6 +42,6 @@ export function createMatterLab(atlas?:MatterAtlas){
    hero.update(frame,states,c.quality??0,c.lightX??0,c.lightY??0,phase==='cycle'?cue.sublimation:0,clock,c.compact===true,c.pixelRatio??1);
  }
  update(0,0);
- return {root,backdrop:filament.backdrop,parts:[],update,matterStage:()=>state,matterGenome:()=>telemetry,
-   setMatterAtlas(next?:MatterAtlas){atlas=next;hero.setAtlas(next);},dispose:()=>{hero.dispose();filament.dispose();root.clear();}};
+ return {root,backdrop,parts:[],update,matterStage:()=>state,matterGenome:()=>telemetry,
+   setMatterAtlas(next?:MatterAtlas){atlas=next;hero.setAtlas(next);},dispose:()=>{hero.dispose();filament.dispose();spectrometer?.dispose();backdrop.clear();root.clear();}};
 }
