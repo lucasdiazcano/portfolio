@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import { ArrowRight, Check, LockKeyhole, RotateCcw, StepForward } from 'lucide-react';
 import { advance,cancel,candles,confirm,lastTick,parseIntent,prices,quantityCap,notionalCap,rules,startTick,type Intent,type Replay } from './wielReplay';
 import s from './WielLab.module.css';
+import {WielDepth} from './WielDepth';
 
 const examples={es:['Comprar 10 AAPL límite 220','Vender 4 NVDA a mercado','Comprar 100 TSLA','Comprar 25 MSFT límite 415'],en:['Buy 10 AAPL limit 220','Sell 4 NVDA at market','Buy 100 TSLA','Buy 25 MSFT limit 415']};
 const usd=(v:number)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -74,7 +75,8 @@ export function WielDemo({locale}:{locale:'es'|'en'}){
     <div className={s.outcome} role="status"><small>{es?'RESULTADO':'OUTCOME'}</small><strong>{replay?labels[replay.status]:dirty?(es?'Evaluá el texto editado':'Evaluate edited text'):valid?(es?'Lista para confirmar':'Ready to confirm'):(es?'Orden bloqueada':'Order blocked')}</strong>{replay?.fill!==null&&replay?.fill!==undefined&&<span>{usd(replay.fill)} × {replay.intent.quantity} = {usd(replay.fill*replay.intent.quantity)}</span>}</div>
     {!replay?<button className={s.primary} type="button" disabled={!valid||dirty} onClick={()=>{if(intent){const next=confirm(intent);if(next)record(next);}}}>{es?'Confirmar simulación':'Confirm simulation'} <ArrowRight size={16}/></button>:<div className={s.replayActions}><button className={s.primary} type="button" disabled={replay.status!=='waiting'} onClick={()=>record(advance(replay))}>{es?'Avanzar una vela':'Advance one candle'} <StepForward size={16}/></button><button disabled={replay.status!=='waiting'} type="button" onClick={()=>record(cancel(replay))}>{es?'Cancelar':'Cancel'}</button><button type="button" onClick={()=>{setReplay(null);setLog([]);}}><RotateCcw size={14}/>{es?'Reiniciar':'Reset'}</button></div>}
   </aside></div>
+  <WielDepth key={submitted} intent={intent} tick={replay?.tick??startTick} es={es}/>
   {log.length>0&&<div className={s.audit} aria-live="polite"><small>{es?'EVENTOS DE ESTA SESIÓN':'THIS SESSION’S EVENTS'}</small>{log.map((e,i)=><code key={i}>{e}</code>)}</div>}
-  <p className={s.note}>{es?'Este laboratorio reproduce precios fabricados y evalúa el precio de cierre de cada vela. No usa cotizaciones, API, cuenta, cartera ni dinero real. No modela colas, liquidez, deslizamiento ni posiciones; una coincidencia es únicamente una demostración de la regla.':'This lab replays manufactured prices and evaluates each candle’s close. No quotes, API, account, portfolio or real money are used. Queue priority, liquidity, slippage and positions are not modeled; a match only demonstrates the rule.'}</p>
+  <p className={s.note}>{es?'Este laboratorio reproduce precios fabricados y evalúa el precio de cierre de cada vela. No usa cotizaciones, API, cuenta, cartera ni dinero real. La coincidencia por cierre no usa el libro ilustrativo de liquidez ni modela colas, deslizamiento o posiciones; demuestra únicamente la regla.':'This lab replays manufactured prices and evaluates each candle’s close. No quotes, API, account, portfolio or real money are used. The close-price match does not use the illustrative liquidity book or model queue priority, slippage or positions; it only demonstrates the rule.'}</p>
  </section>;
 }
