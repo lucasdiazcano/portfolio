@@ -86,12 +86,12 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
             heading={es ? 'Bancos interactivos.' : 'Interactive benches.'}
             subheading={
               es
-                ? 'Probá el flujo Manifiesto → Verificar → Exportar de Documentary Engine o el evaluador determinista de reglas de Wiel sin salir del archivo.'
-                : 'Test Documentary Engine’s Manifest → Verify → Export flow or Wiel’s deterministic rule evaluator right inside the archive.'
+                ? 'Editá fragmentos reales de Documentary Engine o ensayá una orden en el mercado simulado de Wiel sin salir del archivo.'
+                : 'Edit actual Documentary Engine footage or rehearse an order on Wiel’s synthetic market inside the archive.'
             }
           />
 
-          <section id="matter-engine" className={styles.engineBand} aria-labelledby="matter-engine-title">
+          <section id="matter-engine" className={`${styles.engineBand} ${styles.matterBand}`} aria-labelledby="matter-engine-title">
             <Reveal>
               <div className={styles.engineHeader}>
                 <p className={styles.mono}>{es ? '03 / Laboratorio computacional' : '03 / Computational laboratory'}</p>
@@ -123,7 +123,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               <div><dt>{es ? 'Accesibilidad' : 'Accessibility'}</dt><dd>REDUCED-MOTION SAFE</dd></div>
             </dl>
 
-            <div style={{ marginTop: '1.75rem' }}>
+            <div className={styles.matterLabFull}>
               <MatterEngineDemo locale={locale} />
             </div>
           </section>

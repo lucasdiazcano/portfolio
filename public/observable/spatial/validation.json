@@ -1,9 +1,9 @@
 {
-  "label": "Parametric camera fixture",
-  "source": "Spatial Asset Engine local procedural preset; commercial-compatible generated asset, no photo input",
+  "label": "SAE / 01 \u00b7 optical camera specimen",
+  "source": "Original public procedural Blender specimen, no imagery or private assets",
   "variant": "web_high",
-  "sha256": "ac329d7a142c49c369704a8f37307be7ba3fbf59c0fa63fe2db8a4753a8debed",
-  "sizeBytes": 29076,
+  "sha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "sizeBytes": 1568144,
   "components": [
     "Body",
     "TopPlate",
@@ -13,14 +13,23 @@
     "Dial",
     "Viewfinder"
   ],
-  "meshes": 7,
-  "triangles": 548,
-  "vertices": 600,
-  "materialCount": 7,
+  "componentTriangles": {
+    "Body": 4704,
+    "TopPlate": 1652,
+    "LensBarrel": 20720,
+    "LensGlass": 7196,
+    "ShutterButton": 2868,
+    "Dial": 3224,
+    "Viewfinder": 1100
+  },
+  "meshes": 29,
+  "triangles": 41464,
+  "vertices": 42433,
+  "materialCount": 9,
   "dimensionsMm": [
     140.0,
-    118.0,
-    103.0
+    95.0,
+    80.8
   ],
   "invalidIndices": 0,
   "degenerateFaces": 0,
@@ -28,6 +37,6 @@
   "axis": "Y-up, right-handed",
   "internalValidation": "passed",
   "khronosValidator": "not installed; not run",
-  "compression": "uncompressed GLB; optimizer unavailable",
-  "notes": "Metric procedural sample, not reconstructed from imagery. Visual inspection via actual imported asset."
+  "compression": "uncompressed GLB",
+  "notes": "Metric original camera specimen, not photogrammetry. PBR optical finishes are illustrative; not a physical lens model."
 }

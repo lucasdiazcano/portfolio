@@ -7,6 +7,7 @@ export const artifacts = {
   hipotecario: { tag: '05 / FOUNDATIONS', name: 'Banco Hipotecario', camera: [2.05, 1.6, 7.9], light: '#94d4ff', key: '#fff2df' },
   city: { tag: '06 / EXPERIMENT', camera: [5, 4, 7], light: '#7fd8ff', key: '#fff4e2' },
   pipboy: { tag: '07 / EXPERIMENT', camera: [4, 2, 8], light: '#93d8ff', key: '#fcf4e6' },
+  'matter-lab': { tag: 'ME / PRISMA OPTICS', name: 'Prisma Optical Laboratory', camera: [2.4, 1.15, 8.1], light: '#87dbff', key: '#fff4e2' },
   spatial: { tag: '09 / ASSET VALIDATION', name: 'Spatial Asset Engine', camera: [5, 3.1, 8.4], light: '#87dbff', key: '#fff2de' },
   archive: { tag: '08 / FIELD NOTES', camera: [4, 3, 8], light: '#b2c8ff', key: '#fff3e4' },
 } as const;

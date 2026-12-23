@@ -1154,3 +1154,8 @@
 .spatialBand{z-index:auto;background:transparent;align-items:center;}
 .spatialBand > :not([data-observable]){position:relative;z-index:3;}
 .spatialBand > [data-observable]{aspect-ratio:1.55;}
+
+/* The Matter bench uses the shared WebGL scissor. Keep its ancestor unstacked. */
+.matterBand{z-index:auto;background:transparent;}
+.matterBand > :not(.matterLabFull){position:relative;z-index:3;}
+.matterLabFull{grid-column:1 / -1;min-width:0;}

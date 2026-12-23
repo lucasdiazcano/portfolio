@@ -19,3 +19,18 @@ test('Gaussian projected mass, angle, and covariance from the public reference',
  assert.match(heatSource,/560ccaa528e90b90cf6559703c9edd01610609cc/);
  assert.throws(()=>heatProjection('anisotropic',Infinity));assert.throws(()=>heatProjection('anisotropic',-1));
 });
+
+import {heatCamera,heatTensor,heatVolumeProjection} from '../src/features/observable/heatWitness.ts';
+test('rotatable 3D Gaussian marginal recovers original XY projection and isotropic invariance',()=>{
+ for(const mode of ['isotropic','anisotropic','diagonal']) {
+  const d=heatTensor(mode);assert.ok(Math.abs(d[0][0]+d[1][1]+d[2][2]-(.28+.065+.018))<1e-12);
+  const a=heatProjection(mode,1.2),b=heatVolumeProjection(mode,1.2,heatCamera(0,0));
+  for(const k of ['xx','xy','yy','peak','ratio','angle'])assert.ok(Math.abs(a[k]-b[k])<1e-12,k);
+  for(const yaw of [-2,0,1,2])for(const pitch of [-.7,0,.7]){
+   const c=heatVolumeProjection(mode,1.2,heatCamera(yaw,pitch));
+   assert.ok(c.conditionalVariance>0);
+   assert.ok(Math.abs(c.peak*2*Math.PI*Math.sqrt(c.xx*c.yy-c.xy*c.xy)-1)<1e-12);
+   if(mode==='isotropic')assert.ok(Math.abs(c.ratio-1)<1e-12);
+  }
+ }
+});

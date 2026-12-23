@@ -9,7 +9,7 @@ import { fieldSuspension } from './fieldVisibility';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit, type ProceduralExhibit } from './proceduralExhibits';
-import type { MatterControls } from './matter/createMatter';
+import { readLabControls, type MatterLabControls } from './matterLabControls';
 import { readMatterExperiment } from './matter/opticalExperiments';
 import { createMatterAtlas, type MatterAtlas } from './matter/matterAtlas';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
@@ -27,7 +27,7 @@ type Exhibit = {
   angle: number;
   stage: number;
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
-  update: (tSec: number, activity: number, matter?: MatterControls) => void;
+  update: (tSec: number, activity: number, matter?: MatterLabControls) => void;
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
@@ -104,6 +104,9 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   let experimentSearch=location.search;
   let matterExperiment=readMatterExperiment(experimentSearch);
   let atlas: MatterAtlas | undefined;
+  let labAtlas: MatterAtlas | undefined;
+  let labAtlasController: AbortController | undefined;
+  let labAtlasFallback=false;
   let atlasRebakeRequired = false;
   let atlasFallback = false;
   let bootController: AbortController | undefined;
@@ -135,6 +138,19 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       });
     });
   };
+
+  function prepareLabAtlas(compact:boolean) {
+    if(disposed||contextLost||atlas?.ready||labAtlas?.ready||labAtlasController||labAtlasFallback)return;
+    const controller=new AbortController();
+    labAtlasController=controller;
+    void createMatterAtlas(renderer,{compact,slicesPerFrame:2,signal:controller.signal}).then(created=>{
+      if(disposed||contextLost||controller.signal.aborted){created.dispose();return;}
+      labAtlas=created;
+      wake(600);
+    }).catch(()=>{if(!controller.signal.aborted)labAtlasFallback=true;}).finally(()=>{
+      if(labAtlasController===controller)labAtlasController=undefined;
+    });
+  }
 
   function prepareHome() {
     if (disposed || contextLost || bootController || homeReady) return;
@@ -248,19 +264,19 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       return;
     }
     try {
-      finishLoad(id,buildProceduralExhibit(id, id==='identity' && atlas?.ready ? atlas : undefined));
+      finishLoad(id,buildProceduralExhibit(id, (id==='identity'||id==='matter-lab') && atlas?.ready ? atlas : undefined));
     } catch { failed.add(id); }
   }
 
   function finishLoad(id: ArtifactId,built: ProceduralExhibit) {
     if(disposed || contextLost || scenes.has(id)){built.dispose();return;}
     try {
-      const b = id==="identity"?null:new Box3().setFromObject(built.root);
+      const b = id==="identity"||id==='matter-lab'?null:new Box3().setFromObject(built.root);
       const size = b?.getSize(new Vector3());
       const length = size?Math.max(size.x,size.y,size.z):1;
       if (!Number.isFinite(length) || length < 0.0001) { built.dispose(); failed.add(id); return; }
       const base = new Group();
-      const baseScale = id === 'identity' ? 1.58 : (id === 'spatial' ? 3.15 : 4.25) / length;
+      const baseScale = id === 'identity' ? 1.58 : id === 'matter-lab' ? 5.65/4.6 : (id === 'spatial' ? 3.15 : 4.25) / length;
       if (b) built.root.position.sub(b.getCenter(new Vector3()));
       base.scale.setScalar(baseScale);
       base.add(built.root);
@@ -418,6 +434,10 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const home = isHome(url) || url === '/';
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (isHome(url) && heroSlot && !homeReady) prepareHome();
+    const labVisible=visible.some(x=>x.id==='matter-lab'&&x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase!=='refraction');
+    // The embedded specimen is smaller than the full hero. Keep its independent atlas bounded.
+    if(!home&&labVisible)prepareLabAtlas(true);
+    else if(labAtlasController){labAtlasController.abort();labAtlasController=undefined;}
     if (!isHome(url)) cancelFirstPaint();
     // A slow renderer or route load may miss the cosmetic flight window.
     // Keep the manually chosen pose briefly even when the animation expires.
@@ -561,7 +581,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
       exhibit.stage = damp(exhibit.stage, goal, 10.5, dtSec);
       const view = exhibit.stage;
-      const cameraView = id === 'spatial' ? 0 : view;
+      const cameraView = id === 'spatial' || id === 'matter-lab' ? 0 : view;
       const phase = bounded((h * .6 - r.top) / Math.max(h, r.height), -.7, 1.2);
       const camera = exhibit.camera;
       camera.aspect = r.width / r.height;
@@ -641,7 +661,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         delete el.dataset.objectYaw;
         delete el.dataset.objectPitch;
       }
-      exhibit.halo.visible = !(card && id === 'identity');
+      exhibit.halo.visible = !(card && id === 'identity') && id !== 'matter-lab';
       const haloUniforms = exhibit.halo.material.uniforms;
       haloUniforms.uTime.value = tSec;
       haloUniforms.uActivity.value = view * 1.35;
@@ -672,11 +692,25 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
         }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;delete canvas.dataset.matterExperiment;delete canvas.dataset.matterSchlieren;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
+      } else if(id==='matter-lab') {
+        const lab=el.closest<HTMLElement>('[data-matter-lab]');
+        if(lab){
+          const number=(value:string|undefined,fallback:number)=>Number.isFinite(Number(value))?bounded(Number(value),-1,1):fallback;
+          exhibit.cursorLight.position.set(number(lab.dataset.labLightX,0)*5,1.6-number(lab.dataset.labLightY,0)*3,4.1);
+          exhibit.setMatterAtlas?.(atlas?.ready?atlas:labAtlas?.ready?labAtlas:undefined);
+          const labAtlasStatus=atlas?.ready||labAtlas?.ready?'ready':labAtlasController?'baking':'analytic';
+          if(el.dataset.labAtlas!==labAtlasStatus)el.dataset.labAtlas=labAtlasStatus;
+          exhibit.update(tSec,0,{lab:readLabControls(lab.dataset),quality:w<680?0:prismQuality,compact:w<680,pixelRatio:dpr,
+            pause:controls.isDragging(el),lightX:number(lab.dataset.labLightX,0),lightY:number(lab.dataset.labLightY,0)});
+          const state=exhibit.matterStage?.(),genome=exhibit.matterGenome?.();
+          if(state&&el.dataset.labState!==state)el.dataset.labState=state;
+          if(genome&&el.dataset.labGenome!==genome.id){el.dataset.labGenome=genome.id;el.dataset.labSpecies=genome.species;}
+        }
       } else {
         exhibit.update(tSec, view);
         if(id==='spatial')el.dataset.spatialScanMode=String(Math.max(0,Math.min(3,Math.round(view))));
       }
-      exhibit.shadow.visible=!(card&&id==="identity");
+      exhibit.shadow.visible=!(card&&id==="identity")&&id!=='matter-lab';
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
       shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);
@@ -746,7 +780,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     sleeping = Boolean(reason);
     if (reason) canvas.dataset.renderSuspended = reason;
     else delete canvas.dataset.renderSuspended;
-    if (sleeping) { flight = null; controls.cancel(); }
+    if (sleeping) { flight = null; controls.cancel(); labAtlasController?.abort();labAtlasController=undefined; }
     last = 0;
     if (sleeping && frame) { cancelAnimationFrame(frame); frame = 0; }
     if (!sleeping) wake();
@@ -776,7 +810,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     }
     wake(stageChanged ? 700 : 460);
   });
-  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage'] });
+  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y'] });
   function restorePosters() {
     for (const { el } of slots) {
       delete el.dataset.observableReady;
@@ -787,6 +821,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   const lost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
+    labAtlasController?.abort();labAtlasController=undefined;labAtlas?.dispose();labAtlas=undefined;labAtlasFallback=false;
     homeReady = false;
     atlasRebakeRequired = !!atlas;
     atlasFallback = false;
@@ -822,6 +857,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   visibility();
   return () => {
     disposed = true;
+    labAtlasController?.abort();labAtlasController=undefined;labAtlas?.dispose();labAtlas=undefined;
     bootController?.abort();
     bootController = undefined;
     cancelFirstPaint();

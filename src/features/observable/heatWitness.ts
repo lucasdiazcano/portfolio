@@ -21,3 +21,34 @@ export function heatLevelRadius(mass:number){
   if(!Number.isFinite(mass)||mass<=0||mass>=1)throw new RangeError('invalid enclosed mass');
   return Math.sqrt(-2*Math.log1p(-mass));
 }
+
+type Vec3=readonly [number,number,number];
+type Tensor3=readonly [Vec3,Vec3,Vec3];
+// Use the original eigenbasis instead of rounded off-diagonal constants.
+export function heatTensor(mode:HeatMode):Tensor3 {
+ const a=34*Math.PI/180,b=-23*Math.PI/180;
+ const r:Tensor3=[[Math.cos(a)*Math.cos(b),-Math.sin(a),Math.cos(a)*Math.sin(b)],
+ [Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)],[-Math.sin(b),0,Math.cos(b)]];
+ const v=[.28,.065,.018];
+ const d=r.map((row,i)=>r.map((col,j)=>mode==='isotropic'?(i===j?.121:0):mode==='diagonal'&&i!==j?0:row.reduce((sum,k,l)=>sum+k*col[l]*v[l],0))) as unknown as Tensor3;
+ return d;
+}
+export type HeatCamera={right:Vec3;up:Vec3;depth:Vec3};
+export function heatCamera(yaw:number,pitch:number):HeatCamera {
+ const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ return {right:[c,0,-s],up:[-s*sp,cp,-c*sp],depth:[s*cp,sp,c*cp]};
+}
+const dot=(a:Vec3,b:Vec3)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+export function heatVolumeProjection(mode:HeatMode,t:number,camera:HeatCamera){
+ if(!Number.isFinite(t)||t<0||t>endTime)throw new RangeError('time outside witness');
+ const d=heatTensor(mode);
+ const cov=(a:Vec3,b:Vec3)=>sigma0*sigma0*dot(a,b)+2*t*a.reduce((sum,k,i)=>sum+k*dot(d[i],b),0);
+ const {right,up,depth}=camera;
+ const xx=cov(right,right),xy=cov(right,up),yy=cov(up,up),xz=cov(right,depth),yz=cov(up,depth),zz=cov(depth,depth);
+ const det=xx*yy-xy*xy,invX=yy/det,invY=xx/det,invXY=-xy/det;
+ const regX=xz*invX+yz*invXY,regY=xz*invXY+yz*invY;
+ const conditionalVariance=zz-xz*regX-yz*regY;
+ const disc=Math.hypot(xx-yy,2*xy);
+ return {xx,xy,yy,zz,invX,invY,invXY,regX,regY,conditionalVariance,
+  peak:1/(2*Math.PI*Math.sqrt(det)),ratio:Math.sqrt((xx+yy+disc)/(xx+yy-disc)),angle:Math.atan2(2*xy,xx-yy)/2};
+}

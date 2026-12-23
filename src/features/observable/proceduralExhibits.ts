@@ -30,7 +30,9 @@ import {
 } from 'three';
 import type { ArtifactId } from './artifacts';
 import type { MatterAtlas } from './matter/matterAtlas';
-import { createMatter, type MatterControls } from './matter/createMatter';
+import { createMatter } from './matter/createMatter';
+import { createMatterLab } from './matterLab';
+import type { MatterLabControls } from './matterLabControls';
 
 export type ExhibitPart = {
   node: Object3D;
@@ -42,7 +44,7 @@ export type ProceduralExhibit = {
   root: Group;
   backdrop?: Group;
   parts: ExhibitPart[];
-  update: (tSec: number, activity: number, matter?: MatterControls) => void;
+  update: (tSec: number, activity: number, matter?: MatterLabControls) => void;
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
@@ -2135,6 +2137,7 @@ function buildArchive(scope: ResourceScope, pal: Palette): ProceduralExhibit {
 /* -------------------------------------------------------------------------- */
 
 export function buildProceduralExhibit(id: Exclude<ArtifactId,'spatial'>,atlas?:MatterAtlas): ProceduralExhibit {
+  if (id === 'matter-lab') return createMatterLab(atlas);
   if (id === 'identity') {
     const matter=createMatter(undefined,atlas);
     return {...matter,matterStage:matter.stage,matterBeat:matter.beat};

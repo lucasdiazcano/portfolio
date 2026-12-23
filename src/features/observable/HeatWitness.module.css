@@ -25,3 +25,11 @@
 .method{border-top:1px solid #41546a;padding:.8rem 0;color:#b8cde0;line-height:1.6;font-size:.9rem;}
 .method summary{cursor:pointer;color:#f1f7fe;font-weight:600;padding:.45rem 0;}
 .method a{color:#e8c48b;}
+.sample canvas{display:block;width:100%;height:auto;border:1px solid #25394c;background:#07101c;}
+.sampleHead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;}
+.sampleHead span{font:600 .65rem ui-monospace,monospace;color:#8eb8cd;white-space:nowrap;}
+.orbitControls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.8rem;padding:0 0 .9rem;}
+.orbitControls label{display:grid;gap:.25rem;flex:1 1 125px;color:#b8cde0;font:600 .72rem system-ui,sans-serif;}
+.orbitControls input{width:100%;min-height:25px;accent-color:#e8c48b;}
+.orbitControls button{padding:.5rem .75rem;min-height:38px;border:1px solid #59748c;background:#132335;color:#f1f7fe;cursor:pointer;}
+.orbitControls button:focus-visible,.orbitControls input:focus-visible{outline:2px solid #e8c48b;outline-offset:3px;}

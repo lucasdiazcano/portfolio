@@ -88,7 +88,7 @@ def spatial_art():
   x=10+i*250; im=Image.open(f'public/observable/spatial/{path}.webp').convert('RGBA')
   im.thumbnail((246,246),Image.Resampling.LANCZOS)
   art.alpha_composite(im,(x,86));d.text((x+8,53),label,font=font(16,'700'),fill=(188,221,239))
- d.text((22,364),'7 components  ·  548 triangles',font=font(20,'700'),fill=(191,223,242))
+ d.text((22,364),f"7 components  ·  {json.load(open('public/observable/spatial/validation.json'))['triangles']:,} triangles",font=font(20,'700'),fill=(191,223,242))
  d.text((22,391),'Local GLB validation',font=font(16),fill=(150,182,201))
  return art
 

@@ -27,7 +27,7 @@ export function LiveLabBench({
   const allTabs: { id: BenchId; num: string; label: string }[] = [
     { id: 'documentary', num: '01', label: 'Documentary Engine' },
     { id: 'wiel', num: '02', label: 'Wiel' },
-    { id: 'matter', num: '03', label: 'Matter Engine' },
+    { id: 'matter', num: '03', label: 'Prisma / Matter' },
   ];
   const tabs = allTabs.filter((t) => tabsOnly.includes(t.id));
   const [active, setActive] = useState<BenchId>(tabs.some((t) => t.id === defaultTab) ? defaultTab : tabs[0].id);
@@ -37,6 +37,7 @@ export function LiveLabBench({
     e.preventDefault();
     const nextIdx = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
     setActive(tabs[nextIdx].id);
+    document.getElementById(`${sectionId}-tab-${tabs[nextIdx].id}`)?.focus();
   };
 
   return (
@@ -51,8 +52,8 @@ export function LiveLabBench({
         <p className={styles.benchSub}>
           {subheading ??
             (es
-              ? 'Tres bancos interactivos ejecutados 100% en tu navegador: sin APIs externas, sin órdenes reales y con estética de observatorio.'
-              : 'Three live client-side benches running directly in your browser: zero external APIs, zero real orders, full telemetry.')}
+              ? 'Editá material audiovisual real, ensayá reglas de mercado e inspeccioná la óptica 3D. Experimentos locales, sin órdenes reales.'
+              : 'Edit real footage, rehearse market rules and inspect 3D optics. Local experiments; no real orders.')}
         </p>
       </div>
 
@@ -65,6 +66,7 @@ export function LiveLabBench({
               type="button"
               role="tab"
               aria-selected={active === tab.id}
+              tabIndex={active === tab.id ? 0 : -1}
               aria-controls={`${sectionId}-panel-${tab.id}`}
               className={styles.benchTab}
               onClick={() => setActive(tab.id)}

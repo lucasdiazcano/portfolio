@@ -10,9 +10,10 @@ test('public spatial fixture matches its validation record and contains only emb
  assert.equal(bytes.length,v.sizeBytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),v.sha256);
  const g=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)));
  assert.equal(g.meshes.length,v.meshes);assert.equal(g.materials.length,v.materialCount);
- assert.deepEqual(g.nodes.filter(n=>n.mesh!==undefined).map(n=>n.name).sort(),[...v.components].sort());
+ assert.deepEqual(g.scenes[g.scene??0].nodes.map(i=>g.nodes[i].name).sort(),[...v.components].sort());
  let triangles=0,vertices=0;for(const mesh of g.meshes)for(const p of mesh.primitives){assert.equal(p.mode??4,4);triangles+=g.accessors[p.indices].count/3;vertices+=g.accessors[p.attributes.POSITION].count;}
  assert.equal(triangles,v.triangles);assert.equal(vertices,v.vertices);assert.ok(g.buffers.every(b=>!b.uri));assert.ok((g.images??[]).every(b=>!b.uri));
+ assert.deepEqual(v,JSON.parse(read('src/features/observable/generated/spatialValidation.json')));assert.ok(v.triangles>30000&&v.triangles<60000);assert.equal(v.degenerateFaces,0);assert.equal(v.invalidIndices,0);
  assert.equal(v.internalValidation,'passed');assert.match(v.khronosValidator,/not run/);
 });
 test('scanner has four actual local fallback posters and uses the shared exhibit',()=>{

@@ -1,0 +1,63 @@
+.shell{min-width:0;padding:clamp(1rem,2.8vw,2rem);background:radial-gradient(ellipse at 15% 0%,#152b40 0%,#0a1420 38%,#060d16 82%);border:1px solid #31475b;color:#e5eff9;position:relative;isolation:isolate;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:.9rem;margin-bottom:1.3rem}
+.head h3{font-size:clamp(1.7rem,3.2vw,2.7rem);letter-spacing:-.055em;margin:.25rem 0;font-weight:750;line-height:1.05}
+.head p{margin:.25rem 0;color:#b4ccdd;line-height:1.5;font-size:.85rem;max-width:46ch}
+.head p:first-child,.policy>p{color:#e8c48b;letter-spacing:.14em;font:600 .65rem/1.4 ui-monospace,monospace}
+.sandbox{display:flex;align-items:center;gap:.4rem;font:600 .64rem/1.5 ui-monospace,monospace;color:#b4deef;border:1px solid #3c5e75;padding:.5rem .6rem}
+.shell button{min-height:44px;cursor:pointer;color:#d7e7f3;border:1px solid #3b5369;background:#112032;font-size:.77rem;padding:.5rem .72rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:background .18s,border-color .18s}
+.shell button:hover:not(:disabled){border-color:#e8c48b;background:#273547;color:white}
+.shell button:disabled{opacity:.43;cursor:not-allowed}
+.shell button:focus-visible,.intent input:focus-visible{outline:2px solid #87dbff;outline-offset:3px}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.presets button[aria-pressed=true]{border-color:#e8c48b;color:#f9d8a3;background:#2e2930}
+.intent label{display:block;font-size:.74rem;color:#c0d4e5;margin-bottom:.35rem}
+.intent>div{display:flex;gap:.4rem}
+.intent input{flex:1;min-width:0;border:1px solid #39586e;padding:.6rem;background:#070f19;color:#f1f7fe;font:500 .84rem/1.4 ui-monospace,monospace}
+.intent button,.shell .primary{background:#e8c48b;color:#101822;border-color:#e8c48b;font-weight:700}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:1.1rem 0;position:relative;gap:3px}
+.flowStep{padding:.62rem .55rem;background:#142436;border-top:2px solid #51647a;position:relative;min-width:0}
+.flowStep[data-status=pass]{border-color:#87dbff;background:linear-gradient(150deg,#20465b,#142436)}
+.flowStep[data-status=block]{border-color:#ff9c9c;background:#39242b}
+.flowStep small{display:block;font:600 .58rem/1.3 ui-monospace,monospace;color:#bdd4e4;letter-spacing:.04em;text-transform:uppercase}
+.flowStep strong{display:block;font-size:.76rem;line-height:1.3;margin-top:.42rem;overflow-wrap:anywhere}
+.workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:.8rem;align-items:start}
+.market,.policy{min-width:0;border:1px solid #355268;background:#08121e}
+.market{padding:.9rem .75rem .65rem}
+.marketHeader{display:flex;justify-content:space-between;gap:.8rem;align-items:center;margin-bottom:.8rem}
+.marketHeader small,.outcome small,.audit small{display:block;color:#a4bdcf;font:600 .6rem/1.4 ui-monospace,monospace;letter-spacing:.08em}
+.marketHeader strong{font-size:1.6rem;letter-spacing:-.06em;line-height:1.15}
+.marketHeader strong span{color:#a4bdcf;font-size:.72rem;letter-spacing:0}
+.quote{text-align:right;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.market svg{width:100%;height:auto;display:block;overflow:visible;font-family:ui-monospace,monospace}
+.chartLegend{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:space-between;padding:.55rem 0 0;color:#b0c5d6;font-size:.68rem}
+.chartLegend span{display:flex;align-items:center;gap:.3rem}
+.chartLegend i{display:inline-block;width:14px;border-top:2px dotted #adcbe4}.chartLegend .limit i{border-top:2px dashed #e8c48b}
+.policy{padding:.8rem}.policy>p{margin:0 0 .65rem}
+.rule{display:flex;align-items:center;gap:.55rem;border-top:1px solid #22394d;padding:.55rem 0}
+.rule>div{min-width:0;flex:1}.rule strong,.rule small{display:block;font-size:.73rem;line-height:1.35}.rule small{color:#a8bfd2;font-size:.65rem;margin-top:.18rem;overflow-wrap:anywhere}
+.rule b{color:#87dbff;font:700 .56rem/1.3 ui-monospace,monospace}.rule[data-ok=false] b,.rule[data-ok=false] .ruleIcon{color:#ff9c9c}
+.ruleIcon{color:#87dbff}
+.outcome{padding:.75rem;background:#122637;border-left:2px solid #87dbff;margin:.35rem 0 .65rem}
+.outcome strong,.outcome span{display:block;font-size:.86rem;margin-top:.25rem}.outcome span{color:#b9d9e8;font:.68rem ui-monospace,monospace}
+.policy>.primary{width:100%}.replayActions{display:flex;flex-wrap:wrap;gap:.35rem}.replayActions .primary{flex:1 1 100%}
+.audit{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.85rem;border-top:1px solid #31475b;padding:.7rem 0}
+.audit code{font-size:.65rem;padding:.24rem .35rem;background:#142436;color:#c6e0ed}
+.note{font-size:.74rem;line-height:1.5;color:#a9c1d4;margin:.85rem 0 0}
+@container (max-width:720px){.workbench{grid-template-columns:1fr}}
+.shell{container-type:inline-size}
+@media(max-width:600px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.intent button{padding-inline:.5rem}.market{padding:.6rem .35rem}.chartLegend{font-size:.62rem}.quote{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.shell button{transition:none}}
+.candle[data-fresh=true]{animation:revealQuote .26s ease-out both}
+@keyframes revealQuote{from{opacity:.15}to{opacity:1}}
+@container (max-width:500px){.market svg text{font-size:17px}.market svg text[x="569"]{font-size:15px}.market svg text[y="239"]{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.candle[data-fresh=true]{animation:none}}
+.market svg{cursor:crosshair}
+.inspect{padding:.65rem .45rem .5rem;background:linear-gradient(110deg,#15283a,#0b1826);border:1px solid #2f495d;margin-top:.5rem}
+.inspect label{display:flex;justify-content:space-between;align-items:baseline;color:#a9cbdf;font:.68rem ui-monospace,monospace}
+.inspect output{color:#e8c48b;font-weight:bold}
+.inspect input{display:block;width:100%;height:26px;margin:0;accent-color:#87dbff;cursor:ew-resize}
+.inspect input:focus-visible{outline:2px solid #87dbff;outline-offset:2px}
+.inspect dl{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem}
+.inspect dt{font:.59rem/1.4 ui-monospace,monospace;color:#a4bdcf}
+.inspect dd{font:650 .69rem/1.4 ui-monospace,monospace;margin:.2rem 0 0;color:#edf8ff;white-space:nowrap}
+@container(max-width:400px){.inspect dl{grid-template-columns:repeat(3,minmax(0,1fr))}.inspect input{height:44px}}

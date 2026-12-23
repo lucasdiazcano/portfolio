@@ -927,3 +927,9 @@
     transition: none;
   }
 }
+
+/* The live Prisma seat must not be trapped in the demo's default stacking context. */
+.benchSection:has([data-matter-lab]) { z-index: auto; }
+.benchSection:has([data-matter-lab]) > .benchHeader { position:relative; z-index:3; }
+.shell[data-matter-lab] { z-index:auto; }
+.shell[data-matter-lab] > .topBar { position:relative; z-index:3; }
