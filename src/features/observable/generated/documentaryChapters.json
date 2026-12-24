@@ -1,0 +1,89 @@
+{
+  "sourceSha256": "857ab6623ad7ba19b17a5cdf33e2f57f5ab991aeae52099fbdb5e0ea5e520331",
+  "durationSeconds": 600,
+  "frameRate": 24,
+  "width": 320,
+  "height": 180,
+  "entries": [
+    {
+      "id": 1,
+      "start": 0,
+      "thumbnailSecond": 8,
+      "path": "/demos/chapters/01.webp",
+      "sha256": "acc4d58e6542c4dc26fc72fcd8779c3387b28dc5b9eb6614b456be0b0c7a899c",
+      "bytes": 4516
+    },
+    {
+      "id": 2,
+      "start": 60,
+      "thumbnailSecond": 92,
+      "path": "/demos/chapters/02.webp",
+      "sha256": "b5708c0ed21f77cf04ab64bb4bae75e98d8cffadc657700337098224c0445854",
+      "bytes": 3120
+    },
+    {
+      "id": 3,
+      "start": 120,
+      "thumbnailSecond": 152,
+      "path": "/demos/chapters/03.webp",
+      "sha256": "b33987dbd18cc2147c307e31e89cd4e0430b9bb2721966c4040b20427a3ebbf1",
+      "bytes": 3600
+    },
+    {
+      "id": 4,
+      "start": 180,
+      "thumbnailSecond": 236,
+      "path": "/demos/chapters/04.webp",
+      "sha256": "b0d712917103fe24c9ca8e3f8fc618e1a09015e3c0e0ea1bdfaa9ffc44e1e850",
+      "bytes": 3150
+    },
+    {
+      "id": 5,
+      "start": 240,
+      "thumbnailSecond": 284,
+      "path": "/demos/chapters/05.webp",
+      "sha256": "a4cf7027daf48bb15ad222bb648fec16b5d70fb6c69d968b0c69e88ed19b6122",
+      "bytes": 2860
+    },
+    {
+      "id": 6,
+      "start": 300,
+      "thumbnailSecond": 332,
+      "path": "/demos/chapters/06.webp",
+      "sha256": "7e7a38ae67d5fa4e9efa556e8c92ecb3842985db813557650f9a807dde6f0cfb",
+      "bytes": 3374
+    },
+    {
+      "id": 7,
+      "start": 360,
+      "thumbnailSecond": 392,
+      "path": "/demos/chapters/07.webp",
+      "sha256": "032c55e93358a497c39ce01da4d7e8a8fe94293e3c5a17566a66f104ced5e84e",
+      "bytes": 5494
+    },
+    {
+      "id": 8,
+      "start": 420,
+      "thumbnailSecond": 452,
+      "path": "/demos/chapters/08.webp",
+      "sha256": "f4a0228c65f1e7f379ac0a3dbf08d47e76741bef9c9bb44cc6b9f89b7f31115a",
+      "bytes": 4268
+    },
+    {
+      "id": 9,
+      "start": 480,
+      "thumbnailSecond": 512,
+      "path": "/demos/chapters/09.webp",
+      "sha256": "163f75f5aebe021b0ebee2c9a57563f99bd7c826f4ca483c4d4f1789717f38e4",
+      "bytes": 4010
+    },
+    {
+      "id": 10,
+      "start": 540,
+      "thumbnailSecond": 584,
+      "path": "/demos/chapters/10.webp",
+      "sha256": "a2dd60dd0fa5305d031e59c5c7fa98ff7600bf88acd9d4ccf000ea72d24c1698",
+      "bytes": 8594
+    }
+  ]
+}
