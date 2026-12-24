@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const root=new URL('../',import.meta.url);
+const read=p=>readFileSync(new URL(p,root));
+const data=JSON.parse(read('public/observable/mesh-budget/metrics.json'));
+const [master,balance,compact]=data.variants;
+test('published metrics and typed client data are identical',()=>assert.deepEqual(read('public/observable/mesh-budget/metrics.json'),read('src/features/observable/generated/meshBudget.json')));
+test('master is unchanged and exact',()=>assert.equal(createHash('sha256').update(read('public/observable/spatial.glb')).digest('hex'),master.sha256));
+test('triangle ratios and local byte size descend',()=>{assert.ok(master.triangles>balance.triangles&&balance.triangles>compact.triangles);assert.ok(master.sizeBytes>balance.sizeBytes&&balance.sizeBytes>compact.sizeBytes);assert.ok(Math.abs(balance.triangles/master.triangles-.5)<.01);assert.ok(Math.abs(compact.triangles/master.triangles-.15)<.01)});
+test('every component and 29 meshes retained, internal checks pass',()=>{for(const v of data.variants){assert.equal(v.parts,7);assert.equal(v.meshCount,29);assert.equal(v.invalidIndices,0);assert.equal(v.degenerateFaces,0);assert.equal(v.internalValidation,'passed')}});
+test('measured p95 increases with tested simplification; nonzero numerical floor recorded',()=>{assert.ok(master.surface.p95Mm>0&&master.surface.p95Mm<.001);assert.ok(balance.surface.p95Mm<compact.surface.p95Mm);for(const v of data.variants){assert.ok(v.surface.samples>=44000);assert.ok(v.surface.maxSampledMm>=v.surface.p95Mm);assert.ok(Number.isFinite(v.surface.meanMm))}});
+test('all matched material and topology WebP witnesses exist and are small',()=>{for(const id of ['master','balanced','compact'])for(const view of ['overview','close'])for(const mode of ['material','topology']){const f=`public/observable/mesh-budget/${id}-${view}-${mode}.webp`;const b=read(f);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(statSync(new URL(f,root)).size<180000)}});

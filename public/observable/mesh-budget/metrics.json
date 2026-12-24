@@ -1,0 +1,91 @@
+{
+  "sourceSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "variants": [
+    {
+      "id": "master",
+      "targetRatio": 1.0,
+      "triangles": 41464,
+      "vertices": 42433,
+      "sizeBytes": 1568144,
+      "sha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+      "surface": {
+        "samples": 46800,
+        "meanMm": 0.000264712120606415,
+        "p95Mm": 2.619422367899915e-05,
+        "maxSampledMm": 0.10314601968275383
+      },
+      "boundShiftMm": 0.0,
+      "parts": 7,
+      "meshCount": 29,
+      "generationSeconds": 0.40439345199774834,
+      "internalValidation": "passed",
+      "invalidIndices": 0,
+      "degenerateFaces": 0,
+      "materialCount": 9
+    },
+    {
+      "id": "balanced",
+      "targetRatio": 0.5,
+      "triangles": 20728,
+      "vertices": 26681,
+      "sizeBytes": 963008,
+      "sha256": "3ad3ad7eb442ded408e35e9371c73812f762bad3ddffbf5aefdf4bb7fa14c069",
+      "surface": {
+        "samples": 46800,
+        "meanMm": 0.012166289434319463,
+        "p95Mm": 0.020333058273536153,
+        "maxSampledMm": 1.6928187105804682
+      },
+      "boundShiftMm": 7.450580596923828e-06,
+      "parts": 7,
+      "meshCount": 29,
+      "generationSeconds": 0.7921303059993079,
+      "internalValidation": "passed",
+      "invalidIndices": 0,
+      "degenerateFaces": 0,
+      "materialCount": 9,
+      "componentTriangles": {
+        "Body": 2352,
+        "TopPlate": 825,
+        "LensBarrel": 10358,
+        "LensGlass": 3598,
+        "ShutterButton": 1433,
+        "Dial": 1612,
+        "Viewfinder": 550
+      }
+    },
+    {
+      "id": "compact",
+      "targetRatio": 0.15,
+      "triangles": 6232,
+      "vertices": 9652,
+      "sizeBytes": 358432,
+      "sha256": "2d2a139d8ce0e4fb04cd590bc130e7170f83cfd952070c9e76a24a22b8f684e7",
+      "surface": {
+        "samples": 46800,
+        "meanMm": 0.10550980116069857,
+        "p95Mm": 0.640980782918632,
+        "maxSampledMm": 5.7250019162893295
+      },
+      "boundShiftMm": 0.6808340549468994,
+      "parts": 7,
+      "meshCount": 29,
+      "generationSeconds": 0.6904770660003123,
+      "internalValidation": "passed",
+      "invalidIndices": 0,
+      "degenerateFaces": 0,
+      "materialCount": 9,
+      "componentTriangles": {
+        "Body": 706,
+        "TopPlate": 254,
+        "LensBarrel": 3103,
+        "LensGlass": 1076,
+        "ShutterButton": 445,
+        "Dial": 482,
+        "Viewfinder": 166
+      }
+    }
+  ],
+  "method": "Blender 4.3.2 CPU: collapse decimation after 1 nm within-mesh weld; smooth-by-angle 35 degrees, re-export and re-import. 22k area-proportional samples per direction with >=128/mesh. Distances to matching mesh BVH, millimeters; not a Hausdorff bound. Master self-query nonzero numerical floor reported. Same lighting and orthographic camera per view. Rendered with 40 samples, no denoiser. No real-world camera calibration or FPS claim.",
+  "limitations": "Balanced shows small local corner artifacts; compact loses grip ridges, facets and edge integrity. The GLB master is immutable. Derivatives validated internally and saved locally; only preview images and metrics are published. Khronos validation not run."
+}
