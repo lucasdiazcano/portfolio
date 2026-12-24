@@ -10,6 +10,7 @@ import { Reveal } from '../../components/ObservatoryMotion';
 import { wielLinks } from '../../components/WielFeature';
 import { CaseDemo } from '../CaseDemo';
 import { WielDemo } from '../../components/demos/WielDemo';
+import { WielCausalLab } from '../../components/demos/WielCausalLab';
 import styles from '../Casebook.module.css';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -131,6 +132,7 @@ export default async function WielPage({ params }: Props) {
           </section>
           <CaseDemo locale={locale} project="wiel" />
           <div style={{ marginTop: '1.75rem' }}><WielDemo locale={locale} /></div>
+          <WielCausalLab locale={locale} />
           <section className={styles.caveat}>
             <Reveal>
               <h2>{t.title2}</h2>
