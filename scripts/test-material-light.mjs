@@ -28,3 +28,18 @@ test('material-light bench is independent and uses stills only',()=>{
   assert.match(lab,/aria-pressed/);
   assert.match(lab,/not physical luminance or a lux measurement/);
 });
+test('signed differences are tied to exact published image bytes and mask',()=>{
+  const d=JSON.parse(read('src/features/observable/generated/materialDelta.json'));
+  const sha=p=>createHash('sha256').update(read(p)).digest('hex');
+  assert.equal(d.maskPixels,data.maskPixels);
+  assert.equal(d.maskSha256,sha('public/observable/material-light/shell-mask.webp'));
+  for(const [key,v] of Object.entries(d.directions)){
+    for(const part of ['original','matte'])assert.equal(v[part+'Sha256'],sha('public/observable/material-light/'+part+'-'+key+'.webp'));
+    assert.equal(v.imageSha256,sha('public/observable/material-light/delta-'+key+'.webp'));
+    assert.ok(v.meanCodeDelta>0&&v.brighterFraction>=0&&v.brighterFraction<=1&&v.darkerFraction>=0&&v.darkerFraction+v.brighterFraction<=1);
+  }
+  const src=read('src/features/observable/MaterialLightLab.tsx').toString();
+  assert.match(src,/type="range" min=\{0\} max=\{100\}/);
+  assert.match(src,/clipPath/);
+  assert.match(src,/not physical luminance/);
+});

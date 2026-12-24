@@ -1,0 +1,38 @@
+{
+  "source": "Decoded published WebP output codes; matte minus original, weighted Rec.709 after AgX",
+  "maskPixels": 35035,
+  "scale": 64,
+  "threshold": 8,
+  "weight": [
+    0.2126,
+    0.7152,
+    0.0722
+  ],
+  "maskSha256": "ad6d1480d9e40c293672bbb2afa91b1beedc3f0cf9c2b57d014af0944e71a335",
+  "directions": {
+    "left": {
+      "originalSha256": "002534e4436b5ddb69adf8ba74716b69f8dcea2d9c379b214d2293b65a2f4baa",
+      "matteSha256": "fc72846633122b864050f39b1bae3b5f5847ea02a8d5a01361c4366fadf9a780",
+      "imageSha256": "14e01f8832b979517a77e169dbd446c26977813ff4d63787069667bb4902cfad",
+      "meanCodeDelta": 28.5085513115456,
+      "brighterFraction": 0.8560296846011132,
+      "darkerFraction": 0.033166833166833165
+    },
+    "center": {
+      "originalSha256": "825360088c910e6285ed3316407bb0bdfdf5f094e51cf05c2d2043185e8aa55a",
+      "matteSha256": "2e421f8bf1384962893cea6bfa4157347a6a1636494bb614f832787e1450b384",
+      "imageSha256": "8ef4ebf42c73e3da8dd3db630aa2294c4d1385f4f23bf86efa0e2c2f1ae1eab0",
+      "meanCodeDelta": 31.29251797345511,
+      "brighterFraction": 0.9068074782360497,
+      "darkerFraction": 0.01615527329813044
+    },
+    "right": {
+      "originalSha256": "79f7a4078c298e32374a40b9686187ed4b3fbe38b5ed0a3dcbe4b5db013daaef",
+      "matteSha256": "4ead4722a161d22357466c51ca8d6fd1e6a7128c40c3fe29e5db2db33b62d6e4",
+      "imageSha256": "49631ccd8ce23475973c0f45b490e83791c9207bd6bef479edcf9b8588210f3f",
+      "meanCodeDelta": 33.46784859140859,
+      "brighterFraction": 0.9151134579706008,
+      "darkerFraction": 0.008049093763379478
+    }
+  }
+}
