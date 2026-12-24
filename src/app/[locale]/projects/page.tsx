@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { CareerCaseFacts } from '@/features/observable/CareerCaseFacts';
+import { ExperimentIndex } from '@/features/observable/ExperimentIndex';
 import { Exhibit } from '@/features/observable/Exhibit';
 import { featuredCases, getFeaturedCase, matterLaboratoryUrl } from '@/features/observable/caseRegistry';
 import display from '@/features/observable/Observable.module.css';
@@ -57,6 +58,8 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               <span className={styles.mono}>{es ? 'Selección de trabajo / 01–06' : 'Selected work / 01–06'}</span>
             </div>
           </header>
+
+          <ExperimentIndex locale={locale} />
 
           <section className={styles.deck} aria-label={es ? 'Productos destacados' : 'Featured products'}>
             {cases.map((project, i) => (

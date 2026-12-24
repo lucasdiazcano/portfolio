@@ -168,7 +168,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </Reveal>
           </article>
 
-          <Link className={`${s.link} ${s.archiveLead}`} href="/projects">{c.end} ↗</Link>
+          <div className={`${s.featureActions} ${s.archiveLead}`}><Link className={s.link} href="/projects">{c.end} ↗</Link><Link className={`${s.link} ${s.linkSecondary}`} href="/projects#experiment-index">{locale==='es'?'Explorar experimentos':'Explore experiments'} ↗</Link></div>
         </section>
 
         <div className={s.frame}>
