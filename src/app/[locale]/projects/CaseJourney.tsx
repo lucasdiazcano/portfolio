@@ -15,6 +15,7 @@ const journeys = {
     ['film-scope', 'read', 'Authorship and scope', 'Autoría y alcance'],
   ],
   matter: [
+    ['matter-live-lab', 'try', 'Live ink lab', 'Laboratorio de tinta'],
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
     ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
     ['engine-workflow', 'read', 'Research method', 'Método de investigación'],

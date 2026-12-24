@@ -3,7 +3,7 @@ import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { CareerCaseFacts } from '@/features/observable/CareerCaseFacts';
 import { Exhibit } from '@/features/observable/Exhibit';
-import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
+import { featuredCases, getFeaturedCase, matterLaboratoryUrl } from '@/features/observable/caseRegistry';
 import display from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
 import { Reveal } from '../components/ObservatoryMotion';
@@ -98,7 +98,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               </div>
               <h2 id="matter-engine-title">{matter.title}</h2>
               <p>{matter.summary[locale]}</p>
-              <Link href={matter.route} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link>
+              <Link href={matter.route} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link><br/><a href={matterLaboratoryUrl} className={styles.routeText} target="_blank" rel="noopener noreferrer">{es?'Laboratorio en vivo':'Live laboratory'} ↗</a>
             </Reveal>
 
             <Reveal delay={80}>

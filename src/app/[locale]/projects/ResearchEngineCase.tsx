@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/routing';
 import Image from 'next/image';
+import { MatterLiveLab } from '@/features/observable/MatterLiveLab';
 import { HeatWitness } from '@/features/observable/HeatWitness';
 import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
 import { SpatialScan } from '@/features/observable/SpatialScan';
@@ -17,14 +18,14 @@ const content = {
         ['Modelo físico', 'Definir ecuaciones, condiciones de frontera, escalas y magnitudes observables antes de diseñar la imagen.'],
         ['Experimento reproducible', 'Comparar métodos numéricos y soluciones de referencia; registrar los errores, el tiempo y las hipótesis que fallan.'],
         ['Interpretación visual', 'Construir una representación 3D que preserve la geometría, el movimiento y la lectura del fenómeno estudiado.'],
-      ], evidence: 'El repositorio público documenta la investigación y enlaza una rama de laboratorio. El runtime Prisma del portfolio es independiente: comparte una dirección de investigación, no una integración certificada.', limits: 'Proyecto experimental. La rama principal contiene la estructura inicial; no es un simulador general alojado ni una prueba de rendimiento en dispositivos reales.', github: 'Ver repositorio público',
+      ], evidence: 'El repositorio público documenta la investigación; el laboratorio de tinta está desplegado y permite experimentar en el navegador. El runtime Prisma del portfolio es independiente: comparte una dirección de investigación, no una integración certificada.', limits: 'Proyecto experimental. La rama principal contiene la estructura inicial; el laboratorio alojado es un simulador de tinta específico, no un simulador general ni prueba de rendimiento en dispositivos reales.', github: 'Ver repositorio público',
     },
     en: {
       heading: 'How research works', steps: [
         ['Physical model', 'Define equations, boundary conditions, scales and observables before designing the image.'],
         ['Reproducible experiment', 'Compare numerical methods and reference solutions; record error, execution time and failed hypotheses.'],
         ['Visual interpretation', 'Construct a 3D representation that preserves the geometry, motion and readability of the modeled phenomenon.'],
-      ], evidence: 'The public repository documents the research and links to a working laboratory branch. The portfolio’s Prisma runtime is independent: a shared research direction, not a certified integration.', limits: 'Experimental project. The default branch is an initial scaffold, not a hosted general-purpose simulator or proof of performance on physical devices.', github: 'Explore public repository',
+      ], evidence: 'The public repository documents the research; the ink laboratory is deployed and interactive in the browser. The portfolio’s Prisma runtime is independent: a shared research direction, not a certified integration.', limits: 'Experimental project. The default branch is an initial scaffold; the hosted ink laboratory is a specific prototype, not a general-purpose simulator or proof of performance on physical devices.', github: 'Explore public repository',
     },
   },
   spatial: {
@@ -91,7 +92,7 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
           {kind==='spatial'
             ? <SpatialScan locale={locale} intro={introductoryCopy} />
             : <header className={spatial.detailHero}>{introductoryCopy}<ThinFilmEvidencePlate locale={locale} /></header>}
-          {kind==='matter' && <><HeatWitness locale={locale} /><ThinFilmLab locale={locale}/></>}
+          {kind==='matter' && <><MatterLiveLab locale={locale} /><HeatWitness locale={locale} /><ThinFilmLab locale={locale}/></>}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow" tabIndex={-1} data-case-stop>{t.heading}</h2></Reveal>
             <ol>{t.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><Reveal delay={i*60}><h3>{title}</h3><p>{body}</p></Reveal></li>)}</ol>

@@ -30,7 +30,7 @@ export const featuredCases = [
     category: 'engine',
     thesis: { es: 'De las ecuaciones a la materia visible.', en: 'From equations to visible matter.' },
     summary: { es: 'Laboratorio independiente de física computacional y gráficos científicos. Investiga materiales, transporte de luz y fenómenos dinámicos con experimentos reproducibles; Prisma es el runtime gráfico de este portfolio, una línea distinta de exhibición.', en: 'Independent computational physics and scientific graphics laboratory. It explores materials, light transport and dynamics through reproducible experiments; Prisma is this portfolio’s graphics runtime, a separate exhibition system.' },
-    status: { es: 'Laboratorio experimental · Repositorio público', en: 'Experimental laboratory · Public repository' },
+    status: { es: 'Laboratorio experimental · Demo pública', en: 'Experimental laboratory · Public demo' },
     facts: [[{ es: 'Disciplina', en: 'Domain' }, 'PHYSICS / NUMERICS'], [{ es: 'Evidencia', en: 'Evidence' }, 'MODEL + VALIDATION'], [{ es: 'Estado', en: 'Status' }, 'RESEARCH PROTOTYPE']],
   },
   {
@@ -49,3 +49,6 @@ export function getFeaturedCase(id: CaseId): FeaturedCase {
   return entry;
 }
 export const engineCount = featuredCases.filter(item => item.category === 'engine').length;
+
+/** Public, independently hosted Matter Engine laboratory (verified 24 Dec 2026). */
+export const matterLaboratoryUrl = 'https://lucasdiazcano.github.io/matter-engine/';

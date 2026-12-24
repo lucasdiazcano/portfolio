@@ -5,7 +5,7 @@ import { PortfolioNav, PortfolioFooter } from './components/PortfolioNav';
 import { Reveal } from './components/ObservatoryMotion';
 import { wielLinks } from './components/WielFeature';
 import { Exhibit } from '@/features/observable/Exhibit';
-import { featuredCases, getFeaturedCase } from '@/features/observable/caseRegistry';
+import { featuredCases, getFeaturedCase, matterLaboratoryUrl } from '@/features/observable/caseRegistry';
 import { EnginePlate } from '@/features/observable/EnginePlate';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
@@ -152,6 +152,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </dl>
               <div className={s.featureActions}>
                 <Link className={s.link} href={matter.route}>{c.open} ↗</Link>
+                <a className={`${s.link} ${s.linkSecondary}`} href={matterLaboratoryUrl} target="_blank" rel="noopener noreferrer">{locale==='es'?'Laboratorio en vivo':'Live laboratory'} ↗</a>
               </div>
             </Reveal>
           </article>
