@@ -109,6 +109,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
   let labAtlas: MatterAtlas | undefined;
   let labAtlasController: AbortController | undefined;
   let labAtlasFallback=false;
+  let profileAtlasStarted=0;
   let atlasRebakeRequired = false;
   let atlasFallback = false;
   let bootController: AbortController | undefined;
@@ -141,11 +142,11 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     });
   };
 
-  function prepareLabAtlas(compact:boolean) {
+  function prepareLabAtlas(compact:boolean, foreground=false) {
     if(disposed||contextLost||atlas?.ready||labAtlas?.ready||labAtlasController||labAtlasFallback)return;
     const controller=new AbortController();
     labAtlasController=controller;
-    void createMatterAtlas(renderer,{compact,slicesPerFrame:2,signal:controller.signal}).then(created=>{
+    void createMatterAtlas(renderer,{compact,slicesPerFrame:foreground?8:2,signal:controller.signal}).then(created=>{
       if(disposed||contextLost||controller.signal.aborted){created.dispose();return;}
       labAtlas=created;
       wake(600);
@@ -437,9 +438,13 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const home = isHome(url) || url === '/';
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (isHome(url) && heroSlot && !homeReady) prepareHome();
-    const labVisible=visible.some(x=>(x.id==='identity'&&x.el.dataset.observableView==='profile')||(x.id==='matter-lab'&&!['refraction','dispersion'].includes(x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase??'')));
+    const profileRoute=/^\/(es|en)\/profile\/?$/.test(url);
+    const profileNear=profileRoute&&slots.some(x=>x.id==='identity'&&x.el.dataset.observableView==='profile'&&x.el.getBoundingClientRect().top<h*1.35);
+    if(profileNear&&!profileAtlasStarted)profileAtlasStarted=now;
+    if(!profileRoute)profileAtlasStarted=0;
+    const labVisible=profileNear||visible.some(x=>x.id==='matter-lab'&&!['refraction','dispersion'].includes(x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase??''));
     // The embedded specimen is smaller than the full hero. Keep its independent atlas bounded.
-    if(!home&&labVisible)prepareLabAtlas(true);
+    if(!home&&labVisible)prepareLabAtlas(true,profileNear);
     else if(labAtlasController){labAtlasController.abort();labAtlasController=undefined;}
     if (!isHome(url)) cancelFirstPaint();
     // A slow renderer or route load may miss the cosmetic flight window.
@@ -564,6 +569,16 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     renderer.setScissorTest(true);
     for (const { el, id, r, pose, arrival } of visible) {
       if (id === 'identity' && el.dataset.composition === 'hero' && isHome(url) && !homeReady) continue;
+      // The analytic cloud is deliberately low-detail until its procedural
+      // atlas completes. Keep the existing reference on first entry instead of
+      // presenting a smooth blob and starving the bake with expensive draws.
+      const awaitingProfileAtlas=id==='identity'&&el.dataset.observableView==='profile'&&
+        !atlas?.ready&&!labAtlas?.ready&&!labAtlasFallback&&
+        profileAtlasStarted>0&&now-profileAtlasStarted<4000;
+      if(awaitingProfileAtlas){
+        if(el.dataset.profileMatterAtlas!=='baking')el.dataset.profileMatterAtlas='baking';
+        continue;
+      }
       const exhibit = scenes.get(id);
       if (!exhibit) continue;
       const canvasLeft = Math.max(0, r.left);
@@ -631,6 +646,9 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       const seed = id.charCodeAt(0) * 0.73 + id.length * 0.31;
       const profileSculpture=id==='identity'&&el.dataset.observableView==='profile';
       const homeSculpture=card&&id==='identity';
+      const profileGalleryPhase=el.closest<HTMLElement>('#profile-matter-lab')?.dataset.labPhase;
+      if(id==='matter-lab'&&(profileGalleryPhase==='liquid'||profileGalleryPhase==='crystal'))
+        exhibit.model.scale.setScalar(exhibit.baseScale * (w<680?1.26:1.17) * mix(.78,1,ent));
       // The profile uses the same current analytic matter pipeline, with its own seat.
       if(profileSculpture) exhibit.model.scale.setScalar(exhibit.baseScale * (w<680?1.48:.80) * mix(.78,1,ent));
       exhibit.orbit.position.y = (homeSculpture||profileSculpture||dispersionSeat||opticalSeat?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
