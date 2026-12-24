@@ -37,7 +37,7 @@ export function DocumentaryFramingLab({locale}:{locale:'es'|'en'}){
    },'image/png');
   }catch{setStatus(es?'No se pudo exportar.':'Could not export.');}
  };
- return <section id="framing-lab" data-framing-lab data-crop={JSON.stringify(crop)} aria-labelledby={id+'title'} className={s.lab}>
+ return <section id="framing-lab" tabIndex={-1} data-case-stop data-framing-lab data-crop={JSON.stringify(crop)} aria-labelledby={id+'title'} className={s.lab}>
   <header className={s.header}><div><p className={s.kicker}>04 / {es?'FORMATO DE ENTREGA':'DELIVERY FORMAT'}</p>
    <h4 id={id+'title'}>{es?'Una escena, otro encuadre.':'One scene, another frame.'}</h4>
    <p>{es?'Reencuadrá fotogramas reales de Perception para pantallas verticales. La máscara revela qué queda fuera; movela para decidir qué conservar.':'Reframe actual Perception stills for vertical screens. The matte shows what is excluded; move it to choose what stays.'}</p></div><span className={s.stamp}>SOURCE STILL<br/>960 × 540</span></header>

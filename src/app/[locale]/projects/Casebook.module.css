@@ -1159,3 +1159,12 @@
 .matterBand{z-index:auto;background:transparent;}
 .matterBand > :not(.matterLabFull){position:relative;z-index:3;}
 .matterLabFull{grid-column:1 / -1;min-width:0;}
+
+/* Native fragments also work before hydration and with scripts disabled. */
+.caseShell [data-case-stop] {
+  scroll-margin-top: clamp(1rem, 2.5vh, 2.5rem);
+}
+.caseShell [data-case-stop]:focus-visible {
+  outline: 1px solid var(--brass);
+  outline-offset: 4px;
+}

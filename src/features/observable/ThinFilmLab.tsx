@@ -95,7 +95,7 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
   const r=Math.hypot(x,y);if(r>.985){x*=.985/r;y*=.985/r;}setProbe({x,y});
  }
  const curve=(key:'mean'|'s'|'p')=>data.map((v,i)=>`${i===0?'M':'L'}${(45+i*4.03).toFixed(2)},${(160-136*v[key]/scale).toFixed(2)}`).join(' ');
- return <section ref={region} id="thin-film-lab" className={s.lab} aria-labelledby={id+'title'} data-thin-film data-thickness={thickness} data-gradient={gradient} data-film-backlit={backlit}>
+ return <section ref={region} id="thin-film-lab" tabIndex={-1} data-case-stop className={s.lab} aria-labelledby={id+'title'} data-thin-film data-thickness={thickness} data-gradient={gradient} data-film-backlit={backlit}>
   <header className={s.header}><div><p className={s.kicker}>MATTER / 03 · {es?'INTERFERENCIA ÓPTICA':'OPTICAL INTERFERENCE'}</p><h2 id={id+'title'}>{es?'El color nace en una película.':'Colour born inside a film.'}</h2><p>{es?'Dos reflejos de una película de agua interfieren. Cambiá su espesor, tocá la esfera y medí qué longitudes de onda sobreviven.':'Two reflections in a water film interfere. Change the thickness, touch the sphere and measure which wavelengths survive.'}</p></div><div className={s.badge}><span>380–780 nm</span><strong>{es?'Óptica ondulatoria':'Wave optics'}</strong><small>n = {FILM_INDEX.toFixed(3)} · 81 {es?'muestras espectrales':'spectral samples'}</small></div></header>
   <div className={s.grid}>
    <div className={s.stage}><div className={s.label}><span>01 / {es?'MEMBRANA CURVA':'CURVED MEMBRANE'}</span><span>{backlit?(es?'TRANSMISIÓN + REFLEXIÓN':'TRANSMISSION + REFLECTION'):(es?'REFLEXIÓN DE LUZ BLANCA':'WHITE-LIGHT REFLECTION')}</span></div>

@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const file = local => readFileSync(new URL('../src/' + local, import.meta.url), 'utf8');
+const guide = file('app/[locale]/projects/CaseJourney.tsx');
+
+test('case journey is a server-rendered native, bilingual fragment guide', () => {
+  assert.match(guide, /<nav className=\{styles\.rail\} aria-label=\{locale === 'es' \? 'En este caso' : 'In this case'\}/);
+  assert.match(guide, /<a href=\{'#' \+ anchor\}/);
+  assert.doesNotMatch(guide, /use client|onClick|canvas|tabIndex/);
+  for (const route of ['documentary-engine','wiel']) {
+    assert.match(file('app/[locale]/projects/' + route + '/page.tsx'), /<CaseJourney variant=/);
+  }
+  assert.match(file('app/[locale]/projects/ResearchEngineCase.tsx'), /<CaseJourney variant=\{kind\}/);
+});
+
+test('all case journey destinations are real focusable anchors', () => {
+  const files = [
+    'app/[locale]/projects/documentary-engine/page.tsx',
+    'app/[locale]/projects/wiel/page.tsx',
+    'app/[locale]/projects/ResearchEngineCase.tsx',
+    'app/[locale]/projects/CaseDemo.tsx',
+    'app/[locale]/components/demos/WielCausalLab.tsx',
+    'app/[locale]/components/demos/WielDemo.tsx',
+    'app/[locale]/components/demos/DocumentaryFramingLab.tsx',
+    ...['HeatWitness','ThinFilmLab','SpatialScan','LensBench','MeshBudgetLab'].map(n => 'features/observable/' + n + '.tsx'),
+  ].map(file).join('\n');
+  for (const id of new Set([...guide.matchAll(/\['([a-z-]+)', '(?:try|watch|read)'/g)].map(m=>m[1]))) {
+    assert.match(files, new RegExp('id="' + id + '"[^>]*tabIndex=\\{\\s*-1\\s*\\}'));
+    assert.equal([...files.matchAll(new RegExp('id="' + id + '"', 'g'))].length,1,id);
+  }
+});

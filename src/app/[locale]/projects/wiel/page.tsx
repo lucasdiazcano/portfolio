@@ -12,6 +12,7 @@ import { CaseDemo } from '../CaseDemo';
 import { WielDemo } from '../../components/demos/WielDemo';
 import { WielCausalLab } from '../../components/demos/WielCausalLab';
 import styles from '../Casebook.module.css';
+import CaseJourney from '../CaseJourney';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -88,6 +89,7 @@ export default async function WielPage({ params }: Props) {
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects/wiel" />
         <main id="portfolio-main" tabIndex={-1}>
+          <CaseJourney variant="wiel" locale={locale} />
           <header className={`${spatial.detailHero} ${spatial.signalHero}`}>
             <div className={spatial.detailCopy}>
               <Link className={styles.back} href="/projects">← {t.back}</Link>
@@ -106,13 +108,13 @@ export default async function WielPage({ params }: Props) {
             <p className={spatial.signalNote}>{t.simulation}</p>
           </header>
           <section className={styles.signalPath} aria-labelledby="intention-flow">
-            <Reveal><h2 id="intention-flow">{t.flow}</h2></Reveal>
+            <Reveal><h2 id="intention-flow" tabIndex={-1} data-case-stop>{t.flow}</h2></Reveal>
             <Explore id="wiel" caption={t.simulation} steps={t.steps} />
           </section>
           <section className={spatial.structure} aria-labelledby="wiel-architecture">
             <Reveal>
               <p className={spatial.sectionTag}>04 / SYSTEM MAP</p>
-              <h2 id="wiel-architecture">{locale === 'es' ? 'La terminal por dentro' : 'Inside the terminal'}</h2>
+              <h2 id="wiel-architecture" tabIndex={-1} data-case-stop>{locale === 'es' ? 'La terminal por dentro' : 'Inside the terminal'}</h2>
             </Reveal>
             <ol>
               {(locale === 'es' ? [

@@ -1,0 +1,64 @@
+import type { CaseLocale } from '@/features/observable/caseRegistry';
+import styles from './CaseJourney.module.css';
+
+type CaseId = 'documentary' | 'matter' | 'spatial' | 'wiel';
+type Mode = 'watch' | 'try' | 'read';
+type Stop = readonly [anchor: string, mode: Mode, en: string, es: string];
+
+const journeys = {
+  documentary: [
+    ['film-process', 'try', 'From source to film', 'De la fuente al film'],
+    ['product-demo', 'watch', 'Watch the film', 'Ver el documental'],
+    ['film-editing', 'try', 'Editing bench', 'Mesa de montaje'],
+    ['framing-lab', 'try', 'Reframe a shot', 'Reencuadrar un plano'],
+    ['film-scope', 'read', 'Authorship and scope', 'Autoría y alcance'],
+  ],
+  matter: [
+    ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
+    ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
+    ['engine-workflow', 'read', 'Research method', 'Método de investigación'],
+    ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],
+  ],
+  spatial: [
+    ['spatial-scanner-title', 'try', 'Inspect the camera', 'Inspeccionar la cámara'],
+    ['lens-bench', 'try', 'Focus and optics', 'Enfoque y óptica'],
+    ['mesh-budget', 'try', 'Mesh budget', 'Presupuesto de malla'],
+    ['engine-workflow', 'read', 'Asset pipeline', 'Flujo de activos'],
+    ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],
+  ],
+  wiel: [
+    ['intention-flow', 'try', 'From intent to order', 'De la intención a la orden'],
+    ['wiel-architecture', 'read', 'Inside the terminal', 'La terminal por dentro'],
+    ['product-demo', 'watch', 'Walkthrough video', 'Video de la demo'],
+    ['wiel-simulator', 'try', 'Paper trading', 'Trading simulado'],
+    ['causal-audit', 'try', 'Audit the simulation', 'Auditar la simulación'],
+  ],
+} as const satisfies Record<CaseId, readonly Stop[]>;
+
+const modes = {
+  watch: { en: 'Watch', es: 'Ver' },
+  try: { en: 'Interactive', es: 'Interactivo' },
+  read: { en: 'Read', es: 'Leer' },
+} as const;
+
+export default function CaseJourney({ variant, locale }: { variant: CaseId; locale: CaseLocale }) {
+  const stops = journeys[variant];
+  return (
+    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} id="case-journey">
+      <p className={styles.label}>{locale === 'es' ? 'En este caso' : 'In this case'}</p>
+      <ul className={styles.stops}>
+        {stops.map(([anchor, mode, en, es]) => (
+          <li key={anchor}>
+            <a href={'#' + anchor} className={styles.stop}>
+              <span className={styles.mode} data-mode={mode}>{modes[mode][locale]}</span>
+              <span className={styles.title}>{locale === 'es' ? es : en}</span>
+              <svg className={styles.arrow} viewBox="0 0 16 16" fill="none" width="16" height="16" aria-hidden="true">
+                <path d="M3 5.5v4A2.5 2.5 0 0 0 5.5 12H13m-3-3 3 3-3 3" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

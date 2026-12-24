@@ -55,7 +55,7 @@ function decisionLabel(v:Decision,es:boolean){return v.position?(es?'1 unidad':'
 export function WielCausalLab({locale}:{locale:'en'|'es'}){
  const es=locale==='es',[t,setT]=useState(17),[reveal,setReveal]=useState(true),m=forkAudit(t);
  const action=(n:number)=>es?(n?'1 unidad virtual':'0 unidades'):(n?'1 virtual unit':'0 units');
- return <section id="causal-audit" className={s.shell} aria-labelledby="causal-title" data-causal-step={t} data-future-revealed={reveal}>
+ return <section id="causal-audit" tabIndex={-1} data-case-stop className={s.shell} aria-labelledby="causal-title" data-causal-step={t} data-future-revealed={reveal}>
   <header className={s.head}><div><p className={s.tag}>WIEL / {es?'AUDITORÍA TEMPORAL':'TIME AUDIT'}</p><h2 id="causal-title">{es?'Un pasado. Dos futuros.':'One past. Two futures.'}</h2><p>{es?'Si cambiamos lo que ocurre después de una decisión, esa decisión debería seguir igual. Arrastrá el corte y comprobá cómo se delata una regla que mira el futuro.':'If we change what happens after a decision, that decision should stay the same. Drag the cutoff and see what exposes a rule that reads the future.'}</p></div><span className={s.badge}>{es?'EXPERIMENTO SINTÉTICO':'SYNTHETIC EXPERIMENT'}</span></header>
   <div className={s.scene}>
    <div className={s.chartbox}>

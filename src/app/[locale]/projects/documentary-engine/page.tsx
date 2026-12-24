@@ -11,6 +11,7 @@ import { Reveal } from '../../components/ObservatoryMotion';
 import { CaseDemo } from '../CaseDemo';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
 import styles from '../Casebook.module.css';
+import CaseJourney from '../CaseJourney';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -73,6 +74,7 @@ export default async function DocumentaryPage({ params }: Props) {
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current="/projects/documentary-engine" />
         <main id="portfolio-main" tabIndex={-1}>
+          <CaseJourney variant="documentary" locale={locale} />
           <header className={`${spatial.detailHero} ${spatial.filmHero}`}>
             <div className={spatial.detailCopy}>
               <Link className={styles.back} href="/projects">← {t.back}</Link>
@@ -89,6 +91,7 @@ export default async function DocumentaryPage({ params }: Props) {
             </div>
             <Exhibit id="documentary" view="case" priority />
           </header>
+          <section id="film-process" tabIndex={-1} data-case-stop aria-label={locale === 'es' ? 'Flujo de producción' : 'Production workflow'}>
           <Explore
             id="documentary"
             locale={locale}
@@ -106,8 +109,9 @@ export default async function DocumentaryPage({ params }: Props) {
               ['Verification and export', 'The workflow validates the output; editorial approval is human. Watch the ten-minute film below.'],
             ]}
           />
+          </section>
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
-          <div style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage /></div>
+          <div id="film-editing" tabIndex={-1} data-case-stop style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage /></div>
           <section className={styles.cutBench} aria-labelledby="edit-bench">
             <Reveal className={styles.benchHeading}>
               <p className={styles.mono}>01 → 03 / Pipeline</p>
@@ -122,9 +126,9 @@ export default async function DocumentaryPage({ params }: Props) {
               ))}
             </ol>
           </section>
-          <aside className={styles.caveat}>
+          <aside id="film-scope" tabIndex={-1} data-case-stop aria-labelledby="film-scope-title" className={styles.caveat}>
             <Reveal>
-              <h2>{t.role}</h2>
+              <h2 id="film-scope-title">{t.role}</h2>
               <p>{t.agent}</p>
               <p>{t.limits}</p>
             </Reveal>

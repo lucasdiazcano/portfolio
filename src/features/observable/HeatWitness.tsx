@@ -33,7 +33,7 @@ export function HeatWitness({locale}:{locale:CaseLocale}){
     // Start from the current scrub position; time updates belong to the animation clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[playing]);
-  return <section className={s.section} aria-labelledby="heat-witness-title" id="heat-witness">
+  return <section className={s.section} aria-labelledby="heat-witness-title" id="heat-witness" tabIndex={-1} data-case-stop>
     <p className={s.kicker}>ME / 01 · {es?'PRUEBA REPRODUCIBLE':'REPRODUCIBLE WITNESS'}</p>
     <h2 id="heat-witness-title">{es?'Cuando el calor tiene dirección.':'When heat has a direction.'}</h2>
     <p className={s.lead}>{es?'Dos pulsos idénticos, la misma difusión promedio. En un sólido anisotrópico, el calor viaja más rápido en unas direcciones que en otras. Arrastrá el tiempo para comparar.':'Two identical pulses, the same mean diffusivity. In an anisotropic solid, heat spreads faster along some directions than others. Scrub time to compare.'}</p>

@@ -16,7 +16,7 @@ export function LensBench({locale}:{locale:CaseLocale}){
   const px=(x:number)=>24+(x-lensBench.source)/(lensBench.thickness+lensBench.maxSensor-lensBench.source)*300;
   const py=(y:number)=>70-y*2.35;
   const outline=Array.from({length:33},(_,i)=>{const h=-15+i*30/32;return [px(lensSurfaces(h)[0]),py(h)];}).concat(Array.from({length:33},(_,i)=>{const h=15-i*30/32;return [px(lensSurfaces(h)[1]),py(h)];})).map(p=>p.join(',')).join(' ');
-  return <section className={s.bench} data-lens-bench data-lens-aperture={aperture} data-lens-sensor={sensor} aria-labelledby="lens-bench-title" id="lens-bench">
+  return <section className={s.bench} data-lens-bench data-lens-aperture={aperture} data-lens-sensor={sensor} aria-labelledby="lens-bench-title" id="lens-bench" tabIndex={-1} data-case-stop>
     <header className={s.header}>
       <div><p className={s.kicker}>SAE / 03 · {es?'CORTE ÓPTICO':'OPTICAL CUTAWAY'}</p>
         <h3 id="lens-bench-title">{es?'¿Dónde se forma una imagen?':'Where does an image come into focus?'}</h3>

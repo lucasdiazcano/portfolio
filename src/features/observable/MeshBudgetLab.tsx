@@ -26,7 +26,7 @@ export function MeshBudgetLab({locale}:{locale:CaseLocale}) {
   }
   const path=(id:string)=>`/observable/mesh-budget/${id}-${view}-${mode}.webp`;
   return (
-    <section id="mesh-budget" className={s.section} aria-labelledby="mesh-budget-title">
+    <section id="mesh-budget" tabIndex={-1} data-case-stop className={s.section} aria-labelledby="mesh-budget-title">
       <header className={s.header}><p className={s.tag}>SAE / 04 · {es?'PRESUPUESTO GEOMÉTRICO':'GEOMETRY BUDGET'}</p><h2 id="mesh-budget-title">{es?'¿Cuánto detalle necesita una cámara?':'How much detail does a camera need?'}</h2><p>{es?'Compara dos derivados de la misma cámara paramétrica. El modelo original queda intacto; cada imagen se renderizó desde la malla correspondiente, con luz, encuadre y escala iguales.':'Compare two derivatives of the same parametric camera. The original stays intact; each view was rendered from its own mesh with identical lighting, framing and scale.'}</p></header>
       <div className={s.deck}>
         <div className={s.inspector}>

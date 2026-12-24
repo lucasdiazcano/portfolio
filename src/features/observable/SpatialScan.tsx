@@ -34,7 +34,7 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
     <div className={e.inspection}>
       <div className={e.heading}>
         <p className={s.sectionTag}>SAE / {es?'BANCO DE INSPECCIÓN':'INSPECTION BENCH'}</p>
-        <h2 id="spatial-scanner-title">{es?'Inspeccioná una malla real.':'Inspect a real mesh.'}</h2>
+        <h2 id="spatial-scanner-title" tabIndex={-1} data-case-stop>{es?'Inspeccioná una malla real.':'Inspect a real mesh.'}</h2>
         <p>{es?'Espécimen paramétrico original elaborado en Blender para probar el flujo de activos de Spatial Asset Engine. No es fotogrametría; el acabado óptico es ilustrativo.':'Original Blender parametric specimen for testing the Spatial Asset Engine asset pipeline. Not photogrammetry; optical finishes are illustrative.'}</p>
         <p className={e.note}>{es?'Validador interno: aprobado. Khronos Validator no ejecutado; entrega GLB sin compresión.':'Internal validator: passed. Khronos Validator not run; uncompressed GLB delivery.'}</p>
         <div className={e.links}><a href="/observable/spatial.glb" download>{es?'Descargar GLB':'Download GLB'} ↓</a><a href="/observable/spatial/validation.json">{es?'Datos de validación':'Validation record'} ↗</a></div>

@@ -39,7 +39,7 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
   const src = `/demos/${project}-en`;
   const label = wiel ? (es ? 'Wiel en acción' : 'Wiel in action') : (es ? 'El mundo que percibimos' : 'The World We Experience');
   return (
-    <section id="product-demo" className={styles.demo} aria-labelledby="product-demo-title" tabIndex={-1}>
+    <section id="product-demo" data-case-stop className={styles.demo} aria-labelledby="product-demo-title" tabIndex={-1}>
       <div className={styles.demoHeading}>
         <div>
           <p className={styles.mono}>{wiel ? (es ? 'Demo del producto' : 'Product demo') : (es ? 'Documental científico / 10 min' : 'Science documentary / 10 min')}</p>
