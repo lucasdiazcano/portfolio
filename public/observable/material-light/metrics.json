@@ -1,0 +1,70 @@
+{
+  "sourceSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "material": "Bead-blasted titanium",
+  "metallic": 0.8299999833106995,
+  "baseColor": [
+    0.3499999940395355,
+    0.38999998569488525,
+    0.4300000071525574,
+    1
+  ],
+  "finishes": {
+    "original": 0.28999999165534973,
+    "matte": 0.78
+  },
+  "directions": {
+    "left": -55,
+    "center": 0,
+    "right": 55
+  },
+  "keyPowerW": 10,
+  "keyDiameterM": 0.095,
+  "keyDistanceM": 0.31827660925679097,
+  "engine": "Blender 4.3.2 / Cycles CPU",
+  "samples": 128,
+  "denoised": false,
+  "viewTransform": "AgX",
+  "exposureEV": -0.22,
+  "threads": 4,
+  "width": 720,
+  "height": 540,
+  "maskPixels": 35035,
+  "samplesByState": {
+    "original-left": {
+      "meanCode": 186.38,
+      "medianCode": 186.23,
+      "p95Code": 229.58,
+      "brightFraction": 0.32756
+    },
+    "original-center": {
+      "meanCode": 184.03,
+      "medianCode": 183.94,
+      "p95Code": 225.79,
+      "brightFraction": 0.30044
+    },
+    "original-right": {
+      "meanCode": 167.29,
+      "medianCode": 182.43,
+      "p95Code": 227.65,
+      "brightFraction": 0.38105
+    },
+    "matte-left": {
+      "meanCode": 214.85,
+      "medianCode": 219.79,
+      "p95Code": 229.72,
+      "brightFraction": 0.93332
+    },
+    "matte-center": {
+      "meanCode": 215.26,
+      "medianCode": 218.65,
+      "p95Code": 231.57,
+      "brightFraction": 0.94934
+    },
+    "matte-right": {
+      "meanCode": 200.76,
+      "medianCode": 219.57,
+      "p95Code": 235.65,
+      "brightFraction": 0.70875
+    }
+  }
+}

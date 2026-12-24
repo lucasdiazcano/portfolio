@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Exhibit } from './Exhibit';
 import { LensBench } from './LensBench';
 import { MeshBudgetLab } from './MeshBudgetLab';
+import { MaterialLightLab } from './MaterialLightLab';
 import validation from './generated/spatialValidation.json';
 import type { CaseLocale } from './caseRegistry';
 import s from './Observable.module.css';
@@ -59,5 +60,6 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
     </div>
     <LensBench locale={locale}/>
     <MeshBudgetLab locale={locale}/>
+    <MaterialLightLab locale={locale}/>
   </section>;
 }

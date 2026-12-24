@@ -24,6 +24,7 @@ const journeys = {
     ['spatial-scanner-title', 'try', 'Inspect the camera', 'Inspeccionar la cámara'],
     ['lens-bench', 'try', 'Focus and optics', 'Enfoque y óptica'],
     ['mesh-budget', 'try', 'Mesh budget', 'Presupuesto de malla'],
+    ['material-light', 'try', 'Light and material', 'Luz y material'],
     ['engine-workflow', 'read', 'Asset pipeline', 'Flujo de activos'],
     ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],
   ],
