@@ -33,6 +33,8 @@ import type { MatterAtlas } from './matter/matterAtlas';
 import { createMatter } from './matter/createMatter';
 import { createMatterLab } from './matterLab';
 import type { MatterLabControls } from './matterLabControls';
+import type { LensControls } from './lensBench';
+import { createLensOpticalExhibit } from './lensOpticalExhibit';
 
 export type ExhibitPart = {
   node: Object3D;
@@ -45,6 +47,7 @@ export type ProceduralExhibit = {
   backdrop?: Group;
   parts: ExhibitPart[];
   update: (tSec: number, activity: number, matter?: MatterLabControls) => void;
+  setLensControls?: (controls:LensControls)=>void;
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
@@ -2138,6 +2141,7 @@ function buildArchive(scope: ResourceScope, pal: Palette): ProceduralExhibit {
 
 export function buildProceduralExhibit(id: Exclude<ArtifactId,'spatial'>,atlas?:MatterAtlas): ProceduralExhibit {
   if (id === 'matter-lab') return createMatterLab(atlas);
+  if (id === 'spatial-optics') return createLensOpticalExhibit();
   if (id === 'identity') {
     const matter=createMatter(undefined,atlas);
     return {...matter,matterStage:matter.stage,matterBeat:matter.beat};

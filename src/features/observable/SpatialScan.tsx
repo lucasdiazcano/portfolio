@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Exhibit } from './Exhibit';
+import { LensBench } from './LensBench';
 import validation from './generated/spatialValidation.json';
 import type { CaseLocale } from './caseRegistry';
 import s from './Observable.module.css';
@@ -55,5 +56,6 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
         return <li key={name}><span className={e.index}>0{i+1}</span><span>{assemblyLabels[name][locale]}</span><span className={e.meter} aria-hidden="true"><i style={{width:(100*count/validation.triangles)+'%'}}/></span><span className={e.triangles}>{count.toLocaleString(locale)}</span></li>;
       })}</ol>
     </div>
+    <LensBench locale={locale}/>
   </section>;
 }

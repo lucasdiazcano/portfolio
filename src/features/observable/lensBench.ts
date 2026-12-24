@@ -1,0 +1,56 @@
+// Spherical single-element lens in air. Units are mm; all ray paths are geometric.
+export const lensBench = {radius:45, thickness:10, index:1.5168, clearRadius:15, source:-27, minSensor:30, maxSensor:58} as const;
+type Vec=[number,number];
+export type BenchRay={start:Vec;entry:Vec;exit:Vec;end:Vec;slope:number;axisFocus:number};
+export type LensControls={aperture:number;sensor:number};
+const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x));
+export function lensControls(aperture:number,sensor:number):LensControls{
+  if(!Number.isFinite(aperture)||!Number.isFinite(sensor))throw new RangeError('finite optical controls required');
+  return {aperture:clamp(aperture,3,15),sensor:clamp(sensor,lensBench.minSensor,lensBench.maxSensor)};
+}
+export function readLensControls(dataset:DOMStringMap):LensControls{
+  const a=Number(dataset.lensAperture),s=Number(dataset.lensSensor);
+  return lensControls(Number.isFinite(a)?a:12,Number.isFinite(s)?s:48);
+}
+export function lensSurfaces(h:number):[number,number]{
+  if(!Number.isFinite(h)||Math.abs(h)>lensBench.clearRadius)throw new RangeError('outside lens');
+  const sag=lensBench.radius-Math.sqrt(lensBench.radius**2-h*h);
+  return [sag,lensBench.thickness-sag];
+}
+const dot=(a:Vec,b:Vec)=>a[0]*b[0]+a[1]*b[1];
+const unit=(a:Vec):Vec=>{const l=Math.hypot(...a);return [a[0]/l,a[1]/l];};
+function refract(d:Vec,n:Vec,eta:number):Vec{
+  const cos=-dot(n,d),k=1-eta*eta*(1-cos*cos);
+  if(cos<0||k<0)throw new RangeError('invalid refraction or total internal reflection');
+  const a=eta*cos-Math.sqrt(k);return unit([eta*d[0]+a*n[0],eta*d[1]+a*n[1]]);
+}
+export function traceBenchRay(height:number,sensor:number):BenchRay{
+  if(!Number.isFinite(sensor)||sensor<lensBench.minSensor||sensor>lensBench.maxSensor)throw new RangeError('sensor outside range');
+  const {radius:R,thickness:t,index:n,source}=lensBench;
+  const [surface]=lensSurfaces(height),p:Vec=[surface,height],d=refract([1,0],[(surface-R)/R,height/R],1/n);
+  const off:Vec=[p[0]-(t-R),p[1]],b=dot(off,d),disc=b*b-dot(off,off)+R*R;
+  const step=-b+Math.sqrt(disc);
+  if(!(step>0)) throw new RangeError('no exit surface');
+  const q:Vec=[p[0]+step*d[0],p[1]+step*d[1]];
+  if(Math.abs(q[1])>lensBench.clearRadius+1e-8||q[0]<t/2)throw new RangeError('ray misses second surface');
+  const e=refract(d,[(t-R-q[0])/R,-q[1]/R],n),slope=e[1]/e[0];
+  const x=t+sensor,end:Vec=[x,q[1]+(x-q[0])*slope];
+  return {start:[source,height],entry:p,exit:q,end,slope,axisFocus:height===0?Infinity:q[0]-q[1]/slope-t};
+}
+export function benchMetrics(aperture:number,sensor:number){
+  const c=lensControls(aperture,sensor), samples=48, rays:BenchRay[]=[],spots:{y:number;z:number}[]=[];
+  let sq=0,num=0,den=0;
+  for(let i=0;i<samples;i++){
+    const h=c.aperture*Math.sqrt((i+.5)/samples),ray=traceBenchRay(h,c.sensor);
+    const angle=i*2.399963229728653;
+    rays.push(ray);spots.push({y:ray.end[1]*Math.cos(angle),z:ray.end[1]*Math.sin(angle)});
+    sq+=ray.end[1]**2;
+    const y0=ray.exit[1]+(lensBench.thickness-ray.exit[0])*ray.slope;
+    num+=y0*ray.slope;den+=ray.slope**2;
+  }
+  const best=-num/den;
+  const paraxial=traceBenchRay(.001,c.sensor).axisFocus;
+  const marginal=traceBenchRay(c.aperture,c.sensor).axisFocus;
+  return {rms:Math.sqrt(sq/samples),best,paraxial,marginal,spots,rays,
+    equivalentFocalLength:1/((lensBench.index-1)*(2/lensBench.radius-(lensBench.index-1)*lensBench.thickness/(lensBench.index*lensBench.radius**2)))};
+}

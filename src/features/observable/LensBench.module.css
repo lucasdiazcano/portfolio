@@ -1,0 +1,30 @@
+.bench{position:relative;margin:clamp(2rem,5vw,4.3rem) 0 0;padding:clamp(1rem,2.6vw,2rem);border:1px solid #31495e;background:#091522b8;color:#f1f7fe;min-width:0}
+.header{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.75fr);gap:1.4rem;align-items:end;margin-bottom:1.2rem}
+.kicker,.caption,.detectorHeader,.header aside span{font:600 .68rem/1.4 ui-monospace,monospace;letter-spacing:.09em;color:#e8c48b}
+.header h3{font-size:clamp(1.7rem,3.1vw,3rem);line-height:1.05;font-weight:550;letter-spacing:-.035em;margin:.45rem 0}
+.header p:last-child{font-size:.88rem;color:#afc5d6;line-height:1.6;margin:.45rem 0}
+.header aside{display:grid;gap:.35rem;padding:.8rem 0 .25rem;border-top:1px solid #35526a}
+.header aside strong{font:550 .96rem ui-monospace,monospace;color:#d6e9f5}.header aside small{font-size:.75rem;color:#97b2c8}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.85fr);gap:1rem;align-items:start}
+.view{min-width:0}.view :global([data-observable="spatial-optics"]){aspect-ratio:1.55;min-height:0;border:1px solid #294155;background:radial-gradient(ellipse at 50% 45%,#1d344c66,#06111c99)}
+.caption{display:flex;justify-content:space-between;gap:.5rem;font-size:.63rem;margin:.3rem 0 .85rem}
+.rayProfile{border:1px solid #294155;background:#08121ea6;padding:.15rem .65rem;display:grid;place-items:center}
+.rayProfile svg{width:100%;max-height:160px}
+.detector{min-width:0;background:#0d1c2bca;border:1px solid #294155;padding:.8rem;position:relative;z-index:3}
+.detectorHeader{display:flex;justify-content:space-between;align-items:center;gap:.3rem;font-size:.63rem;letter-spacing:.04em}
+.detector svg{display:block;width:100%;max-height:235px;margin:.5rem 0}
+.detector dl{display:grid;gap:.55rem;margin:.5rem 0 0}.detector dl div{display:flex;justify-content:space-between;gap:.5rem;border-top:1px solid #2b4358;padding-top:.45rem;align-items:center}
+.detector dt{font-size:.72rem;color:#abc4d8}.detector dd{font:600 .8rem/1.2 ui-monospace,monospace;color:#e8c48b;margin:0;text-align:right;white-space:nowrap}
+.controls{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:end;margin:1rem 0}
+.controls label{display:grid;grid-template-columns:1fr auto;gap:.35rem;font-size:.83rem;color:#d4e6f4}.controls output{font:600 .78rem ui-monospace,monospace;color:#e8c48b}.controls input{grid-column:1/-1;width:100%;accent-color:#e8c48b;margin:.4rem 0}
+.actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.controls button,.detector button{border:1px solid #55748d;color:#e8eff8;background:#12283a;min-height:44px;padding:.45rem .8rem;font:600 .75rem system-ui,sans-serif;cursor:pointer}
+.detector button{min-height:35px;padding:.3rem .5rem}.detector button[aria-pressed=true]{border-color:#e8c48b;color:#e8c48b}
+.controls button:first-child{background:#e8c48b;color:#0b1723;border-color:#e8c48b}.controls button:focus-visible,.detector button:focus-visible,.controls input:focus-visible{outline:2px solid #e8c48b;outline-offset:3px}
+.note{font-size:.76rem;color:#9fb9cc;line-height:1.55;margin:.2rem 0 0}
+@media(max-width:750px){.header,.grid{grid-template-columns:minmax(0,1fr)}.header{gap:.5rem}.view :global([data-observable="spatial-optics"]){aspect-ratio:1.28}.detector{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;align-items:center}.detectorHeader{grid-column:1/-1}.detector svg{max-height:180px}.controls{grid-template-columns:1fr 1fr}.actions{grid-column:1/-1}.detector dl div{display:block}.detector dd{text-align:left;margin-top:.2rem}}
+@media(max-width:450px){.bench{padding:.8rem}.caption{font-size:.58rem}.controls{grid-template-columns:1fr}.actions{grid-column:auto}.detector{padding:.6rem}.detector dt{font-size:.67rem}.detector dd{font-size:.75rem}.header h3{font-size:1.65rem}}
+
+.staticHint{font-size:.72rem;color:#9cb5c8;margin:.4rem 0}.view :global([data-observable-ready=true]) + .staticHint{display:none}
+
+.spotCount{font:500 .67rem ui-monospace,monospace;color:#9cb5c8;text-align:center;margin:.3rem 0 .7rem}@media(max-width:750px){.detector .spotCount{grid-column:1/-1;grid-row:3;margin:0}}
