@@ -7,6 +7,7 @@ type Stop = readonly [anchor: string, mode: Mode, en: string, es: string];
 
 const journeys = {
   documentary: [
+    ['browser-mini-lab', 'try', 'Create a visual preview', 'Crear una vista previa'],
     ['film-process', 'try', 'From source to film', 'De la fuente al film'],
     ['product-demo', 'watch', 'Watch the film', 'Ver el documental'],
     ['perception-context', 'try', 'Test visual perception', 'Probar percepción visual'],

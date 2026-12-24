@@ -1,0 +1,88 @@
+// Public, reviewed visual recipes built from the portfolio's public models.
+// This is a local visual preview, not an open-domain language model.
+import { benchMetrics, traceBenchRay, lensSurfaces, lensBench } from './lensBench';
+export type Topic='perception'|'focus';
+export type Layout='wide'|'vertical';
+export type MiniPlan={topic:Topic;layout:Layout;variation:number;title:string;beats:readonly (readonly [string,string])[];source:string};
+const recipes={
+ perception:{title:'Why context changes what you see',source:'https://web.mit.edu/9.35/www/archives/2020/vision/papers/lightness_review.pdf',beats:[
+ ['Two identical samples','Look at the two gray patches. Which seems brighter?'],
+ ['A shadow changes context','The surrounding checkerboard suggests different illumination.'],
+ ['Isolate the samples','Remove the surrounding image while preserving both sampled colors.'],
+ ['Connect them','A bridge with the same gray reveals their equality.'],
+ ['Compare the numbers','Both samples are RGB 95, 95, 95 in the decoded film.'],
+ ['Restore the scene','Perceived lightness depends on context as well as the local image.']]},
+ focus:{title:'How a lens brings light to focus',source:'https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses',beats:[
+ ['Parallel light enters glass','A distant source sends nearly parallel rays into the lens.'],
+ ['Bending at two surfaces','At each air–glass boundary, refraction changes the ray direction.'],
+ ['Move the sensor','Away from focus, the converging rays hit different positions.'],
+ ['Find the smallest spot','Moving the sensor toward the minimum RMS spot brings the image into focus.'],
+ ['Change the aperture','A smaller opening excludes marginal rays and reduces geometric blur.'],
+ ['A real optical tradeoff','The best sensor position depends on aperture; diffraction is outside this model.']]}
+} as const;
+export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
+ if(typeof prompt!=='string'||prompt.length>180||!prompt.trim()||/https?:|[<>\\;{}]/.test(prompt))throw new Error('unsupported');
+ if(layout!=='wide'&&layout!=='vertical'||!Number.isFinite(variation)||variation<0||variation>1)throw new Error('invalid settings');
+ const q=prompt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/^¿/,'').replace(/[?]$/,'').replace(/\s+/g,' ');
+ const vision=['why do two gray patches look different','why do two grey patches look different','why do identical gray squares look different','how does context change perceived lightness','por que los dos grises parecen distintos','por que dos grises iguales se ven distintos','como cambia el contexto la percepcion'].includes(q);
+ const focus=['how does a lens focus light','how does a camera focus','why does a camera need to focus','how does focus work','como enfoca una lente','como enfoca una camara','por que una lente enfoca la luz'].includes(q);
+ if(vision===focus)throw new Error('unsupported');
+ const topic=vision?'perception':'focus';return {topic,layout,variation,...recipes[topic]};
+}
+const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
+type Rect={x:number;y:number;w:number;h:number};
+const C={bg:'#08131f',ink:'#e7f3fd',sub:'#aac3d4',accent:'#e8c48b',teal:'#78dce5',panel:'#102333'};
+function round(ctx:CanvasRenderingContext2D,r:Rect,fill:string){ctx.fillStyle=fill;ctx.strokeStyle='#2b485c';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,10);ctx.fill();ctx.stroke();}
+function text(ctx:CanvasRenderingContext2D,v:string,x:number,y:number,n:number,color:string=C.ink,weight=500,align:CanvasTextAlign='left'){ctx.fillStyle=color;ctx.font=weight+' '+n+'px system-ui, sans-serif';ctx.textAlign=align;ctx.textBaseline='top';ctx.fillText(v,x,y);}
+function wrapped(ctx:CanvasRenderingContext2D,v:string,x:number,y:number,max:number,n:number,color:string=C.ink){let line='';ctx.font='600 '+n+'px system-ui,sans-serif';for(const w of v.split(' ')){const test=line?line+' '+w:w;if(ctx.measureText(test).width>max&&line){text(ctx,line,x,y,n,color,600);y+=n*1.25;line=w}else line=test;}if(line)text(ctx,line,x,y,n,color,600);}
+function stroke(ctx:CanvasRenderingContext2D,pts:readonly [number,number][],color:string,width=1.5){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+function perception(ctx:CanvasRenderingContext2D,r:Rect,d:Rect,img:HTMLImageElement,beat:number,u:number,variation:number){
+ round(ctx,r,C.panel);round(ctx,d,C.panel);
+ const scale=Math.min((r.w-20)/900,(r.h-39)/391);const w=900*scale,h=391*scale,x=r.x+(r.w-w)/2,y=r.y+26+(r.h-36-h)/2;
+ const A:[number,number]=[x+250*scale,y+299*scale],B:[number,number]=[x+540*scale,y+241*scale];
+ ctx.drawImage(img,x,y,w,h);const maxContext=.7+.3*variation;
+ const fade=beat===0?0:beat===1?(1-maxContext)*smooth(u):beat===2?smooth(u):beat===3||beat===4?1:1-smooth(u);
+ if(fade>0){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);for(const p of [A,B])ctx.rect(p[0]-30*scale,p[1]-18*scale,60*scale,36*scale);ctx.clip('evenodd');ctx.globalAlpha=fade;ctx.fillStyle='#808080';ctx.fillRect(x,y,w,h);ctx.restore();}
+ if(beat===3){const z=smooth(u);stroke(ctx,[A,[A[0]+(B[0]-A[0])*z,A[1]+(B[1]-A[1])*z]],'#5f5f5f',28*scale);}
+ for(const [i,p] of [A,B].entries()){ctx.strokeStyle=C.accent;ctx.setLineDash([]);ctx.lineWidth=1.1;ctx.strokeRect(p[0]-30*scale,p[1]-18*scale,60*scale,36*scale);if(fade>.4)text(ctx,i?'B':'A',p[0],p[1]+21*scale,Math.max(12,15*scale),C.accent,700,'center');}
+ text(ctx,'ACTUAL FILM FRAME · 02:12',r.x+13,r.y+8,12,C.teal,700);
+ text(ctx,beat<=1?'SAMPLE COMPARISON':beat<=3?'CONTEXT REMOVAL':'SAMPLED VALUES',d.x+15,d.y+13,13,C.teal,700);
+ const sw=Math.min(d.w*.30,d.h*.32,75), yy=d.y+d.h*.27;
+ for(const [i,letter] of ['A','B'].entries()){
+ const xx=d.x+d.w*(i?0.66:0.19);
+ ctx.fillStyle=beat<2?(i?'#333333':'#b9b9b9'):'#808080';ctx.fillRect(xx-sw*.30,yy-sw*.27,sw*1.6,sw*1.54);ctx.fillStyle='#5f5f5f';ctx.fillRect(xx,yy,sw,sw);
+ text(ctx,letter,xx+sw/2,yy+sw*1.38,18,C.ink,700,'center');
+ }
+ text(ctx,beat>=4?'95 · 95 · 95  =  95 · 95 · 95':'Same two sampled grays',d.x+d.w/2,d.y+d.h*.80,Math.min(17,d.w/19),C.accent,600,'center');
+}
+function optics(ctx:CanvasRenderingContext2D,r:Rect,d:Rect,beat:number,u:number,variation:number){
+ round(ctx,r,C.panel);round(ctx,d,C.panel);const a0=6+9*variation;
+ const a=beat===4?a0+(3-a0)*smooth(u):beat===5?3+(a0-3)*smooth(u):a0;
+ const best=benchMetrics(a,48).best;
+ const sensor=beat<=1?58:beat===2?58+(30-58)*smooth(u):beat===3?30+(best-30)*smooth(u):best;
+ const m=benchMetrics(a,sensor);text(ctx,'GEOMETRIC RAY TRACE · MM',r.x+13,r.y+9,12,C.teal,700);
+ const x0=r.x+25,y0=r.y+r.h*.55,sx=(r.w-45)/104,sy=(r.h-65)/36;
+ const p=(x:number,y:number):[number,number]=>[x0+(x+27)*sx,y0-y*sy];
+ stroke(ctx,[p(-27,0),p(77,0)],'#476478',1);
+ const outline:[number,number][]=[];for(let i=0;i<=50;i++){const h=-15+30*i/50;outline.push(p(lensSurfaces(h)[0],h));}for(let i=50;i>=0;i--){const h=-15+30*i/50;outline.push(p(lensSurfaces(h)[1],h));}
+ ctx.beginPath();outline.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();const gr=ctx.createLinearGradient(...p(0,0),...p(10,0));gr.addColorStop(0,'#1a4762');gr.addColorStop(.5,'#afedff88');gr.addColorStop(1,'#163d56');ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle='#a0dbee';ctx.stroke();
+ const colors=['#63d8ec','#9eeff0','#e8c48b'];for(let i=0;i<13;i++){const h=a*(i-6)/6,ray=traceBenchRay(h,sensor),pts=[ray.start,ray.entry,ray.exit,ray.end].map(q=>p(...q));const col=colors[i%3];stroke(ctx,pts,col,1.35);const lengths=pts.slice(1).map((q,k)=>Math.hypot(q[0]-pts[k][0],q[1]-pts[k][1]));let pos=(u*1.7+i*.03)%1*lengths.reduce((a,b)=>a+b,0);for(let k=0;k<lengths.length;k++){if(pos<=lengths[k]){const v=pos/lengths[k];ctx.beginPath();ctx.arc(pts[k][0]+v*(pts[k+1][0]-pts[k][0]),pts[k][1]+v*(pts[k+1][1]-pts[k][1]),2.4,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();break;}pos-=lengths[k];}}
+ const sxp=lensBench.thickness+sensor;stroke(ctx,[p(sxp,-16),p(sxp,16)],C.accent,2.5);text(ctx,'Sensor',p(sxp,16)[0],r.y+28,12,C.accent,600,'center');text(ctx,'Lens',p(5,-16)[0],r.y+r.h-25,12,C.sub,500,'center');
+ text(ctx,'SENSOR SPOT · MAGNIFIED',d.x+14,d.y+13,13,C.teal,700);const cx=d.x+d.w/2,cy=d.y+d.h*.45,R=Math.min(d.w,d.h)*.27;
+ ctx.strokeStyle='#35546a';ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();stroke(ctx,[[cx-R,cy],[cx+R,cy]],'#35546a',1);stroke(ctx,[[cx,cy-R],[cx,cy+R]],'#35546a',1);
+ const mag=R/8;for(const hit of m.spots){ctx.fillStyle='#8be8ff';ctx.beginPath();ctx.arc(cx+hit.y*mag,cy+hit.z*mag,1.8,0,Math.PI*2);ctx.fill();}
+ text(ctx,'RMS '+m.rms.toFixed(3)+' mm',cx,d.y+d.h*.76,16,C.accent,700,'center');text(ctx,'Aperture '+a.toFixed(1)+' mm · sensor '+sensor.toFixed(1)+' mm',cx,d.y+d.h*.87,Math.min(13,d.w/24),C.sub,500,'center');
+}
+export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTMLImageElement,frame:number){
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D unavailable');const W=canvas.width,H=canvas.height,portrait=H>W;
+ const s=W/(portrait?540:960);ctx.setTransform(s,0,0,s,0,0);const w=W/s,h=H/s;
+ const i=Math.min(1439,Math.max(0,Math.floor(frame))),beat=Math.floor(i/240),u=(i%240)/239;
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#132638');bg.addColorStop(1,C.bg);ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ text(ctx,'DOCUMENTARY LAB / LOCAL VISUAL PREVIEW',24,18,12,C.teal,700);text(ctx,plan.title,24,42,portrait?24:29,C.ink,650);text(ctx,String(beat+1).padStart(2,'0')+'  '+plan.beats[beat][0],24,86,portrait?20:21,C.accent,650);
+ const a=portrait?{x:20,y:132,w:w-40,h:350}:{x:24,y:125,w:590,h:302};
+ const b=portrait?{x:20,y:496,w:w-40,h:278}:{x:628,y:125,w:308,h:302};
+ if(plan.topic==='perception')perception(ctx,a,b,image,beat,u,plan.variation);else optics(ctx,a,b,beat,u,plan.variation);
+ const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':'Ideal spherical lens in air · no diffraction model',36,y+(portrait?94:50),12,C.sub);
+ ctx.fillStyle='#28485a';ctx.fillRect(0,h-5,w,5);ctx.fillStyle=C.teal;ctx.fillRect(0,h-5,w*(i+1)/1440,5);ctx.setTransform(1,0,0,1,0,0);
+}

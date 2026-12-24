@@ -9,6 +9,7 @@ import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
 import { Reveal } from '../../components/ObservatoryMotion';
 import { CaseDemo } from '../CaseDemo';
+import { BrowserMiniLab } from '../../components/demos/BrowserMiniLab';
 import { PerceptionContextLab } from '../../components/demos/PerceptionContextLab';
 import { DocumentaryContinuityLab } from '../../components/demos/DocumentaryContinuityLab';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
@@ -89,10 +90,12 @@ export default async function DocumentaryPage({ params }: Props) {
                   <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                 ))}
               </dl>
+              <a className={spatial.link} href="#browser-mini-lab">{locale === 'es' ? 'Crear un minidocumental visual' : 'Create a visual mini documentary'} ↓</a>
               <a className={spatial.link} href="#product-demo">{locale === 'es' ? 'Ver el documental' : 'Watch the finished film'} ↓</a>
             </div>
             <Exhibit id="documentary" view="case" priority />
           </header>
+          <BrowserMiniLab locale={locale} />
           <section id="film-process" tabIndex={-1} data-case-stop aria-label={locale === 'es' ? 'Flujo de producción' : 'Production workflow'}>
           <Explore
             id="documentary"
