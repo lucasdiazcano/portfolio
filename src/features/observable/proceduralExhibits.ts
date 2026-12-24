@@ -34,6 +34,7 @@ import { createMatter } from './matter/createMatter';
 import { createMatterLab } from './matterLab';
 import type { MatterLabControls } from './matterLabControls';
 import type { LensControls } from './lensBench';
+import type { SpatialControls, SpatialFrame } from './spatialAssembly';
 import { createLensOpticalExhibit } from './lensOpticalExhibit';
 
 export type ExhibitPart = {
@@ -48,6 +49,7 @@ export type ProceduralExhibit = {
   parts: ExhibitPart[];
   update: (tSec: number, activity: number, matter?: MatterLabControls) => void;
   setLensControls?: (controls:LensControls)=>void;
+  setSpatialControls?: (controls:SpatialControls)=>SpatialFrame;
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;

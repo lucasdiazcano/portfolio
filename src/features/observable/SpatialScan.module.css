@@ -35,3 +35,24 @@
 .triangles{text-align:right;color:#c1d9e8}
 .meter{height:.3rem;background:#1b3143;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#396d9e,#87dbff)}
 @media(max-width:680px){.assemblyLedger{grid-template-columns:1fr}.assemblyList li{grid-template-columns:1.3rem minmax(4.5rem,1.2fr) minmax(1.4rem,.7fr) 3.4rem;gap:.3rem}}
+
+/* Real assembly controls sit alongside the shared model, not another canvas. */
+.assemblyControls{border:1px solid #3b596e;background:linear-gradient(125deg,#102236,#091623);padding:clamp(.7rem,1.5vw,1rem);margin-top:.7rem;min-width:0;position:relative;z-index:3;}
+.controlHead,.separationLabel,.rangeEnds,.partReadout{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-width:0;flex-wrap:wrap;}
+.controlHead .liveStatus{font:650 .65rem/1.4 ui-monospace,monospace;color:#bacde0;letter-spacing:.03em;white-space:nowrap;}
+.liveStatus[data-live="true"]{color:#96deed;}
+.separationLabel{margin:.85rem 0 .1rem;font-size:.82rem;color:#e0edf6;font-weight:650;}
+.separationLabel output,.partReadout strong{color:#e8c48b;font:650 .82rem/1.3 ui-monospace,monospace;}
+.separationSlider{display:block;width:100%;min-height:44px;accent-color:#e8c48b;cursor:pointer;margin:0;}
+.separationSlider:disabled{cursor:not-allowed;opacity:.45;}
+.separationSlider:focus-visible,.partGrid button:focus-visible{outline:2px solid #e8c48b;outline-offset:2px;}
+.rangeEnds{font-size:.67rem;color:#a9cada;}
+.partPicker{border:0;margin:.8rem 0 .55rem;padding:0;min-width:0}
+.partPicker legend{font-size:.74rem;font-weight:650;color:#c7ddeb;margin:0 0 .45rem;padding:0;}
+.partGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;}
+.partGrid button{color:#d8e9f3;background:#0c1c2b;border:1px solid #456076;font:600 .74rem/1.28 system-ui,sans-serif;text-align:left;min-height:44px;padding:.4rem .55rem;overflow-wrap:anywhere;cursor:pointer;}
+.partGrid button[aria-pressed="true"]{border-color:#e8c48b;background:#23394a;color:#fff;}
+.partGrid button:disabled{cursor:not-allowed;opacity:.55;}
+.partReadout{border-top:1px solid #365165;padding:.6rem 0 .15rem;color:#e2eef5;font-size:.76rem;}
+.staticNotice{font-size:.76rem;line-height:1.45;color:#b8cde0;margin:.65rem 0 0;}
+@media(max-width:360px){.assemblyControls{padding:.65rem;}.partGrid button{padding:.4rem;font-size:.7rem;}}

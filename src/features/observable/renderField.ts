@@ -11,6 +11,7 @@ import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit, type ProceduralExhibit } from './proceduralExhibits';
 import { readLabControls, type MatterLabControls } from './matterLabControls';
 import { readLensControls, type LensControls } from './lensBench';
+import { readSpatialControls, spatialFitDistance, spatialModes, type SpatialControls, type SpatialFrame } from './spatialAssembly';
 import { readMatterExperiment } from './matter/opticalExperiments';
 import { createMatterAtlas, type MatterAtlas } from './matter/matterAtlas';
 import { clipped, DESTINATION_WAIT_MS, ease, FLIGHT_MS, mix, mixFrame, mixPose, poseFor, type Frame, type Pose } from './choreography';
@@ -30,6 +31,7 @@ type Exhibit = {
   parts: { node: Object3D; base: Vector3; delta: Vector3 }[];
   update: (tSec: number, activity: number, matter?: MatterLabControls) => void;
   setLensControls?: (controls:LensControls)=>void;
+  setSpatialControls?: (controls:SpatialControls)=>SpatialFrame;
   matterStage?: () => string;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
@@ -402,6 +404,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         stage: 0,
         update: built.update,
         setLensControls: built.setLensControls,
+        setSpatialControls: built.setSpatialControls,
         matterStage: built.matterStage,
         matterBeat: built.matterBeat,
         matterGenome: built.matterGenome,
@@ -597,7 +600,11 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       }
       const dispersionSeat=id==='matter-lab'&&el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase==='dispersion';
       const base = dispersionSeat?[-2.55,3.15,8.7]:artifacts[id].camera;
-      const goal = Number(el.closest<HTMLElement>('[data-observable-panel]')?.dataset.stage ?? '0');
+      const panel=el.closest<HTMLElement>('[data-observable-panel]');
+      const spatialControls=id==='spatial'?readSpatialControls(el.dataset.observableView==='case'?panel?.dataset:undefined):undefined;
+      const spatialFrame=spatialControls?exhibit.setSpatialControls?.(spatialControls):undefined;
+      const inspecting=spatialControls?.mode==='components';
+      const goal = spatialControls?spatialModes.indexOf(spatialControls.mode):Number(panel?.dataset.stage ?? '0');
       exhibit.stage = damp(exhibit.stage, goal, 10.5, dtSec);
       const view = exhibit.stage;
       const opticalSeat=id==='spatial-optics';
@@ -613,7 +620,12 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         (base[1] - .65 * phase + pose.lift + .35 * Math.sin(cameraView * 1.15)) * dist,
         (base[2] - .68 * cameraView) * dist,
       );
-      camera.lookAt(0, dispersionSeat?-.12:desktopHero?0:.13, 0);
+      if(inspecting&&spatialFrame){
+        const scale=spatialFrame.isolated ? .52 : 1;
+        const distance=Math.max(camera.position.length()*scale,spatialFitDistance(spatialFrame.radius*exhibit.baseScale,camera.fov,camera.aspect));
+        camera.position.setLength(distance);
+      }
+      camera.lookAt(0, inspecting?0:dispersionSeat?-.12:desktopHero?0:.13, 0);
       if (desktopHero) {
         const targetX = w >= 1200 ? .67 : .65;
         const targetY = .49;
@@ -687,7 +699,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         delete el.dataset.objectYaw;
         delete el.dataset.objectPitch;
       }
-      exhibit.halo.visible = !(card && id === 'identity') && !profileSculpture && id !== 'matter-lab' && !opticalSeat;
+      exhibit.halo.visible = !(card && id === 'identity') && !profileSculpture && id !== 'matter-lab' && !opticalSeat && !inspecting;
       const haloUniforms = exhibit.halo.material.uniforms;
       haloUniforms.uTime.value = tSec;
       haloUniforms.uActivity.value = view * 1.35;
@@ -741,11 +753,12 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       } else if(opticalSeat){
         const lens=el.closest<HTMLElement>('[data-lens-bench]');
         if(lens){exhibit.setLensControls?.(readLensControls(lens.dataset));el.dataset.lensState='ready';}
+      } else if(spatialControls&&spatialFrame){
+        el.dataset.spatialScanMode=String(spatialModes.indexOf(spatialControls.mode));
       } else {
         exhibit.update(tSec, view);
-        if(id==='spatial')el.dataset.spatialScanMode=String(Math.max(0,Math.min(3,Math.round(view))));
       }
-      exhibit.shadow.visible=!(card&&id==="identity")&&!profileSculpture&&id!=='matter-lab'&&!opticalSeat;
+      exhibit.shadow.visible=!(card&&id==="identity")&&!profileSculpture&&id!=='matter-lab'&&!opticalSeat&&!inspecting;
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
       shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);
@@ -755,6 +768,12 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         part.node.position.copy(part.base).addScaledVector(part.delta, .42 * active + .95 * focus);
       }
       renderer.render(exhibit.scene, camera);
+      if(spatialFrame){
+        el.dataset.spatialVisible=spatialFrame.visible.join(',');
+        el.dataset.spatialTriangles=String(spatialFrame.triangles);
+        el.dataset.spatialSeparation=String(Math.round(spatialFrame.separation*100));
+        el.dataset.spatialIsolated=spatialFrame.isolated??'all';
+      }
       calls += renderer.info.render.calls;
       triangles += renderer.info.render.triangles;
       el.dataset.observableReady = 'true';
@@ -845,10 +864,11 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     }
     wake(stageChanged ? 700 : 460);
   });
-  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y','data-lens-aperture','data-lens-sensor'] });
+  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y','data-lens-aperture','data-lens-sensor','data-assembly-separation','data-assembly-isolated'] });
   function restorePosters() {
     for (const { el } of slots) {
       delete el.dataset.observableReady;
+      delete el.dataset.spatialVisible;delete el.dataset.spatialTriangles;delete el.dataset.spatialSeparation;delete el.dataset.spatialIsolated;
       delete el.dataset.objectYaw;
       delete el.dataset.objectPitch;
     }
