@@ -1,0 +1,5 @@
+# Search the demo captions
+
+Both public case films now support literal, accent-insensitive word or phrase search in the selected caption language. Results retain the original WebVTT text, start/end bounds and highlight ranges. Selecting a result delegates to the existing seek function; it neither auto-plays the film nor changes the caption track. Search runs locally only after the transcript has been opened. No new media, dependencies, endpoint, or 3D path is involved. The original VTT can also be downloaded with or without JavaScript.
+
+Validation (2026-12-24): all four actual caption files, literal and decomposed-accent search unit tests; typecheck, scoped ESLint, production build. Chromium production browser at desktop 1280 and mobile 390/320, both languages and films: exact match counts/text, accent highlighting, empty result, clear/Escape, language switch, keyboard seek to exact source timestamps (11.583s and 3.400s), no autoplay or page overflow, 44px input height. No-JS caption download also tested. No new audiovisual content or GPU performance claim.

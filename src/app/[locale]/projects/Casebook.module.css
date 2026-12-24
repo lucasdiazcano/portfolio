@@ -1265,3 +1265,50 @@
 .demoChapters button:focus-visible{outline:2px solid #e8c48b;outline-offset:2px}
 @media(max-width:960px){.demoChapters ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.demoChapters ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.filmPlayhead>div{gap:.35rem .5rem}.filmPlayhead strong{order:3;flex-basis:100%}.filmPlayhead time{margin-left:auto}.filmPlayhead{padding:.6rem}}
+
+.transcriptDownload {
+  color: var(--brass);
+  text-decoration: underline;
+  text-underline-offset: .2rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: .82rem;
+}
+.transcriptSearch {
+  display: grid;
+  gap: .4rem;
+  padding: .8rem;
+  margin: 0 0 .6rem;
+  border: 1px solid var(--line);
+  background: rgba(6, 16, 28, .7);
+}
+.transcriptSearch label {
+  color: var(--paper);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.transcriptSearch > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .5rem; }
+.transcriptSearch input, .transcriptSearch button {
+  min-width: 0;
+  min-height: 44px;
+  color: var(--paper);
+  background: #06101c;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: .55rem .65rem;
+  font: inherit;
+  font-size: 1rem;
+}
+.transcriptSearch input::placeholder { color: var(--copy); opacity: .95; }
+.transcriptSearch button { color: var(--brass); cursor: pointer; }
+.transcriptSearch button:disabled { opacity: .5; cursor: default; }
+.transcriptSearch input:focus-visible, .transcriptDownload:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
+.transcriptSearch p, .transcriptEmpty {
+  color: var(--copy);
+  font-size: .83rem;
+  margin: .2rem 0;
+  line-height: 1.5;
+}
+.transcriptEmpty { padding: .7rem; }
+.transcriptList mark { background: #e8c48b; color: #081326; border-radius: 2px; padding: 0 .06em; }

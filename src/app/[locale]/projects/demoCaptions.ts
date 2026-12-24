@@ -31,3 +31,42 @@ export function displayCueTime(seconds: number) {
   const whole = Math.floor(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
+
+export type CueMatch = { start: number; end: number };
+
+/** Fold accents and case while retaining UTF-16 offsets into the exact cue. */
+function foldedText(value: string) {
+  let text = '';
+  const spans: CueMatch[] = [];
+  let offset = 0;
+  for (const character of value) {
+    const end = offset + character.length;
+    const folded = character.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    if (!folded && spans.length) {
+      // Include a decomposed combining mark in the preceding highlight.
+      const previous = spans[spans.length - 1];
+      previous.end = end;
+    }
+    text += folded;
+    for (let i = 0; i < folded.length; i++) spans.push({ start: offset, end });
+    offset = end;
+  }
+  return { text, spans };
+}
+
+/** Literal, accent-insensitive phrase matching; ranges never replace cue text. */
+export function matchDemoCue(value: string, query: string): CueMatch[] {
+  const needle = foldedText(query.trim()).text;
+  if (!needle) return [];
+  const { text, spans } = foldedText(value);
+  const result: CueMatch[] = [];
+  let from = 0;
+  for (let at = text.indexOf(needle, from); at >= 0; at = text.indexOf(needle, from)) {
+    const first = spans[at], last = spans[at + needle.length - 1];
+    const previous = result[result.length - 1];
+    if (previous && first.start < previous.end) previous.end = Math.max(previous.end, last.end);
+    else result.push({ start: first.start, end: last.end });
+    from = at + needle.length;
+  }
+  return result;
+}
