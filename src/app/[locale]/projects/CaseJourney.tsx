@@ -11,6 +11,7 @@ const journeys = {
     ['product-demo', 'watch', 'Watch the film', 'Ver el documental'],
     ['film-editing', 'try', 'Editing bench', 'Mesa de montaje'],
     ['framing-lab', 'try', 'Reframe a shot', 'Reencuadrar un plano'],
+    ['continuity-lab', 'try', 'Inspect continuity', 'Inspeccionar continuidad'],
     ['film-scope', 'read', 'Authorship and scope', 'Autoría y alcance'],
   ],
   matter: [

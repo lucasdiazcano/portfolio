@@ -24,6 +24,7 @@ test('all case journey destinations are real focusable anchors', () => {
     'app/[locale]/components/demos/WielCausalLab.tsx',
     'app/[locale]/components/demos/WielDemo.tsx',
     'app/[locale]/components/demos/DocumentaryFramingLab.tsx',
+    'app/[locale]/components/demos/DocumentaryContinuityLab.tsx',
     ...['HeatWitness','ThinFilmLab','SpatialScan','LensBench','MeshBudgetLab'].map(n => 'features/observable/' + n + '.tsx'),
   ].map(file).join('\n');
   for (const id of new Set([...guide.matchAll(/\['([a-z-]+)', '(?:try|watch|read)'/g)].map(m=>m[1]))) {

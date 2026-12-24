@@ -1,0 +1,31 @@
+{
+  "filmSha256": "857ab6623ad7ba19b17a5cdf33e2f57f5ab991aeae52099fbdb5e0ea5e520331",
+  "fps": 24,
+  "width": 640,
+  "height": 360,
+  "displayWidth": 1280,
+  "displayHeight": 720,
+  "pairs": [
+    {
+      "id": "cut",
+      "frame": 12648,
+      "seconds": 527,
+      "mean": 54.24,
+      "changed": 60.8
+    },
+    {
+      "id": "motion",
+      "frame": 12720,
+      "seconds": 530,
+      "mean": 1.052,
+      "changed": 0.134
+    },
+    {
+      "id": "hold",
+      "frame": 2112,
+      "seconds": 88,
+      "mean": 0.0,
+      "changed": 0.0
+    }
+  ]
+}

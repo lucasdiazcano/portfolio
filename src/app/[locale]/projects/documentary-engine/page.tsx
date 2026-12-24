@@ -9,6 +9,7 @@ import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
 import { Reveal } from '../../components/ObservatoryMotion';
 import { CaseDemo } from '../CaseDemo';
+import { DocumentaryContinuityLab } from '../../components/demos/DocumentaryContinuityLab';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
 import styles from '../Casebook.module.css';
 import CaseJourney from '../CaseJourney';
@@ -112,6 +113,7 @@ export default async function DocumentaryPage({ params }: Props) {
           </section>
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
           <div id="film-editing" tabIndex={-1} data-case-stop style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage /></div>
+          <DocumentaryContinuityLab locale={locale} />
           <section className={styles.cutBench} aria-labelledby="edit-bench">
             <Reveal className={styles.benchHeading}>
               <p className={styles.mono}>01 → 03 / Pipeline</p>
