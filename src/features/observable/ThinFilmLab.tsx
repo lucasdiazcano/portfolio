@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
-import {FILM_INDEX,integratedRGB,linearToSrgb,lookupFilmInto,makeFilmLut,spectrum,surfaceSample} from './thinFilm';
+import {FILM_INDEX,integratedRGB,linearToSrgb,lookupFilmInto,makeFilmLut,reflectedPeak,spectrum,surfaceSample} from './thinFilm';
 import type {CaseLocale} from './caseRegistry';
 import s from './ThinFilmLab.module.css';
 const W=640,H=470,CX=320,CY=230,R=204;
@@ -70,7 +70,7 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
  const sample=surfaceSample(probe.x,probe.y,thickness,gradient);
  const data=useMemo(()=>spectrum(sample.thickness,sample.cosI),[sample.thickness,sample.cosI]);
  const mean=data.reduce((a,b)=>a+b.mean,0)/data.length;
- const peak=data.reduce((a,b)=>a.mean>b.mean?a:b);
+ const peak=reflectedPeak(data);
  const scale=Math.min(1,Math.max(.1,Math.ceil(10*Math.max(...data.flatMap(x=>[x.s,x.p])))/10));
  const rgb=integratedRGB(sample.thickness,sample.cosI);
  useEffect(()=>{
@@ -116,12 +116,12 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
      <defs><linearGradient id={id+'spectral'}><stop offset="0%" stopColor="#7357db"/><stop offset="20%" stopColor="#417af6"/><stop offset="40%" stopColor="#4bcba7"/><stop offset="60%" stopColor="#e2d65c"/><stop offset="80%" stopColor="#e28752"/><stop offset="100%" stopColor="#db5058"/></linearGradient></defs>
      {[0,.25,.5,.75,1].map(y=><g key={y}><path d={`M45,${160-y*136}H367.4`} stroke="#304657" strokeDasharray="3 5"/><text x="37" y={164-y*136} textAnchor="end">{Math.round(y*scale*100)}%</text></g>)}
      <path d={curve('s')} stroke="#80cce6" opacity=".55" fill="none" strokeWidth="1.2" strokeDasharray="3 4"/><path d={curve('p')} stroke="#e6a86f" opacity=".75" fill="none" strokeWidth="1.2" strokeDasharray="5 3"/>
-     <path d={curve('mean')} stroke="#f1f7fe" fill="none" strokeWidth="2.6"/><circle cx={45+(peak.nm-380)/5*4.03} cy={160-136*peak.mean/scale} r="3.4" fill="#e8c48b"/>
+     <path d={curve('mean')} stroke="#f1f7fe" fill="none" strokeWidth="2.6"/>{peak&&<circle cx={45+(peak.nm-380)/5*4.03} cy={160-136*peak.mean/scale} r="3.4" fill="#e8c48b"/>}
      <rect x="45" y="165" width="322.4" height="7" fill={`url(#${id+'spectral'})`} rx="2"/>
      {[380,480,580,680,780].map(n=><text key={n} x={45+(n-380)/5*4.03} y="190" textAnchor="middle">{n}{n===780?'nm':''}</text>)}
     </svg>
     <div className={s.legend}><span><i/>{es?'Promedio':'Mean'}</span><span><i/>{es?'Polarización S':'S polarization'}</span><span><i/>{es?'Polarización P':'P polarization'}</span></div>
-    <dl className={s.readout} aria-live="polite"><div><dt>{es?'Espesor local':'Local thickness'}</dt><dd data-film-local>{sample.thickness.toFixed(1)} nm</dd></div><div><dt>{es?'Ángulo de incidencia':'Incidence angle'}</dt><dd>{sample.angle.toFixed(1)}°</dd></div><div><dt>{es?'Reflectancia media espectral':'Mean spectral reflectance'}</dt><dd>{(100*mean).toFixed(2)}%</dd></div><div><dt>{es?'Pico de reflexión':'Reflection peak'}</dt><dd>{peak.nm} nm</dd></div><div><dt>{es?'Transmisión media':'Mean transmittance'}</dt><dd>{(100*(1-mean)).toFixed(2)}%</dd></div></dl>
+    <dl className={s.readout} aria-live="polite"><div><dt>{es?'Espesor local':'Local thickness'}</dt><dd data-film-local>{sample.thickness.toFixed(1)} nm</dd></div><div><dt>{es?'Ángulo de incidencia':'Incidence angle'}</dt><dd>{sample.angle.toFixed(1)}°</dd></div><div><dt>{es?'Reflectancia media espectral':'Mean spectral reflectance'}</dt><dd>{(100*mean).toFixed(2)}%</dd></div><div><dt>{es?'Pico de reflexión':'Reflection peak'}</dt><dd data-film-peak>{peak?peak.nm+" nm":"—"}</dd></div><div><dt>{es?'Transmisión media':'Mean transmittance'}</dt><dd>{(100*(1-mean)).toFixed(2)}%</dd></div></dl>
     <div className={s.cross} aria-label={es?'La luz se refleja en las dos interfaces':'Light reflects at the two interfaces'}><svg viewBox="0 0 320 104" role="img" aria-hidden="true"><defs><linearGradient id={id+'film'}><stop stopColor="#123044"/><stop offset=".5" stopColor="#6bacce"/><stop offset="1" stopColor="#123044"/></linearGradient></defs><rect x="8" y="42" width="304" height="24" fill={`url(#${id+'film'})`} opacity=".5"/><path d="M8 42H312M8 66H312" stroke="#87dbff"/><path d="M55 5L120 42L185 5" fill="none" stroke="#e8c48b" strokeWidth="2"/><path d="M120 42L154 66L188 42L253 5" fill="none" stroke="#b7dfff" strokeWidth="2"/><path d="M72 42V66M68 42H76M68 66H76" stroke="#f1f7fe"/><text x="16" y="60">d</text><text x="8" y="93">{es?'Aire / película / aire':'Air / film / air'}</text></svg><p>{es?'Los dos caminos acumulan una fase distinta antes de recombinarse.':'The two paths accumulate a different phase before recombining.'}</p></div>
    </aside>
   </div>

@@ -30,6 +30,9 @@ const toRgb=([x,y,z]:RGB):RGB=>[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.041
 const xyzWhite=weights.reduce<RGB>((s,w)=>[s[0]+w[0],s[1]+w[1],s[2]+w[2]],[0,0,0]);
 const white=toRgb(xyzWhite);
 export function spectrum(thickness:number,cosI:number){return FILM_WAVELENGTHS.map(nm=>({nm,...reflectance(nm,thickness,cosI)}));}
+export function reflectedPeak(data:ReturnType<typeof spectrum>){
+ const p=data.reduce((a,b)=>a.mean>b.mean?a:b);return p.mean>1e-12?p:null;
+}
 export function integratedRGB(thickness:number,cosI:number):RGB{
  const xyz:RGB=[0,0,0];
  // The renderer integrates an equal-energy incident spectrum, with white

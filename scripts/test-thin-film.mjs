@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {reflectance,integratedRGB,makeFilmLut,lookupFilm,surfaceSample,FILM_INDEX} from '../src/features/observable/thinFilm.ts';
+import {reflectance,integratedRGB,makeFilmLut,lookupFilm,surfaceSample,FILM_INDEX,spectrum,reflectedPeak} from '../src/features/observable/thinFilm.ts';
 test('zero optical thickness and matched index are transparent',()=>{
  for(const nm of [380,550,780])for(const c of [0,.01,.3,.9,1]){
   assert.equal(reflectance(nm,0,c).mean,0);
   assert.equal(reflectance(nm,100,c,1).mean,0);
  }
+ assert.equal(reflectedPeak(spectrum(0,1)),null);assert.ok(reflectedPeak(spectrum(355,.75)).mean>0);
  assert.throws(()=>reflectance(0,100,1));assert.throws(()=>reflectance(500,-1,1));assert.throws(()=>reflectance(500,100,1.1));
 });
 test('normal-incidence constructive quarter-wave and destructive half-wave',()=>{
