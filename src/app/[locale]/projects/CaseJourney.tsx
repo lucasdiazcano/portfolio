@@ -9,6 +9,7 @@ const journeys = {
   documentary: [
     ['film-process', 'try', 'From source to film', 'De la fuente al film'],
     ['product-demo', 'watch', 'Watch the film', 'Ver el documental'],
+    ['perception-context', 'try', 'Test visual perception', 'Probar percepción visual'],
     ['film-editing', 'try', 'Editing bench', 'Mesa de montaje'],
     ['framing-lab', 'try', 'Reframe a shot', 'Reencuadrar un plano'],
     ['continuity-lab', 'try', 'Inspect continuity', 'Inspeccionar continuidad'],
