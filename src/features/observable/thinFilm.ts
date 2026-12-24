@@ -1,0 +1,73 @@
+// Air / transparent film / air, no absorption, coherent monochromatic Airy equation.
+// References: OpenStax University Physics vol. 3 §3.4; Wyman, Sloan & Shirley,
+// JCGT 2(2), 2013, eq. 4 (analytic approximation to CIE 1931 observer).
+export const FILM_INDEX = 1.333;
+export const FILM_MAX_NM = 1200;
+export const FILM_WAVELENGTHS = Array.from({length:81},(_,i)=>380+5*i);
+type RGB = [number,number,number];
+const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
+export function reflectance(nm:number,thickness:number,cosI:number,index=FILM_INDEX) {
+ if (![nm,thickness,cosI,index].every(Number.isFinite)||nm<=0||thickness<0||cosI<0||cosI>1||index<1)throw new RangeError('Invalid optical parameter');
+ if(thickness===0||index===1)return {s:0,p:0,mean:0,transmittance:1};
+ const cosT=Math.sqrt(Math.max(0,1-(1-cosI*cosI)/(index*index)));
+ const rs=(cosI-index*cosT)/(cosI+index*cosT);
+ const rp=(index*cosI-cosT)/(index*cosI+cosT);
+ const sin2=Math.sin(2*Math.PI*index*thickness*cosT/nm)**2;
+ const airy=(rho:number)=>{const a=4*rho*sin2,b=(1-rho)**2;return a+b===0?0:a/(a+b);};
+ const s=airy(rs*rs),p=airy(rp*rp),mean=(s+p)*.5;
+ return {s,p,mean,transmittance:1-mean};
+}
+const gaussian=(nm:number,center:number,l:number,r:number)=>Math.exp(-.5*((nm-center)*(nm<center?l:r))**2);
+export function observer(nm:number):RGB{
+ return [
+  1.056*gaussian(nm,599.8,.0264,.0323)+.362*gaussian(nm,442,.0624,.0374)-.065*gaussian(nm,501.1,.049,.0382),
+  .821*gaussian(nm,568.8,.0213,.0247)+.286*gaussian(nm,530.9,.0613,.0322),
+  1.217*gaussian(nm,437,.0845,.0278)+.681*gaussian(nm,459,.0385,.0725),
+ ];
+}
+const weights=FILM_WAVELENGTHS.map(observer);
+const toRgb=([x,y,z]:RGB):RGB=>[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z];
+const xyzWhite=weights.reduce<RGB>((s,w)=>[s[0]+w[0],s[1]+w[1],s[2]+w[2]],[0,0,0]);
+const white=toRgb(xyzWhite);
+export function spectrum(thickness:number,cosI:number){return FILM_WAVELENGTHS.map(nm=>({nm,...reflectance(nm,thickness,cosI)}));}
+export function integratedRGB(thickness:number,cosI:number):RGB{
+ const xyz:RGB=[0,0,0];
+ // The renderer integrates an equal-energy incident spectrum, with white
+ // normalization in display RGB and clipping only when plotting the color.
+ for(let j=0;j<FILM_WAVELENGTHS.length;j++){
+  const r=reflectance(FILM_WAVELENGTHS[j],thickness,cosI).mean;const w=weights[j];
+  xyz[0]+=w[0]*r;xyz[1]+=w[1]*r;xyz[2]+=w[2]*r;
+ }
+ return toRgb(xyz).map((x,i)=>x/white[i]) as RGB;
+}
+export const FILM_COS_STEPS=192;
+export const FILM_THICKNESS_STEPS=240;
+export function makeFilmLut(){
+ const width=FILM_THICKNESS_STEPS+1,height=FILM_COS_STEPS+1;
+ const data=new Float32Array(width*height*3);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+  const rgb=integratedRGB(i*FILM_MAX_NM/FILM_THICKNESS_STEPS,Math.max(1e-5,(j/FILM_COS_STEPS)**2));
+  data.set(rgb,(j*width+i)*3);
+ }
+ return data;
+}
+export function lookupFilmInto(lut:Float32Array,thickness:number,cosI:number,out:RGB):RGB{
+ const u=clamp(thickness,0,FILM_MAX_NM)/FILM_MAX_NM*FILM_THICKNESS_STEPS,
+ v=Math.sqrt(clamp(cosI,0,1))*FILM_COS_STEPS;
+ const a=Math.floor(u),b=Math.floor(v),x=u-a,y=v-b;
+ const w=FILM_THICKNESS_STEPS+1,i=(b*w+a)*3,ib=(b*w+Math.min(a+1,FILM_THICKNESS_STEPS))*3,
+ j=(Math.min(b+1,FILM_COS_STEPS)*w+a)*3,jb=(Math.min(b+1,FILM_COS_STEPS)*w+Math.min(a+1,FILM_THICKNESS_STEPS))*3;
+ for(let c=0;c<3;c++)out[c]=(lut[i+c]*(1-x)+lut[ib+c]*x)*(1-y)+(lut[j+c]*(1-x)+lut[jb+c]*x)*y;
+ return out;
+}
+export function lookupFilm(lut:Float32Array,thickness:number,cosI:number):RGB{return lookupFilmInto(lut,thickness,cosI,[0,0,0]);}
+export function surfaceSample(x:number,y:number,thickness:number,gradient:number){
+ if(![x,y,thickness,gradient].every(Number.isFinite))throw new RangeError('Invalid film sample');
+ const r2=x*x+y*y;
+ const z=Math.sqrt(Math.max(0,1-r2));
+ // Prescribed static drainage profile, not a fluid simulation. In the model
+ // y increases upwards; the lower hemisphere has the thicker film.
+ const d=clamp(thickness-gradient*y+gradient*(.16*Math.sin(3*x+2*z)+.055*Math.sin(13*x+6*z+3*y)*Math.cos(7*y-4*z)+.035*Math.sin(23*y+5*Math.sin(4*x+2*z)))*(1-y*y),0,FILM_MAX_NM);
+ return {x,y,z,inside:r2<=1,thickness:d,cosI:z,angle:Math.acos(clamp(z,0,1))*180/Math.PI};
+}
+export const linearToSrgb=(x:number)=>{const u=clamp(x,0,1);return u<=.0031308?12.92*u:1.055*u**(1/2.4)-.055;};
