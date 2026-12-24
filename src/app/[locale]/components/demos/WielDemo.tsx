@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import { ArrowRight, Check, LockKeyhole, RotateCcw, StepForward } from 'lucide-react';
 import { advance,cancel,candles,confirm,lastTick,parseIntent,prices,quantityCap,notionalCap,rules,startTick,type Intent,type Replay } from './wielReplay';
 import s from './WielLab.module.css';
+import {WielSignal} from './WielSignal';
 import {WielDepth} from './WielDepth';
 
 const examples={es:['Comprar 10 AAPL límite 220','Vender 4 NVDA a mercado','Comprar 100 TSLA','Comprar 25 MSFT límite 415'],en:['Buy 10 AAPL limit 220','Sell 4 NVDA at market','Buy 100 TSLA','Buy 25 MSFT limit 415']};
@@ -66,9 +67,7 @@ export function WielDemo({locale}:{locale:'es'|'en'}){
   <header className={s.head}><div><p>02 / WIEL · DRAGONFLY</p><h3>{es?'Del lenguaje al mercado.':'From language to market.'}</h3><p>{es?'Convertí una instrucción en una orden estructurada, probá sus límites y avanzá un mercado sintético.':'Turn an instruction into a structured order, test its policy limits, then advance a synthetic market.'}</p></div><span className={s.sandbox}><LockKeyhole size={14}/>{es?'SANDBOX · SIN ÓRDENES REALES':'SANDBOX · NO REAL ORDERS'}</span></header>
   <div className={s.presets}>{examples[locale].map(p=><button key={p} aria-pressed={submitted===p} type="button" onClick={()=>submit(p)}>{p}</button>)}</div>
   <form className={s.intent} onSubmit={e=>{e.preventDefault();submit(draft);}}><label htmlFor={id}>{es?'Instrucción de orden':'Order instruction'}</label><div><input id={id} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={100} autoComplete="off"/><button type="submit">{es?'Evaluar':'Evaluate'} <ArrowRight size={16}/></button></div></form>
-  <div className={s.flow} aria-label={es?'Flujo causal de la orden':'Causal order flow'}>
-   {[{tag:'01',title:es?'Intención':'Intent',value:intent?`${intent.side} ${intent.quantity} ${intent.symbol}`:'—',status:intent?'pass':'block'},{tag:'02',title:es?'Reglas':'Policy',value:valid?(es?'3 / 3 válidas':'3 / 3 pass'):(es?'Bloqueada':'Blocked'),status:valid?'pass':'block'},{tag:'03',title:es?'Confirmación':'Human gate',value:replay?(es?'Registrada':'Recorded'):(es?'Pendiente':'Pending'),status:replay?'pass':'idle'},{tag:'04',title:es?'Mercado':'Market replay',value:replay?labels[replay.status]:'—',status:replay?.status==='filled'?'pass':'idle'}].map(v=><div key={v.tag} className={s.flowStep} data-status={v.status}><small>{v.tag} / {v.title}</small><strong>{v.value}</strong></div>)}
-  </div>
+  <WielSignal intent={intent} replay={replay} dirty={dirty} es={es}/>
   <div className={s.workbench}><MarketChart intent={intent} replay={replay} es={es}/><aside className={s.policy} aria-live="polite">
     <p>{es?'MOTOR DE REGLAS LOCAL':'LOCAL RULE ENGINE'}</p>
     {([{ok:gates.syntax,label:es?'Sintaxis y ticker conocido':'Syntax & known ticker',detail:intent?`${intent.side} · ${intent.limit===null?'MARKET':'LIMIT'}`:(es?'Usá el formato de los ejemplos.':'Use the example command format.')},{ok:gates.quantity,label:es?'Cantidad máxima':'Maximum quantity',detail:`${intent?.quantity??'—'} / ${quantityCap}`},{ok:gates.notional,label:es?'Nocional de la orden':'Order notional',detail:`${notional===null?'—':usd(notional)} / ${usd(notionalCap)}`}]).map(g=><div className={s.rule} key={g.label} data-ok={g.ok}><span className={s.ruleIcon}>{g.ok?<Check size={14}/>:<LockKeyhole size={14}/>}</span><div><strong>{g.label}</strong><small>{g.detail}</small></div><b>{g.ok?'PASS':'BLOCK'}</b></div>)}
