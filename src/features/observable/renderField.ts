@@ -437,7 +437,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
     const home = isHome(url) || url === '/';
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (isHome(url) && heroSlot && !homeReady) prepareHome();
-    const labVisible=visible.some(x=>x.id==='matter-lab'&&!['refraction','dispersion'].includes(x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase??''));
+    const labVisible=visible.some(x=>(x.id==='identity'&&x.el.dataset.observableView==='profile')||(x.id==='matter-lab'&&!['refraction','dispersion'].includes(x.el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase??'')));
     // The embedded specimen is smaller than the full hero. Keep its independent atlas bounded.
     if(!home&&labVisible)prepareLabAtlas(true);
     else if(labAtlasController){labAtlasController.abort();labAtlasController=undefined;}
@@ -629,8 +629,11 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
 
       // Weightless levitation & micro-tilt
       const seed = id.charCodeAt(0) * 0.73 + id.length * 0.31;
+      const profileSculpture=id==='identity'&&el.dataset.observableView==='profile';
       const homeSculpture=card&&id==='identity';
-      exhibit.orbit.position.y = (homeSculpture||dispersionSeat||opticalSeat?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
+      // The profile uses the same current analytic matter pipeline, with its own seat.
+      if(profileSculpture) exhibit.model.scale.setScalar(exhibit.baseScale * (w<680?1.48:.80) * mix(.78,1,ent));
+      exhibit.orbit.position.y = (homeSculpture||profileSculpture||dispersionSeat||opticalSeat?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
       const microTiltZ=dispersionSeat||opticalSeat?0:(homeSculpture?0:Math.cos(tSec*.85+seed)*.025)+filteredX*.03;
 
       // Cursor-tracking dynamic specular sweep light & hover telemetry
@@ -666,7 +669,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         delete el.dataset.objectYaw;
         delete el.dataset.objectPitch;
       }
-      exhibit.halo.visible = !(card && id === 'identity') && id !== 'matter-lab' && !opticalSeat;
+      exhibit.halo.visible = !(card && id === 'identity') && !profileSculpture && id !== 'matter-lab' && !opticalSeat;
       const haloUniforms = exhibit.halo.material.uniforms;
       haloUniforms.uTime.value = tSec;
       haloUniforms.uActivity.value = view * 1.35;
@@ -674,12 +677,17 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
       haloUniforms.uEntrance.value = ent;
       if (id === 'identity') {
         const prismControl = el.querySelector<HTMLButtonElement>('[data-prism-pause]');
+        if(profileSculpture){
+          exhibit.setMatterAtlas?.(atlas?.ready?atlas:labAtlas?.ready?labAtlas:undefined);
+          const atlasStatus=atlas?.ready||labAtlas?.ready?'ready':'analytic';
+          if(el.dataset.profileMatterAtlas!==atlasStatus)el.dataset.profileMatterAtlas=atlasStatus;
+        }
         exhibit.update(tSec, view, {
           pause: prismControl?.getAttribute('aria-pressed') === 'true' || controls.isDragging(el),
           quality: prismQuality,
           engagement: nextHover,
           viewport: r.height*dpr, pixelRatio:dpr,
-          header:card, compact:w<680, lightX:filteredX, lightY:filteredY, experiment:card?matterExperiment:undefined,
+          header:card||profileSculpture, profile:profileSculpture, compact:w<680, lightX:filteredX, lightY:filteredY, experiment:card?matterExperiment:undefined,
         });
         const state=exhibit.matterStage?.();
         if(card){
@@ -697,6 +705,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
           if(canvas.dataset.matterBeat!==beat)canvas.dataset.matterBeat=beat;
         }else{delete canvas.dataset.matterHeader;delete canvas.dataset.matterBeat;delete canvas.dataset.matterBackdrop;delete canvas.dataset.matterGenome;delete canvas.dataset.matterSpecies;delete canvas.dataset.matterExperiment;delete canvas.dataset.matterSchlieren;}
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
+        if(profileSculpture&&state&&el.dataset.profileMatterState!==state)el.dataset.profileMatterState=state;
       } else if(id==='matter-lab') {
         const lab=el.closest<HTMLElement>('[data-matter-lab]');
         if(lab){
@@ -718,7 +727,7 @@ export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks =
         exhibit.update(tSec, view);
         if(id==='spatial')el.dataset.spatialScanMode=String(Math.max(0,Math.min(3,Math.round(view))));
       }
-      exhibit.shadow.visible=!(card&&id==="identity")&&id!=='matter-lab'&&!opticalSeat;
+      exhibit.shadow.visible=!(card&&id==="identity")&&!profileSculpture&&id!=='matter-lab'&&!opticalSeat;
       const shadowUniforms = exhibit.shadow.material.uniforms;
       shadowUniforms.uEntrance.value = ent;
       shadowUniforms.uLift.value = bounded((exhibit.orbit.position.y + 0.085) * 4.2, 0, 1);

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Exhibit } from '@/features/observable/Exhibit';
 import CareerTimeline from '@/features/observable/CareerTimeline';
-import Explore from '@/features/observable/Explore';
+import { ProfileMatterGallery } from '@/features/observable/ProfileMatterGallery';
 import display from '@/features/observable/Observable.module.css';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
@@ -30,9 +30,9 @@ export default function Profile() {
                 <a className={s.secondary} href="mailto:lucasdiazcanoup@gmail.com">{es ? 'Escribime' : 'Email me'}</a>
               </div>
             </div>
-            <figure>
-              <Exhibit id="identity" view="profile" priority />
-              <figcaption className={display.codex}>{es ? 'Instrumento de percepción · estudio abstracto, no retrato' : 'Perception instrument · abstract study, not a portrait'}</figcaption>
+            <figure className={s.profileMatter}>
+              <Exhibit id="identity" view="profile" poster="/observable/prisma-lab-cloud.webp" priority />
+              <figcaption className={display.codex}>{es ? 'Prisma · escultura procedural viva · luz, volumen y materia' : 'Prisma · living procedural sculpture · light, volume and matter'}</figcaption>
             </figure>
           </header>
           <section className={s.split} aria-labelledby="bio-heading">
@@ -49,16 +49,7 @@ export default function Profile() {
             </figure>
             <div className={display.profileCopy}><p className={display.sectionTag}>02 / {es ? 'DE LA PERCEPCIÓN A LA INTERFAZ' : 'FROM PERCEPTION TO INTERFACE'}</p><p className={display.body}>{es ? 'Cómo orientamos la atención cambia cómo entendemos un sistema. Uso esa pregunta para diseñar interfaces y hacer visible lo que normalmente queda detrás de pantalla.' : 'How we direct attention changes how we understand a system. I use that question to design interfaces and make the processes behind the screen visible.'}</p></div>
           </div>
-          <Explore id="identity" caption={es ? 'PERCEPCIÓN / INTERFACES' : 'PERCEPTION / INTERFACES'}
-            steps={es ? [
-              ['Percibir', 'Una interfaz decide qué destaca y qué queda en segundo plano.'],
-              ['Entender', 'Agrupar señales y mostrar relaciones ayuda a explicar qué está pasando.'],
-              ['Actuar', 'Un sistema usable hace visibles las consecuencias antes de la acción.'],
-            ] : [
-              ['Perceive', 'An interface decides what stands out and what stays in the background.'],
-              ['Understand', 'Grouping signals and showing relationships helps explain what is happening.'],
-              ['Act', 'A usable system makes the consequences visible before the action.'],
-            ]}/>
+          <ProfileMatterGallery locale={locale} />
           <section className={s.split} aria-labelledby="career-heading">
             <header><p className={s.kicker}>03 / {es ? 'Trayectoria' : 'Background'}</p><h2 id="career-heading">{es ? 'Trabajo y formación' : 'Work and education'}</h2></header>
             <ol className={s.timeline}>

@@ -725,3 +725,8 @@
     transform: none;
   }
 }
+
+/* Profile only: retire the old floating-dot exhibit; frame live materia. */
+.profileMatter{min-width:0;margin:0;border:1px solid rgba(135,219,255,.20);background:radial-gradient(ellipse at 50% 49%,rgba(16,48,72,.40),transparent 76%);}
+.profileMatter figcaption{position:relative;z-index:3;margin:0;padding:.85rem 1rem;border-top:1px solid rgba(135,219,255,.17);font-size:.71rem;line-height:1.5;}
+.profileMatter :global([data-prism-pause]){top:3.6rem;right:calc(.75rem + 52px);}

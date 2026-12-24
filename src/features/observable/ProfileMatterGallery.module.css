@@ -1,0 +1,19 @@
+.gallery{margin:clamp(2.5rem,7vw,6rem) 0;min-width:0;padding:clamp(1rem,3vw,2.7rem);border:1px solid rgba(135,219,255,.22);background:linear-gradient(145deg,rgba(10,27,45,.76),rgba(4,8,15,.55));}
+.header,.controls,.chamber figcaption{position:relative;z-index:3;}
+.tag{color:#e8c48b;font:600 .7rem/1.5 ui-monospace,monospace;letter-spacing:.14em;}
+.header h2{font-size:clamp(1.8rem,4vw,3.7rem);line-height:1.02;margin:.45rem 0 .7rem;letter-spacing:-.045em;}
+.header p:last-child,.description{color:#b8cde0;line-height:1.65;max-width:66ch;}
+.deck{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(1rem,3vw,3rem);align-items:center;margin-top:1.5rem;}
+.chamber{min-width:0;margin:0;border:1px solid rgba(135,219,255,.15);background:radial-gradient(ellipse,rgba(28,54,81,.22),transparent 72%);}
+.chamber figcaption{font:500 .68rem/1.48 ui-monospace,monospace;color:#b8cde0;padding:.8rem 1rem;border-top:1px solid rgba(135,219,255,.14);}
+.tabs{display:grid;gap:.4rem;}
+.tabs button,.actions button{font:inherit;min-height:44px;color:#e5f2ff;border:1px solid rgba(135,219,255,.22);background:#091321;padding:.65rem .8rem;cursor:pointer;text-align:left;}
+.tabs button{display:flex;align-items:center;gap:.75rem;justify-content:space-between;}
+.tabs button span{color:#89a7be;font:600 .68rem/1 ui-monospace,monospace;}.tabs button i{font-style:normal;margin-left:auto;opacity:.6;}
+.tabs button[aria-pressed=true]{border-color:#e8c48b;background:#1c2834;color:#fff2d9;}.tabs button:focus-visible,.actions button:focus-visible,.light input:focus-visible,.link:focus-visible{outline:2px solid #87dbff;outline-offset:3px;}
+.description{font-size:.95rem;min-height:4.5em;margin:.9rem 0;}
+.actions{display:flex;gap:.55rem;flex-wrap:wrap;}
+.light{display:grid;grid-template-columns:1fr auto;gap:.55rem;font-size:.8rem;margin:1.1rem 0;color:#c3d9eb;}.light input{grid-column:1/-1;width:100%;accent-color:#87dbff;min-height:30px;}
+.link{display:inline-block;color:#e8c48b;min-height:44px;padding-top:.5rem;line-height:1.4;text-decoration:underline;text-underline-offset:4px;}
+@media(max-width:760px){.deck{grid-template-columns:1fr;gap:.65rem;}.gallery{padding:1rem;}.tabs{grid-template-columns:1fr 1fr;}.tabs button{font-size:.8rem;gap:.3rem;}.description{min-height:0;}}
+@media(max-width:375px){.tabs{grid-template-columns:1fr;}}

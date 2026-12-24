@@ -8,7 +8,8 @@ export function Exhibit({ id, hero = false, priority = false, view, poster }: { 
   const instructions = useId();
   const es = useLocale() === 'es';
   const spec = artifacts[id];
-  const name = 'name' in spec ? spec.name : spec.tag;
+  const profileMatter = view === 'profile' && id === 'identity';
+  const name = profileMatter ? (es ? 'Escultura procedural de materia' : 'Procedural matter sculpture') : 'name' in spec ? spec.name : spec.tag;
   return <div className={`${s.field} ${hero ? s.heroField : ''}`} data-observable={id} data-observable-view={view} data-composition={hero ? 'hero' : 'object'}
     style={{ '--exhibit-light': spec.light, '--exhibit-key': spec.key } as React.CSSProperties}>
     <span className={s.tick} /><span className={s.axis} /><span className={s.aura} />
@@ -18,7 +19,7 @@ export function Exhibit({ id, hero = false, priority = false, view, poster }: { 
         sizes="100vw" unoptimized />
     </picture> : <Image className={s.poster} src={poster ?? `/observable/${id}.webp`} alt="" fill priority={priority}
       sizes="(max-width: 750px) 100vw, 58vw" unoptimized />}
-    {!hero && <span className={s.fieldLabel} aria-hidden="true">{artifacts[id].tag}</span>}
+    {!hero && <span className={s.fieldLabel} aria-hidden="true">{profileMatter ? 'PRISMA / LIVE MATTER' : artifacts[id].tag}</span>}
     <button className={s.orbitControl} type="button" data-object-orbit
       aria-label={es ? `Girar modelo 3D: ${name}` : `Rotate 3D model: ${name}`}
       aria-describedby={instructions}>
@@ -29,7 +30,7 @@ export function Exhibit({ id, hero = false, priority = false, view, poster }: { 
       title={es ? 'Restablecer orientación' : 'Reset orientation'}>
       <span aria-hidden="true">↺</span>
     </button>
-    {hero && id === 'identity' && <button className={s.prismControl} type="button" data-prism-pause
+    {(hero || profileMatter) && id === 'identity' && <button className={s.prismControl} type="button" data-prism-pause
       aria-pressed="false" aria-label={es ? 'Pausar la metamorfosis de Prisma' : 'Pause Prisma’s metamorphosis'}>
       <span aria-hidden="true"><b>Ⅱ</b><i>▶</i></span>
     </button>}

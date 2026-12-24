@@ -11,7 +11,7 @@ import {NO_MATTER_EXPERIMENT,type MatterExperiment} from './opticalExperiments';
 import type {MatterAtlas} from './matterAtlas';
 import {createCloudLiquidHero} from './cloudLiquidHero';
 import {createMatterGenome} from './matterGenome';
-export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;compact?:boolean;lightX?:number;lightY?:number;pixelRatio?:number;experiment?:MatterExperiment};
+export type MatterControls={pause?:boolean;quality?:0|1;engagement?:number;viewport?:number;header?:boolean;profile?:boolean;compact?:boolean;lightX?:number;lightY?:number;pixelRatio?:number;experiment?:MatterExperiment};
 
 export function createMatter(seed?:number,atlas?:MatterAtlas){
  const root=new Group();root.name='Prisma / field of matter';
@@ -23,7 +23,8 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
  });
  let legacy:ReturnType<typeof newLegacy>|null=null;
  let hero:ReturnType<typeof createCloudLiquidHero>|null=null;
- let homeTime=0, beat=0;
+ let homeTime=0, profileTime=0, beat=0;
+ let profileGenome:ReturnType<typeof createMatterGenome>|undefined;
  let liveGenome:ReturnType<typeof createMatterGenome>|undefined;
  let labGenome:ReturnType<typeof createMatterGenome>|undefined,labSeed:number|undefined;
  let telemetry:{id:string;species:string}|undefined;
@@ -82,12 +83,12 @@ export function createMatter(seed?:number,atlas?:MatterAtlas){
    // The analytic home can follow real elapsed time without simulation
    // catch-up. A suspended tab or paused interval is not part of the cycle.
    if(!paused&&!wasPaused&&dt>0){
-    if(c.header&&dt<4)homeTime+=dt;
+    if(c.header&&dt<4){if(c.profile)profileTime+=dt;else homeTime+=dt;}
     else if(!c.header&&dt<.26)elapsed+=dt;
    }
    wasPaused=paused;
    const q=c.quality??1;
-   if(c.header)showHome(homeTime,liveGenome??=createMatterGenome(seed),q,c.compact===true,c.lightX,c.lightY,c.pixelRatio,c.experiment);
+   if(c.header)showHome(c.profile?profileTime:homeTime,c.profile?(profileGenome??=createMatterGenome(26)):(liveGenome??=createMatterGenome(seed)),q,c.compact===true,c.lightX,c.lightY,c.pixelRatio,c.experiment);
    else show(elapsed,q,c.viewport??540,Math.min(1,c.engagement??activity));
   },
   dispose(){if(done)return;done=true;if(legacy)for(const piece of Object.values(legacy))piece.dispose();legacy=null;hero?.dispose();hero=null;root.clear();backdrop.clear();}
