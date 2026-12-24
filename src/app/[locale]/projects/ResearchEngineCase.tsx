@@ -1,5 +1,5 @@
 import { Link } from '@/i18n/routing';
-import { EnginePlate } from '@/features/observable/EnginePlate';
+import Image from 'next/image';
 import { HeatWitness } from '@/features/observable/HeatWitness';
 import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
 import { SpatialScan } from '@/features/observable/SpatialScan';
@@ -45,6 +45,28 @@ const content = {
   },
 };
 
+function ThinFilmEvidencePlate({ locale }: { locale: CaseLocale }) {
+  const es = locale === 'es';
+  return (
+    <figure className={styles.matterEvidencePlate}>
+      <div className={styles.matterEvidenceImage}>
+        <span className={styles.matterEvidenceStamp}>{es ? 'MODELO ÓPTICO · VISTA DE REFERENCIA' : 'OPTICAL MODEL · REFERENCE VIEW'}</span>
+        <Image src="/observable/thin-film-reference.webp" width={640} height={470}
+          loading="eager" unoptimized
+          alt={es ? 'Esfera de película delgada con bandas iridiscentes de interferencia espectral.' : 'Thin-film sphere with iridescent spectral interference bands.'} />
+      </div>
+      <figcaption className={styles.matterEvidenceCaption}>
+        <div>
+          <p className={styles.mono}>{es ? '380–780 nm / 81 muestras' : '380–780 nm / 81 samples'}</p>
+          <strong>{es ? 'El espesor transforma la luz.' : 'Thickness transforms light.'}</strong>
+          <small>{es ? 'Imagen calculada por el laboratorio óptico del portfolio, independiente de Matter Engine.' : 'Computed by the portfolio’s optics laboratory, independent of Matter Engine.'}</small>
+        </div>
+        <a href="#thin-film-lab">{es ? 'Cambiar el espesor' : 'Change the thickness'} <span aria-hidden="true">↓</span></a>
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocale; kind: 'matter' | 'spatial' }) {
   const es = locale === 'es';
   const item = getFeaturedCase(kind==='matter'?'matter-engine':'spatial-asset-engine');
@@ -68,7 +90,7 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
           <CaseJourney variant={kind} locale={locale} />
           {kind==='spatial'
             ? <SpatialScan locale={locale} intro={introductoryCopy} />
-            : <header className={spatial.detailHero}>{introductoryCopy}<EnginePlate kind={kind} locale={locale} instance="case" /></header>}
+            : <header className={spatial.detailHero}>{introductoryCopy}<ThinFilmEvidencePlate locale={locale} /></header>}
           {kind==='matter' && <><HeatWitness locale={locale} /><ThinFilmLab locale={locale}/></>}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow" tabIndex={-1} data-case-stop>{t.heading}</h2></Reveal>

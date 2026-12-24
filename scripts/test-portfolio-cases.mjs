@@ -44,3 +44,13 @@ test('engine atlas exposes native controls and distinguishes experimental relati
   assert.match(atlas,/remains experimental/);
   assert.match(read('page.tsx'),/<EngineAtlas locale=\{locale\}/);
 });
+test('Matter case links its public optical model to the real thin-film lab',()=>{
+  const c=read('projects/ResearchEngineCase.tsx');
+  assert.match(c,/ThinFilmEvidencePlate locale=\{locale\}/);
+  assert.match(c,/src="\/observable\/thin-film-reference.webp"/);
+  assert.match(c,/href="#thin-film-lab"/);
+  assert.match(c,/independent of Matter Engine/);
+  assert.match(c,/independiente de Matter Engine/);
+  const lab=readFileSync(new URL('../src/features/observable/ThinFilmLab.tsx',import.meta.url),'utf8');
+  assert.match(lab,/id="thin-film-lab" tabIndex=\{-1\}/);
+});

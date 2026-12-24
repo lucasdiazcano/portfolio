@@ -1168,3 +1168,76 @@
   outline: 1px solid var(--brass);
   outline-offset: 4px;
 }
+
+/* Case-only public optics evidence, independent of all shared exhibits. */
+.matterEvidencePlate {
+  min-width: 0;
+  align-self: center;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, #101d2d, #080e16 78%);
+}
+.matterEvidenceImage {
+  position: relative;
+  overflow: hidden;
+}
+.matterEvidenceImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.matterEvidenceStamp {
+  position: absolute;
+  left: .85rem;
+  top: .85rem;
+  padding: .35rem .52rem;
+  background: #08101b;
+  border-left: 1px solid var(--ice);
+  color: var(--copy);
+  font: 600 .625rem / 1.35 ui-monospace, Consolas, monospace;
+  letter-spacing: .10em;
+}
+.matterEvidenceCaption {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .8rem 1.1rem;
+  align-items: center;
+  padding: clamp(.85rem, 2vw, 1.25rem);
+}
+.matterEvidenceCaption > div { min-width: 0; }
+.matterEvidenceCaption strong {
+  display: block;
+  margin-block: .4rem .3rem;
+  color: var(--paper);
+  font-size: clamp(1rem, 1.6vw, 1.22rem);
+  font-weight: 750;
+}
+.matterEvidenceCaption small {
+  color: var(--copy);
+  font-size: .78rem;
+  line-height: 1.5;
+  display: block;
+}
+.matterEvidenceCaption a {
+  display: inline-flex;
+  align-items: center;
+  align-self: end;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .2rem .7rem;
+  border: 1px solid var(--line);
+  color: var(--ice-bright);
+  font-size: .81rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.matterEvidenceCaption a:hover {
+  border-color: var(--ice);
+  background: rgba(135,219,255,.07);
+}
+@media (max-width: 1050px) {
+  .matterEvidenceStamp { position: relative; display: block; inset: auto; margin: .65rem .65rem 0; }
+  .matterEvidenceCaption { grid-template-columns: minmax(0, 1fr); }
+  .matterEvidenceCaption a { justify-self: start; }
+}
