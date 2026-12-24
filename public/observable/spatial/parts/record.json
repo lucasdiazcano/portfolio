@@ -1,0 +1,108 @@
+{
+  "sourceSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "engine": "Blender Cycles CPU",
+  "samples": 96,
+  "width": 720,
+  "height": 562,
+  "scale": "individually framed; not common magnification",
+  "parts": [
+    {
+      "component": "Body",
+      "boundsMeters": [
+        0.14000000059604645,
+        0.04922500252723694,
+        0.078000009059906
+      ],
+      "meshes": 5,
+      "orthoScale": 0.19177354872226715,
+      "seconds": 4.371243123998283,
+      "path": "/observable/spatial/parts/Body.webp",
+      "bytes": 12696,
+      "sha256": "4d769e345a8f4c16b76da1a6adc3036f97d65ca8ff324f97e98af54901ded8c6"
+    },
+    {
+      "component": "TopPlate",
+      "boundsMeters": [
+        0.14000000059604645,
+        0.04091200232505798,
+        0.017250005155801773
+      ],
+      "meshes": 5,
+      "orthoScale": 0.17815154790878296,
+      "seconds": 6.583335614006501,
+      "path": "/observable/spatial/parts/TopPlate.webp",
+      "bytes": 10398,
+      "sha256": "73dba7a5067f2930e1918429fddb9e6299f5c22d15f011d5ff2e0e03c4240136"
+    },
+    {
+      "component": "LensBarrel",
+      "boundsMeters": [
+        0.07200000435113907,
+        0.0376800000667572,
+        0.07200001180171967
+      ],
+      "meshes": 5,
+      "orthoScale": 0.15341731905937195,
+      "seconds": 10.80714315699879,
+      "path": "/observable/spatial/parts/LensBarrel.webp",
+      "bytes": 20920,
+      "sha256": "5aee18acd9dda7abc738171136a8e13d3b308f669b2d6c3f3b69b1926cf58935"
+    },
+    {
+      "component": "LensGlass",
+      "boundsMeters": [
+        0.054999999701976776,
+        0.00610000267624855,
+        0.055000003427267075
+      ],
+      "meshes": 3,
+      "orthoScale": 0.10409228503704071,
+      "seconds": 13.932147248007823,
+      "path": "/observable/spatial/parts/LensGlass.webp",
+      "bytes": 7654,
+      "sha256": "27cfc4936033d0b61d8b5a80ea2c6afd0d1fa4033342358e6b27321f16c214f2"
+    },
+    {
+      "component": "ShutterButton",
+      "boundsMeters": [
+        0.017999999225139618,
+        0.018000001087784767,
+        0.006849996745586395
+      ],
+      "meshes": 3,
+      "orthoScale": 0.03195073455572128,
+      "seconds": 16.957418545003748,
+      "path": "/observable/spatial/parts/ShutterButton.webp",
+      "bytes": 11626,
+      "sha256": "56a5c799b78f7dd5cd06a7e78f7f69202b5f58df51dffd220ab2a6b963592651"
+    },
+    {
+      "component": "Dial",
+      "boundsMeters": [
+        0.02702774852514267,
+        0.02702774852514267,
+        0.007775001227855682
+      ],
+      "meshes": 3,
+      "orthoScale": 0.04797535017132759,
+      "seconds": 19.985075404008967,
+      "path": "/observable/spatial/parts/Dial.webp",
+      "bytes": 13780,
+      "sha256": "a90e371af0c60aede01742395a9516de704764f5c0e8c5f5f80a5dce909aa550"
+    },
+    {
+      "component": "Viewfinder",
+      "boundsMeters": [
+        0.023000003769993782,
+        0.033900000154972076,
+        0.012000001966953278
+      ],
+      "meshes": 5,
+      "orthoScale": 0.0447310246527195,
+      "seconds": 24.158416274003685,
+      "path": "/observable/spatial/parts/Viewfinder.webp",
+      "bytes": 13440,
+      "sha256": "0553ddfdc4911649a367a105f8f8bd1ddb79507629b691c6806045af033b5088"
+    }
+  ]
+}

@@ -39,28 +39,30 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
   const chooseStage=(next:number)=>{setStage(next);if(next!==2)setIsolated(null);};
   const activePart=isolated?assemblyLabels[isolated][locale]:(es?'Todos los conjuntos':'All assemblies');
   const selectedCount=isolated?validation.componentTriangles[isolated]:validation.triangles;
+  const partPoster=stage===2&&isolated?'/observable/spatial/parts/'+isolated+'.webp':null;
   return <section className={e.section} aria-labelledby="spatial-scanner-title" id="spatial-scanner" data-observable-panel data-stage={stage} data-assembly-separation={stage===2?separation:0} data-assembly-isolated={stage===2?(isolated??'all'):'all'}>
     <header className={`${s.detailHero} ${e.hero}`}>
       {intro}
       <div className={e.visual} ref={visual}>
-        <Exhibit id="spatial" view="case" poster={'/observable/spatial/'+mode.name+'.webp'} />
+        <Exhibit id="spatial" view="case" poster={partPoster??('/observable/spatial/'+mode.name+'.webp')} />
         <div className={e.modeControls}>
           <p className={s.codex}>{es?'VISTAS DEL MISMO ACTIVO':'VIEWS OF THE SAME ASSET'}</p>
           <ol className={e.modes}>{modes.map((m,i)=><li key={m.name}><button type="button" aria-pressed={stage===i} onClick={()=>chooseStage(i)}><span>0{i+1}</span>{m[locale]}</button></li>)}</ol>
           <p className={e.modeDescription} aria-live="polite">{es?mode.detailEs:mode.detailEn}</p>
           {stage===2&&<div className={e.assemblyControls} aria-label={es?'Inspector de conjuntos 3D':'3D assembly inspector'}>
-            <div className={e.controlHead}><span className={s.codex}>SAE / {es?'DESPIECE INTERACTIVO':'INTERACTIVE ASSEMBLY'}</span><span className={e.liveStatus} data-live={ready}>{ready?(es?'3D activo':'Live 3D'):(es?'Vista estática':'Static view')}</span></div>
+            <div className={e.controlHead}><span className={s.codex}>SAE / {es?'DESPIECE INTERACTIVO':'INTERACTIVE ASSEMBLY'}</span><span className={e.liveStatus} data-live={ready}>{ready?(es?'3D activo':'Live 3D'):(es?'Atlas renderizado':'Rendered atlas')}</span></div>
             <label htmlFor="spatial-separation" className={e.separationLabel}><span>{es?'Separación de conjuntos':'Assembly separation'}</span><output htmlFor="spatial-separation">{separation}%</output></label>
             <input id="spatial-separation" className={e.separationSlider} type="range" min={0} max={100} step={1} value={separation} disabled={!ready} onChange={event=>setSeparation(Number(event.target.value))}/>
             <div className={e.rangeEnds}><span>{es?'Ensamblado':'Assembled'}</span><span>{es?'Vista explotada':'Exploded'}</span></div>
-            <fieldset className={e.partPicker} disabled={!ready}>
+            <fieldset className={e.partPicker}>
               <legend>{es?'Aislar un conjunto':'Isolate an assembly'}</legend>
               <div className={e.partGrid}>
                 <button type="button" data-assembly-part="all" aria-pressed={isolated===null} onClick={()=>setIsolated(null)}>{es?'Mostrar todos':'Show all'}</button>
                 {spatialComponents.map(name=><button type="button" key={name} data-assembly-part={name} aria-pressed={isolated===name} onClick={()=>setIsolated(name)}>{assemblyLabels[name][locale]}</button>)}
               </div>
             </fieldset>
-            {ready?<div className={e.partReadout} aria-live="polite"><span>{activePart}</span><strong data-assembly-triangles={selectedCount}>{selectedCount.toLocaleString(locale)} {es?'triángulos':'triangles'}</strong></div>:<p className={e.staticNotice} role="status">{es?'El despiece interactivo requiere 3D activo. La imagen muestra una vista de referencia; los conteos reales están abajo.':'Interactive separation requires live 3D. The image is a reference poster; the verified counts are below.'}</p>}
+            <div className={e.partReadout} aria-live="polite"><span>{activePart}</span><strong data-assembly-triangles={selectedCount}>{selectedCount.toLocaleString(locale)} {es?'triángulos':'triangles'}</strong></div>
+            {!ready&&<p className={e.staticNotice}>{es?'Elegí un conjunto para ver su render real. Solo la separación continua requiere 3D activo; las piezas tienen encuadres independientes, no escala común.':'Select an assembly to see its actual render. Continuous separation requires live 3D; each part is framed independently, not to a common scale.'}</p>}
           </div>}
         </div>
       </div>
@@ -88,7 +90,7 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
         <p>{es?'Conteos extraídos del archivo GLB. Cada bloque se puede inspeccionar en la vista Componentes.':'Counts extracted from the GLB itself. Inspect each assembly in Components mode.'}</p></div>
       <ol className={e.assemblyList}>{spatialComponents.map((name,i)=>{
         const count=validation.componentTriangles[name];
-        return <li key={name}><span className={e.index}>0{i+1}</span><span>{assemblyLabels[name][locale]}</span><span className={e.meter} aria-hidden="true"><i style={{width:(100*count/validation.triangles)+'%'}}/></span><span className={e.triangles}>{count.toLocaleString(locale)}</span></li>;
+        return <li key={name}><span className={e.index}>0{i+1}</span><a className={e.partReference} href={'/observable/spatial/parts/'+name+'.webp'}>{assemblyLabels[name][locale]} <span aria-hidden="true">↗</span></a><span className={e.meter} aria-hidden="true"><i style={{width:(100*count/validation.triangles)+'%'}}/></span><span className={e.triangles}>{count.toLocaleString(locale)}</span></li>;
       })}</ol>
     </div>
     <LensBench locale={locale}/>

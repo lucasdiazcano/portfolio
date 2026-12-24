@@ -67,10 +67,13 @@ for(const [locale,width,height] of [['en',1280,900],['es',390,844],['es',320,800
  // actual 2D preference and reduced motion fallback: no new canvas and disabled controls
  await p.emulateMedia({reducedMotion:'reduce'});await p.waitForFunction(()=>document.querySelectorAll('canvas[data-observable-canvas]').length===0);
  await p.waitForFunction(()=>document.querySelector('#spatial-separation')?.disabled);
- assert.equal(await section.locator('[data-assembly-part="LensBarrel"]').isDisabled(),true);
+ assert.equal(await section.locator('[data-assembly-part="LensBarrel"]').isDisabled(),false);
+ await section.locator('[data-assembly-part="LensBarrel"]').click();
+ await p.waitForFunction(()=>document.querySelector('[data-observable="spatial"] img')?.getAttribute('src')?.endsWith('/LensBarrel.webp'));
+ await section.locator('[data-assembly-part="all"]').click();
  await field.scrollIntoViewIfNeeded();await capture(field,locale+'-'+width+'-static');
- const fallback=await section.locator('p[role=status]').filter({hasText:/despiece interactivo|Interactive separation/}).textContent();assert.match(fallback,/referencia|reference poster/);
- results.push({locale,width,height,states,orientationBefore:yaw,orientationAfter:isolatedYaw,overflow,staticCanvasCount:await p.locator('canvas[data-observable-canvas]').count(),staticControlsDisabled:true});
+ const fallback=await section.locator('p').filter({hasText:/separación continua requiere|Continuous separation requires/}).textContent();assert.match(fallback,/encuadres independientes|framed independently/);
+ results.push({locale,width,height,states,orientationBefore:yaw,orientationAfter:isolatedYaw,overflow,staticCanvasCount:await p.locator('canvas[data-observable-canvas]').count(),staticSliderDisabled:true,staticPartPickerEnabled:true});
  fs.writeFileSync(path.join(out,'browser-partial.json'),JSON.stringify({results,errors,remoteRequests:requests},null,2));
  console.log(locale,width,'complete');
  await p.emulateMedia({reducedMotion:'no-preference'});

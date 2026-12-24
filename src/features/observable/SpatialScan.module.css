@@ -56,3 +56,7 @@
 .partReadout{border-top:1px solid #365165;padding:.6rem 0 .15rem;color:#e2eef5;font-size:.76rem;}
 .staticNotice{font-size:.76rem;line-height:1.45;color:#b8cde0;margin:.65rem 0 0;}
 @media(max-width:360px){.assemblyControls{padding:.65rem;}.partGrid button{padding:.4rem;font-size:.7rem;}}
+.partReference{color:#dceaf5;text-decoration:none;line-height:1.35;overflow-wrap:anywhere;display:flex;gap:.3rem;align-items:center;min-height:44px}
+.partReference span{color:#e8c48b;font-size:.8em}
+.partReference:hover{text-decoration:underline}
+.partReference:focus-visible{outline:2px solid #e8c48b;outline-offset:2px}
