@@ -229,5 +229,18 @@
     "crop": null,
     "bytes": 3332,
     "sha256": "80b1a10bf42ceb2868901b662ab0daf26238d8dc666695eaacea4d42044e1119"
+  },
+  "poisson-spot-lab": {
+    "source": "observable/poisson-spot/poisson-50-full.webp",
+    "source_scope": "actual scalar Fresnel diffraction intensity image, ideal opaque disk at 50 mm; not a photograph",
+    "source_sha256": "2c0bc0c83cbbf16c763f5269df28218dc72d3be74ba637f4e2d9561987c1b72c",
+    "crop": [
+      0,
+      131,
+      601,
+      469
+    ],
+    "bytes": 3310,
+    "sha256": "3713491f07ef001226bb06afd5618e67c197315730c2d47a7a7c850f1fca183e"
   }
 }

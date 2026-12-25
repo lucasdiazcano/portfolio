@@ -23,6 +23,7 @@ const journeys = {
     ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
     ['metamerism-lab', 'try', 'Metamerism and light', 'Metamerismo y luz'],
     ['capillary-wave-lab', 'try', 'Capillary and gravity waves', 'Ondas capilares y gravitatorias'],
+    ['poisson-spot-lab', 'try', 'Light inside a shadow', 'Luz dentro de una sombra'],
     ['caustic-lab', 'try', 'Underwater caustics', 'Cáusticas bajo el agua'],
     ['engine-workflow', 'read', 'Research method', 'Método de investigación'],
     ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],

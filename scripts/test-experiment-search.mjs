@@ -10,9 +10,9 @@ const {searchExperiments,normalizeExperimentText}=await import('../src/features/
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
 const all=searchExperiments('', 'es');
-assert.equal(all.length,27);
-assert.equal(searchExperiments('  ---  ', 'en').length,27);
-assert.equal(searchExperiments('', 'es','interactive').length,25);
+assert.equal(all.length,28);
+assert.equal(searchExperiments('  ---  ', 'en').length,28);
+assert.equal(searchExperiments('', 'es','interactive').length,26);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -67,3 +67,6 @@ assert.equal(searchExperiments('movimiento browniano','es')[0]?.anchor,'brownian
 assert.equal(searchExperiments('optical trap','en')[0]?.anchor,'brownian-trap-lab');
 assert.equal(searchExperiments('ondas capilares','es')[0]?.anchor,'capillary-wave-lab');
 assert.equal(searchExperiments('capillary waves','en')[0]?.anchor,'capillary-wave-lab');
+
+assert.equal(searchExperiments('mancha arago','es')[0]?.anchor,'poisson-spot-lab');
+assert.equal(searchExperiments('poisson spot','en')[0]?.anchor,'poisson-spot-lab');
