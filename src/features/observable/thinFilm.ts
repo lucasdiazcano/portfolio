@@ -94,3 +94,40 @@ export function surfaceSample(x:number,y:number,thickness:number,gradient:number
  return {x,y,z,inside:r2<=1,thickness:d,cosI:z,angle:Math.acos(clamp(z,0,1))*180/Math.PI};
 }
 export const linearToSrgb=(x:number)=>{const u=clamp(x,0,1);return u<=.0031308?12.92*u:1.055*u**(1/2.4)-.055;};
+
+/** Exact rectangular detector average for a locally affine, nonabsorbing film.
+ * dx/dy are full thickness changes (nm) across a pixel, not physical pixel
+ * lengths. Incident cosine is constant within that footprint. The harmonic
+ * truncation is bounded; near-singular grazing cases fail closed.
+ */
+const sinc=(z:number)=>Math.abs(z)<1e-7?1-z*z/6:Math.sin(z)/z;
+export function footprintReflectance(nm:number,h:number,cosI:number,dx:number,dy:number,index=FILM_INDEX){
+ if(![nm,h,cosI,dx,dy,index].every(Number.isFinite)||nm<=0||h<0||cosI<=0||cosI>1||index<1||
+    h<(Math.abs(dx)+Math.abs(dy))*.5)throw new RangeError('Invalid affine film footprint');
+ if(dx===0&&dy===0)return reflectance(nm,h,cosI,index);
+ if(index===1)return {s:0,p:0,mean:0,transmittance:1};
+ const ct=Math.sqrt(1-(1-cosI*cosI)/(index*index)),k=4*Math.PI*index*ct/nm;
+ const rs=(cosI-index*ct)/(cosI+index*ct),rp=(index*cosI-ct)/(index*cosI+ct);
+ function averaged(rho:number){
+  if(rho<=1e-15)return 0;
+  const terms=Math.max(0,Math.ceil(Math.log(1e-11*(1+rho)/2)/Math.log(rho))-1);
+  if(!Number.isFinite(terms)||terms>2048)throw new RangeError('Grazing footprint requires refined quadrature');
+  let sum=1,pow=rho;
+  for(let m=1;m<=terms;m++,pow*=rho){
+   sum+=2*pow*Math.cos(m*k*h)*sinc(m*k*dx*.5)*sinc(m*k*dy*.5);
+  }
+  const r=1-(1-rho)/(1+rho)*sum;
+  if(r< -2e-10||r>1+2e-10)throw new RangeError('Footprint energy bound exceeded');
+  return clamp(r,0,1);
+ }
+ const s=averaged(rs*rs),p=averaged(rp*rp),mean=(s+p)*.5;
+ return {s,p,mean,transmittance:1-mean};
+}
+export function integratedFootprintRGB(h:number,cosI:number,dx:number,dy:number,polarization:FilmPolarization='mean'):RGB{
+ const xyz:RGB=[0,0,0];
+ for(let j=0;j<FILM_WAVELENGTHS.length;j++){
+  const r=footprintReflectance(FILM_WAVELENGTHS[j],h,cosI,dx,dy)[polarization];
+  const w=weights[j];xyz[0]+=w[0]*r;xyz[1]+=w[1]*r;xyz[2]+=w[2]*r;
+ }
+ return toRgb(xyz).map((x,i)=>x/white[i]) as RGB;
+}

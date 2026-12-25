@@ -4,6 +4,7 @@ import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {FILM_INDEX,integratedRGB,linearToSrgb,lookupFilmInto,makeFilmLut,reflectedPeak,spectrum,surfaceSample,type FilmPolarization} from './thinFilm';
 import type {CaseLocale} from './caseRegistry';
 import s from './ThinFilmLab.module.css';
+import {FilmFootprintLab} from './FilmFootprintLab';
 const W=640,H=470,CX=320,CY=230,R=204;
 const cachedLuts:Partial<Record<FilmPolarization,Float32Array>>={};
 const rgbCss=(rgb:number[],exposure=1)=>'rgb('+rgb.map(c=>Math.round(255*linearToSrgb(c*exposure))).join(',')+')';
@@ -130,6 +131,7 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
     <div className={s.cross} aria-label={es?'La luz se refleja en las dos interfaces':'Light reflects at the two interfaces'}><svg viewBox="0 0 320 104" role="img" aria-hidden="true"><defs><linearGradient id={id+'film'}><stop stopColor="#123044"/><stop offset=".5" stopColor="#6bacce"/><stop offset="1" stopColor="#123044"/></linearGradient></defs><rect x="8" y="42" width="304" height="24" fill={`url(#${id+'film'})`} opacity=".5"/><path d="M8 42H312M8 66H312" stroke="#87dbff"/><path d="M55 5L120 42L185 5" fill="none" stroke="#e8c48b" strokeWidth="2"/><path d="M120 42L154 66L188 42L253 5" fill="none" stroke="#b7dfff" strokeWidth="2"/><path d="M72 42V66M68 42H76M68 66H76" stroke="#f1f7fe"/><text x="16" y="60">d</text><text x="8" y="93">{es?'Aire / película / aire':'Air / film / air'}</text></svg><p>{es?'Los dos caminos acumulan una fase distinta antes de recombinarse.':'The two paths accumulate a different phase before recombining.'}</p></div>
    </aside>
   </div>
+  <FilmFootprintLab locale={locale}/>
   <p className={s.note}>{es?'Modelo de una película sin absorción, con aire a ambos lados. Reflexión de Airy para ambas polarizaciones; espesor prescrito, no simulado. Reflexión frontal y transmisión de lámina localmente plana sobre una diana opcional, con exposición de estudio y conversión RGB aproximada; no se modela la pared posterior ni refracción del fondo.':'Lossless film with air on both sides. Airy reflection for both polarizations; prescribed, not simulated thickness. Front reflection and locally parallel-film transmission over an optional target, using studio exposure and approximate RGB conversion; no rear wall or background refraction.'} <a href="https://openstax.org/books/university-physics-volume-3/pages/3-4-interference-in-thin-films" target="_blank" rel="noreferrer">{es?'Fundamento físico':'Physical basis'} ↗</a></p>
  </section>
 }
