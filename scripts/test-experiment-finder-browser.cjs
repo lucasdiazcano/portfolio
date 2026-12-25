@@ -10,9 +10,9 @@ const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3210',out=process.env.
   await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'domcontentloaded',timeout:45000});
   const s=p.getByRole('region',{name:es?'Encontrá un experimento.':'Find an experiment.'});await s.waitFor({state:'visible'});
   const q=s.getByRole('searchbox'),project=s.getByLabel(es?'Proyecto':'Project',{exact:true}),kind=s.getByLabel(es?'Tipo':'Type',{exact:true}),clear=s.getByRole('button',{name:es?'Limpiar':'Clear',exact:true}),status=s.getByRole('status');
-  assert.match(await status.innerText(),/24/);assert(await clear.isDisabled());assert.equal(await s.locator('a:visible').count(),0);
+  assert.match(await status.innerText(),/25/);assert(await clear.isDisabled());assert.equal(await s.locator('a:visible').count(),0);
   assert.equal(await s.locator('img').count(),0);assert.equal(requests.filter(x=>x.includes('/experiment-index/visual/')).length,0);
-  const browse=s.getByRole('button',{name:es?/Explorar las 24 vistas/:/Browse all 24 previews/});await browse.click();assert.equal(await s.locator('a:visible').count(),24);assert.equal(await s.locator('img').count(),24);await s.locator('img').first().scrollIntoViewIfNeeded();await p.waitForFunction(()=>{const i=document.querySelector('[data-experiment-view="visual"] img');return i?.complete&&i.naturalWidth===320;});await s.screenshot({path:path.join(out,'all-'+width+'.png')});await clear.click();assert.equal(await s.locator('img').count(),0);assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
+  const browse=s.getByRole('button',{name:es?/Explorar las 25 vistas/:/Browse all 25 previews/});await browse.click();assert.equal(await s.locator('a:visible').count(),25);assert.equal(await s.locator('img').count(),25);await s.locator('img').first().scrollIntoViewIfNeeded();await p.waitForFunction(()=>{const i=document.querySelector('[data-experiment-view="visual"] img');return i?.complete&&i.naturalWidth===320;});await s.screenshot({path:path.join(out,'all-'+width+'.png')});await clear.click();assert.equal(await s.locator('img').count(),0);assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
   await q.focus();await q.fill(es?'CAUSTICAS':'cáusticas');assert.match(await status.innerText(),/1 result|1 resultado/);
   assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/matter-engine#caustic-lab$/);
   assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
@@ -29,7 +29,7 @@ const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3210',out=process.env.
   await visual.click();assert.equal(await visual.getAttribute('aria-pressed'),'true');assert.equal(await s.locator('img').count(),1);
   await project.selectOption('wiel');assert.equal(await s.locator('a:visible').count(),0);assert.match(await status.innerText(),/0/);
   await q.fill('wiel FIFO');assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/wiel#queue-lab$/);
-  await clear.click();assert.match(await status.innerText(),/24/);assert(await clear.isDisabled());assert.equal(await s.locator('img').count(),0);
+  await clear.click();assert.match(await status.innerText(),/25/);assert(await clear.isDisabled());assert.equal(await s.locator('img').count(),0);
   await kind.selectOption('watch');assert.equal(await s.locator('a:visible').count(),2);
   await project.selectOption('documentary-engine');assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/documentary-engine#product-demo$/);
   await clear.click();await q.fill('zzzzzzz-no-match');assert.equal(await s.locator('a:visible').count(),0);assert.match(await status.innerText(),/0/);
@@ -47,7 +47,7 @@ const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3210',out=process.env.
  const all=[];
  for(const locale of ['en','es']){
   const p=await browser.newPage({javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:390,height:900}});await p.goto(base+'/'+locale+'/projects',{waitUntil:'domcontentloaded'});
-  const d=p.locator('#experiment-index details');await d.locator('summary').focus();await p.keyboard.press('Space');assert.equal(await d.locator('a:visible').count(),24);
+  const d=p.locator('#experiment-index details');await d.locator('summary').focus();await p.keyboard.press('Space');assert.equal(await d.locator('a:visible').count(),25);
   assert.equal(await p.getByRole('search',{name:locale==='es'?'Buscar en el archivo de experimentos':'Search the experiment archive'}).count(),0);
   const links=await d.locator('a').evaluateAll(xs=>xs.map(x=>x.href));const routes=new Map();
   links.forEach(l=>{const u=new URL(l);const id=u.hash.slice(1);u.hash='';if(!routes.has(u.href))routes.set(u.href,[]);routes.get(u.href).push(id)});

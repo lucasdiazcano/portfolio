@@ -205,5 +205,13 @@
     "crop": null,
     "bytes": 3728,
     "sha256": "998c2eff38329ce593de244a79d57c86bd80346461eb837f786b641c56c103b9"
+  },
+  "metamerism-lab": {
+    "source": "observable/metamerism/tungsten.webp",
+    "source_scope": "actual portfolio-only RGB render of calculated synthetic metamer pair, illuminant A adapted to neutral",
+    "source_sha256": "fd77cc444efdce247f2bede9f1d7b041f6f01d1c8a948675c14d33144cbf5669",
+    "crop": null,
+    "bytes": 1140,
+    "sha256": "4f0134674391ac8b1b9b306198d045a675c0fc912cecc43642e4382044ff67a5"
   }
 }

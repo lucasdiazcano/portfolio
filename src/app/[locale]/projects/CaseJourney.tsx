@@ -20,6 +20,7 @@ const journeys = {
     ['matter-live-lab', 'try', 'Live ink lab', 'Laboratorio de tinta'],
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
     ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
+    ['metamerism-lab', 'try', 'Metamerism and light', 'Metamerismo y luz'],
     ['caustic-lab', 'try', 'Underwater caustics', 'Cáusticas bajo el agua'],
     ['engine-workflow', 'read', 'Research method', 'Método de investigación'],
     ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],

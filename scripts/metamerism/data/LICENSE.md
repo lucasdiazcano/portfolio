@@ -1,0 +1,3 @@
+# CIE spectral data
+Copyright International Commission on Illumination (CIE). All three data tables and accompanying CIE metadata are provided under the Creative Commons Attribution-ShareAlike 4.0 International license: https://creativecommons.org/licenses/by-sa/4.0/.
+See the original metadata and ../../../docs/observable/metamerism.md for exact citations, DOI, hash, and transformation. The derived normalized weights and synthetic reflectance JSON in ../../../src/features/observable/metamerismData.json are also licensed CC BY-SA 4.0. Original implementation and studio illustrations are separate.

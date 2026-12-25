@@ -38,6 +38,7 @@ export const experimentVisuals={
  },
  'matter-engine':{
   'thin-film-lab':preview('thin-film-lab.webp','experiment','Esfera iridiscente con bandas de colores.','Iridescent sphere with bands of color.','Modelo óptico calculado · no es fotografía','Computed optical model · not a photograph'),
+  'metamerism-lab':preview('metamerism-lab.webp','experiment','Dos placas con colores diferentes calculados bajo iluminante A.','Two plaques with different calculated colors under illuminant A.','Render RGB de un par espectral sintético','RGB render of a synthetic spectral pair'),
   'caustic-lab':preview('caustic-lab.webp','experiment','Patrón de luz refractada por ondas de agua.','Light pattern refracted by water ripples.','Mapa de luz calculado','Computed light map'),
   'matter-live-lab':preview('matter-live-lab.webp','experiment','Chorros de tinta de la prueba de transporte.','Ink jets in the transport experiment.','Vista de la prueba de tinta','Ink experiment view'),
   'heat-witness':preview('heat-witness.webp','experiment','Campo de difusión térmica anisotrópica.','Anisotropic heat diffusion field.','Vista estática del modelo de difusión','Static view of the diffusion model'),
