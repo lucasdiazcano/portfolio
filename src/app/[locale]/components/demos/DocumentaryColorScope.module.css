@@ -1,0 +1,28 @@
+.root{padding:clamp(.65rem,1.6vw,1.2rem);background:#08121d;border:1px solid #385169;min-width:0}
+.toolbar{display:flex;justify-content:space-between;gap:.45rem;flex-wrap:wrap;margin-bottom:.8rem}
+.toolbar>div{display:flex;flex-wrap:wrap;gap:.35rem}
+.instrument{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.source,.scope{min-width:0}
+.frame{position:relative;width:100%;aspect-ratio:16/9;background:#050c15;border:1px solid #45617a;overflow:hidden;cursor:crosshair;touch-action:pan-y;user-select:none}
+.frame img{height:100%;width:100%;object-fit:contain;display:block;pointer-events:none}
+.band{position:absolute;inset-block:0;border-inline:1px solid #f4d38d;background:#f4d38d22;pointer-events:none;min-width:2px}
+.control{display:grid;grid-template-columns:1fr auto;gap:.25rem;margin-top:.7rem;color:#c4d5e5;font-size:.8rem}
+.control>span{color:#e8c48b;font-variant-numeric:tabular-nums}
+.control input{grid-column:1/-1;width:100%;min-height:44px;accent-color:#e8c48b}
+.scope{background:#06111c;border:1px solid #385169;padding:.5rem;min-height:100%}
+.axisTitle{font:600 .7rem/1.4 ui-monospace,monospace;color:#c4d5e5;padding-bottom:.35rem}
+.plots{display:flex;gap:.4rem;min-width:0}
+.plot{display:grid;grid-template-columns:24px minmax(0,1fr);flex:1;min-width:0;gap:.2rem}
+.axis{display:flex;flex-direction:column;justify-content:space-between;color:#a6bed0;font:600 .58rem/1 ui-monospace,monospace;text-align:right}
+.plotImage{position:relative;min-width:0;height:clamp(120px,18vw,230px);border:1px solid #385169;overflow:hidden}
+.plotImage canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.grid{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to top,#a0b6ce25 0 1px,transparent 1px 25%)}
+.cursor{position:absolute;inset-block:0;width:1px;background:#ffdfa3;pointer-events:none}
+.plotLabel{grid-column:2;font:600 .75rem/1.5 ui-monospace,monospace;text-align:center;color:#e6eff6}
+.quantiles{display:flex;gap:.35rem;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:.72rem;color:#aeccdb;margin-top:.55rem}
+.quantiles strong{font:600 .73rem ui-monospace,monospace;color:#f0d8a6}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:1rem 0;border-block:1px solid #385169;padding:.8rem 0}
+.stats dt{color:#bfd2df;font-size:.72rem}.stats dd{font:600 clamp(.83rem,1.65vw,1.3rem)/1.5 ui-monospace,monospace;color:#e8c48b;margin:0;overflow-wrap:anywhere}
+.note{color:#b6c9da;font-size:.77rem;line-height:1.5;margin:.7rem 0 0}
+@media(max-width:780px){.instrument{grid-template-columns:1fr;gap:.7rem}.plotImage{height:180px}.scope{min-height:0}}
+@media(max-width:440px){.stats{grid-template-columns:1fr 1fr;gap:.65rem}.plot{grid-template-columns:18px minmax(0,1fr)}.plots{gap:.25rem}.plotImage{height:150px}.axis{font-size:.5rem}.root{padding:.55rem}.toolbar>div{width:100%}}

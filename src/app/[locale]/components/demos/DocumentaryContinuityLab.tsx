@@ -5,16 +5,17 @@ import Image from 'next/image';
 import type {CaseLocale} from '@/features/observable/caseRegistry';
 import data from './continuityEvidence.json';
 import s from './DocumentaryContinuityLab.module.css';
+import {DocumentaryColorScope} from './DocumentaryColorScope';
 
 const copy = {
-  en: {heading:'A cut is visible in its pixels.',kicker:'DOCUMENTARY / TEMPORAL INSPECTION',description:'Inspect consecutive decoded frames from the public film. Drag the boundary to compare both; view the difference to isolate visual change instead of guessing from a thumbnail.', choices:['Scene change','Motion within a shot','Held image'],before:'Earlier frame',after:'Next frame',wipe:'Compare frames',heat:'Difference map',slider:'Move the comparison boundary',delta:'Mean image brightness-code change',changed:'Pixels changing by >16 codes',time:'One original frame apart · 24 fps',caveat:'Stills show the native 1280 × 720 source. Measurement on decoded 640 × 360 RGB frames (Rec. 709 luma weights), not optical luminance. No optical-flow compensation. A cut, motion, subtitle change or compression can all alter pixels; a quiet value is not automatically a defect. The map is fixed at 0–64 code values, not normalized per scene.',anchor:'CONTINUITY / PUBLIC FILM'},
-  es: {heading:'Un corte deja huellas en los píxeles.',kicker:'DOCUMENTARY / INSPECCIÓN TEMPORAL',description:'Inspeccioná fotogramas consecutivos decodificados de la película pública. Deslizá la frontera para compararlos y observá el mapa para aislar los cambios.',choices:['Cambio de escena','Movimiento dentro del plano','Imagen sostenida'],before:'Fotograma anterior',after:'Fotograma siguiente',wipe:'Comparar fotogramas',heat:'Mapa de diferencias',slider:'Mover la frontera de comparación',delta:'Cambio medio del código de brillo',changed:'Píxeles que cambian >16 códigos',time:'Un fotograma original de distancia · 24 fps',caveat:'Las imágenes muestran la fuente nativa de 1280 × 720. Medición en fotogramas RGB decodificados a 640 × 360 (pesos de luma Rec. 709), no luminancia óptica. Sin compensación por flujo óptico. El corte, el movimiento, los subtítulos y la compresión pueden cambiar los píxeles; un valor bajo no es automáticamente un defecto. El mapa usa una escala fija de 0–64 códigos.',anchor:'CONTINUIDAD / PELÍCULA PÚBLICA'}
+  en: {heading:'A cut is visible in its pixels.',kicker:'DOCUMENTARY / TEMPORAL INSPECTION',description:'Inspect consecutive decoded frames from the public film. Drag the boundary to compare both; view the difference to isolate visual change instead of guessing from a thumbnail.', choices:['Scene change','Motion within a shot','Held image'],before:'Earlier frame',after:'Next frame',wipe:'Compare frames',heat:'Difference map',scope:'Color monitor',slider:'Move the comparison boundary',delta:'Mean image brightness-code change',changed:'Pixels changing by >16 codes',time:'One original frame apart · 24 fps',caveat:'Stills show the native 1280 × 720 source. Measurement on decoded 640 × 360 RGB frames (Rec. 709 luma weights), not optical luminance. No optical-flow compensation. A cut, motion, subtitle change or compression can all alter pixels; a quiet value is not automatically a defect. The map is fixed at 0–64 code values, not normalized per scene.',anchor:'CONTINUITY / PUBLIC FILM'},
+  es: {heading:'Un corte deja huellas en los píxeles.',kicker:'DOCUMENTARY / INSPECCIÓN TEMPORAL',description:'Inspeccioná fotogramas consecutivos decodificados de la película pública. Deslizá la frontera para compararlos y observá el mapa para aislar los cambios.',choices:['Cambio de escena','Movimiento dentro del plano','Imagen sostenida'],before:'Fotograma anterior',after:'Fotograma siguiente',wipe:'Comparar fotogramas',heat:'Mapa de diferencias',scope:'Monitor de color',slider:'Mover la frontera de comparación',delta:'Cambio medio del código de brillo',changed:'Píxeles que cambian >16 códigos',time:'Un fotograma original de distancia · 24 fps',caveat:'Las imágenes muestran la fuente nativa de 1280 × 720. Medición en fotogramas RGB decodificados a 640 × 360 (pesos de luma Rec. 709), no luminancia óptica. Sin compensación por flujo óptico. El corte, el movimiento, los subtítulos y la compresión pueden cambiar los píxeles; un valor bajo no es automáticamente un defecto. El mapa usa una escala fija de 0–64 códigos.',anchor:'CONTINUIDAD / PELÍCULA PÚBLICA'}
 } as const;
 
 export function DocumentaryContinuityLab({locale}:{locale:CaseLocale}) {
  const t=copy[locale];
  const [sample,setSample]=useState(0);
- const [mode,setMode]=useState<'wipe'|'heat'>('wipe');
+ const [mode,setMode]=useState<'wipe'|'heat'|'scope'>('wipe');
  const [split,setSplit]=useState(50);
  const item=data.pairs[sample];
  const drag=(event:PointerEvent<HTMLDivElement>)=>{
@@ -33,8 +34,9 @@ export function DocumentaryContinuityLab({locale}:{locale:CaseLocale}) {
    <div className={s.tabs} role="group" aria-label={t.anchor}>
     <button type="button" aria-pressed={mode==='wipe'} onClick={()=>setMode('wipe')}>{t.wipe}</button>
     <button type="button" aria-pressed={mode==='heat'} onClick={()=>setMode('heat')}>{t.heat}</button>
+    <button type="button" aria-pressed={mode==='scope'} onClick={()=>setMode('scope')}>{t.scope}</button>
    </div>
-   <div className={s.stage}><div className={s.viewport}><div className={s.picture} data-continuity-mode={mode} onPointerDown={drag} onPointerMove={drag}>
+   {mode==='scope'?<DocumentaryColorScope locale={locale} itemId={item.id}/>:<div className={s.stage}><div className={s.viewport}><div className={s.picture} data-continuity-mode={mode} onPointerDown={drag} onPointerMove={drag}>
     {mode==='wipe'?<>
      <Image src={src('before')} alt={t.before} width={1280} height={720} unoptimized />
      <Image className={s.overlay} src={src('after')} alt={t.after} width={1280} height={720} unoptimized style={{clipPath:'inset(0 0 0 '+split+'%)'}}/>
@@ -48,6 +50,6 @@ export function DocumentaryContinuityLab({locale}:{locale:CaseLocale}) {
     <div><dt>{t.changed}</dt><dd>{item.changed.toFixed(2)}%</dd></div>
     <div><dt>{t.time}</dt><dd>#{item.frame} → #{item.frame+1}</dd></div>
    </dl>
-   <p className={s.note}>{t.caveat}</p></div></div>
+   <p className={s.note}>{t.caveat}</p></div></div>}
  </section>;
 }
