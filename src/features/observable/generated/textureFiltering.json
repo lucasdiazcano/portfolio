@@ -1,0 +1,181 @@
+{
+  "width": 640,
+  "height": 400,
+  "source": {
+    "author": "Rob Tuytel",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/floor_tiles_02",
+    "physicalPeriodM": 2,
+    "sha256": "05988d474ecb1f9cd48e65d978db88212252ef8b5af8ed3833395c1f86b2b469"
+  },
+  "views": [
+    {
+      "id": "pitch17",
+      "label": {
+        "es": "Rasante",
+        "en": "Grazing"
+      },
+      "pitchDeg": 17,
+      "metrics": {
+        "nearest": {
+          "mae": 0.012681736924422845,
+          "farMae": 0.017506921566827847,
+          "meanTaps": 1,
+          "rmse": 0.019147200328226817,
+          "heldoutRMSE": 0.01897827655666627,
+          "temporalRMSE": 0.02399506591965008,
+          "cpuSeconds": 0.00847975099895848
+        },
+        "bilinear": {
+          "mae": 0.01020380676821272,
+          "farMae": 0.0157265587277312,
+          "meanTaps": 1,
+          "rmse": 0.016034592876571135,
+          "heldoutRMSE": 0.01584904889290349,
+          "temporalRMSE": 0.019258779033823697,
+          "cpuSeconds": 0.03963056399516063
+        },
+        "mip": {
+          "mae": 0.00713843395931651,
+          "farMae": 0.009322697317704742,
+          "meanTaps": 1,
+          "rmse": 0.010515019897365576,
+          "heldoutRMSE": 0.010432955519948254,
+          "temporalRMSE": 0.011584483039615696,
+          "cpuSeconds": 0.1443910390007659
+        },
+        "anisotropic": {
+          "mae": 0.0015285802012861894,
+          "farMae": 0.0016164718104774599,
+          "meanTaps": 5.18775,
+          "rmse": 0.002286973455591568,
+          "heldoutRMSE": 0.0021213549090788888,
+          "temporalRMSE": 0.0031522271823678956,
+          "cpuSeconds": 0.6551696070018806
+        }
+      },
+      "maxAnisotropy": 15.59358916912464,
+      "referenceSamples": 256,
+      "maxReferenceDelta": 0.0005199323370801144,
+      "hashes": {
+        "nearest": "d4bee301b8347bff31c273b1b63d33c4ab235369a12a7d85bc70d7c864b2c82c",
+        "bilinear": "80167805d0b652a72a565e99c822df49d9fd7f10c86ec7da41dce489b4a70e22",
+        "mip": "c1d732c93f6e2e1513e23076d4f248afd03da2b409279cd1053c26799dde3d6e",
+        "anisotropic": "e4a307d767b2f5e7a1522737b69e541f5f6931243b32a3e449f909faec4f4d75",
+        "reference": "c4e3c100c1d6eb7a76f946056934e2fabd1c0079fb0d4d1a69c717be03341d8b"
+      }
+    },
+    {
+      "id": "pitch30",
+      "label": {
+        "es": "Intermedia",
+        "en": "Mid-angle"
+      },
+      "pitchDeg": 30,
+      "metrics": {
+        "nearest": {
+          "mae": 0.008105843367952514,
+          "farMae": 0.010182995748178934,
+          "meanTaps": 1,
+          "rmse": 0.012240096750040891,
+          "heldoutRMSE": 0.012284922694571562,
+          "temporalRMSE": 0.01734678734920307,
+          "cpuSeconds": 0.014958794999984093
+        },
+        "bilinear": {
+          "mae": 0.00477236799793902,
+          "farMae": 0.007361490653855235,
+          "meanTaps": 1,
+          "rmse": 0.007774538209879888,
+          "heldoutRMSE": 0.0076382153879317365,
+          "temporalRMSE": 0.011015170273419604,
+          "cpuSeconds": 0.039911560001200996
+        },
+        "mip": {
+          "mae": 0.004534027288260744,
+          "farMae": 0.006016091455714566,
+          "meanTaps": 1,
+          "rmse": 0.006953613504581802,
+          "heldoutRMSE": 0.0068281509778529,
+          "temporalRMSE": 0.009981870449792228,
+          "cpuSeconds": 0.14646892200107686
+        },
+        "anisotropic": {
+          "mae": 0.0011471128050194548,
+          "farMae": 0.001571193008725385,
+          "meanTaps": 2.673953125,
+          "rmse": 0.0018399547244914714,
+          "heldoutRMSE": 0.0018117364302147065,
+          "temporalRMSE": 0.002572667815228764,
+          "cpuSeconds": 0.38965189999726135
+        }
+      },
+      "maxAnisotropy": 3.6965590675868434,
+      "referenceSamples": 256,
+      "maxReferenceDelta": 3.104427525539183e-05,
+      "hashes": {
+        "nearest": "8ecb3a9282f122dd1b9ae45446f614fc61ab65860ba56b61476117bf9c2fff26",
+        "bilinear": "2a8185f1e4f1b245ddb8f80af19e367bba8014d689d3dd3bc68c77d2c904b480",
+        "mip": "d52c2638e54f70853b17f0866bedd3acbbe5d0a05ebe37800856f9808e5cecb5",
+        "anisotropic": "99602de70a845f4536a252355b56840ee623b2750e63be7a32763fbc9f586c05",
+        "reference": "74e269ce90a31a8a49c86b40ebb509549861f179ef632f4035b765fe4b1adfef"
+      }
+    },
+    {
+      "id": "pitch55",
+      "label": {
+        "es": "Elevada",
+        "en": "Steep"
+      },
+      "pitchDeg": 55,
+      "metrics": {
+        "nearest": {
+          "mae": 0.006647694697084073,
+          "farMae": 0.006742015211035567,
+          "meanTaps": 1,
+          "rmse": 0.01001342209483908,
+          "heldoutRMSE": 0.009881253609926638,
+          "temporalRMSE": 0.01393283977831742,
+          "cpuSeconds": 0.009760466993611772
+        },
+        "bilinear": {
+          "mae": 0.0014422832150841316,
+          "farMae": 0.0019010316904370655,
+          "meanTaps": 1,
+          "rmse": 0.002548490375239991,
+          "heldoutRMSE": 0.002670542632830623,
+          "temporalRMSE": 0.003703636382128082,
+          "cpuSeconds": 0.028405302997271065
+        },
+        "mip": {
+          "mae": 0.0012346686991202395,
+          "farMae": 0.0017465204553572737,
+          "meanTaps": 1,
+          "rmse": 0.0021017567192715227,
+          "heldoutRMSE": 0.0021577588763993945,
+          "temporalRMSE": 0.003100608480925915,
+          "cpuSeconds": 0.08027889499498997
+        },
+        "anisotropic": {
+          "mae": 0.0008806982946306713,
+          "farMae": 0.0008635374582131459,
+          "meanTaps": 1.6927421875,
+          "rmse": 0.0015620732658397178,
+          "heldoutRMSE": 0.001576128472731079,
+          "temporalRMSE": 0.0022009685899793837,
+          "cpuSeconds": 0.1525336539998534
+        }
+      },
+      "maxAnisotropy": 1.5712171169619773,
+      "referenceSamples": 256,
+      "maxReferenceDelta": 9.250875617044068e-06,
+      "hashes": {
+        "nearest": "0dc1bfb5e92c426e140622b481a9cb705e25656498665d6ca69ad184d9e97a7e",
+        "bilinear": "ff50257592ee887f9a5a32abc83f453013c2804c67fae4e0f1a32f8785ec5d4e",
+        "mip": "2b5c8967af120c736dc8e1f0b8943531a018806cbadedba3ee82d02448d60203",
+        "anisotropic": "73b8d8e7af46dcf43a0472c1acc46fd091983100ec60b6f0e7d8541ee038d345",
+        "reference": "ce11b75f8c8eae3825996e9f55c3a6b1c6f372fa9cc17291daf872ac0307224b"
+      }
+    }
+  ]
+}

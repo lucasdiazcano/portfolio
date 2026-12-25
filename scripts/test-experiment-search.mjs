@@ -10,9 +10,9 @@ const {searchExperiments,normalizeExperimentText}=await import('../src/features/
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
 const all=searchExperiments('', 'es');
-assert.equal(all.length,22);
-assert.equal(searchExperiments('  ---  ', 'en').length,22);
-assert.equal(searchExperiments('', 'es','interactive').length,20);
+assert.equal(all.length,23);
+assert.equal(searchExperiments('  ---  ', 'en').length,23);
+assert.equal(searchExperiments('', 'es','interactive').length,21);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -53,3 +53,6 @@ assert.equal(searchExperiments('caustics','es')[0]?.anchor,'caustic-lab');
 assert.equal(searchExperiments('queue','es')[0]?.anchor,'queue-lab');
 assert.equal(searchExperiments('cola','en')[0]?.anchor,'queue-lab');
 
+
+assert.equal(searchExperiments('mipmap','es')[0]?.anchor,'texture-filtering');
+assert.equal(searchExperiments('anisotrópico','en')[0]?.anchor,'texture-filtering');

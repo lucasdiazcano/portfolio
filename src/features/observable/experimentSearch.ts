@@ -35,6 +35,7 @@ const keywords:Keywords={
   'spatial-sections':{es:'sección corte transversal malla geometría 3d',en:'section cross section mesh geometry 3d'},
   'lens-bench':{es:'lente enfoque óptico distancia profundidad nitidez cámara',en:'lens optical focus distance depth sharpness camera'},
   'focus-rack':{es:'foco enfoque cinematográfico lente profundidad campo cámara',en:'focus rack cinematic lens depth field camera'},
+  'texture-filtering':{es:'textura suelo piso muestreo mipmap anisotrópico aliasing nitidez perspectiva',en:'texture floor sampling mipmap anisotropic aliasing sharpness perspective'},
  },
 };
 export type ExperimentSearchResult={

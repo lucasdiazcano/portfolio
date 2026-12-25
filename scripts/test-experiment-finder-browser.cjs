@@ -10,14 +10,14 @@ const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3210',out=process.env.
   await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'domcontentloaded',timeout:45000});
   const s=p.getByRole('region',{name:es?'Encontrá un experimento.':'Find an experiment.'});await s.waitFor({state:'visible'});
   const q=s.getByRole('searchbox'),project=s.getByLabel(es?'Proyecto':'Project',{exact:true}),kind=s.getByLabel(es?'Tipo':'Type',{exact:true}),clear=s.getByRole('button',{name:es?'Limpiar':'Clear',exact:true}),status=s.getByRole('status');
-  assert.match(await status.innerText(),/22/);assert(await clear.isDisabled());assert.equal(await s.locator('a:visible').count(),0);
+  assert.match(await status.innerText(),/23/);assert(await clear.isDisabled());assert.equal(await s.locator('a:visible').count(),0);
   await q.focus();await q.fill(es?'CAUSTICAS':'cáusticas');assert.match(await status.innerText(),/1 result|1 resultado/);
   assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/matter-engine#caustic-lab$/);
   assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
   await s.screenshot({path:path.join(out,'caustics-'+width+'.png')});
   await project.selectOption('wiel');assert.equal(await s.locator('a:visible').count(),0);assert.match(await status.innerText(),/0/);
   await q.fill('wiel FIFO');assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/wiel#queue-lab$/);
-  await clear.click();assert.match(await status.innerText(),/22/);assert(await clear.isDisabled());
+  await clear.click();assert.match(await status.innerText(),/23/);assert(await clear.isDisabled());
   await kind.selectOption('watch');assert.equal(await s.locator('a:visible').count(),2);
   await project.selectOption('documentary-engine');assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/documentary-engine#product-demo$/);
   await clear.click();await q.fill('zzzzzzz-no-match');assert.equal(await s.locator('a:visible').count(),0);assert.match(await status.innerText(),/0/);
@@ -33,7 +33,7 @@ const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3210',out=process.env.
  const all=[];
  for(const locale of ['en','es']){
   const p=await browser.newPage({javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:390,height:900}});await p.goto(base+'/'+locale+'/projects',{waitUntil:'domcontentloaded'});
-  const d=p.locator('#experiment-index details');await d.locator('summary').focus();await p.keyboard.press('Space');assert.equal(await d.locator('a:visible').count(),22);
+  const d=p.locator('#experiment-index details');await d.locator('summary').focus();await p.keyboard.press('Space');assert.equal(await d.locator('a:visible').count(),23);
   assert.equal(await p.getByRole('search',{name:locale==='es'?'Buscar en el archivo de experimentos':'Search the experiment archive'}).count(),0);
   const links=await d.locator('a').evaluateAll(xs=>xs.map(x=>x.href));const routes=new Map();
   links.forEach(l=>{const u=new URL(l);const id=u.hash.slice(1);u.hash='';if(!routes.has(u.href))routes.set(u.href,[]);routes.get(u.href).push(id)});

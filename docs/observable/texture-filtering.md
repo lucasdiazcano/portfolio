@@ -1,0 +1,19 @@
+# Perspective texture filtering exhibit
+
+Independent portfolio-only computation, no imported private engine artifacts or new runtime GPU context. The source is Poly Haven Floor Tiles 02 by Rob Tuytel, CC0, original 1024² diffuse JPEG: https://polyhaven.com/a/floor_tiles_02 and license https://polyhaven.com/en/license . API https://api.polyhaven.com/info/floor_tiles_02 gives 2m × 2m coverage; actual original official CDN file SHA256 05988d474ecb1f9cd48e65d978db88212252ef8b5af8ed3833395c1f86b2b469.
+Source download URL: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_02/floor_tiles_02_diff_1k.jpg.
+
+## Actual geometry and sampling
+A pinhole camera height 1.25m with vertical FOV 26°, pitch 17°, 30°, 55°, projects a flat horizontal plane (all rays hit forward, not a horizon singularity). Texture repeats every 2 metres. Each method samples the exact same unlit diffuse image; there are no fabricated material normal maps, lighting or PBR assumptions. sRGB is decoded to linear RGB before filtering and mip averaging. Analytic projective Jacobian singular widths derive footprint orientation and scale. Nearest and base bilinear are point reconstruction; isotropic chooses trilinear mip LOD based on the major singular width; an approximate anisotropic line of adaptive samples along the major axis, each with linear mip reconstruction at the minor-axis width, capped at 16. This is not exact elliptical weighted average (EWA) nor a real GPU sampler implementation. The bounded pitch range's maximum anisotropy 15.59 does not exercise the cap beyond 16. 
+Independent exact ray-plane subpixel evaluation uses 256 regular midpoint samples per pixel. Independent scrambled Sobol 1024 samples on 12,000 fixed selected pixels and shifted camera (7 mm and -4 mm translation) quantify reference convergence and held-out reconstruction/temporal delta. Native 640×400 lossless WebPs, no post-image upscaling in the evidence; UI magnification zooms a synchronized crop (not extra detail). Absolute linear RGB channel error is normalized [0,1]. Mean probe count counts filter evaluations, not hardware texture fetches; mip trilinear probes can access up to eight texels. Measured CPU generation times in evidence JSON do not establish FPS or GPU speedup.
+
+## Reproduce
+Fetch original CC0 JPEG above, then use Python 3 with NumPy, Pillow and SciPy:
+    python scripts/generate-texture-filtering.py --texture floor_tiles_02_diff_1k.jpg --output texture-filtering-output
+Raw final evidence in texture-filtering-evidence.json. Generated WebPs correspond to the native results; isotropic asset named mip in UI. No network libraries or image generation at runtime; browser loads only site-local static images per active view.
+
+Primary references: Heckbert, Fundamentals of Texture Mapping and Image Warping, 1989 https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/5504.html ; McCormack et al., Feline, SIGGRAPH 1999 DOI10.1145/311535.311562; Analytical Texture Mapping, IEEE TVCG 2026 DOI10.1109/TVCG.2025.3611315. Dense sampled reference is convergence-checked, not analytically exact integration of the full projective quadrilateral.
+
+The 17° top 80 rows were independently sampled on 1,600 selected pixels with 1024 vs 4096 scrambled Sobol samples. Reference self-MAE 0.00005378; isotropic MAE 0.00975344 versus dense 4096-sample target; anisotropic MAE 0.00126253. This is a separate stratified check, not a claimed exact analytic integral.
+
+Production build, typecheck, scoped ESLint, evidence hash/size/metric tests, case anchors and experiment search tests passed. Actual Chromium desktop 1280 and mobile 390/320: all angle/method controls, synchronized wipe keyboard, crop, intentional failed image then retry, 44px targets, no overflow, page errors or API requests within interaction, no canvas in section; no-JS default still visible. Experiment finder ran four viewports and all 46 native EN/ES destination anchors.

@@ -31,6 +31,7 @@ const journeys = {
     ['mesh-budget', 'try', 'Mesh budget', 'Presupuesto de malla'],
     ['material-light', 'try', 'Light and material', 'Luz y material'],
     ['focus-rack', 'try', 'Cinematic focus', 'Foco cinematográfico'],
+    ['texture-filtering', 'try', 'Texture filtering', 'Filtrado de texturas'],
     ['engine-workflow', 'read', 'Asset pipeline', 'Flujo de activos'],
     ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],
   ],
