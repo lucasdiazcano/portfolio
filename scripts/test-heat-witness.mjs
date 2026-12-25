@@ -53,3 +53,18 @@ test('instantaneous heat flux agrees with independent finite difference gradient
   }
  }
 });
+
+import { readFileSync } from 'node:fs';
+test('initial exact heat views have native static WebP previews and wipe preserves both layers',()=>{
+ const source=readFileSync(new URL('../src/features/observable/HeatWitness.tsx',import.meta.url),'utf8');
+ for(const mode of ['isotropic','anisotropic','diagonal']){
+   const buf=readFileSync(new URL('../public/images/heat/'+mode+'.webp',import.meta.url));
+   assert.equal(buf.toString('ascii',0,4),'RIFF');
+   assert.equal(buf.toString('ascii',8,12),'WEBP');
+   assert.ok(buf.length<60_000);
+ }
+ assert.match(source,/clipPath:/);
+ assert.match(source,/data-ready|dataset\.ready/);
+ assert.match(source,/Comparison divider/);
+ assert.match(source,/if\(playing\)return/);
+});

@@ -5,7 +5,7 @@ import { heatCamera, heatVolumeProjection, heatLevelRadius, heatTensor, heatFlux
  * Hue/opacity are an editorial transfer function, not measured temperature.
  * No sampling grid, GPU context, or numerical diffusion.
  */
-export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:number,yaw:number,pitch:number,showFlux=false){
+export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:number,yaw:number,pitch:number,showFlux=false,annotationScale=1){
  const w=ctx.canvas.width,h=ctx.canvas.height,scale=h/4.5,cx=w*.5,cy=h*.48;
  const camera=heatCamera(yaw,pitch),p=heatVolumeProjection(mode,t,camera);
  const img=ctx.createImageData(w,h),data=img.data;
@@ -43,7 +43,12 @@ export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:nu
   }
  }
  ctx.putImageData(img,0,0);
- const project=(x:number,y:number,z:number)=>[cx+scale*(x*camera.right[0]+y*camera.right[1]+z*camera.right[2]),cy-scale*(x*camera.up[0]+y*camera.up[1]+z*camera.up[2])];
+ // The raster projection uses device pixels; keep measurement marks readable
+ // at a fixed CSS size when painting a high-density backing store.
+ ctx.save();
+ ctx.scale(annotationScale,annotationScale);
+ const ah=h/annotationScale,ascale=scale/annotationScale,acx=cx/annotationScale,acy=cy/annotationScale;
+ const project=(x:number,y:number,z:number)=>[acx+ascale*(x*camera.right[0]+y*camera.right[1]+z*camera.right[2]),acy-ascale*(x*camera.up[0]+y*camera.up[1]+z*camera.up[2])];
  const line=(a:number[],b:number[])=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();};
  ctx.strokeStyle='rgba(123,170,198,.19)';ctx.lineWidth=.65;
  for(let k=-2;k<=2;k+=.5){
@@ -122,9 +127,10 @@ export function renderHeatVolume(ctx:CanvasRenderingContext2D,mode:HeatMode,t:nu
  const disc=Math.hypot(p.xx-p.yy,2*p.xy),major=Math.sqrt((p.xx+p.yy+disc)/2),minor=Math.sqrt((p.xx+p.yy-disc)/2);
  for(const [mass,col,dash] of [[.5,'rgba(255,213,143,.72)',[]],[.9,'rgba(155,227,252,.78)',[4,4]]] as const){
   ctx.strokeStyle=col;ctx.lineWidth=.9;ctx.setLineDash([...dash]);ctx.beginPath();
-  ctx.ellipse(cx,cy,scale*heatLevelRadius(mass)*major,scale*heatLevelRadius(mass)*minor,-p.angle,0,Math.PI*2);ctx.stroke();
+  ctx.ellipse(acx,acy,ascale*heatLevelRadius(mass)*major,ascale*heatLevelRadius(mass)*minor,-p.angle,0,Math.PI*2);ctx.stroke();
  }
  ctx.setLineDash([]);
  ctx.fillStyle='#b6ccdf';ctx.strokeStyle='#b6ccdf';ctx.lineWidth=1;
- const sx=15,sy=h-15;line([sx,sy],[sx+scale,sy]);line([sx,sy-3],[sx,sy+3]);line([sx+scale,sy-3],[sx+scale,sy+3]);ctx.fillText('1 mm',sx+scale*.5-15,sy-9);
+ const sx=15,sy=ah-15;line([sx,sy],[sx+ascale,sy]);line([sx,sy-3],[sx,sy+3]);line([sx+ascale,sy-3],[sx+ascale,sy+3]);ctx.fillText('1 mm',sx+ascale*.5-15,sy-9);
+ ctx.restore();
 }
