@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import type { CaseLocale } from './caseRegistry';
 import { matterLaboratoryUrl } from './caseRegistry';
@@ -15,13 +15,34 @@ const studies = [
 export function MatterLiveLab({locale}:{locale:CaseLocale}) {
   const es=locale==='es';
   const [selection,setSelection]=useState(0);
+  const [liveMode,setLiveMode]=useState<'volume'|'cpu'|null>(null);
+  const [frameOpened,setFrameOpened]=useState(false);
+  const start=useRef<HTMLButtonElement>(null);
+  const launch=(mode:'volume'|'cpu')=>{
+    if(mode===liveMode)return;
+    setFrameOpened(false);setLiveMode(mode);
+  };
+  const close=()=>{setLiveMode(null);setFrameOpened(false);start.current?.focus();};
   const active=studies[selection]!;
   return <section id="matter-live-lab" tabIndex={-1} data-case-stop className={s.lab} aria-labelledby="matter-live-title">
     <header className={s.heading}>
       <div><p className={s.kicker}><span className={s.dot} aria-hidden="true"/> {es?'LABORATORIO PÚBLICO / EN VIVO':'PUBLIC LABORATORY / LIVE'}</p><h2 id="matter-live-title">{es?'Experimentá con la tinta.':'Experiment with ink.'}</h2></div>
-      <a className={s.launch} href={matterLaboratoryUrl} target="_blank" rel="noopener noreferrer">{es?'Abrir laboratorio':'Launch laboratory'} <span aria-hidden="true">↗</span></a>
+      <a className={s.launch} href={matterLaboratoryUrl} target="_blank" rel="noopener noreferrer">{es?'Abrir pestaña aparte':'Open separate tab'} <span aria-hidden="true">↗</span></a>
     </header>
     <p className={s.intro}>{es?'El simulador publicado ejecuta el cálculo de pigmento y velocidad en el navegador. Pausá, avanzá un paso o inyectá tinta. No requiere iniciar sesión.':'The published simulator advances pigment and velocity in your browser. Pause it, step forward or inject ink. No sign-in required.'}</p>
+    <section className={s.liveShell} aria-labelledby="matter-embedded-title" data-matter-live-mode={liveMode??'off'}>
+      <div className={s.liveIntro}><div><p className={s.kicker}>{es?'EJECUTAR / EN ESTE PORTFOLIO':'RUN / INSIDE THIS PORTFOLIO'}</p><h3 id="matter-embedded-title">{es?'Probá el simulador real.':'Try the actual simulator.'}</h3><p>{es?'Cargá el laboratorio público solo cuando quieras usarlo. Elegí el volumen 3D o la proyección CPU más liviana.':'Load the public laboratory only when you want to use it. Choose the 3D volume or the lighter CPU projection.'}</p></div>
+      <div className={s.liveState} role="status"><span className={liveMode?s.running:s.stopped} aria-hidden="true"/>{liveMode?(frameOpened?(es?'Marco abierto':'Frame opened'):(es?'Cargando laboratorio…':'Loading lab…')):(es?'Sin ejecución':'Not running')}</div></div>
+      <div className={s.liveButtons} role="group" aria-label={es?'Modo del laboratorio':'Laboratory mode'}>
+        <button type="button" ref={start} aria-pressed={liveMode==='volume'} aria-expanded={liveMode==='volume'} aria-controls="matter-live-frame" onClick={()=>launch('volume')}>{es?'Ejecutar volumen 3D':'Run 3D volume'}</button>
+        <button type="button" aria-pressed={liveMode==='cpu'} aria-expanded={liveMode==='cpu'} aria-controls="matter-live-frame" onClick={()=>launch('cpu')}>{es?'Ejecutar modo CPU':'Run CPU mode'}</button>
+        {liveMode&&<button type="button" className={s.stop} onClick={close}>{es?'Cerrar y detener':'Close and stop'}</button>}
+      </div>
+      <div id="matter-live-frame">
+        {liveMode&&<iframe key={liveMode} className={s.liveFrame} title={es?'Laboratorio público Matter Engine (interfaz en inglés)':'Public Matter Engine laboratory'} src={liveMode==='cpu'?matterLaboratoryUrl+'?view=cpu':matterLaboratoryUrl} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" loading="eager" onLoad={()=>setFrameOpened(true)}/>}
+      </div>
+      <p className={s.embedNote}>{es?'El laboratorio tiene su propia interfaz en inglés. Pausá o avanzá cuadros desde sus controles. Cerrar o cambiar de modo reinicia la sesión local; no se ejecuta nada hasta elegir un modo.':'The lab has its own English interface. Pause or step from its own controls. Closing or switching modes resets the local session; nothing runs until you choose a mode.'} {es?'Si no carga, abrilo en otra pestaña.':'If it does not load, open it in a separate tab.'}</p>
+    </section>
     <div className={s.body}>
       <div className={s.controls}>
         <p className={s.kicker}>{es?'ESTUDIOS / ELEGIR REFERENCIA':'STUDIES / CHOOSE REFERENCE'}</p>
