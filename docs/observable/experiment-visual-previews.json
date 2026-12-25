@@ -213,5 +213,13 @@
     "crop": null,
     "bytes": 1140,
     "sha256": "4f0134674391ac8b1b9b306198d045a675c0fc912cecc43642e4382044ff67a5"
+  },
+  "brownian-trap-lab": {
+    "source": "observable/brownian-trap/preview.webp",
+    "source_scope": "actual browser canvas + readout capture of fresh synthetic portfolio-only Brownian experiment, default parameters after 2 seconds",
+    "source_sha256": "de675fad053dc52e97a83e5dd7a9d23992f61d7df3de299a8463be9bc8f18d01",
+    "crop": null,
+    "bytes": 2206,
+    "sha256": "2f898cc4d24be51b62fe0e0dcad0dddf69bfaa35b9fcf2ccb5c0e87ac8a80411"
   }
 }
