@@ -1,0 +1,9 @@
+# Experiment finder
+
+A small client-side finder for the project archive. The catalogue and locale-neutral route + anchor remain the same sources of truth; the existing featured project selector, previews, and server-rendered native details directory are preserved. Search uses explicit per-experiment bilingual terms and normalized words, not a model or index service. Project and activity type filters are combinable; no route changes while editing, no additional image/content fetch until navigation. The result count is a functional status on this archive screen, not a decorative homepage counter.
+
+The search landmark, native labels, select controls and result count use ordinary browser semantics. The search controls appear only after hydration; the original directory works without JavaScript. Search and filters do not affect any 3D shader, material, camera or performance settings.
+
+References: [WAI search landmark](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/search/), [WCAG status messages](https://www.w3.org/WAI/WCAG21/Understanding/status-messages), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), [Focus Not Obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html). Validation includes bilingual query aliases, actual anchors, no-JS links, keyboard use and 320px reflow.
+
+Verified in the production build: 1,280 / 768 / 390 / 320 CSS-pixel viewports, EN/ES and cross-language queries, project and watch filters, keyboard tab order, empty/reset, minimum 44px fields, no horizontal overflow or page errors, no canvas in the finder. All 22 anchors in both locales (44 destinations) resolved exactly once in the actual HTML, and keyboard disclosure worked with JavaScript disabled. Scoped ESLint and typecheck passed. Search result links disable speculative prefetch.

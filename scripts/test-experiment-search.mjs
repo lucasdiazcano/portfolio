@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {existsSync} from 'node:fs';
+// Resolve extensionless TypeScript runtime imports exactly as the application bundler does.
+registerHooks({resolve(specifier,context,next){
+ if(specifier.startsWith('./')&&context.parentURL?.includes('/src/features/observable/')&&existsSync(new URL(specifier+'.ts',context.parentURL)))return next(specifier+'.ts',context);
+ return next(specifier,context);
+}});
+const {searchExperiments,normalizeExperimentText}=await import('../src/features/observable/experimentSearch.ts');
+import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
+import {featuredCases} from '../src/features/observable/caseRegistry.ts';
+const all=searchExperiments('', 'es');
+assert.equal(all.length,22);
+assert.equal(searchExperiments('  ---  ', 'en').length,22);
+assert.equal(searchExperiments('', 'es','interactive').length,20);
+assert.equal(searchExperiments('', 'es','watch').length,2);
+assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
+for(const locale of ['es','en']){
+ for(const item of searchExperiments('',locale)){
+  const c=featuredCases.find(p=>p.id===item.projectId);
+  const entry=experimentIndex.find(p=>p.id===item.projectId).entries.find(e=>e[0]===item.anchor);
+  assert.equal(item.href,c.route+'#'+item.anchor);
+  assert.equal(item.localizedHref,'/'+locale+item.href);assert.equal(item.label,entry[2][locale]);
+ }
+}
+assert.equal(normalizeExperimentText('  CÁUSTICAS — 3Ｄ  '),'causticas 3d');
+assert.equal(searchExperiments('CÁUSTICAS','es')[0]?.anchor,'caustic-lab');
+assert.equal(searchExperiments('caust','en')[0]?.anchor,'caustic-lab');
+assert.equal(searchExperiments('difusión TÉRMICA','es')[0]?.anchor,'heat-witness');
+assert.equal(searchExperiments('HEAT diffusion','en')[0]?.anchor,'heat-witness');
+assert.equal(searchExperiments('cola FIFO','es')[0]?.anchor,'queue-lab');
+assert.equal(searchExperiments('queue partial','en')[0]?.anchor,'queue-lab');
+assert.equal(searchExperiments('Wiel FIFO','en')[0]?.anchor,'queue-lab');
+assert.equal(searchExperiments('matter caustic','en')[0]?.anchor,'caustic-lab');
+assert.equal(searchExperiments('enfoque óptico','es')[0]?.anchor,'lens-bench');
+assert.equal(searchExperiments('reencuadr','es')[0]?.anchor,'framing-lab');
+assert.equal(searchExperiments('portrait','en')[0]?.anchor,'framing-lab');
+assert.equal(searchExperiments('subtítulos','es')[0]?.anchor,'film-editing');
+assert.equal(searchExperiments('captions','en')[0]?.anchor,'film-editing');
+assert.equal(searchExperiments('watch','en','interactive').length,0);
+assert.equal(searchExperiments('percepción','es','watch')[0]?.projectId,'documentary-engine');
+assert.equal(searchExperiments('noexistentword xyz','en').length,0);
+assert.equal(searchExperiments('fifo heat','en').length,0);
+assert.deepEqual(searchExperiments('FIFO FIFO','en'),searchExperiments('fifo','en'));
+const a=searchExperiments('camera','en'),b=searchExperiments('camera','en');
+assert.deepEqual(a,b);
+a[0].label='mutated';assert.notEqual(searchExperiments('camera','en')[0].label,'mutated');
+console.log('PASS: catalogue, locale, filters, 2x anchor mapping, normalization, relevance, prefixes, misses, deterministic ranking, mutation isolation');
+for(const [q,l] of [['CÁUSTICAS','es'],['queue partial','en'],['enfoque óptico','es'],['camera','en'],['matter caustic','en'],['percepción','es'] ])console.log(q,l,searchExperiments(q,l).map(x=>[x.anchor,x.score]));
+
+assert.equal(searchExperiments('cáusticas','en')[0]?.anchor,'caustic-lab');
+assert.equal(searchExperiments('caustics','es')[0]?.anchor,'caustic-lab');
+assert.equal(searchExperiments('queue','es')[0]?.anchor,'queue-lab');
+assert.equal(searchExperiments('cola','en')[0]?.anchor,'queue-lab');
+

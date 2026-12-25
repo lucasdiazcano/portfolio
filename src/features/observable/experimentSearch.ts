@@ -1,0 +1,99 @@
+import { experimentIndex } from './experimentIndex';
+import { featuredCases, type CaseId, type CaseLocale } from './caseRegistry';
+export type ExperimentKind='interactive'|'watch';
+export type ExperimentFilter='all'|ExperimentKind;
+type SearchCopy=Record<CaseLocale,string>;
+type Keywords={ [P in typeof experimentIndex[number] as P['id']]: { [A in P['entries'][number][0]]: SearchCopy } };
+/** Curated aliases describe only existing experiences, not unimplemented features. */
+const keywords:Keywords={
+ 'documentary-engine':{
+  'browser-mini-lab':{es:'mini documental generar video animación ciencia navegador',en:'mini documentary create video animation science browser'},
+  'perception-context':{es:'ojo visión percepción ilusión contraste luz',en:'eye vision perception illusion contrast light'},
+  'film-editing':{es:'montaje editor edición clips cortes fragmentos audio subtítulos',en:'editing editor montage clips cuts footage audio captions subtitles'},
+  'continuity-lab':{es:'continuidad edición cortes secuencia montaje',en:'continuity editing cuts sequence montage'},
+  'framing-lab':{es:'encuadre reencuadre composición vertical horizontal plano',en:'framing reframing composition portrait landscape shot'},
+  'product-demo':{es:'película video documental percepción diez minutos',en:'film video documentary perception ten minutes'},
+  'film-process':{es:'producción proceso manifiesto validación render ciencia',en:'production process manifest validation render science'},
+ },
+ 'wiel':{
+  'wiel-simulator':{es:'orden simulador mercado sintético reglas intención compra venta',en:'order simulator synthetic market rules intent buy sell'},
+  'queue-lab':{es:'cola colas fifo prioridad orden ejecución parcial cancelación cantidad delante profundidad',en:'queue queues fifo priority order partial fill cancellation ahead depth'},
+  'causal-audit':{es:'auditoría causal simulación resultados evidencia',en:'audit causal simulation results evidence'},
+  'intention-flow':{es:'intención reglas voz texto orden flujo',en:'intent rules voice text order flow'},
+  'product-demo':{es:'video demo simulación producto',en:'video demo simulation product'},
+ },
+ 'matter-engine':{
+  'thin-film-lab':{es:'película delgada interferencia espesor óptica color',en:'thin film interference thickness optics colour color'},
+  'caustic-lab':{es:'cáustica cáusticas agua piscina refracción luz óptica',en:'caustic caustics water pool refraction light optics'},
+  'matter-live-lab':{es:'tinta transporte fluido laboratorio difusión materia',en:'ink transport fluid laboratory diffusion matter'},
+  'heat-witness':{es:'calor temperatura difusión térmica conducción física',en:'heat temperature thermal diffusion conduction physics'},
+ },
+ 'spatial-asset-engine':{
+  'material-light':{es:'iluminación luz rugosidad material render reflejos',en:'lighting light roughness material render reflections'},
+  'mesh-budget':{es:'malla geometría triángulos detalle lod presupuesto 3d',en:'mesh geometry triangles detail lod budget 3d'},
+  'spatial-scanner-title':{es:'cámara objeto 3d geometría escáner modelo',en:'camera object 3d geometry scanner model'},
+  'spatial-sections':{es:'sección corte transversal malla geometría 3d',en:'section cross section mesh geometry 3d'},
+  'lens-bench':{es:'lente enfoque óptico distancia profundidad nitidez cámara',en:'lens optical focus distance depth sharpness camera'},
+  'focus-rack':{es:'foco enfoque cinematográfico lente profundidad campo cámara',en:'focus rack cinematic lens depth field camera'},
+ },
+};
+export type ExperimentSearchResult={
+ projectId:CaseId;projectTitle:string;anchor:string;kind:ExperimentKind;label:string;href:string;localizedHref:string;score:number;
+};
+/** NFKD handles marks, full-width characters and compatibility ligatures.
+ * Keep Unicode letters/numbers, treat punctuation/hyphens as spaces. */
+export function normalizeExperimentText(text:string):string{
+ return text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+}
+type Field={phrase:string;words:ReadonlySet<string>;exact:number;prefix:number};
+const field=(text:string,exact:number,prefix:number):Field=>{
+ const phrase=normalizeExperimentText(text);return {phrase,words:new Set(phrase.split(' ').filter(Boolean)),exact,prefix};
+};
+type Indexed={item:Omit<ExperimentSearchResult,'score'>;fields:Field[];ordinal:number};
+function build(locale:CaseLocale):Indexed[]{
+ const out:Indexed[]=[];
+ const other=locale==='es'?'en':'es';
+ for(const p of experimentIndex){
+  const c=featuredCases.find(x=>x.id===p.id);
+  if(!c)throw new Error('Experiment project missing registered case');
+  // Anchor maps are explicit and case-sensitive. No user input forms a route.
+  for(const [anchor,kind,label] of p.entries){
+   const aliases=(keywords[p.id] as Record<string,SearchCopy>)[anchor];
+   if(!aliases)throw new Error('Missing explicit experiment keywords');
+   out.push({item:{projectId:p.id,projectTitle:c.title,anchor,kind,label:label[locale],href:`${c.route}#${anchor}`,localizedHref:`/${locale}${c.route}#${anchor}`},ordinal:out.length,
+     fields:[field(label[locale],12,8),field(aliases[locale],10,6),field(anchor,5,3),field(c.title,4,2),field(p.title[locale],4,2),field(p.hint[locale],2,1),field(label[other],11,7),field(aliases[other],9,5),field(p.title[other],3,1),field(p.hint[other],2,1)]});
+  }
+ }
+ return out;
+}
+const catalogues:Record<CaseLocale,Indexed[]>={es:build('es'),en:build('en')};
+/** AND across normalized unique query tokens; exact matches beat prefixes.
+ * Strong per-entry label/curated aliases rank above project context.
+ * Equal scores preserve original catalogue order. */
+export function searchExperiments(query:string,locale:CaseLocale,filter:ExperimentFilter='all'):ExperimentSearchResult[]{
+ const tokens=[...new Set(normalizeExperimentText(query).split(' ').filter(Boolean))];
+ const phrase=tokens.join(' ');
+ const matches:{item:ExperimentSearchResult;ordinal:number}[]=[];
+ for(const {item,fields,ordinal} of catalogues[locale]){
+  if(filter!=='all'&&item.kind!==filter)continue;
+  let score=0,miss=false;
+  for(const token of tokens){
+   let best=0;
+   for(const f of fields){
+    if(f.words.has(token))best=Math.max(best,f.exact);
+    else if([...f.words].some(w=>w.startsWith(token)))best=Math.max(best,f.prefix);
+   }
+   if(!best){miss=true;break}
+   score+=best;
+  }
+  if(miss)continue;
+  if(phrase){if(fields[0].phrase===phrase)score+=18;
+   else if((' '+fields[0].phrase+' ').includes(' '+phrase+' '))score+=8;
+   else if(fields[0].phrase.startsWith(phrase))score+=4;
+  }
+  matches.push({item:{...item,score},ordinal});
+ }
+ matches.sort((a,b)=>b.item.score-a.item.score||a.ordinal-b.ordinal);
+ return matches.map(x=>x.item);
+}
+

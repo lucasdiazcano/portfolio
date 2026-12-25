@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/routing';
 import { getFeaturedCase, type CaseLocale } from './caseRegistry';
 import { experimentIndex } from './experimentIndex';
+import { ExperimentFinder } from './ExperimentFinder';
 import s from './ExperimentIndex.module.css';
 
 export function ExperimentIndex({locale}:{locale:CaseLocale}){
@@ -17,6 +18,7 @@ export function ExperimentIndex({locale}:{locale:CaseLocale}){
     <div><p className={s.eyebrow}>{es?'ARCHIVO VIVO / SISTEMAS EJECUTABLES':'LIVING ARCHIVE / EXECUTABLE SYSTEMS'}</p><h2 id={id+'-heading'}>{es?'Elegí qué explorar.':'Choose what to explore.'}</h2></div>
     <p>{es?'Cuatro proyectos, distintas maneras de experimentar. Abrí un banco concreto, sin recorrer toda la ficha técnica.':'Four projects, different ways to experiment. Open a specific lab without scrolling through the entire case.'}</p>
    </header>
+   <ExperimentFinder locale={locale} />
    <div className={s.grid}>
     <div role="group" aria-label={es?'Proyectos destacados':'Featured projects'} className={s.rail}>
       {experimentIndex.map((item,i)=>{const info=getFeaturedCase(item.id);return <button type="button" aria-pressed={i===selected} aria-controls={id+'-detail'} key={item.id} onClick={()=>setSelected(i)} className={s.option}><span className={s.num}>{info.number}</span><span><strong>{info.title}</strong><small>{item.title[locale]}</small></span><span className={s.arrow} aria-hidden="true">→</span></button>})}
