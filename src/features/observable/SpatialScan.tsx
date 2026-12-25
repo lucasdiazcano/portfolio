@@ -9,6 +9,7 @@ import { MeshBudgetLab } from './MeshBudgetLab';
 import { MaterialLightLab } from './MaterialLightLab';
 import { FocusRackLab } from './FocusRackLab';
 import { TextureFilterLab } from './TextureFilterLab';
+import { SurfaceReliefLab } from './SurfaceReliefLab';
 import validation from './generated/spatialValidation.json';
 import type { CaseLocale } from './caseRegistry';
 import s from './Observable.module.css';
@@ -102,5 +103,6 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
     <MaterialLightLab locale={locale}/>
     <FocusRackLab locale={locale}/>
     <TextureFilterLab locale={locale}/>
+    <SurfaceReliefLab locale={locale}/>
   </section>;
 }

@@ -1,0 +1,42 @@
+{
+  "width": 900,
+  "height": 600,
+  "assetTitle": "Cobblestone Floor 01",
+  "assetUrl": "https://polyhaven.com/a/cobblestone_floor_01",
+  "author": "Rob Tuytel",
+  "heightAmplitudeMm": 35,
+  "observedReliefMm": 31.53431588783861,
+  "sampleWidthM": 1,
+  "bumpTriangles": 2,
+  "displacedTriangles": 131072,
+  "views": [
+    {
+      "id": "grazing",
+      "label": {
+        "es": "Vista rasante",
+        "en": "Grazing view"
+      },
+      "note": {
+        "es": "Mirá el perfil real y cómo cada piedra tapa parte de la siguiente.",
+        "en": "Inspect the actual silhouette and how each stone occludes its neighbour."
+      },
+      "bump": "grazing-bump.webp",
+      "displaced": "grazing-displaced.webp",
+      "hybrid": "grazing-hybrid.webp"
+    },
+    {
+      "id": "macro",
+      "label": {
+        "es": "Vista macro",
+        "en": "Macro view"
+      },
+      "note": {
+        "es": "Las juntas y el grano fino muestran los límites de la resolución de malla.",
+        "en": "The joints and fine grain reveal the mesh-resolution tradeoff."
+      },
+      "bump": "macro-bump.webp",
+      "displaced": "macro-displaced.webp",
+      "hybrid": "macro-hybrid.webp"
+    }
+  ]
+}

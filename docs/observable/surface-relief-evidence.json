@@ -1,0 +1,154 @@
+{
+  "metrics": {
+    "blender": "4.3.2",
+    "height_input_size": [
+      1024,
+      1024
+    ],
+    "amplitude_m": 0.035,
+    "median_height": 0.458823561668396,
+    "control": {
+      "vertices": 4,
+      "triangles": 2,
+      "height_range_mm": [
+        0.0,
+        0.0
+      ],
+      "rms_height_mm": 0.0,
+      "edge_spacing_mm": 1000.0
+    },
+    "displacement": {
+      "vertices": 66049,
+      "triangles": 131072,
+      "height_range_mm": [
+        -14.892157930880787,
+        16.64215795695782
+      ],
+      "rms_height_mm": 5.24974825489223,
+      "edge_spacing_mm": 3.90625
+    },
+    "shots": {
+      "macro": {
+        "eye": [
+          0.45,
+          -0.88,
+          0.78
+        ],
+        "target": [
+          0,
+          -0.03,
+          0
+        ],
+        "lens_mm": 53,
+        "bump_seconds": 16.52275690699753,
+        "geometry_seconds": 17.129854812003032,
+        "closed_bump_seconds": 15.535406884002441,
+        "closed_geometry_seconds": 17.42835915699834,
+        "closed_hybrid_seconds": 17.88042154700088
+      },
+      "grazing": {
+        "eye": [
+          0.18,
+          -0.96,
+          0.205
+        ],
+        "target": [
+          0,
+          0.02,
+          0
+        ],
+        "lens_mm": 49,
+        "bump_seconds": 14.314113450003788,
+        "geometry_seconds": 14.701545421004994,
+        "closed_bump_seconds": 13.568956079005147,
+        "closed_geometry_seconds": 14.936228245998791,
+        "closed_hybrid_seconds": 15.788741938005842,
+        "seamless_bump_seconds": 10.576718176998838,
+        "seamless_geometry_seconds": 11.322805149997293,
+        "seamless_hybrid_seconds": 13.045399949995044
+      }
+    },
+    "cpu_threads": 4,
+    "samples": 64,
+    "source": {
+      "disp.jpg": "c898c16e491b2cb860d9b2104445a0332d1c276f9fe34484746a3aa348125076",
+      "diff.jpg": "7630d6a59501cab4d2295b2be47bad892b8dae49895b4bee6bc26fd45c423e05",
+      "nor_gl.jpg": "e8a07bd38fdaeb92a419bc4829631847df7c03fd657dd32b44f19e2550a4fb35",
+      "rough.jpg": "18a5c4320378bc7eb17b2bc14981331912b1f0ff3100ced0a97aa59234377d41"
+    },
+    "residual": {
+      "max_reconstruction_error": 0.0,
+      "rms_m": 0.00030720225327627286,
+      "range_m": [
+        -0.004653799197403715,
+        0.006674019059864802
+      ],
+      "offset": 0.5,
+      "geometry_side_triangles": 2048,
+      "bump_side_triangles": 8,
+      "approximation": "exact piecewise-linear height residual; bump shading is evaluated on smooth geometry so not identical to full-resolution displacement"
+    }
+  },
+  "verification": {
+    "exr_size": [
+      1024,
+      1024
+    ],
+    "is_float": true,
+    "roundtrip_height_m_max_abs": 1.0430812855122263e-09,
+    "roundtrip_height_m_rmse": 4.877034439287364e-10,
+    "independent_mesh_raycast_samples": 2048,
+    "raycast_reconstruction_max_abs_m": 6.750226020854622e-08,
+    "raycast_reconstruction_rmse_m": 2.0683886984758733e-08
+  },
+  "images": {
+    "grazing-bump.webp": {
+      "sha256": "c83364ffcb759e75379983457ba3a0622a4a787be2b2861da0b018d9e0eec954",
+      "bytes": 358446,
+      "source_png_sha256": "c00859b31f4237121dd2f5a633e34befe0e9f792471247ad1180da7b69258483",
+      "width": 900,
+      "height": 600,
+      "source": "actual seamless-grazing bump"
+    },
+    "grazing-displaced.webp": {
+      "sha256": "7ccbd0ebe31c3c9854cb14e40e83eafc9d78b2f2287278ccdd610a91cbf60110",
+      "bytes": 312394,
+      "source_png_sha256": "21dbcc2cfa22149a1520eac3030c964024c7673511b14f841e4faa447c36224b",
+      "width": 900,
+      "height": 600,
+      "source": "actual seamless-grazing geometry"
+    },
+    "grazing-hybrid.webp": {
+      "sha256": "405ef0ee88ba7fc417751c78dfb9117047c0fb761cedb3a4462ceecce4ac5b7c",
+      "bytes": 356064,
+      "source_png_sha256": "2f6a0706b40aeba237c84d5f19b076fb2f5fd23adfa63309743d37af7039c071",
+      "width": 900,
+      "height": 600,
+      "source": "actual seamless-grazing hybrid"
+    },
+    "macro-bump.webp": {
+      "sha256": "504414d70882711ddc01603fcbf6f95758393f8739c1929418688041ca8c1dfb",
+      "bytes": 512994,
+      "source_png_sha256": "09bd2e042e7e393e0169d29bf70977551113050b56e5d964872852263dc1d37c",
+      "width": 900,
+      "height": 600,
+      "source": "actual closed-macro bump"
+    },
+    "macro-displaced.webp": {
+      "sha256": "6af833ffa710da6fff44b44b8b070489da919da7c1be0e58bea66d332f9e4f48",
+      "bytes": 442922,
+      "source_png_sha256": "bfff1e9cccd3b6d3e6729abe5654f767fdce17fd855e9b05cf09445fe9a17ef1",
+      "width": 900,
+      "height": 600,
+      "source": "actual closed-macro geometry"
+    },
+    "macro-hybrid.webp": {
+      "sha256": "3af37693eac444bc423444cfe948383487d0475da297e9ef1c4460b7fd7ba23c",
+      "bytes": 503776,
+      "source_png_sha256": "4d99fb9358664faf573b0fd3fe95d40b665cbaa4baa532ab99fb0dc68ee69075",
+      "width": 900,
+      "height": 600,
+      "source": "actual closed-macro hybrid"
+    }
+  }
+}
