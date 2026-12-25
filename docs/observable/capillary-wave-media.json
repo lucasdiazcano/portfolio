@@ -1,0 +1,204 @@
+{
+  "schema": "wave-premium/1",
+  "size": [
+    768,
+    480
+  ],
+  "playback_fps": 24,
+  "physical_duration_s": 0.5,
+  "physical_sample_hz": 238,
+  "source": {
+    "tile": {
+      "url": "https://polyhaven.com/a/tiled_floor_001",
+      "authors": "Dimitrios Savva, Rob Tuytel",
+      "license": "CC0",
+      "native_repeat_m": 1.5
+    },
+    "environment": {
+      "url": "https://polyhaven.com/a/studio_small_08",
+      "author": "Sergej Majboroda",
+      "license": "CC0",
+      "rotation_cycles": -0.175,
+      "linear_radiance_scale": 0.075
+    }
+  },
+  "materials": {
+    "diff.jpg": {
+      "sha256": "444a982d575bdd677dc9bcb96d3d33c8eb20b7dd6216bf0ace3d9dd2a4fb28dc",
+      "bytes": 442938
+    },
+    "nor_gl.jpg": {
+      "sha256": "82b9c7e224caa15d23287fb34def35e5da4343733aeff17828d6593934167052",
+      "bytes": 310183
+    },
+    "studio_small_08_1k.hdr": {
+      "sha256": "f6a989f89432eb4eee3191364a9c1ceed195c4ec3544173a3c04fd96cb91d0ba",
+      "bytes": 1508872
+    },
+    "rough.jpg": {
+      "sha256": "87efba62fdafa2b0d00f3d4adbfed0632acb6bfe39fbe7883292d40c74900c45",
+      "bytes": 332566
+    }
+  },
+  "sampling": {
+    "shortest_6sigma_wavelength_mm": 4.523,
+    "projected_phase_gradient_independent_px_min": 2.924,
+    "p5": 3.737,
+    "median": 6.33,
+    "temporal_nyquist_hz": 119,
+    "capillary_upper6sigma_hz": 72.821,
+    "note": "Independent full image-plane phase gradient (not motion of x axis). Specular profiles narrower than wavelength; 2x higher resolution heldout control, no alias-free claim."
+  },
+  "bands": {
+    "capillary": {
+      "video": {
+        "bytes": 553389,
+        "sha256": "5b4146a8b8231434a5a820f3128d5267e6d34dcb459be03e4ce345a8a221f7ab"
+      },
+      "poster": {
+        "exact_time_s": 0.35,
+        "bytes": 63278,
+        "sha256": "6390138367f3f6ee5aacc6eb1f30fb6115be671b240a58067fc31c7cb5d09b1d"
+      },
+      "decoded_frames": 120,
+      "decoded_unique": 120,
+      "raw_unique": 120,
+      "2x_spatial_oracle_display_rmse": 2.4137333281210682
+    },
+    "crossover": {
+      "video": {
+        "bytes": 383731,
+        "sha256": "1b31d130b17168b1eaed00bddd19cb0be262e1f928ab568ec6bba455284b2226"
+      },
+      "poster": {
+        "exact_time_s": 0.35,
+        "bytes": 52582,
+        "sha256": "857f0f0c50ecc5980e11b056227261a1c1113a1d91cbed31fb6fadcfbddc595f"
+      },
+      "decoded_frames": 120,
+      "decoded_unique": 120,
+      "raw_unique": 120,
+      "2x_spatial_oracle_display_rmse": 1.9116657566082065
+    },
+    "gravity": {
+      "video": {
+        "bytes": 275813,
+        "sha256": "d6f27b840f086bb69fd22415a19ef657932743ce29fe850657705c7183c9674c"
+      },
+      "poster": {
+        "exact_time_s": 0.35,
+        "bytes": 47554,
+        "sha256": "174e4830e58a2eaaba1cc1699f4f63a1654396a3977fc205e816bc579ae6eac3"
+      },
+      "decoded_frames": 120,
+      "decoded_unique": 120,
+      "raw_unique": 120,
+      "2x_spatial_oracle_display_rmse": 1.763796783739188
+    }
+  },
+  "checks": {
+    "field-equivalence.json": {
+      "exact_spectrum_function_source_equal": true,
+      "parent_stored_field_float32_comparison": {
+        "capillary": {
+          "max_abs_m": 3.564357739082452e-12,
+          "rms_m": 6.128325578559957e-13
+        },
+        "crossover": {
+          "max_abs_m": 1.425660815530111e-11,
+          "rms_m": 1.981577777682738e-12
+        },
+        "gravity": {
+          "max_abs_m": 2.940251590376891e-11,
+          "rms_m": 6.383211514276474e-12
+        }
+      }
+    },
+    "spatial-oracle-metrics.json": {
+      "capillary": {
+        "linear_display_mae": 0.0017203564772875154,
+        "rmse": 0.00698922213989531,
+        "p95": 0.005696855825605945,
+        "max": 0.338711830726543
+      },
+      "crossover": {
+        "linear_display_mae": 0.001144160387975644,
+        "rmse": 0.005165485203944741,
+        "p95": 0.004472221838143737,
+        "max": 0.338711830726543
+      },
+      "gravity": {
+        "linear_display_mae": 0.0007871370848271353,
+        "rmse": 0.004278234961905214,
+        "p95": 0.0030343713530530114,
+        "max": 0.34389458370244663
+      }
+    },
+    "temporal-oracle-metrics.json": [
+      {
+        "frame": 81,
+        "physical_t_s": 0.3403361344537815,
+        "spatial_rmse_linear_display": 0.007206351849612131
+      },
+      {
+        "frame": 82,
+        "physical_t_s": 0.3445378151260504,
+        "spatial_rmse_linear_display": 0.007045746712025938,
+        "temporal_reference_rms": 0.03688310225133439,
+        "temporal_residual_rms": 0.008286622449384317,
+        "relative_temporal_residual": 0.22467259920047847
+      },
+      {
+        "frame": 83,
+        "physical_t_s": 0.3487394957983193,
+        "spatial_rmse_linear_display": 0.0070080359809015,
+        "temporal_reference_rms": 0.036620577571071046,
+        "temporal_residual_rms": 0.008149574854216848,
+        "relative_temporal_residual": 0.22254086076061025
+      },
+      {
+        "frame": 84,
+        "physical_t_s": 0.35294117647058826,
+        "spatial_rmse_linear_display": 0.006937051566532723,
+        "temporal_reference_rms": 0.036365946308900554,
+        "temporal_residual_rms": 0.008046303433907723,
+        "relative_temporal_residual": 0.22125928926915875
+      }
+    ],
+    "metrics.json": {
+      "size": [
+        768,
+        480
+      ],
+      "camera_m": [
+        0.18,
+        -0.56,
+        0.285
+      ],
+      "target_m": [
+        -0.02,
+        0.0,
+        -0.028
+      ],
+      "focal_mm": 43,
+      "sensor_mm": 34,
+      "physical_duration_s": 0.5,
+      "physical_sample_hz": 238,
+      "bands": {
+        "capillary": {
+          "frame_count": 120,
+          "elapsed_s": 114.22811734399875
+        },
+        "crossover": {
+          "frame_count": 120,
+          "elapsed_s": 112.08996575300262
+        },
+        "gravity": {
+          "frame_count": 120,
+          "elapsed_s": 113.92558192499564
+        }
+      },
+      "source_scale_m": 1.5
+    }
+  }
+}

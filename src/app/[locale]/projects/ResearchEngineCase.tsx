@@ -4,6 +4,7 @@ import { MatterLiveLab } from '@/features/observable/MatterLiveLab';
 import { HeatWitness } from '@/features/observable/HeatWitness';
 import { CausticLab } from '@/features/observable/CausticLab';
 import { MetamerismLab } from '@/features/observable/MetamerismLab';
+import { CapillaryWaveLab } from '@/features/observable/CapillaryWaveLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
 import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
 import { SpatialScan } from '@/features/observable/SpatialScan';
@@ -95,7 +96,7 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
           {kind==='spatial'
             ? <SpatialScan locale={locale} intro={introductoryCopy} />
             : <header className={spatial.detailHero}>{introductoryCopy}<ThinFilmEvidencePlate locale={locale} /></header>}
-          {kind==='matter' && <><MatterLiveLab locale={locale} /><BrownianTrapLab locale={locale}/><HeatWitness locale={locale} /><ThinFilmLab locale={locale}/><MetamerismLab locale={locale}/><CausticLab locale={locale}/></>}
+          {kind==='matter' && <><MatterLiveLab locale={locale} /><BrownianTrapLab locale={locale}/><HeatWitness locale={locale} /><ThinFilmLab locale={locale}/><MetamerismLab locale={locale}/><CausticLab locale={locale}/><CapillaryWaveLab locale={locale}/></>}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow" tabIndex={-1} data-case-stop>{t.heading}</h2></Reveal>
             <ol>{t.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><Reveal delay={i*60}><h3>{title}</h3><p>{body}</p></Reveal></li>)}</ol>

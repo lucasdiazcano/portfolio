@@ -1,0 +1,8 @@
+# Rebuild the portfolio capillary-wave media
+
+These are fresh public standalone scientific visualizations; no other project repository or source assets required. Install NumPy, Pillow, and FFmpeg locally. Fetch only the listed CC0 assets from their official Poly Haven pages; copy exact 1K JPG diffuse/normal GL and HDR files to `ref/diff.jpg`, `ref/nor_gl.jpg`, `ref/studio_small_08_1k.hdr`. Original source hashes permit verifying downloaded inputs. The roughness map is **not used**. No network or paid service is required at render time.
+
+- [Tiled Floor 001](https://polyhaven.com/a/tiled_floor_001) CC0 by Dimitrios Savva / Rob Tuytel, native 1.5 m repeat. Diffuse SHA256 `444a982d575bdd677dc9bcb96d3d33c8eb20b7dd6216bf0ace3d9dd2a4fb28dc`; normal SHA256 `82b9c7e224caa15d23287fb34def35e5da4343733aeff17828d6593934167052`.
+- [Studio Small 08](https://polyhaven.com/a/studio_small_08) CC0 by Sergej Majboroda: HDR SHA256 `f6a989f89432eb4eee3191364a9c1ceed195c4ec3544173a3c04fd96cb91d0ba`.
+
+Run in the script directory: `OPENBLAS_NUM_THREADS=2 python render.py --full`. It renders 120 time samples per wavelength under one fixed camera/light, and exact .35 s posters. Encode each frame sequence in its name directory: `ffmpeg -framerate 24 -i capillary/frame-%03d.png -an -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -movflags +faststart capillary.mp4` (repeat for crossover/gravity). Save posters WebP quality 94. The angular environment sampling, transmitted bottom radiance and wall reflectance are approximate; not real caustic irradiance or a calibrated instrument. See `docs/observable/capillary-wave.md`.

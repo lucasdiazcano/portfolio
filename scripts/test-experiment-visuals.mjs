@@ -29,7 +29,7 @@ for(const p of experimentIndex){
  assert.equal(getExperimentPreview(p.id,'unknown'),null);
  assert.equal(getExperimentPreview(p.id,'__proto__'),null);
 }
-assert.equal(total,26);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
+assert.equal(total,27);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
 assert.equal(getExperimentPreview('matter-engine','heat-witness').scope,'experiment');
 assert.equal(getExperimentPreview('documentary-engine','browser-mini-lab').scope,'experiment');
 assert.ok(getExperimentPreview('wiel','queue-lab'));

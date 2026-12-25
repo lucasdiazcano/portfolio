@@ -26,6 +26,7 @@ const keywords:Keywords={
   'thin-film-lab':{es:'película delgada interferencia espesor óptica color',en:'thin film interference thickness optics colour color'},
   'brownian-trap-lab':{es:'movimiento browniano difusión partícula trampa óptica pinza láser estocástico Ornstein Uhlenbeck',en:'Brownian motion diffusion particle optical trap tweezers laser stochastic Ornstein Uhlenbeck'},
   'metamerism-lab':{es:'metamerismo espectro reflectancia color iluminante luz diurna tungsteno CIE D65 Bradford',en:'metamerism spectrum reflectance color colour illuminant daylight tungsten CIE D65 Bradford'},
+  'capillary-wave-lab':{es:'ondas capilares gravitatorias agua tensión superficial dispersión velocidad fase grupo',en:'capillary gravity waves water surface tension dispersion phase group velocity'},
   'caustic-lab':{es:'cáustica cáusticas agua piscina refracción luz óptica',en:'caustic caustics water pool refraction light optics'},
   'matter-live-lab':{es:'tinta transporte fluido laboratorio difusión materia',en:'ink transport fluid laboratory diffusion matter'},
   'heat-witness':{es:'calor temperatura difusión térmica conducción física',en:'heat temperature thermal diffusion conduction physics'},

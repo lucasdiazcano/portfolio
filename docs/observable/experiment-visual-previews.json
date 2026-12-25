@@ -221,5 +221,13 @@
     "crop": null,
     "bytes": 2206,
     "sha256": "2f898cc4d24be51b62fe0e0dcad0dddf69bfaa35b9fcf2ccb5c0e87ac8a80411"
+  },
+  "capillary-wave-lab": {
+    "source": "observable/capillary-wave/capillary.webp",
+    "source_scope": "actual optical calculation on capillary wave field, CC0 ceramic and HDRI, exact .35s; not a photograph",
+    "source_sha256": "6390138367f3f6ee5aacc6eb1f30fb6115be671b240a58067fc31c7cb5d09b1d",
+    "crop": null,
+    "bytes": 3332,
+    "sha256": "80b1a10bf42ceb2868901b662ab0daf26238d8dc666695eaacea4d42044e1119"
   }
 }
