@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {Exhibit} from './Exhibit';
+import {ApertureDiffractionControl} from './ApertureDiffractionControl';
 import {benchMetrics,focusProfile,lensBench,lensLines,lensSurfaces,spectralBench,traceBenchRay} from './lensBench';
 import type {CaseLocale} from './caseRegistry';
 import s from './LensBench.module.css';
@@ -73,6 +74,7 @@ export function LensBench({locale}:{locale:CaseLocale}){
       <div className={s.actions}><button type="button" onClick={()=>setSensor(Math.round(best*10)/10)}>{es?'Enfocar':'Refocus'}</button><button type="button" onClick={()=>{setAperture(12);setSensor(48);setMagnify(false);setSpectral(false)}}>{es?'Restablecer':'Reset'}</button></div>
     </div>
     {sp&&<FocusCurves locale={locale} sensor={sensor} lines={sp.lines} combined={sp.combined} onFocus={x=>setSensor(Math.round(x*10)/10)}/>}
+    <ApertureDiffractionControl locale={locale} aperture={aperture} geometricRmsUm={focusProfile(v.rays).minRms*1000} bestSensorMm={v.best}/>
     <p className={s.note}>{spectral?(es?'144 rayos: 48 por línea F, d y C, con índices de vidrio N-BK7. Los colores identifican muestras espectrales. En 3D se usan distintos planos meridionales para distinguirlas; no es una imagen fotométrica de luz blanca. Óptica geométrica, sin difracción ni recubrimientos.':'144 rays: 48 per F, d and C spectral line, using N-BK7 indices. Colors identify discrete spectral samples. The 3D bundles use different meridional planes for legibility, not a photometric white-light image. Geometric optics, without diffraction or coatings.'):(es?'48 rayos muestreados en el área de la apertura. Óptica geométrica monocolor: no incluye difracción ni el diseño de un objetivo comercial. El banco 3D es ilustrativo; el perfil y los puntos usan los cálculos de Snell.':'48 rays sampled over the aperture area. Monochromatic geometric optics: diffraction and commercial lens design are not modeled. The 3D bench is illustrative; the profile and spots use Snell’s-law calculations.')}</p>
   </section>;
 }

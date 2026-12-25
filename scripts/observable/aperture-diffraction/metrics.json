@@ -1,0 +1,282 @@
+{
+  "params": {
+    "lambda_m": 5.876e-07,
+    "lens_n": 1.5168,
+    "lens_R_m": 0.045,
+    "thickness_m": 0.01,
+    "EFL_m": 0.04525021054064726,
+    "BFL_m": 0.0418240928649255,
+    "ray_matrix_A": 0.9242850445382091,
+    "ray_matrix_C": -22.099344689274364,
+    "aperture_radii_m": [
+      0.003,
+      0.006,
+      0.012,
+      0.015
+    ]
+  },
+  "cases": [
+    {
+      "aperture_radius_mm": 3.0,
+      "f_number": 7.541701756774543,
+      "first_zero_um": 5.404971943625312,
+      "fwhm_diameter_um": 4.559990844760468,
+      "encircled_at_first_zero": 0.8377848691733143,
+      "incident_throughput_relative_to_15mm": 0.04000000000000001,
+      "same_illumination_center_intensity_relative_to_15mm": 0.0016000000000000003,
+      "images": [
+        {
+          "file": "airy-3-shape.webp",
+          "extent_um": 24.0,
+          "shape_normalized": true,
+          "sha256": "e011734344c3dd85fb958b68ae2f5282ea7aefd69d27c1ec1ba6d083c8afa0e7"
+        },
+        {
+          "file": "airy-3-same-light.webp",
+          "extent_um": 24.0,
+          "shape_normalized": false,
+          "sha256": "408c356e2f7c7e382dc78d1d6d31e8fd06f422277f365340d8d70d841c97b064"
+        }
+      ]
+    },
+    {
+      "aperture_radius_mm": 6.0,
+      "f_number": 3.7708508783872716,
+      "first_zero_um": 2.702485971812656,
+      "fwhm_diameter_um": 2.279995422380234,
+      "encircled_at_first_zero": 0.8377848691733143,
+      "incident_throughput_relative_to_15mm": 0.16000000000000003,
+      "same_illumination_center_intensity_relative_to_15mm": 0.025600000000000005,
+      "images": [
+        {
+          "file": "airy-6-shape.webp",
+          "extent_um": 24.0,
+          "shape_normalized": true,
+          "sha256": "9422ad6b0b857cc3b1da00e95e4d3eeec510cc640efecce41b001df9093a7d1b"
+        },
+        {
+          "file": "airy-6-same-light.webp",
+          "extent_um": 24.0,
+          "shape_normalized": false,
+          "sha256": "201d8f3b490107f0be364e6e66647930eca63559467eeac9f483eff38f886c19"
+        }
+      ]
+    },
+    {
+      "aperture_radius_mm": 12.0,
+      "f_number": 1.8854254391936358,
+      "first_zero_um": 1.351242985906328,
+      "fwhm_diameter_um": 1.139997711190117,
+      "encircled_at_first_zero": 0.8377848691733143,
+      "incident_throughput_relative_to_15mm": 0.6400000000000001,
+      "same_illumination_center_intensity_relative_to_15mm": 0.4096000000000001,
+      "images": [
+        {
+          "file": "airy-12-shape.webp",
+          "extent_um": 24.0,
+          "shape_normalized": true,
+          "sha256": "3d7ce9912e2a949edc62a9f56a6bd576801671f7e627d798a0270f56d493ed67"
+        },
+        {
+          "file": "airy-12-same-light.webp",
+          "extent_um": 24.0,
+          "shape_normalized": false,
+          "sha256": "d7f0d2f6bdd9fa087d983681657bc1f6fd83126f1480f76373808e164059318c"
+        }
+      ]
+    },
+    {
+      "aperture_radius_mm": 15.0,
+      "f_number": 1.5083403513549087,
+      "first_zero_um": 1.0809943887250626,
+      "fwhm_diameter_um": 0.9119981689520935,
+      "encircled_at_first_zero": 0.8377848691733143,
+      "incident_throughput_relative_to_15mm": 1.0,
+      "same_illumination_center_intensity_relative_to_15mm": 1.0,
+      "images": [
+        {
+          "file": "airy-15-shape.webp",
+          "extent_um": 24.0,
+          "shape_normalized": true,
+          "sha256": "67f219ebe52bc42ee242de88c0235ef5337cbfa3389cfab6f74c2a4345939a2e"
+        },
+        {
+          "file": "airy-15-same-light.webp",
+          "extent_um": 24.0,
+          "shape_normalized": false,
+          "sha256": "67f219ebe52bc42ee242de88c0235ef5337cbfa3389cfab6f74c2a4345939a2e"
+        }
+      ]
+    }
+  ],
+  "quadrature_convergence": [
+    {
+      "radial_nodes": 16,
+      "amplitude_max_abs_error": 0.045867158589625624
+    },
+    {
+      "radial_nodes": 32,
+      "amplitude_max_abs_error": 0.03893385858122523
+    },
+    {
+      "radial_nodes": 64,
+      "amplitude_max_abs_error": 1.1934897514720433e-15
+    },
+    {
+      "radial_nodes": 128,
+      "amplitude_max_abs_error": 1.071365218763276e-14
+    },
+    {
+      "radial_nodes": 256,
+      "amplitude_max_abs_error": 8.604228440844963e-15
+    }
+  ],
+  "polar_oracle": [
+    {
+      "u": 0.0,
+      "angular_polar_error": 0.0
+    },
+    {
+      "u": 10.0,
+      "angular_polar_error": 5.4886806250289305e-15
+    },
+    {
+      "u": 100.43805510035025,
+      "angular_polar_error": 1.278291270765669e-15
+    },
+    {
+      "u": 78.94974435151329,
+      "angular_polar_error": 2.1252567889835428e-15
+    },
+    {
+      "u": 17.13627857869998,
+      "angular_polar_error": 2.954236323799219e-15
+    },
+    {
+      "u": 124.40427232469429,
+      "angular_polar_error": 9.173162117720172e-16
+    },
+    {
+      "u": 94.16401071958832,
+      "angular_polar_error": 1.3405128031453825e-15
+    },
+    {
+      "u": 87.663255542302,
+      "angular_polar_error": 9.56729157939962e-16
+    },
+    {
+      "u": 18.288364837828613,
+      "angular_polar_error": 1.5577985062088582e-15
+    },
+    {
+      "u": 76.92000523803713,
+      "angular_polar_error": 1.8500829671736705e-15
+    },
+    {
+      "u": 122.29219215337564,
+      "angular_polar_error": 8.342537648301008e-16
+    },
+    {
+      "u": 16.7758680608621,
+      "angular_polar_error": 3.925680381311831e-15
+    },
+    {
+      "u": 2.3842951422252767,
+      "angular_polar_error": 9.492464694107538e-15
+    },
+    {
+      "u": 98.03248793944012,
+      "angular_polar_error": 2.136945881385553e-15
+    },
+    {
+      "u": 3.1503189780076535,
+      "angular_polar_error": 1.0630409512279371e-14
+    },
+    {
+      "u": 48.73444020288565,
+      "angular_polar_error": 1.7035185866699757e-15
+    },
+    {
+      "u": 131.75007337908292,
+      "angular_polar_error": 8.749716748045837e-16
+    }
+  ],
+  "encircled_oracle": [
+    {
+      "u": 0.0,
+      "analytic": 0.0,
+      "quadrature": 0.0,
+      "abs_error": 0.0
+    },
+    {
+      "u": 1.6163399483107035,
+      "analytic": 0.47444582264230917,
+      "quadrature": 0.4744458226423093,
+      "abs_error": 1.1102230246251565e-16
+    },
+    {
+      "u": 3.8317059702075125,
+      "analytic": 0.8377848691733143,
+      "quadrature": 0.8377848691733143,
+      "abs_error": 0.0
+    },
+    {
+      "u": 10.0,
+      "analytic": 0.9376257201042686,
+      "quadrature": 0.9376257201042687,
+      "abs_error": 1.1102230246251565e-16
+    },
+    {
+      "u": 30.0,
+      "analytic": 0.978438756539568,
+      "quadrature": 0.9784387565395681,
+      "abs_error": 1.1102230246251565e-16
+    },
+    {
+      "u": 100.0,
+      "analytic": 0.9936491604502359,
+      "quadrature": 0.993649160450236,
+      "abs_error": 1.1102230246251565e-16
+    }
+  ],
+  "sampling": [
+    {
+      "N": 65,
+      "dx_um": 0.3692307692307692,
+      "point_vs_area8_max_abs": 0.06748942240181843,
+      "point_vs_area8_MAE": 0.00014182906303639986
+    },
+    {
+      "N": 129,
+      "dx_um": 0.18604651162790697,
+      "point_vs_area8_max_abs": 0.017655478949631487,
+      "point_vs_area8_MAE": 3.621370307696505e-05
+    },
+    {
+      "N": 257,
+      "dx_um": 0.09338521400778212,
+      "point_vs_area8_max_abs": 0.004482501565353236,
+      "point_vs_area8_MAE": 9.251600592856235e-06
+    }
+  ],
+  "benchmark": {
+    "samples": 20000,
+    "times_s": {
+      "radial_quadrature": [
+        0.11191777299973182,
+        0.12061038899992127,
+        0.11889815600443399
+      ],
+      "closed_form": [
+        0.0005508980029844679,
+        0.000477538000268396,
+        0.00044728299690177664
+      ]
+    },
+    "speedup": 248.98155945204013,
+    "max_amp_error": 8.68749516769185e-15
+  },
+  "data_sha256": "c34395d43ddacd0dec9de189959f72f4fd4bc799ce857adc15b62018331c80cf",
+  "elapsed_s": 1.5552341400034493,
+  "peak_rss_kib": 166840
+}
