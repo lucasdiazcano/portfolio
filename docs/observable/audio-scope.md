@@ -1,0 +1,8 @@
+# Documentary editing: sound and captions
+The optional inspector opens one lossless source spectrogram per shot. It uses the published English mix, not stems. Source time (rather than edited timeline time) governs the cursor, caption interval and playback seek; the existing monitor is reused. The UI does not transcribe, assess caption synchronization, generate sound, or claim loudness inspection.
+
+Offline measurement: one complete FFmpeg decode at native 48 kHz stereo; 28,800,000 samples/channel, exact 600 s. Periodic Hann 4096 samples (85.333 ms; 11.71875 Hz bin spacing), 960-sample hop (20 ms). Amplitudes are normalized by coherent gain; both channels' powers are averaged before interpolation to 128 logarithmic rows (80–8000 Hz). Fixed −75..0 dBFS scale means a coherent full-scale sinusoid is 0 dBFS; these values are not power spectral density or LUFS. The calibration includes antiphase stereo to avoid mono cancellation. Caption intervals use published WebVTT metadata, half-open.
+
+Reproduce locally with Python, NumPy, SciPy, Pillow and FFmpeg: `python scripts/generate-documentary-audio-scope.py`. The default output is /tmp/documentary-audio-scope, or set AUDIO_SCOPE_OUTPUT. No build/runtime dependency is added. Source/PNG hashes, window/FFT parameters and per-shot evidence live in public/demos/audio-scope/metrics.json.
+
+Primary references: F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform," Proc. IEEE (1978), https://doi.org/10.1109/PROC.1978.10837; https://www.w3.org/TR/webvtt/; FFmpeg libavutil sample skipping side data https://ffmpeg.org/doxygen/trunk/group__lavu__frame.html. 

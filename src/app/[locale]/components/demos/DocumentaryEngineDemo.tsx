@@ -4,6 +4,7 @@ import {useId,useRef,useState,useEffect} from 'react';
 import { Link } from '@/i18n/routing';
 import s from './DocumentaryLab.module.css';
 import waves from './PerceptionWaveforms.json';
+import { DocumentaryAudioScope } from './DocumentaryAudioScope';
 import { DocumentaryFramingLab } from './DocumentaryFramingLab';
 import {SOURCE,SHOTS,initialEdit,validEdit,duration,moveClip,manifest,sha256} from './documentaryEdit';
 
@@ -21,9 +22,10 @@ export function DocumentaryEngineDemo({locale,onCasePage=false}:{locale:'es'|'en
  useEffect(()=>()=>abort.current?.abort(),[]);
  const stop=()=>{video.current?.pause();pending.current=null;setPlay('idle');};
  const choose=(key:string)=>{stop();setSelected(key);setTime(0);setIssue('');};
- const launch=(mode:'clip'|'sequence',target=clip)=>{
-   setSelected(target.id);setTime(target.start);setIssue('');pending.current=target.start;setPlay(mode);
-   const v=video.current;if(v){v.currentTime=target.start;pending.current=null;void v.play().catch(()=>{stop();setIssue(es?'No se pudo iniciar el video.':'Could not start video.');});}
+ const launch=(mode:'clip'|'sequence',target=clip,at=target.start)=>{
+   const start=Math.max(target.start,Math.min(target.end-.01,at));
+   setSelected(target.id);setTime(start);setIssue('');pending.current=start;setPlay(mode);
+   const v=video.current;if(v){v.currentTime=start;pending.current=null;void v.play().catch(()=>{stop();setIssue(es?'No se pudo iniciar el video.':'Could not start video.');});}
  };
  const onReady=()=>{const v=video.current;if(v&&pending.current!==null){v.currentTime=pending.current;pending.current=null;void v.play().catch(()=>{stop();setIssue(es?'No se pudo iniciar el video.':'Could not start video.');});}};
  const onTime=()=>{const v=video.current;if(!v||pending.current!==null)return;setTime(v.currentTime);
@@ -59,6 +61,7 @@ export function DocumentaryEngineDemo({locale,onCasePage=false}:{locale:'es'|'en
  <div className={s.timeline} style={{gridTemplateColumns:clips.map(c=>'minmax(100px,'+(c.end-c.start)+'fr)').join(' ')}}>{clips.map((c,i)=>{const v=SHOTS.find(x=>x.id===c.id)!;return <button key={c.id} type="button" aria-pressed={selected===c.id} onClick={()=>choose(c.id)}><img src={poster(v.at)} alt="" width={960} height={540}/><span>{String(i+1).padStart(2,'0')} / {c.end-c.start}s</span><b>{v.title[l]}</b><svg className={s.wave} viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true">{waves[v.id].slice((c.start-v.lo)*8,(c.end-v.lo)*8).map((a,j,arr)=><line key={j} x1={120*j/arr.length} x2={120*j/arr.length} y1={10-a*9} y2={10+a*9} stroke="currentColor" strokeWidth={Math.max(.5,90/arr.length)}/>)}</svg></button>;})}</div>
  <p className={s.waveLegend}>{es?'Envolvente de audio real · RMS de 125 ms · ganancia visual 4×':'Actual audio envelope · 125 ms RMS · 4× visual gain'}</p>
  <div className={s.actions}><button type="button" onClick={()=>launch('sequence',clips[0])} disabled={play!=='idle'}>{es?'▶ Reproducir montaje':'▶ Play edit'}</button><button type="button" onClick={()=>{stop();setClips(initialEdit());setSelected('mist');setDigest('');}}>{es?'Restablecer':'Reset edit'}</button></div>
+ <DocumentaryAudioScope locale={locale} clip={clip} playhead={play==='idle'?null:time} onPlayFrom={at=>launch('clip',clip,at)} onStop={stop}/>
  <DocumentaryFramingLab locale={locale}/>
  <div className={s.verify}><div><p className={s.kicker}>02 / {es?'VERIFICACIÓN':'VERIFICATION'}</p><b>{validEdit(clips)?(es?'Cortes válidos · sin huecos de montaje':'Valid cuts · contiguous edit'):(es?'Cortes inválidos':'Invalid cuts')}</b><p>{es?'Comprobá SHA-256 de la película pública (22 MB, descarga a pedido).':'Check SHA-256 of the public source film (22 MB, on-demand download).'}</p><button type="button" disabled={verification==='checking'} onClick={()=>void verify()}>{verification==='checking'?(es?'Comprobando…':'Checking…'):verification==='verified'?(es?'✓ Fuente verificada':'✓ Verified source'):verification==='failed'?(es?'Error · Reintentar':'Failed · Retry'):(es?'Verificar archivo':'Verify source file')}</button></div><div><p className={s.kicker}>03 / EXPORT</p><b>{es?'Lista de decisión de edición':'Edit decision list'}</b><p>{es?'Descargá el JSON con los puntos de corte exactos en fotogramas. La vista previa usa el reloj del navegador. No se genera un MP4 ni se ejecuta el motor privado.':'Download the JSON with frame-exact cut points. Preview uses the browser playback clock. No MP4 render or private engine execution.'}</p><button type="button" disabled={!validEdit(clips)} onClick={()=>void exportEdit()}>{es?'Descargar EDL ↓':'Download EDL ↓'}</button>{digest&&<code className={s.digest}>SHA-256 {digest}</code>}</div></div>
  {issue&&<p role="alert">{issue}</p>}

@@ -1,0 +1,864 @@
+{
+  "schema": 1,
+  "sha256": "857ab6623ad7ba19b17a5cdf33e2f57f5ab991aeae52099fbdb5e0ea5e520331",
+  "cue_source_hashes": {
+    "en": "e6bf7c484676c0fa43c709e407b8d8adfd61d3f2e39ddd615315cf43ebd79049",
+    "es": "465fe2d5eeb88df6a793dbb6e4454863cdd75c4edc2ed13100d1942230a4b379"
+  },
+  "decoded_frames": 28800000,
+  "decoded_seconds": 600.0,
+  "sr_hz": 48000,
+  "nfft": 4096,
+  "hop_samples": 960,
+  "window_seconds": 0.08533333333333333,
+  "hop_seconds": 0.02,
+  "hann_coherent_gain": 0.5,
+  "amplitude_DBFs": "20log10 peak sine per FFT bin; stereo mean powers, log frequency interpolation in power; not PSD or LUFS",
+  "db_range": [
+    -75.0,
+    0.0
+  ],
+  "frequency_row_Hz": [
+    8000.0,
+    7715.10703323557,
+    7440.359566785118,
+    7175.396302938175,
+    6919.868810381349,
+    6673.4410660050735,
+    6435.789013027351,
+    6206.600134853437,
+    5985.573044111072,
+    5772.417086320814,
+    5566.851957680358,
+    5368.607336460115,
+    5177.4225275254375,
+    4993.046119517971,
+    4815.235654245332,
+    4643.757307844354,
+    4478.385583298629,
+    4318.903013906003,
+    4165.099877306062,
+    4016.773919691574,
+    3873.7300898412077,
+    3735.7802826237685,
+    3602.743091636674,
+    3474.4435706533654,
+    3350.7130035659848,
+    3231.388682520725,
+    3116.3136939541823,
+    3005.336712249278,
+    2898.311800739433,
+    2795.098219799305,
+    2695.5602417697287,
+    2599.566972473475,
+    2506.9921790871244,
+    2417.7141241427043,
+    2331.6154054407934,
+    2248.5828016645833,
+    2168.50712349187,
+    2091.2830700091945,
+    2016.8090902393008,
+    1944.9872495998318,
+    1875.7231011176457,
+    1808.925561229397,
+    1744.5067900050647,
+    1682.3820756369078,
+    1622.46972304197,
+    1564.6909464316082,
+    1508.9697657068145,
+    1455.2329065430588,
+    1403.4097040332738,
+    1353.4320097622694,
+    1305.2341021903794,
+    1258.7526002284883,
+    1213.926379890796,
+    1170.696493915709,
+    1129.006094249162,
+    1088.8003572884409,
+    1050.0264117881811,
+    1012.6332693337628,
+    976.571757290655,
+    941.7944541415437,
+    908.2556271262094,
+    875.9111721021499,
+    844.7185555468633,
+    814.6367586255242,
+    785.6262232505009,
+    757.6488000617794,
+    730.6676982598904,
+    704.6474372253654,
+    679.5537998611043,
+    655.3537875962951,
+    632.015576992718,
+    609.5084778963692,
+    587.8028930793729,
+    566.8702793191105,
+    546.683109863385,
+    527.2148382322617,
+    508.4398633089838,
+    490.3334956740589,
+    472.8719251382392,
+    456.03218943170896,
+    439.79214400829903,
+    424.13043292502215,
+    409.02646075863555,
+    394.4603655223001,
+    380.4129925467213,
+    366.8658692914245,
+    353.80118105304365,
+    341.20174753867343,
+    329.0510002734857,
+    317.33296081289603,
+    306.0322197306301,
+    295.13391635505957,
+    284.6237192271597,
+    274.48780725439065,
+    264.7128515357198,
+    255.28599783388427,
+    246.19484967184505,
+    237.4274520312031,
+    228.9722756311419,
+    220.81820176722198,
+    212.9545076900906,
+    205.37085250487948,
+    198.05726357274747,
+    191.00412339668682,
+    184.2021569743466,
+    177.64241960124292,
+    171.31628510831663,
+    165.21543451837042,
+    159.33184510646856,
+    153.65777984991445,
+    148.18577725392967,
+    142.908641539659,
+    137.81943318159546,
+    132.9114597819833,
+    128.1782672701982,
+    123.61363141553181,
+    119.21154964221981,
+    114.96623313595002,
+    110.87209923147098,
+    106.92376407128918,
+    103.11603552580296,
+    99.44390636556143,
+    95.90254767667027,
+    92.487302510686,
+    89.19367976064736,
+    86.01734825519141,
+    82.95413106298754,
+    80.0
+  ],
+  "sanity": {
+    "tone_frequency_Hz": 996.09375,
+    "tone_expected_dBFS": -6.020599913279624,
+    "tone_measured_dBFS": -6.020599913279625,
+    "tone_peak_bin": 85,
+    "DC_dBFS": 0.0,
+    "Nyquist_dBFS": 0.0
+  },
+  "clips": [
+    {
+      "id": "mist",
+      "start_s": 0,
+      "end_s": 11,
+      "time_columns": 550,
+      "frequency_rows": 128,
+      "first_window_center_s": 0.01,
+      "last_window_center_s": 10.99,
+      "spectral_seconds": 0.037405383998702746,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -88.80218521475223,
+        -78.84758012773932,
+        -55.608543177893715,
+        -32.63947001741791,
+        -18.513059334505297,
+        -8.936523392913978
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 0.042,
+            "end_s": 3.544,
+            "source_start_s": 0.042,
+            "source_end_s": 3.544,
+            "text": "Imagine walking through a forest just before sunrise."
+          },
+          {
+            "start_s": 3.639,
+            "end_s": 8.092,
+            "source_start_s": 3.639,
+            "source_end_s": 8.092,
+            "text": "The air is full of water droplets, the road disappears into mist,"
+          },
+          {
+            "start_s": 8.092,
+            "end_s": 11,
+            "source_start_s": 8.092,
+            "source_end_s": 11.243,
+            "text": "and the distant trees are hard to distinguish."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 0.042,
+            "end_s": 3.544,
+            "source_start_s": 0.042,
+            "source_end_s": 3.544,
+            "text": "Imagin\u00e1 caminar por un bosque antes del amanecer."
+          },
+          {
+            "start_s": 3.639,
+            "end_s": 6.219,
+            "source_start_s": 3.639,
+            "source_end_s": 6.219,
+            "text": "El aire est\u00e1 lleno de gotitas de agua,"
+          },
+          {
+            "start_s": 6.219,
+            "end_s": 11,
+            "source_start_s": 6.219,
+            "source_end_s": 11.243,
+            "text": "el camino desaparece en la niebla y cuesta distinguir los \u00e1rboles lejanos."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.8794002532958984,
+      "tile": "mist.png",
+      "width": 550,
+      "height": 128,
+      "png_bytes": 117821,
+      "png_sha256": "fef9d3cc2d1c2fa3ab34794b640f9dbf049d8a8c35cb7c570bda7412303f0bb7"
+    },
+    {
+      "id": "refraction",
+      "start_s": 39,
+      "end_s": 53,
+      "time_columns": 700,
+      "frequency_rows": 128,
+      "first_window_center_s": 39.01,
+      "last_window_center_s": 52.99,
+      "spectral_seconds": 0.04387569300160976,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -88.46040669254201,
+        -78.20325899550218,
+        -54.735286272467825,
+        -32.20850334645274,
+        -18.492929171531,
+        -7.098326418878238
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 39,
+            "end_s": 42.624,
+            "source_start_s": 38.958,
+            "source_end_s": 42.624,
+            "text": "A transparent object makes the challenge especially clear."
+          },
+          {
+            "start_s": 42.719,
+            "end_s": 46.081,
+            "source_start_s": 42.719,
+            "source_end_s": 46.081,
+            "text": "Through this glass, the background seems to shift and bend."
+          },
+          {
+            "start_s": 46.176,
+            "end_s": 50.974,
+            "source_start_s": 46.176,
+            "source_end_s": 50.974,
+            "text": "Your visual system must infer which apparent shapes belong to the object,"
+          },
+          {
+            "start_s": 50.974,
+            "end_s": 53,
+            "source_start_s": 50.974,
+            "source_end_s": 53.078,
+            "text": "and which arise from refraction."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 39,
+            "end_s": 42.624,
+            "source_start_s": 38.958,
+            "source_end_s": 42.624,
+            "text": "Un objeto transparente deja el problema especialmente claro."
+          },
+          {
+            "start_s": 42.719,
+            "end_s": 46.081,
+            "source_start_s": 42.719,
+            "source_end_s": 46.081,
+            "text": "A trav\u00e9s del vidrio, el fondo parece desplazarse y curvarse."
+          },
+          {
+            "start_s": 46.176,
+            "end_s": 49.914,
+            "source_start_s": 46.176,
+            "source_end_s": 49.914,
+            "text": "Tu sistema visual debe inferir qu\u00e9 formas pertenecen"
+          },
+          {
+            "start_s": 49.914,
+            "end_s": 53,
+            "source_start_s": 49.914,
+            "source_end_s": 53.078,
+            "text": "al objeto y cu\u00e1les surgen por la refracci\u00f3n."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.9110025763511658,
+      "tile": "refraction.png",
+      "width": 700,
+      "height": 128,
+      "png_bytes": 151379,
+      "png_sha256": "e4017fb3860cfea9de0ecf94a91fca5d2388e9a4086c3dbd6cb4416035912800"
+    },
+    {
+      "id": "retina",
+      "start_s": 85,
+      "end_s": 97,
+      "time_columns": 600,
+      "frequency_rows": 128,
+      "first_window_center_s": 85.01,
+      "last_window_center_s": 96.99,
+      "spectral_seconds": 0.03723664899735013,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -89.49550010099908,
+        -81.43009327855209,
+        -55.491836603461984,
+        -32.75335323780219,
+        -18.566601543180656,
+        -10.113664360762742
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 85,
+            "end_s": 85.199,
+            "source_start_s": 83.247,
+            "source_end_s": 85.199,
+            "text": "together with later processing."
+          },
+          {
+            "start_s": 85.542,
+            "end_s": 88.538,
+            "source_start_s": 85.542,
+            "source_end_s": 88.538,
+            "text": "This is a real photograph of a human retina."
+          },
+          {
+            "start_s": 88.633,
+            "end_s": 93.78399999999999,
+            "source_start_s": 88.633,
+            "source_end_s": 93.78399999999999,
+            "text": "The pale circular region is the optic disc, where the nerve fibers leave the eye."
+          },
+          {
+            "start_s": 93.87899999999999,
+            "end_s": 96.712,
+            "source_start_s": 93.87899999999999,
+            "source_end_s": 96.712,
+            "text": "The darker central area supports fine detail."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 85,
+            "end_s": 85.199,
+            "source_start_s": 81.64699999999999,
+            "source_end_s": 85.199,
+            "text": "de sus respuestas superpuestas y del procesamiento posterior."
+          },
+          {
+            "start_s": 85.542,
+            "end_s": 88.538,
+            "source_start_s": 85.542,
+            "source_end_s": 88.538,
+            "text": "Esta es una fotograf\u00eda real de una retina humana."
+          },
+          {
+            "start_s": 88.633,
+            "end_s": 93.78399999999999,
+            "source_start_s": 88.633,
+            "source_end_s": 93.78399999999999,
+            "text": "La regi\u00f3n circular clara es el disco \u00f3ptico, donde salen las fibras nerviosas del ojo."
+          },
+          {
+            "start_s": 93.87899999999999,
+            "end_s": 96.712,
+            "source_start_s": 93.87899999999999,
+            "source_end_s": 96.712,
+            "text": "La zona central m\u00e1s oscura permite captar detalles finos."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.8842283487319946,
+      "tile": "retina.png",
+      "width": 600,
+      "height": 128,
+      "png_bytes": 124044,
+      "png_sha256": "e2cf4c53393f4f3987aaa042e0dffcbdccfc741403204347a846f304e22bab4a"
+    },
+    {
+      "id": "shadow",
+      "start_s": 120,
+      "end_s": 137,
+      "time_columns": 850,
+      "frequency_rows": 128,
+      "first_window_center_s": 120.01,
+      "last_window_center_s": 136.99,
+      "spectral_seconds": 0.05856500399750075,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -90.41318110719838,
+        -83.53075735320924,
+        -56.10416263869293,
+        -33.59539646573849,
+        -18.71069695745359,
+        -9.565239964449507
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 120.042,
+            "end_s": 124.33,
+            "source_start_s": 120.042,
+            "source_end_s": 124.33,
+            "text": "Here is an adaptation of Edward Adelson's checker shadow demonstration."
+          },
+          {
+            "start_s": 124.425,
+            "end_s": 128.055,
+            "source_start_s": 124.425,
+            "source_end_s": 128.055,
+            "text": "Look at square A outside the shadow, then square B inside it."
+          },
+          {
+            "start_s": 128.15,
+            "end_s": 129.326,
+            "source_start_s": 128.15,
+            "source_end_s": 129.326,
+            "text": "Which looks lighter?"
+          },
+          {
+            "start_s": 129.421,
+            "end_s": 131.828,
+            "source_start_s": 129.421,
+            "source_end_s": 131.828,
+            "text": "Decide before we reveal the measurement."
+          },
+          {
+            "start_s": 133.958,
+            "end_s": 136.428,
+            "source_start_s": 133.958,
+            "source_end_s": 136.428,
+            "text": "Now watch the bridge connect the two squares."
+          },
+          {
+            "start_s": 136.523,
+            "end_s": 137,
+            "source_start_s": 136.523,
+            "source_end_s": 140.215,
+            "text": "Its gray is exactly the same as the centers of A and B."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 120.042,
+            "end_s": 124.33,
+            "source_start_s": 120.042,
+            "source_end_s": 124.33,
+            "text": "Esta es una adaptaci\u00f3n de la demostraci\u00f3n del tablero con sombra de Edward Adelson."
+          },
+          {
+            "start_s": 124.425,
+            "end_s": 128.055,
+            "source_start_s": 124.425,
+            "source_end_s": 128.055,
+            "text": "Mir\u00e1 el cuadrado A fuera de la sombra y despu\u00e9s el B dentro de ella."
+          },
+          {
+            "start_s": 128.15,
+            "end_s": 129.326,
+            "source_start_s": 128.15,
+            "source_end_s": 129.326,
+            "text": "\u00bfCu\u00e1l parece m\u00e1s claro?"
+          },
+          {
+            "start_s": 129.421,
+            "end_s": 131.828,
+            "source_start_s": 129.421,
+            "source_end_s": 131.828,
+            "text": "Decid\u00ed antes de que mostremos la medici\u00f3n."
+          },
+          {
+            "start_s": 133.958,
+            "end_s": 136.428,
+            "source_start_s": 133.958,
+            "source_end_s": 136.428,
+            "text": "Ahora mir\u00e1 c\u00f3mo el puente conecta los dos cuadrados."
+          },
+          {
+            "start_s": 136.523,
+            "end_s": 137,
+            "source_start_s": 136.523,
+            "source_end_s": 140.215,
+            "text": "Su gris es exactamente el mismo que el centro de A y B."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.8953385353088379,
+      "tile": "shadow.png",
+      "width": 850,
+      "height": 128,
+      "png_bytes": 164404,
+      "png_sha256": "ece19d3afd0fd115578120f6fe586a6064b9a3f2c9b1e2ad4ecf6b0cca980b48"
+    },
+    {
+      "id": "continuity",
+      "start_s": 210,
+      "end_s": 223,
+      "time_columns": 650,
+      "frequency_rows": 128,
+      "first_window_center_s": 210.01,
+      "last_window_center_s": 222.99,
+      "spectral_seconds": 0.046891469002730446,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -88.32796570292041,
+        -78.80030845247221,
+        -53.987472440152935,
+        -32.08861128217927,
+        -18.478811245380246,
+        -7.8232108205278905
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 210,
+            "end_s": 212.189,
+            "source_start_s": 208.383,
+            "source_end_s": 212.189,
+            "text": "With both eyes open, their visual fields overlap extensively."
+          },
+          {
+            "start_s": 212.284,
+            "end_s": 215.626,
+            "source_start_s": 212.284,
+            "source_end_s": 215.626,
+            "text": "With one eye, the surrounding pattern can appear to fill that gap."
+          },
+          {
+            "start_s": 215.875,
+            "end_s": 219.47899999999998,
+            "source_start_s": 215.875,
+            "source_end_s": 219.47899999999998,
+            "text": "Your nervous system also represents things that are partially hidden."
+          },
+          {
+            "start_s": 219.574,
+            "end_s": 222.013,
+            "source_start_s": 219.574,
+            "source_end_s": 222.013,
+            "text": "When a ball passes behind an opaque screen,"
+          },
+          {
+            "start_s": 222.013,
+            "end_s": 223,
+            "source_start_s": 222.013,
+            "source_end_s": 224.85,
+            "text": "you usually expect it to emerge on the other side."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 210,
+            "end_s": 212.189,
+            "source_start_s": 208.383,
+            "source_end_s": 212.189,
+            "text": "Con ambos ojos abiertos, sus campos visuales se superponen en gran medida."
+          },
+          {
+            "start_s": 212.284,
+            "end_s": 215.626,
+            "source_start_s": 212.284,
+            "source_end_s": 215.626,
+            "text": "Con un ojo, el patr\u00f3n circundante puede parecer llenar ese hueco."
+          },
+          {
+            "start_s": 215.875,
+            "end_s": 219.47899999999998,
+            "source_start_s": 215.875,
+            "source_end_s": 219.47899999999998,
+            "text": "Tu sistema nervioso tambi\u00e9n representa cosas parcialmente ocultas."
+          },
+          {
+            "start_s": 219.574,
+            "end_s": 222.345,
+            "source_start_s": 219.574,
+            "source_end_s": 222.345,
+            "text": "Cuando una pelota pasa detr\u00e1s de una pantalla opaca,"
+          },
+          {
+            "start_s": 222.345,
+            "end_s": 223,
+            "source_start_s": 222.345,
+            "source_end_s": 224.85,
+            "text": "normalmente esper\u00e1s que salga por el otro lado."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.8816912770271301,
+      "tile": "continuity.png",
+      "width": 650,
+      "height": 128,
+      "png_bytes": 140196,
+      "png_sha256": "7062801affe6016aa334f7296ed6134459da5c298c00ea42236f708459a7d05c"
+    },
+    {
+      "id": "forest",
+      "start_s": 360,
+      "end_s": 372,
+      "time_columns": 600,
+      "frequency_rows": 128,
+      "first_window_center_s": 360.01,
+      "last_window_center_s": 371.99,
+      "spectral_seconds": 0.03428029199858429,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -87.86765901532159,
+        -78.6345738264146,
+        -54.839060432807614,
+        -32.48130689612956,
+        -18.59877966938034,
+        -10.05605047527375
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 360.042,
+            "end_s": 364.973,
+            "source_start_s": 360.042,
+            "source_end_s": 364.973,
+            "text": "In everyday life, the eyes repeatedly make very fast movements called saccades."
+          },
+          {
+            "start_s": 365.068,
+            "end_s": 368.83,
+            "source_start_s": 365.068,
+            "source_end_s": 368.83,
+            "text": "They move the region of sharp central vision towards objects."
+          },
+          {
+            "start_s": 368.925,
+            "end_s": 371.751,
+            "source_start_s": 368.925,
+            "source_end_s": 371.751,
+            "text": "The world usually seems stable throughout this process."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 360.042,
+            "end_s": 364.973,
+            "source_start_s": 360.042,
+            "source_end_s": 364.973,
+            "text": "En la vida cotidiana, los ojos realizan movimientos muy r\u00e1pidos llamados sacadas."
+          },
+          {
+            "start_s": 365.068,
+            "end_s": 368.83,
+            "source_start_s": 365.068,
+            "source_end_s": 368.83,
+            "text": "Desplazan la regi\u00f3n de visi\u00f3n central n\u00edtida hacia los objetos."
+          },
+          {
+            "start_s": 368.925,
+            "end_s": 371.751,
+            "source_start_s": 368.925,
+            "source_end_s": 371.751,
+            "text": "El mundo normalmente parece estable durante este proceso."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.8630961179733276,
+      "tile": "forest.png",
+      "width": 600,
+      "height": 128,
+      "png_bytes": 129211,
+      "png_sha256": "7eb23b846f6a1c4c6a4e77d99dfa4a11a93516a5c4134f21174965c49238ada5"
+    },
+    {
+      "id": "matter",
+      "start_s": 505,
+      "end_s": 516,
+      "time_columns": 550,
+      "frequency_rows": 128,
+      "first_window_center_s": 505.01,
+      "last_window_center_s": 515.99,
+      "spectral_seconds": 0.03246191799917142,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -87.60586646965002,
+        -78.52336776865567,
+        -54.83156542796175,
+        -32.40536118651092,
+        -18.948744756401812,
+        -10.766015425209943
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 505.20799999999997,
+            "end_s": 510.376,
+            "source_start_s": 505.20799999999997,
+            "source_end_s": 510.376,
+            "text": "Notice how these procedural models retain their identity as the illumination moves."
+          },
+          {
+            "start_s": 510.471,
+            "end_s": 513.788,
+            "source_start_s": 510.471,
+            "source_end_s": 513.788,
+            "text": "These procedural simulations isolate optical cues;"
+          },
+          {
+            "start_s": 513.788,
+            "end_s": 516,
+            "source_start_s": 513.788,
+            "source_end_s": 516.974,
+            "text": "they are not footage of a real phase transition."
+          }
+        ],
+        "es": [
+          {
+            "start_s": 505.20799999999997,
+            "end_s": 507.849,
+            "source_start_s": 505.20799999999997,
+            "source_end_s": 507.849,
+            "text": "Not\u00e1 c\u00f3mo estos modelos procedurales conservan"
+          },
+          {
+            "start_s": 507.849,
+            "end_s": 510.376,
+            "source_start_s": 507.849,
+            "source_end_s": 510.376,
+            "text": "su identidad cuando se mueve la iluminaci\u00f3n."
+          },
+          {
+            "start_s": 510.471,
+            "end_s": 513.847,
+            "source_start_s": 510.471,
+            "source_end_s": 513.847,
+            "text": "Estas simulaciones procedurales a\u00edslan pistas \u00f3pticas;"
+          },
+          {
+            "start_s": 513.847,
+            "end_s": 516,
+            "source_start_s": 513.847,
+            "source_end_s": 516.974,
+            "text": "no son filmaciones de una transici\u00f3n de fase real."
+          }
+        ]
+      },
+      "pcm_context_peak": 0.8651248216629028,
+      "tile": "matter.png",
+      "width": 550,
+      "height": 128,
+      "png_bytes": 117796,
+      "png_sha256": "42222843ad2e94510c5a12373b5afd8ff962150d0cc29b7e8b0b02e1810aee05"
+    },
+    {
+      "id": "eye",
+      "start_s": 580,
+      "end_s": 589,
+      "time_columns": 450,
+      "frequency_rows": 128,
+      "first_window_center_s": 580.01,
+      "last_window_center_s": 588.99,
+      "spectral_seconds": 0.03193975199974375,
+      "above_0dBFS_pixels": 0,
+      "db_percentiles": [
+        -88.00489990986364,
+        -79.2064422914551,
+        -54.66238539333092,
+        -32.343097277027056,
+        -18.682047943380553,
+        -11.211121005189034
+      ],
+      "cues": {
+        "en": [
+          {
+            "start_s": 580,
+            "end_s": 581.088,
+            "source_start_s": 578.399,
+            "source_end_s": 581.088,
+            "text": "continuously constrained by what happens around you."
+          },
+          {
+            "start_s": 581.183,
+            "end_s": 584.293,
+            "source_start_s": 581.183,
+            "source_end_s": 584.293,
+            "text": "Evidence supports this broad idea while the mechanisms"
+          },
+          {
+            "start_s": 584.293,
+            "end_s": 588.0360000000001,
+            "source_start_s": 584.293,
+            "source_end_s": 588.0360000000001,
+            "text": "of perception and consciousness remain active research questions."
+          },
+          {
+            "start_s": 588.333,
+            "end_s": 589,
+            "source_start_s": 588.333,
+            "source_end_s": 590.759,
+            "text": "The next time you look at an ordinary object,"
+          }
+        ],
+        "es": [
+          {
+            "start_s": 580,
+            "end_s": 581.088,
+            "source_start_s": 578.106,
+            "source_end_s": 581.088,
+            "text": "continuamente restringido por lo que sucede a tu alrededor."
+          },
+          {
+            "start_s": 581.183,
+            "end_s": 583.328,
+            "source_start_s": 581.183,
+            "source_end_s": 583.328,
+            "text": "La evidencia apoya esta idea amplia,"
+          },
+          {
+            "start_s": 583.328,
+            "end_s": 588.0360000000001,
+            "source_start_s": 583.328,
+            "source_end_s": 588.0360000000001,
+            "text": "mientras los mecanismos de la percepci\u00f3n y la conciencia siguen investig\u00e1ndose."
+          },
+          {
+            "start_s": 588.333,
+            "end_s": 589,
+            "source_start_s": 588.333,
+            "source_end_s": 590.623,
+            "text": "La pr\u00f3xima vez que mires un objeto cotidiano,"
+          }
+        ]
+      },
+      "pcm_context_peak": 0.9084460735321045,
+      "tile": "eye.png",
+      "width": 450,
+      "height": 128,
+      "png_bytes": 96715,
+      "png_sha256": "a5e62365b9a084ac372cf7a528cb596ec0174e7f45c99ac0d9e727946ace1f7e"
+    }
+  ]
+}
