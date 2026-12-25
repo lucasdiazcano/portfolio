@@ -31,3 +31,36 @@ export function sweepBook(book:Book,side:Intent['side'],quantity:number,limitCen
  const filled=quantity-remaining;
  return {filled,remaining,notionalCents,averageCents:filled?notionalCents/filled:null,consumed};
 }
+
+/** Prefix geometry for the fictional order-book exhibit. No price prediction.
+ * Each segment has exact integer-cents notional and half-open quantity interval.
+ */
+export type DepthSegment = {start:number;end:number;priceCents:number;notionalBefore:number;notionalAfter:number;eligible:boolean};
+export function depthSegments(book:Book, side:Intent['side'], limitCents:number|null):DepthSegment[]{
+ if((side!=='BUY'&&side!=='SELL')||(limitCents!==null&&(!Number.isSafeInteger(limitCents)||limitCents<1)))throw new RangeError('Invalid fictional side or limit');
+ const levels=side==='BUY'?book.asks:book.bids;
+ let end=0,notional=0;let previous=side==='BUY'?-Infinity:Infinity;
+ return levels.map(l=>{
+  if(!Number.isSafeInteger(l.size)||l.size<=0||!Number.isSafeInteger(l.priceCents)||l.priceCents<=0||
+     (side==='BUY'?l.priceCents<previous:l.priceCents>previous))throw new RangeError('Invalid fictional ladder');
+  const start=end,notionalBefore=notional;
+  end+=l.size;notional+=l.priceCents*l.size;previous=l.priceCents;
+  if(!Number.isSafeInteger(end)||!Number.isSafeInteger(notional))throw new RangeError('Fictional ladder exceeds exact integer range');
+  return {start,end,priceCents:l.priceCents,notionalBefore,notionalAfter:notional,
+    eligible:limitCents===null||(side==='BUY'?l.priceCents<=limitCents:l.priceCents>=limitCents)};
+ });
+}
+/** Query a hypothetical quantity using the precomputed eligible prefix.
+ * Binary search is meaningful at large N; the seven-level exhibit uses it for clarity.
+ */
+export function prefixFill(segments:DepthSegment[],quantity:number):{filled:number;notionalCents:number;remaining:number;averageCents:number|null}{
+ if(!Number.isSafeInteger(quantity)||quantity<1||quantity>1000)throw new RangeError('Invalid illustrative demand');
+ let lo=0,hi=segments.length;
+ while(lo<hi){const m=(lo+hi)>>>1;if(segments[m].eligible)lo=m+1;else hi=m;}
+ const available=lo?segments[lo-1].end:0,filled=Math.min(quantity,available);
+ if(!filled)return {filled:0,notionalCents:0,remaining:quantity,averageCents:null};
+ lo=0;hi=segments.length-1;
+ while(lo<hi){const m=(lo+hi)>>>1;if(segments[m].end<filled)lo=m+1;else hi=m;}
+ const s=segments[lo],notionalCents=s.notionalBefore+(filled-s.start)*s.priceCents;
+ return {filled,notionalCents,remaining:quantity-filled,averageCents:notionalCents/filled};
+}

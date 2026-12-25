@@ -4,6 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, Layers3 } from 'lucide-react';
 import {candles,type Intent,type SymbolId} from './wielReplay';
 import {syntheticBook,sweepBook,type Book,type Sweep} from './wielDepth';
 import s from './WielDepth.module.css';
+import {WielDepthCurve} from './WielDepthCurve';
 
 const dollars=(c:number)=>'$'+(c/100).toFixed(2);
 const xyz=(x:number,y:number,z:number)=>[x,y,z] as const;
@@ -68,6 +69,7 @@ export function WielDepth({intent,tick,es}:{intent:Intent|null;tick:number;es:bo
  const [side,setSide]=useState<Intent['side']>(intent?.side??'BUY');
  const [respect,setRespect]=useState(false);
  const [angle,setAngle]=useState(16);
+ const [curve,setCurve]=useState(false);
  const limit=intent?.limit!==null&&intent?.limit!==undefined&&side===intent.side&&respect?Math.round(intent.limit*100):null;
  const result=sweepBook(book,side,size,limit);
  const levels=side==='BUY'?book.asks:book.bids;
@@ -93,6 +95,8 @@ export function WielDepth({intent,tick,es}:{intent:Intent|null;tick:number;es:bo
     </div>
    </div>
   </div>
+  <button type="button" className={s.curveToggle} aria-expanded={curve} onClick={()=>setCurve(v=>!v)}>{curve?(es?"Ocultar curva acumulada":"Hide cumulative curve"):(es?"Ver curva acumulada":"Show cumulative curve")}</button>
+  {curve&&<WielDepthCurve book={book} side={side} quantity={size} limit={limit} es={es}/>}
   <p className={s.disclaimer}>{es?'Ejemplo determinista independiente del motor de coincidencia por cierre de arriba. No ejecuta órdenes, no consulta cotizaciones, no modela prioridad temporal ni recomienda operaciones.':'Deterministic illustration separate from the close-price matching engine above. No orders, live quotes, time-priority matching or trading recommendations.'}</p>
  </section>;
 }
