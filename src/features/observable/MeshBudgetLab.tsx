@@ -6,6 +6,8 @@ import type { CaseLocale } from './caseRegistry';
 import record from './generated/meshBudget.json';
 import s from './MeshBudgetLab.module.css';
 import { MeshDeltaMap } from './MeshDeltaMap';
+import { MeshInspect } from './MeshInspect';
+import { INSPECT_PRESETS,type InspectPoint,type InspectSize } from './meshInspect';
 import { MESH_DELTA_THRESHOLDS, type MeshDeltaThreshold } from './meshDelta';
 
 type Tier = 'balanced' | 'compact';
@@ -18,7 +20,9 @@ export function MeshBudgetLab({locale}:{locale:CaseLocale}) {
   const [view,setView]=useState<View>('overview');
   const [mode,setMode]=useState<Mode>('material');
   const [wipe,setWipe]=useState(50);
-  const [display,setDisplay]=useState<'wipe'|'delta'>('wipe');
+  const [display,setDisplay]=useState<'wipe'|'delta'|'inspect'>('wipe');
+  const [point,setPoint]=useState<InspectPoint>({x:280,y:235});
+  const [size,setSize]=useState<InspectSize>(80);
   const [threshold,setThreshold]=useState<MeshDeltaThreshold>(24);
   const base=record.variants.find(v=>v.id==='master')!;
   const sample=record.variants.find(v=>v.id===tier)!;
@@ -34,7 +38,7 @@ export function MeshBudgetLab({locale}:{locale:CaseLocale}) {
       <header className={s.header}><p className={s.tag}>SAE / 04 · {es?'PRESUPUESTO GEOMÉTRICO':'GEOMETRY BUDGET'}</p><h2 id="mesh-budget-title">{es?'¿Cuánto detalle necesita una cámara?':'How much detail does a camera need?'}</h2><p>{es?'Compara dos derivados de la misma cámara paramétrica. El modelo original queda intacto; cada imagen se renderizó desde la malla correspondiente, con luz, encuadre y escala iguales.':'Compare two derivatives of the same parametric camera. The original stays intact; each view was rendered from its own mesh with identical lighting, framing and scale.'}</p></header>
       <div className={s.deck}>
         <div className={s.inspector}>
-          <div className={s.viz} data-mesh-tier={tier} data-mesh-view={view} data-mesh-mode={mode} data-mesh-display={display}
+          {display==='inspect'?<div data-mesh-tier={tier} data-mesh-view={view} data-mesh-mode={mode} data-mesh-display={display}><MeshInspect master={path('master')} candidate={path(tier)} es={es} point={point} onPoint={setPoint} size={size} onSize={setSize}/><div className={s.inspectPresets} role="group" aria-label={es?'Puntos de interés':'Inspection presets'}>{INSPECT_PRESETS.map(p=><button key={p.id} type="button" onClick={()=>{setView('close');setPoint({x:p.x,y:p.y});}}>{p.id==='lens'?(es?'Objetivo':'Lens'):p.id==='grip'?(es?'Estrías':'Grip'):(es?'Carcasa':'Housing')}</button>)}</div></div>:<div className={s.viz} data-mesh-tier={tier} data-mesh-view={view} data-mesh-mode={mode} data-mesh-display={display}
             onPointerDown={e=>{if(display==='wipe'&&e.button===0){e.currentTarget.setPointerCapture(e.pointerId);moveWipe(e);}}}
             onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveWipe(e);}}
             onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}}>
@@ -47,9 +51,9 @@ export function MeshBudgetLab({locale}:{locale:CaseLocale}) {
             <span className={s.leftTag}>{es?'DERIVADO':'DERIVATIVE'} · {f(sample.triangles)}</span><span className={s.rightTag}>{es?'MAESTRO':'MASTER'} · {f(base.triangles)}</span>
             <div className={s.line} style={{left:`${wipe}%`}} aria-hidden><span>↔</span></div>
             </>}
-          </div>
-          {display==='wipe'?<label className={s.wipe}><span>{es?'Arrastra para comparar':'Drag to compare'}</span><input aria-label={es?'Porcentaje visible del derivado':'Visible derivative percentage'} type="range" min="0" max="100" value={wipe} onChange={e=>setWipe(Number(e.target.value))}/><output>{wipe}%</output></label>:<div className={s.deltaControls}><div className={s.deltaLegend}><span data-active={threshold===8}><i className={s.diffSmall}/>{es?'Leve':'Small'} 8–23</span><span data-active={threshold<=24}><i className={s.diffMedium}/>{es?'Media':'Medium'} 24–47</span><span><i className={s.diffLarge}/>{es?'Alta':'Large'} ≥48</span></div><div role="group" aria-label={es?'Umbral de diferencia':'Difference threshold'} className={s.deltaThresholds}>{MESH_DELTA_THRESHOLDS.map(v=><button key={v} type="button" aria-pressed={threshold===v} onClick={()=>setThreshold(v)}>≥{v}</button>)}</div><p>{es?'Máxima diferencia RGB de cada píxel (0–255). Incluye ruido de render y compresión; no es error geométrico.':'Maximum RGB difference per pixel (0–255). Includes render noise and compression; not geometry error.'}</p></div>}
-          <div className={s.displayOptions} role="group" aria-label={es?'Tipo de comparación':'Comparison type'}><button type="button" aria-pressed={display==='wipe'} onClick={()=>setDisplay('wipe')}>{es?'Deslizar':'Split view'}</button><button type="button" aria-pressed={display==='delta'} onClick={()=>setDisplay('delta')}>{es?'Mapa de diferencias':'Difference map'}</button></div>
+          </div>}
+          {display==='wipe'?<label className={s.wipe}><span>{es?'Arrastra para comparar':'Drag to compare'}</span><input aria-label={es?'Porcentaje visible del derivado':'Visible derivative percentage'} type="range" min="0" max="100" value={wipe} onChange={e=>setWipe(Number(e.target.value))}/><output>{wipe}%</output></label>:display==='delta'?<div className={s.deltaControls}><div className={s.deltaLegend}><span data-active={threshold===8}><i className={s.diffSmall}/>{es?'Leve':'Small'} 8–23</span><span data-active={threshold<=24}><i className={s.diffMedium}/>{es?'Media':'Medium'} 24–47</span><span><i className={s.diffLarge}/>{es?'Alta':'Large'} ≥48</span></div><div role="group" aria-label={es?'Umbral de diferencia':'Difference threshold'} className={s.deltaThresholds}>{MESH_DELTA_THRESHOLDS.map(v=><button key={v} type="button" aria-pressed={threshold===v} onClick={()=>setThreshold(v)}>≥{v}</button>)}</div><p>{es?'Máxima diferencia RGB de cada píxel (0–255). Incluye ruido de render y compresión; no es error geométrico.':'Maximum RGB difference per pixel (0–255). Includes render noise and compression; not geometry error.'}</p></div>:null}
+          <div className={s.displayOptions} role="group" aria-label={es?'Tipo de comparación':'Comparison type'}><button type="button" aria-pressed={display==='wipe'} onClick={()=>setDisplay('wipe')}>{es?'Deslizar':'Split view'}</button><button type="button" aria-pressed={display==='delta'} onClick={()=>setDisplay('delta')}>{es?'Mapa de diferencias':'Difference map'}</button><button type="button" aria-pressed={display==='inspect'} onClick={()=>setDisplay('inspect')}>{es?'Lupa sincronizada':'Synced inspector'}</button></div>
           <div className={s.options}>
             <div role="group" aria-label={es?'Vista':'View'}><button type="button" aria-pressed={view==='overview'} onClick={()=>setView('overview')}>{es?'Completa':'Overview'}</button><button type="button" aria-pressed={view==='close'} onClick={()=>setView('close')}>{es?'Detalle':'Close-up'}</button></div>
             <div role="group" aria-label={es?'Acabado':'Finish'}><button type="button" aria-pressed={mode==='material'} onClick={()=>setMode('material')}>{es?'Material':'Material'}</button><button type="button" aria-pressed={mode==='topology'} onClick={()=>setMode('topology')}>{es?'Topología':'Topology'}</button></div>
