@@ -7,6 +7,7 @@ import { SpatialSectionLab } from './SpatialSectionLab';
 import { LensBench } from './LensBench';
 import { MeshBudgetLab } from './MeshBudgetLab';
 import { MaterialLightLab } from './MaterialLightLab';
+import { FocusRackLab } from './FocusRackLab';
 import validation from './generated/spatialValidation.json';
 import type { CaseLocale } from './caseRegistry';
 import s from './Observable.module.css';
@@ -98,5 +99,6 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
     <LensBench locale={locale}/>
     <MeshBudgetLab locale={locale}/>
     <MaterialLightLab locale={locale}/>
+    <FocusRackLab locale={locale}/>
   </section>;
 }

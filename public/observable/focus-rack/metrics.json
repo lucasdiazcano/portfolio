@@ -1,0 +1,441 @@
+{
+  "assetSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "nativeResolution": [
+    1280,
+    880
+  ],
+  "publishedResolution": [
+    960,
+    660
+  ],
+  "source": {
+    "asset_sha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+    "asset_mesh_count": 29,
+    "bounds_m": [
+      [
+        -0.07000000029802322,
+        -0.05730000138282776,
+        -0.04100000858306885
+      ],
+      [
+        0.07000000029802322,
+        0.023500001057982445,
+        0.053999997675418854
+      ]
+    ],
+    "lens_mm": 72.0,
+    "sensor_mm": 36.0,
+    "f_stop": 2.799999952316284,
+    "camera": [
+      0.17499999701976776,
+      -0.3199999928474426,
+      0.14499999582767487
+    ],
+    "target": [
+      0.004,
+      -0.02,
+      0.01
+    ],
+    "axis": [
+      -0.46120980381965637,
+      0.8091398477554321,
+      -0.364112913608551
+    ],
+    "resolution": [
+      1280,
+      880
+    ],
+    "samples": 112,
+    "seed": 2026,
+    "render_threads": 4,
+    "focus": {
+      "lens": {
+        "object": "LensBarrel__01",
+        "point_m": [
+          -0.007726410403847694,
+          -0.05650003254413605,
+          0.024707436561584473
+        ],
+        "distance_m": 0.3412836231291294,
+        "projected_pixel": [
+          428.0000686645508,
+          407.9999780654907
+        ]
+      },
+      "grip": {
+        "object": "Body__02",
+        "point_m": [
+          0.054625000804662704,
+          -0.025299983099102974,
+          -0.01688365265727043
+        ],
+        "distance_m": 0.35291556268930435,
+        "projected_pixel": [
+          940.0000762939453,
+          699.9999356269836
+        ]
+      },
+      "dial": {
+        "object": "Dial__00",
+        "point_m": [
+          -0.0392145998775959,
+          -0.009640289470553398,
+          0.05096361041069031
+        ],
+        "distance_m": 0.38416214659810066,
+        "projected_pixel": [
+          424.0000534057617,
+          111.99999809265137
+        ]
+      }
+    },
+    "renders": {
+      "no-dof": {
+        "seconds": 76.68880080999952,
+        "focus_distance_m": 0.3400000035762787,
+        "use_dof": false
+      },
+      "lens": {
+        "seconds": 78.98498552000092,
+        "focus_distance_m": 0.3412836194038391,
+        "use_dof": true
+      },
+      "grip": {
+        "seconds": 76.04630020900004,
+        "focus_distance_m": 0.35291555523872375,
+        "use_dof": true
+      },
+      "dial": {
+        "seconds": 78.48286980299963,
+        "focus_distance_m": 0.38416215777397156,
+        "use_dof": true
+      }
+    }
+  },
+  "images": {
+    "no-dof": {
+      "bytes": 128360,
+      "sha256": "ed9c0f775a4128e8195593fd5b1dd14bf550f07f0c7265c6421818687ed4eec6",
+      "nativeSha256": "8f95d41f323eeabd1042afcdd38e899aa1579f1dac1c9304fa02b18e2b03a7ae",
+      "psnrVsResizedNative": 42.85506939546595,
+      "maeVsResizedNative": 1.130742319023569
+    },
+    "lens": {
+      "bytes": 127198,
+      "sha256": "a2fa5e12744c9a241c207ab17529856ec179dcdb6121cbbb413089d434a82b3b",
+      "nativeSha256": "b10210acbf623b4584c7a2deb75bf5839131961f560bf7a99fb6358fd2d68cdd",
+      "psnrVsResizedNative": 43.718845319475285,
+      "maeVsResizedNative": 1.1032328493265993
+    },
+    "grip": {
+      "bytes": 125492,
+      "sha256": "bbdb43c2fcc9bcdd7af88a32b298d0ad9ea58b819ed09f4213174c3dab456675",
+      "nativeSha256": "705f0522bf1d7cc823643b13fcb72b3c906917c1ba093d0784f9bff0783b8579",
+      "psnrVsResizedNative": 43.66674270786396,
+      "maeVsResizedNative": 1.097494212962963
+    },
+    "dial": {
+      "bytes": 122260,
+      "sha256": "a000bf926ea3aa9c7bef0492b1aa2d6cfa132f3de4c1ed9b0db84cde525e047f",
+      "nativeSha256": "fba220f32d621a63c5515ea4e29f9b11d1130d871ca16da4617c4a5fe79e1c71",
+      "psnrVsResizedNative": 44.13974204469743,
+      "maeVsResizedNative": 1.0889946338383838
+    }
+  },
+  "publishedRoiEvidence": {
+    "lens": {
+      "nativeBox": [
+        370,
+        380,
+        485,
+        430
+      ],
+      "rmsGradientDisplayCode": {
+        "no-dof": 0.08640701891534928,
+        "lens": 0.0861777777256643,
+        "grip": 0.06853815833765926,
+        "dial": 0.03155310141711225
+      },
+      "fractionOfNoDof": {
+        "no-dof": 1.0,
+        "lens": 0.9973469610158688,
+        "grip": 0.7932012838540851,
+        "dial": 0.3651682677309352
+      }
+    },
+    "dial": {
+      "nativeBox": [
+        350,
+        85,
+        518,
+        145
+      ],
+      "rmsGradientDisplayCode": {
+        "no-dof": 0.09949141949669936,
+        "lens": 0.0233239644509454,
+        "grip": 0.02861526570557897,
+        "dial": 0.09701354228366323
+      },
+      "fractionOfNoDof": {
+        "no-dof": 1.0,
+        "lens": 0.23443191954577727,
+        "grip": 0.287615412970646,
+        "dial": 0.975094563676234
+      }
+    },
+    "grip": {
+      "nativeBox": [
+        870,
+        610,
+        995,
+        770
+      ],
+      "rmsGradientDisplayCode": {
+        "no-dof": 0.028869618759715793,
+        "lens": 0.01913644741857734,
+        "grip": 0.027032672899809793,
+        "dial": 0.00937484454079988
+      },
+      "fractionOfNoDof": {
+        "no-dof": 1.0,
+        "lens": 0.6628576420718113,
+        "grip": 0.9363709692464229,
+        "dial": 0.3247304586467692
+      }
+    }
+  },
+  "calibration": {
+    "pinhole": {
+      "seconds": 11.613412265000079,
+      "focus_m": null,
+      "rows": [
+        {
+          "depth_m": 0.338714,
+          "predicted_diameter_px": 0,
+          "var_x": 0.48292423309736326,
+          "var_y": 0.48391432881532404,
+          "sum": 4.0078125
+        },
+        {
+          "depth_m": 0.353821,
+          "predicted_diameter_px": 0,
+          "var_x": 0.4508386820662498,
+          "var_y": 0.4550737164158424,
+          "sum": 3.6953125
+        },
+        {
+          "depth_m": 0.395508,
+          "predicted_diameter_px": 0,
+          "var_x": 0.3942752048621164,
+          "var_y": 0.38498528987294145,
+          "sum": 2.951171875
+        }
+      ]
+    },
+    "near": {
+      "seconds": 16.30333736800094,
+      "focus_m": 0.338714,
+      "rows": [
+        {
+          "depth_m": 0.338714,
+          "predicted_diameter_px": 0.0,
+          "var_x": 0.48292423309736326,
+          "var_y": 0.48391432881532404,
+          "sum": 4.0078125,
+          "estimated_diameter_px": 2.1946545058758657e-08,
+          "abs_error_px": 2.1946545058758657e-08
+        },
+        {
+          "depth_m": 0.353821,
+          "predicted_diameter_px": 4.149023653281132,
+          "var_x": 1.4974955880432175,
+          "var_y": 1.4385334547961857,
+          "sum": 3.716796875,
+          "estimated_diameter_px": 4.196976523221443,
+          "abs_error_px": 0.04795286994031134
+        },
+        {
+          "depth_m": 0.395508,
+          "predicted_diameter_px": 13.953992067560414,
+          "var_x": 11.266206573268562,
+          "var_y": 11.649808833573513,
+          "sum": 2.88671875,
+          "estimated_diameter_px": 13.859035982725949,
+          "abs_error_px": 0.0949560848344646
+        }
+      ]
+    },
+    "far": {
+      "seconds": 16.611561556001107,
+      "focus_m": 0.395508,
+      "rows": [
+        {
+          "depth_m": 0.338714,
+          "predicted_diameter_px": 13.953992067560414,
+          "var_x": 11.685624759707805,
+          "var_y": 11.656343473663975,
+          "sum": 3.984375,
+          "estimated_diameter_px": 13.933455162586764,
+          "abs_error_px": 0.020536904973649683
+        },
+        {
+          "depth_m": 0.353821,
+          "predicted_diameter_px": 9.804968414279282,
+          "var_x": 6.202560956128219,
+          "var_y": 5.922594142259414,
+          "sum": 3.734375,
+          "estimated_diameter_px": 9.866379484372045,
+          "abs_error_px": 0.061411070092763254
+        },
+        {
+          "depth_m": 0.395508,
+          "predicted_diameter_px": 0.0,
+          "var_x": 0.3942752048621164,
+          "var_y": 0.38498528987294145,
+          "sum": 2.951171875,
+          "estimated_diameter_px": 0.0,
+          "abs_error_px": 0.0
+        }
+      ]
+    },
+    "heldout": {
+      "seconds": 16.85481046100176,
+      "focus_m": 0.37,
+      "rows": [
+        {
+          "depth_m": 0.338714,
+          "predicted_diameter_px": 8.216741117772669,
+          "var_x": 4.374350404065841,
+          "var_y": 4.4466573567454954,
+          "sum": 4.08203125,
+          "estimated_diameter_px": 8.255172835864645,
+          "abs_error_px": 0.03843171809197621
+        },
+        {
+          "depth_m": 0.353821,
+          "predicted_diameter_px": 4.067717464491537,
+          "var_x": 1.4743533702044354,
+          "var_y": 1.3984457322048118,
+          "sum": 3.72265625,
+          "estimated_diameter_px": 4.131100079011214,
+          "abs_error_px": 0.06338261451967675
+        },
+        {
+          "depth_m": 0.395508,
+          "predicted_diameter_px": 5.737250949787746,
+          "var_x": 2.2680938955102734,
+          "var_y": 2.366259131103422,
+          "sum": 2.98828125,
+          "estimated_diameter_px": 5.783536054123859,
+          "abs_error_px": 0.046285104336113214
+        }
+      ]
+    }
+  },
+  "method": "Native Cycles geometric DOF; fixed FOV, focal length, lens aperture, lighting, camera pose and material. Resize Lanczos, WebP quality97. No client image interpolation. Not actual-camera calibration or diffraction.",
+  "references": [
+    "https://visionbook.mit.edu/lenses.html",
+    "https://raw.githubusercontent.com/blender/blender/v4.3.2/intern/cycles/kernel/camera/camera.h",
+    "https://raw.githubusercontent.com/blender/blender/v4.3.2/intern/cycles/blender/camera.cpp"
+  ],
+  "nativeRoiEvidence": {
+    "rois_xyxy": {
+      "lens": [
+        350,
+        380,
+        510,
+        450
+      ],
+      "grip": [
+        860,
+        644,
+        1000,
+        746
+      ],
+      "dial": [
+        350,
+        90,
+        500,
+        136
+      ]
+    },
+    "description": "sRGB decode to linear relative luminance, Gaussian sigma=1.15 px, central gradients; baseline fixed top-quintile edge mask. Not measured MTF.",
+    "scores": {
+      "lens": {
+        "no-dof": 0.12265836340581485,
+        "lens": 0.12067501733969192,
+        "grip": 0.08031690421922513,
+        "dial": 0.019505046449766972
+      },
+      "grip": {
+        "no-dof": 0.024533104560445468,
+        "lens": 0.014539357989555477,
+        "grip": 0.02297971032423071,
+        "dial": 0.0045589374952369685
+      },
+      "dial": {
+        "no-dof": 0.14895115417583013,
+        "lens": 0.018588928537236264,
+        "grip": 0.022607715767600498,
+        "dial": 0.14655150665834202
+      }
+    },
+    "normalized_gradient_rms": {
+      "lens": {
+        "no-dof": 1.0,
+        "lens": 0.9838303234198468,
+        "grip": 0.6548016946345263,
+        "dial": 0.15901929479716423
+      },
+      "grip": {
+        "no-dof": 1.0,
+        "lens": 0.5926424009539001,
+        "grip": 0.9366817097123825,
+        "dial": 0.1858279894419603
+      },
+      "dial": {
+        "no-dof": 1.0,
+        "lens": 0.12479882173516339,
+        "grip": 0.15177939300096396,
+        "dial": 0.9838897017564869
+      }
+    },
+    "edge_projection": {
+      "lens": {
+        "no-dof": 1.0,
+        "lens": 0.979836001617282,
+        "grip": 0.556110329616404,
+        "dial": 0.03681289795905087
+      },
+      "grip": {
+        "no-dof": 1.0,
+        "lens": 0.5327677508165023,
+        "grip": 0.9323113921764651,
+        "dial": 0.1378285411832017
+      },
+      "dial": {
+        "no-dof": 1.0,
+        "lens": -0.006015876368182384,
+        "grip": -0.030121160670555022,
+        "dial": 0.9828554603507689
+      }
+    },
+    "model_coc_pixels": {
+      "lens": {
+        "lens": 0.0,
+        "grip": 6.357411394259365,
+        "dial": 21.529019027621022
+      },
+      "grip": {
+        "lens": 6.357411394259365,
+        "grip": 0.0,
+        "dial": 15.171607633361658
+      },
+      "dial": {
+        "lens": 21.529019027621022,
+        "grip": 15.171607633361658,
+        "dial": 0.0
+      }
+    }
+  }
+}

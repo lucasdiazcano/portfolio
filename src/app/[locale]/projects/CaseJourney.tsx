@@ -29,6 +29,7 @@ const journeys = {
     ['lens-bench', 'try', 'Focus and optics', 'Enfoque y óptica'],
     ['mesh-budget', 'try', 'Mesh budget', 'Presupuesto de malla'],
     ['material-light', 'try', 'Light and material', 'Luz y material'],
+    ['focus-rack', 'try', 'Cinematic focus', 'Foco cinematográfico'],
     ['engine-workflow', 'read', 'Asset pipeline', 'Flujo de activos'],
     ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],
   ],

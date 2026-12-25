@@ -1,0 +1,39 @@
+{
+  "width": 960,
+  "height": 660,
+  "focalMm": 72,
+  "sensorMm": 36,
+  "fStop": 2.8,
+  "reference": {
+    "id": "no-dof"
+  },
+  "samples": [
+    {
+      "id": "lens",
+      "label": {
+        "en": "Lens ring",
+        "es": "Anillo del objetivo"
+      },
+      "distanceMm": 341.2836231291294,
+      "object": "LensBarrel__01"
+    },
+    {
+      "id": "grip",
+      "label": {
+        "en": "Textured grip",
+        "es": "Empu\u00f1adura"
+      },
+      "distanceMm": 352.91556268930435,
+      "object": "Body__02"
+    },
+    {
+      "id": "dial",
+      "label": {
+        "en": "Exposure dial",
+        "es": "Dial superior"
+      },
+      "distanceMm": 384.16214659810066,
+      "object": "Dial__00"
+    }
+  ]
+}
