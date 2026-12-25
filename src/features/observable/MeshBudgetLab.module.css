@@ -36,3 +36,23 @@
 @media(max-width:760px){.deck{grid-template-columns:1fr}.readout{border-left:0;border-top:1px solid #2d4656}.leftTag,.rightTag{font-size:9px;top:.4rem}.leftTag{left:.4rem}.rightTag{right:.4rem}}
 .verdict{margin:0;border-left:2px solid #b4dbe3;padding-left:.7rem;color:#e3edef;font-size:.79rem;line-height:1.5}
 .viz{touch-action:pan-y;cursor:ew-resize;user-select:none}.viz img{pointer-events:none}
+.displayOptions,.deltaThresholds{display:flex;gap:4px;flex-wrap:wrap}
+.displayOptions{margin:.7rem 0 .6rem}
+.displayOptions button,.deltaThresholds button{border:1px solid #344e60;background:#0d1c26;color:#bfd3dc;font-size:.78rem;min-height:44px;padding:.55rem .85rem;cursor:pointer}
+.displayOptions button[aria-pressed=true],.deltaThresholds button[aria-pressed=true]{border-color:#83cad9;background:#173342;color:#e7fcff}
+.displayOptions button:focus-visible,.deltaThresholds button:focus-visible{outline:2px solid #a5e8ee;outline-offset:2px}
+.viz[data-mesh-display=delta]{cursor:default}
+.deltaBase{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(.48) saturate(.35)}
+.deltaCanvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;pointer-events:none}
+.deltaTag{position:absolute;top:.6rem;left:.6rem;background:#0a151deb;color:#e8d2a2;font:600 10px/1.4 var(--font-mono,monospace);letter-spacing:.06em;padding:.4rem .55rem}
+.deltaStats{position:absolute;bottom:.7rem;left:.7rem;display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;background:#0a151dec;border:1px solid #46616b;color:#e6f3f6;font-size:.78rem}
+.deltaStats strong{font-size:1.55rem;font-weight:550;letter-spacing:-.045em;color:#ffd294;font-variant-numeric:tabular-nums}
+.deltaStats span{font:500 .67rem/1.35 var(--font-mono,monospace);color:#c0d1d8}
+.deltaControls{margin:.7rem 0;display:grid;gap:.45rem}
+.deltaLegend{display:flex;gap:.75rem;flex-wrap:wrap;font:500 .67rem/1.5 var(--font-mono,monospace);color:#c8d7df}
+.deltaLegend span{display:flex;align-items:center;gap:.32rem}
+.deltaLegend i{width:.65rem;height:.65rem;display:inline-block}
+.diffSmall{background:#66dcea}.diffMedium{background:#ffe099}.diffLarge{background:#ff9753}
+.deltaControls p{font-size:.72rem;line-height:1.5;color:#b0bfcc;margin:0}
+@media(max-width:420px){.deltaStats{bottom:.4rem;left:.4rem;padding:.32rem .45rem;gap:.35rem}.deltaStats strong{font-size:1.22rem}.deltaStats span{font-size:.6rem}.deltaTag{top:.4rem;left:.4rem;font-size:9px}.deltaLegend{gap:.45rem}.displayOptions button{padding:.5rem .65rem}}
+.deltaLegend span[data-active=false]{color:#93a7b2}.deltaLegend span[data-active=false] i{opacity:.27}
