@@ -32,3 +32,6 @@
 .stage .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;padding:.8rem;margin:0;border-top:1px solid #2c4358}
 .stage .controls .actions{grid-column:1/-1;justify-content:flex-start}
 @media(max-width:480px){.stage .controls{grid-template-columns:minmax(0,1fr);padding:.65rem;gap:.7rem}}
+
+.polarization{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding:.75rem;border-top:1px solid #2c4358}.polarization>span{font:600 .62rem ui-monospace,monospace;letter-spacing:.08em;color:#b5c7d7;margin-right:auto}.polarization button{min-height:44px;min-width:48px;padding:.5rem .75rem;border:1px solid #4f6579;background:#132537;color:#eaf3fc;cursor:pointer;font:600 .76rem system-ui,sans-serif}.polarization button[aria-pressed=true]{background:#e8c48b;color:#101c24;border-color:#e8c48b}.polarization button:focus-visible{outline:2px solid #e8c48b;outline-offset:3px}.polarization p{flex-basis:100%;font-size:.7rem;line-height:1.5;color:#aac3d5;margin:.2rem 0 0}
+@media(max-width:480px){.polarization>span{flex-basis:100%}.polarization button{flex:1}}

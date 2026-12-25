@@ -59,3 +59,23 @@ test('sphere geometry and thickness constraints',()=>{
  assert.ok(surfaceSample(0,-.8,350,245).thickness>surfaceSample(0,.8,350,245).thickness);
  assert.equal(surfaceSample(0,0,350,0).angle,0);assert.equal(surfaceSample(0,0,350,0).thickness,350);
 });
+
+test('factorized LUT matches direct quadrature exactly in Float32 at all grid points',()=>{
+ const modes=['mean','s','p'];
+ for(const mode of modes){
+  const lut=makeFilmLut(mode);let different=0,max=0;
+  for(let j=0;j<=192;j++)for(let i=0;i<=240;i++){
+   const rgb=integratedRGB(i*1200/240,Math.max(1e-5,(j/192)**2),mode),offset=(j*241+i)*3;
+   for(let c=0;c<3;c++){const v=Math.fround(rgb[c]);if(!Object.is(v,lut[offset+c])){different++;max=Math.max(max,Math.abs(v-lut[offset+c]));}}
+  }
+  console.log({polarization:mode,different,max});assert.equal(different,0);
+ }
+});
+test('polarized spectra combine to the unpolarized result and P vanishes at Brewster',()=>{
+ const cosI=1/Math.sqrt(1+FILM_INDEX**2);
+ for(const d of [75,355,480,800]){
+  const s=integratedRGB(d,cosI,'s'),p=integratedRGB(d,cosI,'p'),mean=integratedRGB(d,cosI);
+  assert.ok(Math.max(...p.map(Math.abs))<1e-28);
+  assert.ok(Math.max(...mean.map((v,i)=>Math.abs(v-.5*(s[i]+p[i]))))<1e-15);
+ }
+});

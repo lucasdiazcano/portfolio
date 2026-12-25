@@ -5,6 +5,7 @@ export const FILM_INDEX = 1.333;
 export const FILM_MAX_NM = 1200;
 export const FILM_WAVELENGTHS = Array.from({length:81},(_,i)=>380+5*i);
 type RGB = [number,number,number];
+export type FilmPolarization = 'mean'|'s'|'p';
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 export function reflectance(nm:number,thickness:number,cosI:number,index=FILM_INDEX) {
  if (![nm,thickness,cosI,index].every(Number.isFinite)||nm<=0||thickness<0||cosI<0||cosI>1||index<1)throw new RangeError('Invalid optical parameter');
@@ -33,24 +34,43 @@ export function spectrum(thickness:number,cosI:number){return FILM_WAVELENGTHS.m
 export function reflectedPeak(data:ReturnType<typeof spectrum>){
  const p=data.reduce((a,b)=>a.mean>b.mean?a:b);return p.mean>1e-12?p:null;
 }
-export function integratedRGB(thickness:number,cosI:number):RGB{
+export function integratedRGB(thickness:number,cosI:number,polarization:FilmPolarization='mean'):RGB{
  const xyz:RGB=[0,0,0];
  // The renderer integrates an equal-energy incident spectrum, with white
  // normalization in display RGB and clipping only when plotting the color.
  for(let j=0;j<FILM_WAVELENGTHS.length;j++){
-  const r=reflectance(FILM_WAVELENGTHS[j],thickness,cosI).mean;const w=weights[j];
+  const r=reflectance(FILM_WAVELENGTHS[j],thickness,cosI)[polarization];const w=weights[j];
   xyz[0]+=w[0]*r;xyz[1]+=w[1]*r;xyz[2]+=w[2]*r;
  }
  return toRgb(xyz).map((x,i)=>x/white[i]) as RGB;
 }
 export const FILM_COS_STEPS=192;
 export const FILM_THICKNESS_STEPS=240;
-export function makeFilmLut(){
+// Factor the angle-dependent Fresnel terms once per cosine row. This is
+// the same lossless Airy equation and wavelength quadrature as integratedRGB.
+export function makeFilmLut(polarization:FilmPolarization='mean'){
  const width=FILM_THICKNESS_STEPS+1,height=FILM_COS_STEPS+1;
  const data=new Float32Array(width*height*3);
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-  const rgb=integratedRGB(i*FILM_MAX_NM/FILM_THICKNESS_STEPS,Math.max(1e-5,(j/FILM_COS_STEPS)**2));
-  data.set(rgb,(j*width+i)*3);
+ for(let j=0;j<height;j++){
+  const cosI=Math.max(1e-5,(j/FILM_COS_STEPS)**2),index=FILM_INDEX;
+  const ct=Math.sqrt(Math.max(0,1-(1-cosI*cosI)/(index*index)));
+  const rs=(cosI-index*ct)/(cosI+index*ct),rp=(index*cosI-ct)/(index*cosI+ct);
+  const rhoS=rs*rs,rhoP=rp*rp,as=4*rhoS,ap=4*rhoP,bs=(1-rhoS)**2,bp=(1-rhoP)**2;
+  // i=0 is exact zero; typed array starts zeroed.
+  for(let i=1;i<width;i++){
+   const d=i*FILM_MAX_NM/FILM_THICKNESS_STEPS;
+   const phase=2*Math.PI*index*d*ct;
+   let X=0,Y=0,Z=0;
+   for(let k=0;k<FILM_WAVELENGTHS.length;k++){
+    const sine2=Math.sin(phase/FILM_WAVELENGTHS[k])**2;
+    const aS=as*sine2,aP=ap*sine2;
+    const rS=aS+bs===0?0:aS/(aS+bs),rP=aP+bp===0?0:aP/(aP+bp);
+    const r=polarization==='s'?rS:polarization==='p'?rP:(rS+rP)*.5;
+    const w=weights[k];X+=w[0]*r;Y+=w[1]*r;Z+=w[2]*r;
+   }
+   const rgb=toRgb([X,Y,Z]),offset=(j*width+i)*3;
+   for(let c=0;c<3;c++)data[offset+c]=rgb[c]/white[c];
+  }
  }
  return data;
 }
