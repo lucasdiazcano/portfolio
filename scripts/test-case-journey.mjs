@@ -22,6 +22,7 @@ test('all case journey destinations are real focusable anchors', () => {
     'app/[locale]/projects/ResearchEngineCase.tsx',
     'app/[locale]/projects/CaseDemo.tsx',
     'app/[locale]/components/demos/WielCausalLab.tsx',
+    'app/[locale]/components/demos/WielQueueLab.tsx',
     'app/[locale]/components/demos/WielDemo.tsx',
     'app/[locale]/components/demos/DocumentaryFramingLab.tsx',
     'app/[locale]/components/demos/DocumentaryContinuityLab.tsx',

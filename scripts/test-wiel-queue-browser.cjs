@@ -1,0 +1,36 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- explicit browser witness */
+const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const base=process.env.QUEUE_TEST_URL||'http://127.0.0.1:3210',out=process.env.QUEUE_TEST_OUT||'/tmp/wiel-queue-proof';
+fs.mkdirSync(out,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],headless:true});
+ const rows=[];
+ for(const [width,locale] of [[1280,'en'],[390,'es'],[320,'en']]){
+  const p=await browser.newPage({viewport:{width,height:1000},isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce',deviceScaleFactor:1});
+  const errs=[],requests=[];p.on('pageerror',e=>errs.push(e.message));p.on('request',q=>{if(q.url().includes('/api/'))requests.push(q.url())});
+  const es=locale==='es';await p.goto(base+'/'+locale+'/projects/wiel',{waitUntil:'domcontentloaded',timeout:45000});
+  const s=p.locator('#queue-lab');
+  // Verify native case navigation anchor leaves room for sticky header.
+  await p.locator('#case-journey a[href="#queue-lab"]').click();
+  await p.waitForFunction(()=>location.hash==='#queue-lab');
+  const top=await s.evaluate(e=>e.getBoundingClientRect().top);assert(top>=(width<=680?8:64),JSON.stringify({width,top}));
+  const targets=()=>s.locator('[data-target-filled]').evaluateAll(xs=>xs.map(x=>Number(x.dataset.targetFilled)));
+  assert.deepEqual(await targets(),[3,0]);assert.deepEqual(await s.locator('[data-executed-order]').evaluateAll(xs=>xs.map(x=>x.dataset.executedOrder)),['Y','Y','Y','B','A','A','A','A']);assert.equal(await s.locator('[data-state=resting]').count()+await s.locator('[data-state=target]').count(),6);
+  await p.setViewportSize({width,height:2400});await s.evaluate(e=>e.scrollIntoView({block:'start'}));await s.screenshot({path:path.join(out,'divergence-'+width+'.png')});
+  await p.setViewportSize({width,height:1000});
+  await s.getByRole('button',{name:es?'Ocultar identidades':'Hide identities',exact:true}).click();assert.deepEqual(await targets(),[]);assert.equal(await s.locator('[data-order]').count(),0);assert.equal(await s.locator('[data-executed-order]').count(),0);
+  await s.screenshot({path:path.join(out,'hidden-'+width+'.png')});
+  await s.getByRole('button',{name:es?'Revelar identidades':'Reveal identities',exact:true}).click();assert.deepEqual(await targets(),[3,0]);
+  const slider=s.getByRole('slider');await slider.focus();await p.keyboard.press('Home');assert.equal(await s.getAttribute('data-queue-step'),'0');assert.deepEqual(await targets(),[0,0]);
+  await p.keyboard.press('ArrowRight');assert.equal(await s.getAttribute('data-queue-step'),'1');assert.deepEqual(await targets(),[0,0]);
+  await p.keyboard.press('End');assert.deepEqual(await targets(),[3,0]);
+  await s.getByRole('button',{name:es?'Secuencia parcial':'Partial-fill sequence',exact:true}).click();assert.equal(await s.getAttribute('data-queue-mode'),'extended');assert.deepEqual(await targets(),[0]);
+  await slider.focus();await p.keyboard.press('End');assert.deepEqual(await targets(),[9]);assert.equal(await s.getAttribute('data-queue-step'),'9');
+  await s.screenshot({path:path.join(out,'partial-'+width+'.png')});
+  await s.getByRole('button',{name:es?'Dos colas':'Two queues',exact:true}).click();assert.deepEqual(await targets(),[3,0]);
+  const layout=await s.evaluate(e=>({page:document.documentElement.scrollWidth-innerWidth,component:e.scrollWidth-e.clientWidth,targets:[...e.querySelectorAll('input,button')].map(x=>x.getBoundingClientRect().height),canvases:e.querySelectorAll('canvas').length}));assert(layout.page<=1&&layout.component<=1,JSON.stringify(layout));assert(layout.targets.every(x=>x>=44),JSON.stringify(layout));assert.equal(errs.length,0,errs.join(';'));assert.equal(layout.canvases,0);
+  rows.push({width,locale,layout,errs,apiRequests:requests});await p.close();
+ }
+ const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});await staticPage.goto(base+'/es/projects/wiel',{waitUntil:'domcontentloaded'});const s=staticPage.locator('#queue-lab');await s.waitFor({state:'attached'});assert.equal(await s.getAttribute('data-queue-step'),'3');assert.equal(await s.locator('[data-target-filled]').count(),2);await staticPage.close();await browser.close();
+ fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(rows,null,2));console.log(rows)
+})().catch(e=>{console.error(e);process.exit(1)});
