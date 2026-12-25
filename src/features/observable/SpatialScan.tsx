@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { spatialComponents, type SpatialComponent } from './spatialAssembly';
 import { Exhibit } from './Exhibit';
+import { SpatialSectionLab } from './SpatialSectionLab';
 import { LensBench } from './LensBench';
 import { MeshBudgetLab } from './MeshBudgetLab';
 import { MaterialLightLab } from './MaterialLightLab';
@@ -93,6 +94,7 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
         return <li key={name}><span className={e.index}>0{i+1}</span><a className={e.partReference} href={'/observable/spatial/parts/'+name+'.webp'}>{assemblyLabels[name][locale]} <span aria-hidden="true">↗</span></a><span className={e.meter} aria-hidden="true"><i style={{width:(100*count/validation.triangles)+'%'}}/></span><span className={e.triangles}>{count.toLocaleString(locale)}</span></li>;
       })}</ol>
     </div>
+    <SpatialSectionLab locale={locale}/>
     <LensBench locale={locale}/>
     <MeshBudgetLab locale={locale}/>
     <MaterialLightLab locale={locale}/>
