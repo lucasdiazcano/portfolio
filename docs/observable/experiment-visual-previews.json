@@ -1,0 +1,209 @@
+{
+  "browser-mini-lab": {
+    "source": "H-beat-4.png",
+    "source_scope": "public browser-generated double-slit preset, actual canvas frame at beat 5",
+    "source_sha256": "f055dffce3f4104438d895007bf6d6e4836d0335f49371dc9ad94c7ddb025d55",
+    "crop": null,
+    "bytes": 7560,
+    "sha256": "66ae8cf8e00ea615cd7b64e713eeb17e6bed5711e89027d23b293225d7f46179"
+  },
+  "perception-context": {
+    "source": "observable/perception-context/checker-132.png",
+    "source_scope": "reference",
+    "source_sha256": "27c8149f607f933234c2d322c84502be2305028dca729e752fd1a30990a1ed33",
+    "crop": null,
+    "bytes": 1924,
+    "sha256": "f1e6998937fa6b1a820f71ae871389f6ac0925748f80c59b8b026113d2b56d37"
+  },
+  "film-editing": {
+    "source": "demos/editor/shot-217.webp",
+    "source_scope": "source frame",
+    "source_sha256": "f6586ed554365e5994d810d6dadb7ea0880caf243e40459f6c51855e804bf9cf",
+    "crop": null,
+    "bytes": 2140,
+    "sha256": "d5a933b4de38502c65135f8f6a2abadaa140703bc6dbb1d76027fd1133ab9d37"
+  },
+  "continuity-lab": {
+    "source": "observable/continuity/motion-after.webp",
+    "source_scope": "actual adjacent frame from continuity test",
+    "source_sha256": "482e20b9fdfee74657b3c3e17ffc7c81a6d90d132bb44fe58a7a545ea0324ded",
+    "crop": null,
+    "bytes": 13678,
+    "sha256": "0a4831bf46267bc92ad84c7ec0f12c50f4a62c3806bbbdc104ec0ded71c095ea"
+  },
+  "framing-lab": {
+    "source": "demos/editor/shot-582.webp",
+    "source_scope": "source frame",
+    "source_sha256": "e1ac62da9e51512b89ab8c38ef45d267c4234c8752c3a20f5ce9a0aff6f4b9f7",
+    "crop": null,
+    "bytes": 8028,
+    "sha256": "903bef2f6ae4d0a0eb75c1313d8614b70dc665f55172a54e69e666e87b073a15"
+  },
+  "documentary-product-demo": {
+    "source": "demos/documentary-engine.jpg",
+    "source_scope": "public film poster",
+    "source_sha256": "c2df7ac45b73da9f949cf5a38ba705a938ffd4acc832d66d523a202d93afc4b2",
+    "crop": null,
+    "bytes": 11472,
+    "sha256": "afb05cd4a3f059af49dbbe1a8b9b79d959d0720047487873670599817f295b21"
+  },
+  "film-process": {
+    "source": "demos/production/frame-250.webp",
+    "source_scope": "production frame",
+    "source_sha256": "aefde688c25ba99037334652ea5b17ac2d2bca38e609b36df228f261982dcae4",
+    "crop": null,
+    "bytes": 2828,
+    "sha256": "ef51ff1b78bb7b79cc53f05b751c298d0370060bf4fa97f2553962cf3e11d432"
+  },
+  "wiel-simulator": {
+    "source": "observable/experiment-index/wiel-synthetic.webp",
+    "source_scope": "synthetic simulator capture",
+    "source_sha256": "b6b4b89f9741dc03ad8a481d0725b5a927b28ae7d67d898cc69ebadaaacbbcd8",
+    "crop": null,
+    "bytes": 4580,
+    "sha256": "46c3317a2af855144d6a90ad33deac8d35c5fcf2e91ba4b2efca9a202a5f1394"
+  },
+  "queue-lab": {
+    "source": "queue-lab.png",
+    "source_scope": "actual local public route queue comparison excerpt",
+    "source_sha256": "4df0e4ab7287c81a4059a5512f9f503d08078b1d216628a176508055c81942f1",
+    "crop": [
+      8,
+      416,
+      1158,
+      924
+    ],
+    "bytes": 3780,
+    "sha256": "c02dd8250cb11816b62616b14710a59d7182b188625a117fd8793ae521af3738"
+  },
+  "causal-audit": {
+    "source": "causal-audit.png",
+    "source_scope": "actual local public route causal audit excerpt",
+    "source_sha256": "8b571c6b3ffa28a29022f4a7b6f5dfb502b0b7e014359aeac3452ef6b5effa94",
+    "crop": [
+      6,
+      164,
+      1160,
+      658
+    ],
+    "bytes": 4478,
+    "sha256": "93d6d5740fb679fd0ee6f2b49eece98f3660e78f4986bac6ec676e107bb5bc7d"
+  },
+  "intention-flow": {
+    "source": "intention-flow.png",
+    "source_scope": "actual local public route intention stage excerpt",
+    "source_sha256": "ed434ddedbc8ba639cf2735ffe7b97d8eadebae6e95d88616e4b3060cf3323ca",
+    "crop": [
+      7,
+      96,
+      1159,
+      700
+    ],
+    "bytes": 5516,
+    "sha256": "8925c772db5f21193f3a32b59ac33005caea850a877f39ad301c5086e1a51991"
+  },
+  "wiel-product-demo": {
+    "source": "demos/wiel.jpg",
+    "source_scope": "public demo poster",
+    "source_sha256": "fddee705495fae7d28242d14d6fe69261b231a81024a79833864fcb026a1f645",
+    "crop": null,
+    "bytes": 5150,
+    "sha256": "fa91b196a111a04441533069595c6d361ba5efe03d1bf27b6333e90276e0825d"
+  },
+  "thin-film-lab": {
+    "source": "observable/thin-film-reference.webp",
+    "source_scope": "computed optical model",
+    "source_sha256": "690ea79289b828cb913cd6b7de125c8ab6e50d9a9fe5bbe7c955d10938712e63",
+    "crop": null,
+    "bytes": 3084,
+    "sha256": "efdc8aadf111ed2e2925c188989635c6a168fe410dacb4d46f3229fdff168e79"
+  },
+  "caustic-lab": {
+    "source": "observable/caustics/ripple-12cm.png",
+    "source_scope": "computed map",
+    "source_sha256": "f9f5f8f294a1c2449608e1f0257f40dbd88fc9d5e7460b5fd14f54f26d2f66b6",
+    "crop": null,
+    "bytes": 2260,
+    "sha256": "44e51b8d53328d0cb51bfb740185189559718c3798aff9514b442998b19c3025"
+  },
+  "matter-live-lab": {
+    "source": "observable/matter-live/jets.webp",
+    "source_scope": "actual lab view",
+    "source_sha256": "887494190922ff66c6ea679d7267bf0bd83106e49cc197bb6561894a1b9d55a7",
+    "crop": null,
+    "bytes": 2076,
+    "sha256": "8f70d93c928d47695960d6ec7fd316c6a3e8320336d9f955cd70810ef85fe05e"
+  },
+  "heat-witness": {
+    "source": "images/heat/anisotropic.webp",
+    "source_scope": "static poster from actual component",
+    "source_sha256": "c6155abb3e7240c0da278c4732e3e7996a00e24434e39719dda79fe67f66a970",
+    "crop": null,
+    "bytes": 4278,
+    "sha256": "d8b273cc4cedd4dd7d2b09440a61214181a62f0063b7c685baac71bd8740f32c"
+  },
+  "material-light": {
+    "source": "observable/material-light/original-right.webp",
+    "source_scope": "Cycles render",
+    "source_sha256": "79f7a4078c298e32374a40b9686187ed4b3fbe38b5ed0a3dcbe4b5db013daaef",
+    "crop": null,
+    "bytes": 4836,
+    "sha256": "6c691017506f65f8fe83279eea440d9f6f42f6cbaaff0003708dcb2901963354"
+  },
+  "mesh-budget": {
+    "source": "observable/mesh-budget/balanced-close-topology.webp",
+    "source_scope": "actual geometry",
+    "source_sha256": "6d88020c86824c1dbc9257bab0ab711e6aaf6021d6f867b552249f826eb0063c",
+    "crop": null,
+    "bytes": 6800,
+    "sha256": "ff47a97737bc148197cc84d7bcfb7abc1b8ee228a6c6fbd3baba91f4521cf2e1"
+  },
+  "spatial-scanner-title": {
+    "source": "observable/spatial/components.webp",
+    "source_scope": "component render",
+    "source_sha256": "eb62d0690d63bed7b02c9c4d641a0d24f33cf201446f228b79578f2484a888ad",
+    "crop": null,
+    "bytes": 2730,
+    "sha256": "6cd3f3c2ddae57d66c1e1961ca4a9cc65ab8bb3366231fc3c186dbb284c607f2"
+  },
+  "spatial-sections": {
+    "source": "observable/spatial-sections/front.webp",
+    "source_scope": "front orthographic locator for mesh sections (Cycles render)",
+    "source_sha256": "7677f8bb1e047f20c09c6a9ad38acae6ea6fa7f0fb2f298d793889be6cbfe6ed",
+    "crop": null,
+    "bytes": 4208,
+    "sha256": "f7d32cf371e9820a19670bc050a321de384a1b58fb5a2c7a6c6f1a3e49f8f8ba"
+  },
+  "lens-bench": {
+    "source": "observable/spatial-optics.webp",
+    "source_scope": "component poster",
+    "source_sha256": "9c6dba2eef5e4e5540b17277668803ca5307e29b44a3fa79e071dc901f4be793",
+    "crop": null,
+    "bytes": 3866,
+    "sha256": "936db589a3a9cdeff4f1aed1888dbbc688efc53f3dd866c2ffc6c94e03d1754e"
+  },
+  "focus-rack": {
+    "source": "observable/focus-rack/lens.webp",
+    "source_scope": "Cycles render",
+    "source_sha256": "a2fa5e12744c9a241c207ab17529856ec179dcdb6121cbbb413089d434a82b3b",
+    "crop": null,
+    "bytes": 6100,
+    "sha256": "e93e43a6aa48483e39823c6716be7ec6935f7b24edec48f3d89e7c21436ecf38"
+  },
+  "texture-filtering": {
+    "source": "observable/texture-filtering/pitch17-reference.webp",
+    "source_scope": "numerical reference",
+    "source_sha256": "c4e3c100c1d6eb7a76f946056934e2fabd1c0079fb0d4d1a69c717be03341d8b",
+    "crop": null,
+    "bytes": 4632,
+    "sha256": "126c394b25137f32d3affeeda171255cb6b034fb2ad476d57e13fcc33d6e5582"
+  },
+  "surface-relief": {
+    "source": "observable/surface-relief/grazing-displaced.webp",
+    "source_scope": "Cycles geometric relief render",
+    "source_sha256": "7ccbd0ebe31c3c9854cb14e40e83eafc9d78b2f2287278ccdd610a91cbf60110",
+    "crop": null,
+    "bytes": 3728,
+    "sha256": "998c2eff38329ce593de244a79d57c86bd80346461eb837f786b641c56c103b9"
+  }
+}

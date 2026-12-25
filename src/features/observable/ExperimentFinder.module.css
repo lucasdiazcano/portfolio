@@ -25,3 +25,24 @@
 @media(max-width:420px){.header{display:block}.header>p{margin-top:6px}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.clear{grid-column:1/-1}.result{grid-template-columns:54px minmax(0,1fr) 16px}}
 
 .finder[hidden]{display:none}
+
+/* Visual mode changes only filtered results; existing project archive stays intact. */
+.viewSwitch{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}
+.viewSwitch button{min-height:44px;padding:8px 14px;font:inherit;font-size:.78rem;color:#c2d2e1;border:1px solid #40556c;background:#0a1421;cursor:pointer}
+.viewSwitch button[aria-pressed="true"]{color:#e8c48b;border-color:#bb9d70;background:#17273a}
+.viewSwitch button:focus-visible,.visualResult:focus-visible{outline:2px solid #87dbff;outline-offset:3px}
+.results .visualList{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.visualResult{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#0f1b2a;border:1px solid #40556c;color:#edf4fc;text-decoration:none;padding:9px;min-width:0}
+.visualResult:hover{border-color:#e8c48b;background:#1c2c40}
+.resultInfo{display:grid;grid-template-columns:56px minmax(0,1fr) 16px;align-items:center;gap:10px;min-width:0;width:100%}
+.result{display:flex;align-items:center}
+.preview{min-width:0;display:grid;gap:6px;align-content:start}
+.previewImage{display:block;aspect-ratio:16/9;background:#080f18;overflow:hidden;border:1px solid #30465b;box-sizing:border-box}
+.previewImage img{display:block;width:100%;height:100%;object-fit:contain}
+.previewCaption{color:#bacbdc;font-size:.7rem;line-height:1.35;overflow-wrap:anywhere}
+.preview[data-preview-scope="project"] .previewCaption{color:#e8c48b}
+.noPreview{display:grid;place-items:center;aspect-ratio:16/9;background:#0a1421;border:1px dashed #40556c;text-align:center;color:#a7bdd0;font-size:.76rem;padding:8px;box-sizing:border-box}
+.visualResult>.resultInfo{margin-top:auto}
+@media(max-width:420px){.resultInfo{grid-template-columns:54px minmax(0,1fr) 16px}}
+
+.browseAll{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:8px 14px;border:1px solid #bb9d70;background:#17273a;color:#e8c48b;font:inherit;font-size:.82rem;cursor:pointer}.browseAll:hover{background:#24364b}.browseAll:focus-visible{outline:2px solid #87dbff;outline-offset:3px}
