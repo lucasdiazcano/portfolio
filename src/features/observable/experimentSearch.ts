@@ -7,7 +7,7 @@ type Keywords={ [P in typeof experimentIndex[number] as P['id']]: { [A in P['ent
 /** Curated aliases describe only existing experiences, not unimplemented features. */
 const keywords:Keywords={
  'documentary-engine':{
-  'browser-mini-lab':{es:'mini documental generar video animación ciencia navegador',en:'mini documentary create video animation science browser'},
+  'browser-mini-lab':{es:'mini documental generar video animación ciencia navegador doble rendija interferencia difracción',en:'mini documentary create video animation science browser double slit interference diffraction'},
   'perception-context':{es:'ojo visión percepción ilusión contraste luz',en:'eye vision perception illusion contrast light'},
   'film-editing':{es:'montaje editor edición clips cortes fragmentos audio subtítulos',en:'editing editor montage clips cuts footage audio captions subtitles'},
   'continuity-lab':{es:'continuidad edición cortes secuencia montaje',en:'continuity editing cuts sequence montage'},

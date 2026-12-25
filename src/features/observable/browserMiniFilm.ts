@@ -1,7 +1,8 @@
 // Public, reviewed visual recipes built from the portfolio's public models.
 // This is a local visual preview, not an open-domain language model.
 import { benchMetrics, traceBenchRay, lensSurfaces, lensBench } from './lensBench';
-export type Topic='perception'|'focus';
+import { paintDiffraction } from './browserDiffractionVisual';
+export type Topic='perception'|'focus'|'diffraction';
 export type Layout='wide'|'vertical';
 export type MiniPlan={topic:Topic;layout:Layout;variation:number;title:string;beats:readonly (readonly [string,string])[];source:string};
 const recipes={
@@ -18,7 +19,14 @@ const recipes={
  ['Move the sensor','Away from focus, the converging rays hit different positions.'],
  ['Find the smallest spot','Moving the sensor toward the minimum RMS spot brings the image into focus.'],
  ['Change the aperture','A smaller opening excludes marginal rays and reduces geometric blur.'],
- ['A real optical tradeoff','The best sensor position depends on aperture; diffraction is outside this model.']]}
+ ['A real optical tradeoff','The best sensor position depends on aperture; diffraction is outside this model.']]},
+ diffraction:{title:'Why light makes bright and dark bands',source:'https://openstax.org/books/university-physics-volume-3/pages/4-3-double-slit-diffraction',beats:[
+ ['A narrow opening','Coherent light spreads after passing through a narrow slit, producing a broad diffraction lobe.'],
+ ['Width controls diffraction','Narrow the opening and the central lobe widens. The first dark direction satisfies a sin θ = λ.'],
+ ['Open a second slit','Both openings transmit the same coherent wave. The fields add before intensity is measured.'],
+ ['Bright and dark fringes','Increase the slit separation: adjacent fringes crowd closer together under the same broad envelope.'],
+ ['Wavelength changes the pattern','Longer wavelengths spread the fringes and the diffraction envelope.'],
+ ['One pattern, two scales','Slit width sets the broad envelope; slit separation sets fringe spacing. This is the far-field angular model.']]}
 } as const;
 export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  if(typeof prompt!=='string'||prompt.length>180||!prompt.trim()||/https?:|[<>\\;{}]/.test(prompt))throw new Error('unsupported');
@@ -26,8 +34,9 @@ export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  const q=prompt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/^¿/,'').replace(/[?]$/,'').replace(/\s+/g,' ');
  const vision=['why do two gray patches look different','why do two grey patches look different','why do identical gray squares look different','how does context change perceived lightness','por que los dos grises parecen distintos','por que dos grises iguales se ven distintos','como cambia el contexto la percepcion'].includes(q);
  const focus=['how does a lens focus light','how does a camera focus','why does a camera need to focus','how does focus work','como enfoca una lente','como enfoca una camara','por que una lente enfoca la luz'].includes(q);
- if(vision===focus)throw new Error('unsupported');
- const topic=vision?'perception':'focus';return {topic,layout,variation,...recipes[topic]};
+ const diffraction=['why does light make fringes','how does double slit interference work','why does light form bright and dark bands','por que la luz forma franjas','como funciona la interferencia de doble rendija','por que la luz forma bandas claras y oscuras'].includes(q);
+ if(Number(vision)+Number(focus)+Number(diffraction)!==1)throw new Error('unsupported');
+ const topic=vision?'perception':focus?'focus':'diffraction';return {topic,layout,variation,...recipes[topic]};
 }
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -74,7 +83,7 @@ function optics(ctx:CanvasRenderingContext2D,r:Rect,d:Rect,beat:number,u:number,
  const mag=R/8;for(const hit of m.spots){ctx.fillStyle='#8be8ff';ctx.beginPath();ctx.arc(cx+hit.y*mag,cy+hit.z*mag,1.8,0,Math.PI*2);ctx.fill();}
  text(ctx,'RMS '+m.rms.toFixed(3)+' mm',cx,d.y+d.h*.76,16,C.accent,700,'center');text(ctx,'Aperture '+a.toFixed(1)+' mm · sensor '+sensor.toFixed(1)+' mm',cx,d.y+d.h*.87,Math.min(13,d.w/24),C.sub,500,'center');
 }
-export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTMLImageElement,frame:number){
+export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTMLImageElement|null,frame:number){
  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D unavailable');const W=canvas.width,H=canvas.height,portrait=H>W;
  const s=W/(portrait?540:960);ctx.setTransform(s,0,0,s,0,0);const w=W/s,h=H/s;
  const i=Math.min(1439,Math.max(0,Math.floor(frame))),beat=Math.floor(i/240),u=(i%240)/239;
@@ -82,7 +91,7 @@ export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTML
  text(ctx,'DOCUMENTARY LAB / LOCAL VISUAL PREVIEW',24,18,12,C.teal,700);text(ctx,plan.title,24,42,portrait?24:29,C.ink,650);text(ctx,String(beat+1).padStart(2,'0')+'  '+plan.beats[beat][0],24,86,portrait?20:21,C.accent,650);
  const a=portrait?{x:20,y:132,w:w-40,h:350}:{x:24,y:125,w:590,h:302};
  const b=portrait?{x:20,y:496,w:w-40,h:278}:{x:628,y:125,w:308,h:302};
- if(plan.topic==='perception')perception(ctx,a,b,image,beat,u,plan.variation);else optics(ctx,a,b,beat,u,plan.variation);
- const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':'Ideal spherical lens in air · no diffraction model',36,y+(portrait?94:50),12,C.sub);
+ switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;default:throw new Error('Unsupported recipe');}
+ const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
  ctx.fillStyle='#28485a';ctx.fillRect(0,h-5,w,5);ctx.fillStyle=C.teal;ctx.fillRect(0,h-5,w*(i+1)/1440,5);ctx.setTransform(1,0,0,1,0,0);
 }
