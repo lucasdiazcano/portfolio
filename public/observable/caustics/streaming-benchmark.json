@@ -1,0 +1,42 @@
+{
+  "stage": "trace and deposit 2^21 source rays across 3 depths, 256\u00b2",
+  "runs": {
+    "full": [
+      {
+        "seconds": 1.3945208260010986,
+        "peak_rss_kib": 566556,
+        "ledger": 1.1102230246251565e-16
+      },
+      {
+        "seconds": 1.1702668500001892,
+        "peak_rss_kib": 566560,
+        "ledger": 1.1102230246251565e-16
+      },
+      {
+        "seconds": 1.227723028998298,
+        "peak_rss_kib": 566304,
+        "ledger": 1.1102230246251565e-16
+      }
+    ],
+    "stream": [
+      {
+        "seconds": 1.1162528950007982,
+        "peak_rss_kib": 123676,
+        "ledger": 0.0
+      },
+      {
+        "seconds": 1.0907197579981585,
+        "peak_rss_kib": 123664,
+        "ledger": 0.0
+      },
+      {
+        "seconds": 1.0750879740007804,
+        "peak_rss_kib": 123512,
+        "ledger": 0.0
+      }
+    ]
+  },
+  "max_abs_difference": 4.973799150320701e-14,
+  "median_speedup": 1.1256081316905704,
+  "median_rss_ratio": 4.581414154483116
+}
