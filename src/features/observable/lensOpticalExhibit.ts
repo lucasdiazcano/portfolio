@@ -1,6 +1,6 @@
-import { BoxGeometry, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Quaternion, RingGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
+import { BoxGeometry, Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Quaternion, RingGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { benchMetrics, lensBench, lensControls, lensSurfaces, traceBenchRay, type LensControls } from './lensBench';
+import { benchMetrics, lensBench, lensControls, lensLines, lensSurfaces, spectralBench, traceBenchRay, type LensControls } from './lensBench';
 import type { ProceduralExhibit } from './proceduralExhibits';
 
 // Independent physical demonstration, not internals inferred from the GLB.
@@ -15,8 +15,8 @@ export function createLensOpticalExhibit():ProceduralExhibit{
   const board=m(new MeshStandardMaterial({color:'#24515a',metalness:.48,roughness:.46}));
   const black=m(new MeshStandardMaterial({color:'#0c151d',metalness:.25,roughness:.63}));
   const glass=m(new MeshPhysicalMaterial({color:'#b0e5fc',metalness:0,roughness:.035,transparent:true,transmission:0,opacity:.42,thickness:.6,depthWrite:false,ior:lensBench.index,envMapIntensity:2.1,clearcoat:.65,clearcoatRoughness:.07}));
-  const rayMat=m(new MeshBasicMaterial({color:'#86ddff',toneMapped:false,transparent:true,opacity:.83,depthWrite:false}));
-  const hitMat=m(new MeshBasicMaterial({color:'#f4cb88',toneMapped:false}));
+  const rayMat=m(new MeshBasicMaterial({color:'#ffffff',toneMapped:false,transparent:true,opacity:.83,depthWrite:false}));
+  const hitMat=m(new MeshBasicMaterial({color:'#ffffff',toneMapped:false}));
   const box=(parent:Group,w:number,h:number,d:number,pos:Vector3,mat:Material)=>{const o=new Mesh(g(new RoundedBoxGeometry(w*scale,h*scale,d*scale,2,Math.min(w,h,d)*scale*.16)),mat);o.position.copy(pos);parent.add(o);return o;};
   const ring=(x:number,inner:number,outer:number,mat:Material,start=0,len=Math.PI*2)=>{
     const o=new Mesh(g(new RingGeometry(inner*scale,outer*scale,64,1,start,len)),mat);
@@ -78,9 +78,9 @@ export function createLensOpticalExhibit():ProceduralExhibit{
   for(let i=0;i<4;i++){dummy.position.set(-2.22*scale,(i%2===0?-11:11)*scale,(i<2?-14:14)*scale);dummy.updateMatrix();sensorBolts.setMatrixAt(i,dummy.matrix);}sensor.add(sensorBolts);
   box(sensor,6.5,3.4,29,new Vector3(1.5*scale,-16.5*scale,0),alloy);
   // 13 rays in the visible section, 3 segments each; each path bends only at the spherical interfaces.
-  const rays=new InstancedMesh(g(new CylinderGeometry(.013,.013,1,8,1)),rayMat,39);
+  const rays=new InstancedMesh(g(new CylinderGeometry(.013,.013,1,8,1)),rayMat,117);
   rays.instanceMatrix.setUsage(DynamicDrawUsage);rays.frustumCulled=false;rays.renderOrder=4;root.add(rays);
-  const spots=new InstancedMesh(g(new CylinderGeometry(.020,.020,.013,12)),hitMat,48);
+  const spots=new InstancedMesh(g(new CylinderGeometry(.020,.020,.013,12)),hitMat,144);
   spots.instanceMatrix.setUsage(DynamicDrawUsage);spots.frustumCulled=false;root.add(spots);
   const matrix=new Matrix4(),quat=new Quaternion(),v=new Vector3(),mid=new Vector3(),s=new Vector3(),up=new Vector3(0,1,0);
   function segment(a:Vector3,b:Vector3,index:number){v.subVectors(b,a);const l=v.length();quat.setFromUnitVectors(up,v.normalize());mid.addVectors(a,b).multiplyScalar(.5);s.set(1,l,1);matrix.compose(mid,quat,s);rays.setMatrixAt(index,matrix);}
@@ -88,15 +88,27 @@ export function createLensOpticalExhibit():ProceduralExhibit{
   const set=(c:LensControls)=>{
     if(disposed)return;
     const {aperture,sensor:distance}=lensControls(c.aperture,c.sensor);
-    const tag=aperture+':'+distance;if(tag===last)return;last=tag;
+    const spectral=c.spectral===true;const tag=aperture+':'+distance+':'+spectral;if(tag===last)return;last=tag;
     sensor.position.copy(P(lensBench.thickness+distance+2.16));
     // RingGeometry uses two consecutive rings; alter only inner ring, leave outer fixed.
     for(let i=0;i<irisPos.count;i++){const x=irisPos.getX(i),y=irisPos.getY(i),r=Math.hypot(x,y);if(i<=64){const a=Math.atan2(y,x),d=aperture*scale;irisPos.setXYZ(i,Math.cos(a)*d,Math.sin(a)*d,0);}else if(r===0){irisPos.setXYZ(i,0,15*scale,0);}}
     irisPos.needsUpdate=true;
-    for(let i=0;i<13;i++){const ray=traceBenchRay(aperture*(i-6)/6,distance);const path=[ray.start,ray.entry,ray.exit,ray.end].map(([x,y])=>P(x,y));for(let j=0;j<3;j++)segment(path[j],path[j+1],i*3+j);}
-    rays.instanceMatrix.needsUpdate=true;
-    benchMetrics(aperture,distance).spots.forEach((p,i)=>{dummy.position.copy(P(lensBench.thickness+distance-.03,p.y,p.z));dummy.rotation.set(0,0,Math.PI/2);dummy.updateMatrix();spots.setMatrixAt(i,dummy.matrix);});
-    spots.instanceMatrix.needsUpdate=true;
+    const bands=spectral?lensLines:[{index:lensBench.index,color:'#86ddff'}];
+    rays.count=bands.length*39;
+    for(const [band,line] of bands.entries()){
+      const tint=new Color(line.color),az=spectral?(band-1)*Math.PI/5:0;
+      for(let i=0;i<13;i++){
+        const ray=traceBenchRay(aperture*(i-6)/6,distance,line.index);
+        // Rotational symmetry: each band is sampled in a distinct meridional plane.
+        const path=[ray.start,ray.entry,ray.exit,ray.end].map(([x,y])=>P(x,y*Math.cos(az),y*Math.sin(az)));
+        for(let j=0;j<3;j++){const idx=band*39+i*3+j;segment(path[j],path[j+1],idx);rays.setColorAt(idx,tint);}
+      }
+    }
+    rays.instanceMatrix.needsUpdate=true;if(rays.instanceColor)rays.instanceColor.needsUpdate=true;
+    const impacts=spectral?spectralBench(aperture,distance).spots:benchMetrics(aperture,distance).spots.map(p=>({...p,color:'#f4cb88'}));
+    spots.count=impacts.length;
+    impacts.forEach((p,i)=>{dummy.position.copy(P(lensBench.thickness+distance-.03,p.y,p.z));dummy.rotation.set(0,0,Math.PI/2);dummy.updateMatrix();spots.setMatrixAt(i,dummy.matrix);spots.setColorAt(i,new Color(p.color));});
+    spots.instanceMatrix.needsUpdate=true;if(spots.instanceColor)spots.instanceColor.needsUpdate=true;
   };
   set({aperture:12,sensor:48});
   return {root,parts:[],update:()=>{},setLensControls:set,dispose:()=>{if(disposed)return;disposed=true;geometries.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());ribs.dispose();rays.dispose();pixelGrid.dispose();spots.dispose();bolts.dispose();sensorBolts.dispose();}};

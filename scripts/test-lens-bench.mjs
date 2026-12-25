@@ -23,3 +23,34 @@ test('sensor points agree with meridional ray radius, invalid controls fail clos
  assert.throws(()=>lensControls(NaN,48));assert.throws(()=>traceBenchRay(16,48));assert.throws(()=>traceBenchRay(1,Infinity));
  assert.deepEqual(lensControls(100,0),{aperture:15,sensor:30});
 });
+
+import {lensLines,focusProfile,spectralBench,readLensControls} from '../src/features/observable/lensBench.ts';
+test('N-BK7 spectral lines are independent and match thick paraxial optics',()=>{
+ for(const l of lensLines){
+  const phi=(l.index-1)/lensBench.radius,A=1-lensBench.thickness/l.index*phi,C=-phi*(2-lensBench.thickness/l.index*phi);
+  assert.ok(Math.abs(traceBenchRay(.001,48,l.index).axisFocus+A/C)<1e-6);
+ }
+ for(const aperture of [3,6,12,15]){
+  const s=spectralBench(aperture,48);
+  assert.equal(s.spots.length,144);assert.ok(s.lines[0].metrics.best<s.lines[1].metrics.best&&s.lines[1].metrics.best<s.lines[2].metrics.best);
+  assert.ok(s.spread>.4&&s.spread<1);
+  assert.ok(s.combined.best>s.lines[0].metrics.best&&s.combined.best<s.lines[2].metrics.best);
+ }
+ assert.equal(readLensControls({lensAperture:'12',lensSensor:'48',lensSpectral:'true'}).spectral,true);
+ assert.equal(readLensControls({lensAperture:'12',lensSensor:'48'}).spectral,false);
+ assert.throws(()=>traceBenchRay(3,48,NaN));
+});
+test('exact through-focus curve agrees with independently retraced rays, 4 apertures × 65 planes',()=>{
+ let error=0;
+ for(const aperture of [3,6,12,15]){
+  const s=spectralBench(aperture,48),curves=s.lines.map(l=>focusProfile(l.metrics.rays));
+  for(let i=0;i<65;i++){
+    const z=30+28*i/64,ref=spectralBench(aperture,z);
+    for(let j=0;j<3;j++)error=Math.max(error,Math.abs(curves[j].rmsAt(z)-ref.lines[j].metrics.rms));
+    const combined=Math.sqrt(ref.lines.reduce((x,l)=>x+l.metrics.rms**2,0)/3);
+    error=Math.max(error,Math.abs(s.combined.rmsAt(z)-combined));
+  }
+  assert.ok(s.combined.rmsAt(s.combined.best)<s.combined.rmsAt(s.combined.best+.1));
+ }
+ assert.ok(error<1e-11,`max error ${error}`);
+});
