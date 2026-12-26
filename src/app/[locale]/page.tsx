@@ -5,6 +5,7 @@ import { PortfolioNav, PortfolioFooter } from './components/PortfolioNav';
 import { Reveal } from './components/ObservatoryMotion';
 import { wielLinks } from './components/WielFeature';
 import { Exhibit } from '@/features/observable/Exhibit';
+import { CondensationSpecimen } from '@/features/observable/CondensationSpecimen';
 import { featuredCases, getFeaturedCase, matterLaboratoryUrl } from '@/features/observable/caseRegistry';
 import { EnginePlate } from '@/features/observable/EnginePlate';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
@@ -92,11 +93,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div className={s.routeList}>
                 <a href="#projects" className={s.link}>{c.explore} ↓</a>
                 <Link href="/profile" data-art-flight="identity" className={s.link}>{c.me} ↗</Link>
+                <a className={s.link} href="#condensation-specimen">{locale==='es'?'Vidrio vivo':'Living glass'} ↓</a>
               </div>
             </div>
           </div>
           <p className={s.coordinate}>{c.portrait}</p>
         </header>
+        <div className={s.frame}><CondensationSpecimen locale={locale}/></div>
 
         <section id="projects" aria-labelledby="observable-work" className={`${s.frame} ${s.gallery}`}>
           <Reveal>
