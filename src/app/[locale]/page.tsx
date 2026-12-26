@@ -7,7 +7,7 @@ import { wielLinks } from './components/WielFeature';
 import { Exhibit } from '@/features/observable/Exhibit';
 import { CondensationSpecimen } from '@/features/observable/CondensationSpecimen';
 import { featuredCases, getFeaturedCase, matterLaboratoryUrl } from '@/features/observable/caseRegistry';
-import { EnginePlate } from '@/features/observable/EnginePlate';
+import { MatterShowcase } from '@/features/observable/MatterShowcase';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
 import { LiveLabBench } from './components/demos/LiveLabBench';
@@ -145,7 +145,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </article>
 
           <article className={s.feature} id="matter-engine">
-            <EnginePlate kind="matter" locale={locale} />
+            <MatterShowcase locale={locale} />
             <Reveal className={s.bodyCopy} delay={90}>
               <p className={s.sectionTag}><b>{matter.number}</b>{matter.title}</p>
               <h3>{matter.thesis[locale]}</h3>
