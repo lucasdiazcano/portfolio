@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {CaseLocale} from './caseRegistry';
-import {capsFor,dryPixels,paintCaps} from './condensationOptics';
+import {capsFor,dryPixels,paintCaps,prepareCaps,paintPreparedCaps,type PreparedCaps} from './condensationOptics';
 import s from './CondensationSpecimen.module.css';
 import {Link} from '@/i18n/routing';
 export function CondensationSpecimen({locale}:{locale:CaseLocale}){
@@ -11,9 +11,18 @@ export function CondensationSpecimen({locale}:{locale:CaseLocale}){
   const canvas=surface.current,region=stage.current;if(!canvas||!region)return;
   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;
   const media=matchMedia('(prefers-reduced-motion: reduce)');let visible=false,active=!document.hidden,raf=0,last=0,elapsed=0,drawn=0;
+  let cached:{time:number;wet:number;caps:PreparedCaps|null}|null=null;let cacheBuilds=0;
   let size=0,base:Uint8ClampedArray<ArrayBufferLike>,output:ImageData,caps:ReturnType<typeof capsFor>;
-  const resize=()=>{const w=Math.max(240,Math.min(760,Math.round(region.getBoundingClientRect().width))),h=Math.round(w*9/16);if(w===size)return;size=w;canvas.width=w;canvas.height=h;base=dryPixels(w,h);output=ctx.createImageData(w,h);caps=capsFor(w,h);model.current.dirty=true;};
-  const paint=()=>{if(!size)resize();if(!base||!output||!caps)return;const start=performance.now();paintCaps(output.data,base,canvas.width,canvas.height,caps,elapsed,model.current.lightX,model.current.lightY,model.current.wet);ctx.putImageData(output,0,0);canvas.dataset.ready='true';canvas.dataset.frames=String(++drawn);canvas.dataset.paintMs=(performance.now()-start).toFixed(2);canvas.dataset.droplets=String(caps.length);model.current.dirty=false;};
+  const resize=()=>{const w=Math.max(240,Math.min(760,Math.round(region.getBoundingClientRect().width))),h=Math.round(w*9/16);if(w===size)return;cached=null;size=w;canvas.width=w;canvas.height=h;base=dryPixels(w,h);output=ctx.createImageData(w,h);caps=capsFor(w,h);model.current.dirty=true;};
+  const paint=()=>{if(!size)resize();if(!base||!output||!caps)return;const start=performance.now();const m=model.current;let path='live';
+   if(m.playing&&!media.matches){cached=null;paintCaps(output.data,base,canvas.width,canvas.height,caps,elapsed,m.lightX,m.lightY,m.wet);}
+   else if(m.wet===0){cached=null;output.data.set(base);path='dry';}
+   else{
+    if(!cached||cached.time!==elapsed||cached.wet!==m.wet){cached={time:elapsed,wet:m.wet,caps:prepareCaps(canvas.width,canvas.height,caps,elapsed,m.wet)};cacheBuilds++;}
+    if(cached.caps){paintPreparedCaps(output.data,base,cached.caps,m.lightX,m.lightY);path='cached';}
+    else paintCaps(output.data,base,canvas.width,canvas.height,caps,elapsed,m.lightX,m.lightY,m.wet);
+   }
+   canvas.dataset.opticPath=path;canvas.dataset.cacheBuilds=String(cacheBuilds);canvas.dataset.cacheBytes=String(cached?.caps?.allocatedBytes??0);ctx.putImageData(output,0,0);canvas.dataset.ready='true';canvas.dataset.frames=String(++drawn);canvas.dataset.paintMs=(performance.now()-start).toFixed(2);canvas.dataset.droplets=String(caps.length);model.current.dirty=false;};
   const tick=(now:number)=>{
    raf=0;if(!visible||!active)return;
    if(!last)last=now;
@@ -21,9 +30,10 @@ export function CondensationSpecimen({locale}:{locale:CaseLocale}){
    if(visible&&active&&((model.current.playing&&!media.matches)||model.current.dirty))raf=requestAnimationFrame(tick);
   };
   const wake=()=>{if(visible&&active&&!raf){last=0;raf=requestAnimationFrame(tick)}};
-  const visibility=()=>{active=!document.hidden;if(!active&&raf){cancelAnimationFrame(raf);raf=0}else wake()};
+  const release=()=>{cached=null;canvas.dataset.cacheBytes='0';};
+  const visibility=()=>{active=!document.hidden;if(!active){release();if(raf)cancelAnimationFrame(raf);raf=0}else wake()};
   const motion=()=>{setReduced(media.matches);if(media.matches){model.current.playing=false;setPlaying(false)}model.current.dirty=true;wake()};
-  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.5;if(!visible){if(raf)cancelAnimationFrame(raf);raf=0}else{resize();model.current.dirty=true;wake()}},{threshold:[0,.5]});
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.5;if(!visible){release();if(raf)cancelAnimationFrame(raf);raf=0}else{resize();model.current.dirty=true;wake()}},{threshold:[0,.5]});
   const ro=new ResizeObserver(()=>{if(visible){resize();wake()}});observer.observe(region);ro.observe(region);
   const change=()=>wake();
   region.addEventListener('condensation-change',change);document.addEventListener('visibilitychange',visibility);media.addEventListener('change',motion);motion();

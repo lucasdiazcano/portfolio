@@ -80,3 +80,50 @@ export function paintCaps(pixels:Uint8ClampedArray,base:Uint8ClampedArray,w:numb
   }
  }
 }
+
+// Separate, lazy frozen-frame path. Float64 preserves LUT rounding and order.
+const PREPARED_STRIDE=10,MAX_PREPARED_RECORDS=100000; // hard 8 MB allocation ceiling
+export type PreparedCaps={rows:Float64Array;records:number;allocatedBytes:number};
+export function prepareCaps(w:number,h:number,caps:readonly Cap[],time:number,wet=1):PreparedCaps|null{
+ const thetaS=Math.sin(ANGLE),thetaC=Math.cos(ANGLE);
+ const scale=Math.sqrt(clamp(wet));let capacity=0;
+ for(const cap of caps){const a=radiusAt(cap,time)*scale;if(a<.42)continue;const x0=Math.max(0,Math.floor(cap.x-a-1)),x1=Math.min(w,Math.ceil(cap.x+a+1)),y0=Math.max(0,Math.floor(cap.y-a-1)),y1=Math.min(h,Math.ceil(cap.y+a+1));capacity+=Math.max(0,x1-x0)*Math.max(0,y1-y0);if(capacity>MAX_PREPARED_RECORDS)return null;}
+ const rows=new Float64Array(capacity*PREPARED_STRIDE);let used=0;
+ // fixed relative glass and backdrop depth; normalized to pane height
+ const sheet=h*.12, gap=h*.22;
+ for(const cap of caps){
+  const a=radiusAt(cap,time)*scale;if(a<.42)continue;
+  const R=a/thetaS,x0=Math.max(0,Math.floor(cap.x-a-1)),x1=Math.min(w,Math.ceil(cap.x+a+1)),y0=Math.max(0,Math.floor(cap.y-a-1)),y1=Math.min(h,Math.ceil(cap.y+a+1));
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const dx=x+.5-cap.x,dy=y+.5-cap.y,d2=dx*dx+dy*dy;if(d2>(a+.5)**2)continue;
+   const radius=Math.sqrt(d2),coverage=clamp(a+.5-radius);if(coverage===0)continue;
+   const nx=dx/R,ny=dy/R,ns=nx*nx+ny*ny;if(ns>=1)continue;
+   const nz=Math.sqrt(1-ns),height=Math.max(0,R*(nz-thetaC)),aw=fresnel(1,WATER,nz);
+   const factor=nz/WATER-aw.c,tx=factor*nx,ty=factor*ny,tz=-1/WATER+factor*nz;
+   const wg=fresnel(WATER,GLASS,-tz),ux=tx*WATER/GLASS,uy=ty*WATER/GLASS,ga=fresnel(GLASS,1,wg.c),vx=ux*GLASS,vy=uy*GLASS;
+   const sx=x+.5+tx*height/Math.max(.001,-tz)+ux*sheet/Math.max(.001,wg.c)+vx*gap/Math.max(.001,ga.c);
+   const sy=y+.5+ty*height/Math.max(.001,-tz)+uy*sheet/Math.max(.001,wg.c)+vy*gap/Math.max(.001,ga.c);
+   const T=(1-aw.r)*(1-wg.r)*(1-ga.r),background=target(sx,sy,w,h);
+   // First-interface reflection sampled from two finite angular luminaires.
+   const rx=2*nz*nx,ry=2*nz*ny,rz=2*nz*nz-1;
+   const positiveZ=Math.max(0,rz),amb=.028+.07*positiveZ,p=(y*w+x)*4;
+   const i=used++*PREPARED_STRIDE;
+   rows[i]=p;rows[i+1]=coverage;rows[i+2]=rx;rows[i+3]=ry;rows[i+4]=positiveZ;rows[i+5]=amb;rows[i+6]=aw.r;rows[i+7]=T*background[0];rows[i+8]=T*background[1];rows[i+9]=T*background[2];
+  }
+ }
+ return {rows:rows.subarray(0,used*PREPARED_STRIDE),records:used,allocatedBytes:rows.byteLength};
+}
+/** Re-evaluate the two direct studio lights for the already traced, frozen caps.
+ * Retain cap order: antialiased edge records can share a destination pixel.
+ */
+export function paintPreparedCaps(pixels:Uint8ClampedArray,base:Uint8ClampedArray,prepared:PreparedCaps,lightX:number,lightY:number){
+ pixels.set(base);const lx=clamp(lightX,-1,1),ly=clamp(lightY,-1,1),a=prepared.rows;
+ for(let i=0;i<a.length;i+=PREPARED_STRIDE){
+  const p=a[i],coverage=a[i+1],rx=a[i+2],ry=a[i+3],rz=a[i+4],amb=a[i+5],reflection=a[i+6];
+  const light1=7.5*Math.exp(-(((rx+.48-lx*.30)/.22)**4)-(((ry+.40-ly*.24)/.36)**4))*rz;
+  const light2=5.5*Math.exp(-(((rx-.56-lx*.18)/.27)**4)-(((ry-.16-ly*.18)/.21)**4))*rz;
+  pixels[p]=Math.round(mix(base[p],code(a[i+7]+reflection*(amb*.55+light1*.72+light2)),coverage));
+  pixels[p+1]=Math.round(mix(base[p+1],code(a[i+8]+reflection*(amb*.78+light1*.92+light2*.81)),coverage));
+  pixels[p+2]=Math.round(mix(base[p+2],code(a[i+9]+reflection*(amb+light1+light2*.58)),coverage));
+ }
+}

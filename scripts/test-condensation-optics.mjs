@@ -20,3 +20,25 @@ test('same base dry, wet and pointer-dependent reflection change only by cap cov
  paintCaps(q,base,w,h,a,6,0,0,1);assert.notDeepEqual(q,p);
  console.log({wet,light,outside,coverage:wet/(w*h)});
 });
+test('frozen optical cache is byte-identical for light movement, all sizes and wetness',async()=>{
+ const {prepareCaps,paintPreparedCaps}=await import('../src/features/observable/condensationOptics.ts');
+ let frames=0;
+ for(const w of [240,390,499,500,760]){
+  const h=Math.round(w*9/16),caps=capsFor(w,h),base=dryPixels(w,h),a=new Uint8ClampedArray(base.length),b=new Uint8ClampedArray(base.length);
+  for(const t of [0,17.4,1000.3])for(const wet of [0,.17,1]){
+   const c=prepareCaps(w,h,caps,t,wet);assert.ok(c);assert.ok(c.allocatedBytes<=8e6);assert.equal(c.rows.length,c.records*10);
+   for(const [x,y] of [[0,0],[1,1],[-1,-1],[1.7,-2],[.23,-.91],[-.83,.12]]){
+    paintCaps(a,base,w,h,caps,t,x,y,wet);paintPreparedCaps(b,base,c,x,y);assert.deepEqual(b,a);frames++;
+   }
+  }
+ }
+ console.log('Matched frozen light frames',frames);
+});
+test('cache preserves overwrite order for overlapping edge records, budget fallback',async()=>{
+ const {prepareCaps,paintPreparedCaps}=await import('../src/features/observable/condensationOptics.ts');
+ const w=240,h=135,base=dryPixels(w,h),a=new Uint8ClampedArray(base.length),b=new Uint8ClampedArray(base.length);
+ const caps=[{x:60,y:50,radius:5,phase:1,floor:.9},{x:62,y:51,radius:6,phase:2,floor:.9}];
+ const c=prepareCaps(w,h,caps,2,1);assert.ok(c);
+ paintCaps(a,base,w,h,caps,2,.2,-.3);paintPreparedCaps(b,base,c,.2,-.3);assert.deepEqual(b,a);
+ const huge=Array.from({length:300},()=>({x:100,y:60,radius:100,phase:1,floor:.9}));assert.equal(prepareCaps(w,h,huge,2,1),null);
+});
