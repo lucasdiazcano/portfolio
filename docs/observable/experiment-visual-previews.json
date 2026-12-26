@@ -242,5 +242,18 @@
     ],
     "bytes": 3310,
     "sha256": "3713491f07ef001226bb06afd5618e67c197315730c2d47a7a7c850f1fca183e"
+  },
+  "coherence-lab": {
+    "source": "observable/poisson-spot/poisson-120-source-02-macro.webp",
+    "source_scope": "actual calculated finite uniform incoherent angular source, 0.2 mrad radius at 120 mm",
+    "source_sha256": "a54b132553cd197d9a44b8b5a0b38e53766ff39bf263a72c0da4708695e71e61",
+    "crop": [
+      0,
+      131,
+      601,
+      469
+    ],
+    "bytes": 1198,
+    "sha256": "e490129abd3daf224f06a25c7e4241c33625651fa58ef2eb88eafd954d7c5ba9"
   }
 }
