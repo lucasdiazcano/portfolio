@@ -2,9 +2,10 @@
 // This is a local visual preview, not an open-domain language model.
 import { benchMetrics, traceBenchRay, lensSurfaces, lensBench } from './lensBench';
 import { paintDiffraction } from './browserDiffractionVisual';
-export type Topic='perception'|'focus'|'diffraction';
+import { paintBrownian } from './browserBrownianVisual';
+export type Topic='perception'|'focus'|'diffraction'|'brownian';
 export type Layout='wide'|'vertical';
-export type MiniPlan={topic:Topic;layout:Layout;variation:number;title:string;beats:readonly (readonly [string,string])[];source:string};
+export type MiniPlan={topic:Topic;layout:Layout;variation:number;title:string;beats:readonly (readonly [string,string])[];source:string;sources?:readonly {title:string;url:string}[]};
 const recipes={
  perception:{title:'Why context changes what you see',source:'https://web.mit.edu/9.35/www/archives/2020/vision/papers/lightness_review.pdf',beats:[
  ['Two identical samples','Look at the two gray patches. Which seems brighter?'],
@@ -26,7 +27,14 @@ const recipes={
  ['Open a second slit','Both openings transmit the same coherent wave. The fields add before intensity is measured.'],
  ['Bright and dark fringes','Increase the slit separation: adjacent fringes crowd closer together under the same broad envelope.'],
  ['Wavelength changes the pattern','Longer wavelengths spread the fringes and the diffraction envelope.'],
- ['One pattern, two scales','Slit width sets the broad envelope; slit separation sets fringe spacing. This is the far-field angular model.']]}
+ ['One pattern, two scales','Slit width sets the broad envelope; slit separation sets fringe spacing. This is the far-field angular model.']]},
+ brownian:{title:'The physics of Brownian motion',source:'https://doi.org/10.1002/andp.19053220806',sources:[{title:'Brown (1828)',url:'https://doi.org/10.1080/14786442808674769'},{title:'Perrin (1909)',url:'https://doi.org/10.1051/radium:01909006012035300'},{title:'Optical tweezers (1986)',url:'https://doi.org/10.1364/OL.11.000288'},{title:'Trap calibration (2004)',url:'https://doi.org/10.1063/1.1645654'}],beats:[
+ ['A bead that never stands still','In 1827 Robert Brown observed tiny particles in water moving irregularly. Watch the simulated bead.'],
+ ['Random pushes','Thermal fluctuations in the liquid move the bead. A single trajectory wanders unpredictably.'],
+ ['A statistical law','Einstein predicted that mean squared displacement grows with time: in two dimensions, MSD = 4Dt.'],
+ ['Testing the molecular picture','Perrin tested predictions of Brownian motion, strengthening the evidence for molecules.'],
+ ['A restoring force','An ideal harmonic trap limits the spread of the bead without stopping its thermal fluctuations.'],
+ ['Temperature changes diffusion','Warmer water gives faster diffusion here. Many trajectories turn random motion into measurable physics.']]}
 } as const;
 export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  if(typeof prompt!=='string'||prompt.length>180||!prompt.trim()||/https?:|[<>\\;{}]/.test(prompt))throw new Error('unsupported');
@@ -35,8 +43,9 @@ export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  const vision=['why do two gray patches look different','why do two grey patches look different','why do identical gray squares look different','how does context change perceived lightness','por que los dos grises parecen distintos','por que dos grises iguales se ven distintos','como cambia el contexto la percepcion'].includes(q);
  const focus=['how does a lens focus light','how does a camera focus','why does a camera need to focus','how does focus work','como enfoca una lente','como enfoca una camara','por que una lente enfoca la luz'].includes(q);
  const diffraction=['why does light make fringes','how does double slit interference work','why does light form bright and dark bands','por que la luz forma franjas','como funciona la interferencia de doble rendija','por que la luz forma bandas claras y oscuras'].includes(q);
- if(Number(vision)+Number(focus)+Number(diffraction)!==1)throw new Error('unsupported');
- const topic=vision?'perception':focus?'focus':'diffraction';return {topic,layout,variation,...recipes[topic]};
+ const brownian=['what is brownian motion','why do particles move randomly in water','how does brownian motion work','que es el movimiento browniano','como funciona el movimiento browniano','por que se mueven las particulas en el agua'].includes(q);
+ if(Number(vision)+Number(focus)+Number(diffraction)+Number(brownian)!==1)throw new Error('unsupported');
+ const topic=vision?'perception':focus?'focus':diffraction?'diffraction':'brownian';return {topic,layout,variation,...recipes[topic]};
 }
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -91,7 +100,7 @@ export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTML
  text(ctx,'DOCUMENTARY LAB / LOCAL VISUAL PREVIEW',24,18,12,C.teal,700);text(ctx,plan.title,24,42,portrait?24:29,C.ink,650);text(ctx,String(beat+1).padStart(2,'0')+'  '+plan.beats[beat][0],24,86,portrait?20:21,C.accent,650);
  const a=portrait?{x:20,y:132,w:w-40,h:350}:{x:24,y:125,w:590,h:302};
  const b=portrait?{x:20,y:496,w:w-40,h:278}:{x:628,y:125,w:308,h:302};
- switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;default:throw new Error('Unsupported recipe');}
- const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
+ switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;case 'brownian':if(!image)throw new Error('Public Brownian optics image not loaded');paintBrownian(ctx,a,b,plan,image,i);break;default:throw new Error('Unsupported recipe');}
+ const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':plan.topic==='brownian'?'Exact Gaussian-step model · 5× slow motion · synthetic optical image':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
  ctx.fillStyle='#28485a';ctx.fillRect(0,h-5,w,5);ctx.fillStyle=C.teal;ctx.fillRect(0,h-5,w*(i+1)/1440,5);ctx.setTransform(1,0,0,1,0,0);
 }

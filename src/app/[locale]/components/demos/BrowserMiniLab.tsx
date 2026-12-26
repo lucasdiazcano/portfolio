@@ -11,18 +11,18 @@ export function BrowserMiniLab({locale}:{locale:'es'|'en'}){
  const [message,setMessage]=useState('');const [support,setSupport]=useState<'pending'|'yes'|'no'>('pending');const [busy,setBusy]=useState(false);const [progress,setProgress]=useState(0);const [url,setUrl]=useState('');
  const canvas=useRef<HTMLCanvasElement>(null);const source=useRef<HTMLImageElement|null>(null);const ready=useRef(false);const aborted=useRef<AbortController|null>(null);const oldURL=useRef('');const frameRef=useRef(0);
  const cleanPrompt=(s:string)=>s.replace(/^¿/,'').replace(/\?$/,'?');
- const examples=es?['¿Por qué los dos grises parecen distintos?','¿Cómo enfoca una lente?','¿Por qué la luz forma franjas?']:['Why do two gray patches look different?','How does a lens focus light?','Why does light make fringes?'];
+ const examples=es?['¿Por qué los dos grises parecen distintos?','¿Cómo enfoca una lente?','¿Por qué la luz forma franjas?','¿Qué es el movimiento browniano?']:['Why do two gray patches look different?','How does a lens focus light?','Why does light make fringes?','What is Brownian motion?'];
  function revoke(){if(oldURL.current){URL.revokeObjectURL(oldURL.current);oldURL.current='';}setUrl('');}
  useEffect(()=>()=>{aborted.current?.abort();if(oldURL.current)URL.revokeObjectURL(oldURL.current)},[]);
  useEffect(()=>{if(!plan||!canvas.current)return;let alive=true;const c=canvas.current;ready.current=false;source.current=null;
  const start=(pic:HTMLImageElement|null)=>{if(!alive)return;source.current=pic;ready.current=true;paintMiniFrame(c,plan,pic,0);browserFilmSupport(c).then(s=>{if(alive)setSupport(s.supported?'yes':'no')}).catch(()=>{if(alive)setSupport('no')});};
- if(plan.topic==='perception'){const pic=new Image();pic.onload=()=>start(pic);pic.onerror=()=>{if(alive)setMessage(es?'No se pudo cargar la imagen de referencia.':'The public reference image could not be loaded.')};pic.src='/observable/perception-context/checker-132.png';}else start(null);
+ if(plan.topic==='perception'||plan.topic==='brownian'){const pic=new Image();pic.onload=()=>start(pic);pic.onerror=()=>{if(alive)setMessage(es?'No se pudo cargar la imagen de referencia.':'The public reference image could not be loaded.')};pic.src=plan.topic==='perception'?'/observable/perception-context/checker-132.png':'/observable/brownian-trap/focus-atlas.png';}else start(null);
  return()=>{alive=false;source.current=null;ready.current=false;}},[plan,es]);
  useEffect(()=>{if(!plan||!playing||busy)return;let raf=0;const start=performance.now(),initial=frameRef.current;function tick(now:number){if(!canvas.current||!ready.current||!plan)return;const f=Math.min(1439,initial+Math.floor((now-start)*24/1000));if(frameRef.current!==f){frameRef.current=f;paintMiniFrame(canvas.current,plan,source.current,f);setFrame(f);}if(f<1439)raf=requestAnimationFrame(tick);else setPlaying(false)}raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[plan,playing,busy]);
  function prepare(){
   if(busy)return;
   setPlaying(false);setMessage('');revoke();frameRef.current=0;ready.current=false;setFrame(0);setSupport('pending');
-  try {setPlan(miniPlan(cleanPrompt(prompt),layout,variation));}catch{setPlan(null);setMessage(es?'Tema no disponible en este laboratorio. Probá una de las tres preguntas de ejemplo.':'This topic is not supported in this lab. Try one of the three example questions.');}
+  try {setPlan(miniPlan(cleanPrompt(prompt),layout,variation));}catch{setPlan(null);setMessage(es?'Tema no disponible en este laboratorio. Probá una de las cuatro preguntas de ejemplo.':'This topic is not supported in this lab. Try one of the four example questions.');}
  }
  function seek(f:number){if(!plan||!canvas.current||!ready.current)return;setPlaying(false);frameRef.current=f;setFrame(f);paintMiniFrame(canvas.current,plan,source.current,f);}
  async function save(){
@@ -33,9 +33,9 @@ export function BrowserMiniLab({locale}:{locale:'es'|'en'}){
   finally{aborted.current=null;setBusy(false);frameRef.current=0;setFrame(0);paintMiniFrame(c,recipe,pic,0);}
  }
  return <section id="browser-mini-lab" tabIndex={-1} data-case-stop className={styles.lab} aria-labelledby="mini-lab-title">
-  <header className={styles.head}><p className={styles.kicker}>{es?'PROTOTIPO INTERACTIVO / PROCESAMIENTO LOCAL':'INTERACTIVE PROTOTYPE / ON-DEVICE PROCESSING'}</p><h2 id="mini-lab-title">{es?'Creá tu minidocumental visual.':'Create your visual mini documentary.'}</h2><p>{es?'Experimentá con un minuto de animación científica generado en tu propio navegador. Por ahora hay tres temas revisados. No se conecta al motor privado ni genera narración.':'Create one minute of scientific animation in your own browser. Three reviewed subjects are currently available. This does not connect to the private engine or generate narration.'}</p></header>
+  <header className={styles.head}><p className={styles.kicker}>{es?'PROTOTIPO INTERACTIVO / PROCESAMIENTO LOCAL':'INTERACTIVE PROTOTYPE / ON-DEVICE PROCESSING'}</p><h2 id="mini-lab-title">{es?'Creá tu minidocumental visual.':'Create your visual mini documentary.'}</h2><p>{es?'Experimentá con un minuto de animación científica generado en tu propio navegador. Por ahora hay cuatro temas revisados. No se conecta al motor privado ni genera narración.':'Create one minute of scientific animation in your own browser. Four reviewed subjects are currently available. This does not connect to the private engine or generate narration.'}</p></header>
   <div className={styles.grid}><div className={styles.controls}>
-   <label htmlFor="mini-question">{es?'¿Qué querés entender?':'What do you want to understand?'}</label><div className={styles.chips}>{examples.map((x,i)=><button type="button" disabled={busy} key={x} onClick={()=>setPrompt(x)}>{(es?['Percepción','Enfoque óptico','Interferencia']:['Perception','Optical focus','Interference'])[i]}</button>)}</div>
+   <label htmlFor="mini-question">{es?'¿Qué querés entender?':'What do you want to understand?'}</label><div className={styles.chips}>{examples.map((x,i)=><button type="button" disabled={busy} key={x} onClick={()=>setPrompt(x)}>{(es?['Percepción','Enfoque óptico','Interferencia','Movimiento browniano']:['Perception','Optical focus','Interference','Brownian motion'])[i]}</button>)}</div>
    <textarea id="mini-question" maxLength={180} value={prompt} disabled={busy} onChange={e=>setPrompt(e.target.value)}/>
    <label htmlFor="mini-layout">{es?'Formato':'Format'}</label><select id="mini-layout" value={layout} disabled={busy} onChange={e=>setLayout(e.target.value as Layout)}><option value="wide">16:9</option><option value="vertical">9:16</option></select>
    <label htmlFor="mini-variation">{es?'Variación visual':'Visual variation'} <output>{Math.round(variation*100)}%</output></label><input id="mini-variation" type="range" min="0" max="1" step=".05" value={variation} disabled={busy} onChange={e=>setVariation(Number(e.target.value))}/>
@@ -53,6 +53,7 @@ export function BrowserMiniLab({locale}:{locale:'es'|'en'}){
     {url&&<a className={styles.download} href={url} download={'documentary-lab-'+plan.topic+'.webm'}>{es?'Descargar video generado':'Download generated video'} ↓</a>}
     <ol className={styles.beats}>{plan.beats.map(([title],i)=><li key={title}><button disabled={busy} type="button" aria-pressed={Math.min(5,Math.floor((busy?progress:frame)/240))===i} onClick={()=>seek(i*240)}><span>{i*10}s</span>{title}</button></li>)}</ol>
     <a className={styles.source} href={plan.source} target="_blank" rel="noopener noreferrer">{es?'Fuente científica':'Scientific source'} ↗</a>
+    {plan.sources&&<div className={styles.chips}>{plan.sources.map(item=><a key={item.url} className={styles.source} href={item.url} target="_blank" rel="noopener noreferrer">{item.title} ↗</a>)}</div>}
    </>}</div></div><p role="status" className={styles.status}>{message}</p>
  </section>
 }

@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {registerHooks} from 'node:module';
-registerHooks({resolve(spec,context,next){if(['./lensBench','./browserDiffraction','./browserDiffractionVisual'].includes(spec))return next(spec+'.ts',context);return next(spec,context)}});
+registerHooks({resolve(spec,context,next){if(['./lensBench','./browserDiffraction','./browserDiffractionVisual','./browserBrownian','./browserBrownianVisual','./brownianTrap'].includes(spec))return next(spec+'.ts',context);return next(spec,context)}});
 const {miniPlan}=await import('../src/features/observable/browserMiniFilm.ts');
 test('reviewed EN and ES prompts produce explicit, distinct six-beat plans',()=>{
  const a=miniPlan('Why do two gray patches look different?','wide',.8);
