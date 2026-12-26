@@ -8,6 +8,7 @@ import { Exhibit } from '@/features/observable/Exhibit';
 import { CondensationSpecimen } from '@/features/observable/CondensationSpecimen';
 import { featuredCases, getFeaturedCase, matterLaboratoryUrl } from '@/features/observable/caseRegistry';
 import { MatterShowcase } from '@/features/observable/MatterShowcase';
+import { WielHomeShowcase } from '@/features/observable/WielHomeShowcase';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
 import { LiveLabBench } from './components/demos/LiveLabBench';
@@ -142,6 +143,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <a className={`${s.link} ${s.linkSecondary}`} href={wielLinks.demo} target="_blank" rel="noopener noreferrer">{c.liveDemo} ↗</a>
               </div>
             </Reveal>
+            <WielHomeShowcase locale={locale} />
           </article>
 
           <article className={s.feature} id="matter-engine">
