@@ -10,9 +10,9 @@ const {searchExperiments,normalizeExperimentText}=await import('../src/features/
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
 const all=searchExperiments('', 'es');
-assert.equal(all.length,30);
-assert.equal(searchExperiments('  ---  ', 'en').length,30);
-assert.equal(searchExperiments('', 'es','interactive').length,28);
+assert.equal(all.length,31);
+assert.equal(searchExperiments('  ---  ', 'en').length,31);
+assert.equal(searchExperiments('', 'es','interactive').length,29);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -76,3 +76,6 @@ assert.equal(searchExperiments('copper wood','en')[0]?.anchor,'thermal-effusivit
 
 assert.equal(searchExperiments('coherencia espacial','es')[0]?.anchor,'coherence-lab');
 assert.equal(searchExperiments('extended source','en')[0]?.anchor,'coherence-lab');
+
+assert.equal(searchExperiments('límite IOC','es')[0]?.anchor,'depth-counterfactual');
+assert.equal(searchExperiments('market IOC','en')[0]?.anchor,'depth-counterfactual');

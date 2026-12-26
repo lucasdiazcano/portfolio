@@ -31,6 +31,7 @@ export const experimentVisuals={
  },
  'wiel':{
   'wiel-simulator':wiel,
+  'depth-counterfactual':preview('depth-counterfactual.webp','experiment','Dos escaleras de profundidad ficticia con cantidades consumidas de mercado y límite.','Two fictional book ladders with consumed market and limit quantities.','Comparación contrafactual de un libro fijo','Counterfactual comparison of a frozen book'),
   'queue-lab':preview('queue-lab.webp','experiment','Dos colas de órdenes con distintas posiciones de prioridad.','Two order queues with different priority positions.','Comparación de colas FIFO sintéticas','Synthetic FIFO queue comparison'),
   'causal-audit':preview('causal-audit.webp','experiment','Panel de auditoría de escenarios simulados.','Audit panel for simulated scenarios.','Auditoría causal con futuros alternativos','Causal audit with alternative futures'),
   'intention-flow':preview('intention-flow.webp','experiment','Panel de flujo de intención y reglas.','Intent and rules workflow panel.','Vista del flujo de intención simulado','Simulated intent workflow view'),

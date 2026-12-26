@@ -11,6 +11,7 @@ import { wielLinks } from '../../components/WielFeature';
 import { CaseDemo } from '../CaseDemo';
 import { WielDemo } from '../../components/demos/WielDemo';
 import { WielQueueLab } from '../../components/demos/WielQueueLab';
+import { WielSweepCompare } from '../../components/demos/WielSweepCompare';
 import { WielCausalLab } from '../../components/demos/WielCausalLab';
 import styles from '../Casebook.module.css';
 import CaseJourney from '../CaseJourney';
@@ -135,6 +136,7 @@ export default async function WielPage({ params }: Props) {
           </section>
           <CaseDemo locale={locale} project="wiel" />
           <div style={{ marginTop: '1.75rem' }}><WielDemo locale={locale} /></div>
+          <WielSweepCompare locale={locale} />
           <WielQueueLab locale={locale} />
           <WielCausalLab locale={locale} />
           <section className={styles.caveat}>

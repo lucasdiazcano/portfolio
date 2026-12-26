@@ -255,5 +255,13 @@
     ],
     "bytes": 1198,
     "sha256": "e490129abd3daf224f06a25c7e4241c33625651fa58ef2eb88eafd954d7c5ba9"
+  },
+  "depth-counterfactual": {
+    "source": "observable/experiment-index/depth-counterfactual-source.webp",
+    "source_scope": "actual browser capture of default synthetic fixture, same 18-unit request vs IOC 100.05, independent books; letterboxed without altering comparison",
+    "source_sha256": "a8b1636edb1166dd7d00e26d262c76f7993fb815368c2866fe0292a2c61ca732",
+    "crop": null,
+    "bytes": 6266,
+    "sha256": "b07b1fa4806ba2f5ca89a092c30da43f9ca3dbbe34f4b8d5c1bb7f3d70cc0bc2"
   }
 }

@@ -47,6 +47,7 @@ const journeys = {
     ['wiel-architecture', 'read', 'Inside the terminal', 'La terminal por dentro'],
     ['product-demo', 'watch', 'Walkthrough video', 'Video de la demo'],
     ['wiel-simulator', 'try', 'Paper trading', 'Trading simulado'],
+    ['depth-counterfactual', 'try', 'Compare market and limit sweeps', 'Comparar mercado y límite'],
     ['queue-lab', 'try', 'Inspect order queues', 'Inspeccionar colas'],
     ['causal-audit', 'try', 'Audit the simulation', 'Auditar la simulación'],
   ],

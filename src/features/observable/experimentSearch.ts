@@ -17,6 +17,7 @@ const keywords:Keywords={
  },
  'wiel':{
   'wiel-simulator':{es:'orden simulador mercado sintético reglas intención compra venta',en:'order simulator synthetic market rules intent buy sell'},
+  'depth-counterfactual':{es:'libro niveles precio mercado límite ioc cancelación coste importe liquidez',en:'book depth levels price market limit ioc cancellation notional liquidity'},
   'queue-lab':{es:'cola colas fifo prioridad orden ejecución parcial cancelación cantidad delante profundidad',en:'queue queues fifo priority order partial fill cancellation ahead depth'},
   'causal-audit':{es:'auditoría causal simulación resultados evidencia',en:'audit causal simulation results evidence'},
   'intention-flow':{es:'intención reglas voz texto orden flujo',en:'intent rules voice text order flow'},
