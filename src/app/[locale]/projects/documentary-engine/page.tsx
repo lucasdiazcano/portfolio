@@ -10,6 +10,7 @@ import { PortfolioFooter, PortfolioNav } from '../../components/PortfolioNav';
 import { Reveal } from '../../components/ObservatoryMotion';
 import { CaseDemo } from '../CaseDemo';
 import { BrowserMiniLab } from '../../components/demos/BrowserMiniLab';
+import { FilmScaleLab } from '../../components/demos/FilmScaleLab';
 import { PerceptionContextLab } from '../../components/demos/PerceptionContextLab';
 import { DocumentaryContinuityLab } from '../../components/demos/DocumentaryContinuityLab';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
@@ -117,6 +118,7 @@ export default async function DocumentaryPage({ params }: Props) {
           </section>
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
           <PerceptionContextLab locale={locale} />
+          <FilmScaleLab locale={locale} />
           <div id="film-editing" tabIndex={-1} data-case-stop style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage /></div>
           <DocumentaryContinuityLab locale={locale} />
           <section className={styles.cutBench} aria-labelledby="edit-bench">

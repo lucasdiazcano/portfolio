@@ -24,11 +24,13 @@ test('all case journey destinations are real focusable anchors', () => {
     'app/[locale]/components/demos/WielCausalLab.tsx',
     'app/[locale]/components/demos/WielQueueLab.tsx',
     'app/[locale]/components/demos/WielDemo.tsx',
+    'app/[locale]/components/demos/WielSweepCompare.tsx',
     'app/[locale]/components/demos/DocumentaryFramingLab.tsx',
     'app/[locale]/components/demos/DocumentaryContinuityLab.tsx',
     'app/[locale]/components/demos/PerceptionContextLab.tsx',
+    'app/[locale]/components/demos/FilmScaleLab.tsx',
     'app/[locale]/components/demos/BrowserMiniLab.tsx',
-    ...['MatterLiveLab','BrownianTrapLab','CapillaryWaveLab','PoissonSpotLab','HeatWitness','ThinFilmLab','MetamerismLab','CausticLab','SpatialScan','SpatialSectionLab','LensBench','MeshBudgetLab','MaterialLightLab','FocusRackLab','TextureFilterLab','SurfaceReliefLab'].map(n => 'features/observable/' + n + '.tsx'),
+    ...['MatterLiveLab','BrownianTrapLab','CapillaryWaveLab','PoissonSpotLab','PoissonCoherenceLab','ThermalEffusivityLab','HeatWitness','ThinFilmLab','MetamerismLab','CausticLab','SpatialScan','SpatialSectionLab','LensBench','MeshBudgetLab','MaterialLightLab','FocusRackLab','TextureFilterLab','SurfaceReliefLab'].map(n => 'features/observable/' + n + '.tsx'),
   ].map(file).join('\n');
   for (const id of new Set([...guide.matchAll(/\['([a-z-]+)', '(?:try|watch|read)'/g)].map(m=>m[1]))) {
     assert.match(files, new RegExp('id="' + id + '"[^>]*tabIndex=\\{\\s*-1\\s*\\}'));
