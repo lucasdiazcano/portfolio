@@ -37,3 +37,14 @@
 .plot svg{display:block;width:100%;max-width:720px;margin:auto}
 .plot svg text{fill:currentColor;font-family:system-ui,sans-serif;font-size:11px}
 .plot p{font-size:.7rem;margin:6px 0;color:#b5c9d9}
+.focusControl{grid-column:1/-1;min-width:0;padding:10px 14px;border:1px solid #40556c;background:#0e1e2e}
+.focusControl p{font-size:.72rem;color:#b9ccdc;margin:4px 0 0;line-height:1.45}
+.focusControl input:disabled{opacity:.45;cursor:not-allowed}
+.focusControl{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.focusControls{flex:1 1 190px;min-width:0}
+.focusSpecimen{display:grid;gap:5px;justify-items:start}
+.focusSpecimen small{font-size:.68rem;color:#b4c8d9}
+.focusView{width:200px;height:200px;position:relative;background-color:#080e16;background-repeat:no-repeat;border:1px solid #40556c;box-sizing:content-box}
+.focusScale{position:absolute;bottom:11px;left:12px;padding-bottom:3px;border-bottom:2px solid #dce8f0;width:60px;color:#dce8f0;font-size:10px;white-space:nowrap}
+@media(max-width:350px){.focusView{max-width:100%}.focusControl{padding:8px}}
+.focusMetric strong{font-size:1.5rem;color:#e8c48b;letter-spacing:-.03em}

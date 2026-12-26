@@ -17,6 +17,8 @@ const base=process.env.TRAP_TEST_URL||'http://127.0.0.1:3219',out=process.env.TR
   const pause=s.getByRole('button',{name:es?'Pausar':'Pause',exact:true});
   await step.scrollIntoViewIfNeeded();assert.equal(await time(),0);assert.equal(await playing(),'false');
   await p.waitForFunction(()=>{const c=document.querySelector('#brownian-trap-lab canvas');return c&&c.getContext('2d').getImageData(0,0,1,1).data[3]>0});
+  // Initial pixel baseline must be taken after the optional diffraction atlas settles.
+  await p.waitForFunction(()=>document.getElementById('brownian-trap-lab')?.dataset.brownianOptics!=='loading');
   const initial=await s.locator('canvas').first().evaluate(c=>c.toDataURL());
   await step.click();assert(Math.abs(await time()-1/30)<1e-6);assert.notEqual(await s.locator('canvas').first().evaluate(c=>c.toDataURL()),initial);
   await reset.click();assert.equal(await time(),0);assert.equal(await s.locator('canvas').first().evaluate(c=>c.toDataURL()),initial);
