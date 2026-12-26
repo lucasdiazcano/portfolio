@@ -4,6 +4,7 @@ import Image from 'next/image';
 import type {CaseLocale} from './caseRegistry';
 import {createExperiment,DEFAULT_PARAMETERS,FIELD_UM,RADIUS_UM,STEP_SECONDS,trapCoefficients,type Point,type Snapshot,type TrapParameters} from './brownianTrap';
 import s from './BrownianTrapLab.module.css';
+import {BrownianExposureLab} from './BrownianExposureLab';
 
 const W=360,H=300,PPU=W/FIELD_UM;
 const colours=['#78d8bc','#f0bb86'] as const;
@@ -168,6 +169,7 @@ export function BrownianTrapLab({locale}:{locale:CaseLocale}){
    <p>{es?'Imagen sintética de fluorescencia en foco con esfera proyectada y PSF gaussiana aproximada (530 nm, NA 0,65); trayectoria superpuesta. No es una cámara medida, no calcula la fuerza del haz ni calentamiento, paredes, hidrodinámica acoplada o inercia.':'Synthetic in-focus fluorescence with projected sphere and approximate Gaussian PSF (530 nm, NA 0.65); track overlay. Not a measured microscope, beam-force calculation, or a model of heating, walls, coupled hydrodynamics or inertia.'}</p>
    <p>{es?'Referencias':'References'}: <a href="https://doi.org/10.1063/1.1645654">Berg-Sørensen &amp; Flyvbjerg (2004)</a> · <a href="https://iapws.org/technical-guidance/release/viscosity">IAPWS</a>.</p>
   </details>
+  <BrownianExposureLab locale={locale} parameters={parameters}/>
   <noscript><style>{'#brownian-trap-lab [data-brownian-live]{display:none!important}'}</style><figure className={s.fallback}><Image unoptimized src="/observable/brownian-trap/preview.webp" width={960} height={540} alt={es?'Vista previa estática del experimento de difusión y trampa.':'Static preview of the free diffusion and trap experiment.'} loading="lazy"/></figure><p className={s.note}>{es?'Activá JavaScript para animar trayectorias. En la trampa por defecto σ≈0,227 µm y el RMS radial de equilibrio ≈0,321 µm.':'Enable JavaScript to animate trajectories. The default trap has σ≈0.227 µm and equilibrium radial RMS ≈0.321 µm.'}</p></noscript>
  </section>;
 }

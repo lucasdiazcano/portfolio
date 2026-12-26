@@ -48,7 +48,7 @@ const base=process.env.TRAP_TEST_URL||'http://127.0.0.1:3219',out=process.env.TR
    await play.click();await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
    await p.waitForFunction(()=>document.getElementById('brownian-trap-lab').dataset.brownianPlaying==='false');await p.evaluate(()=>{delete document.hidden});
   }
-  const layout=await s.evaluate(el=>({page:document.documentElement.scrollWidth-innerWidth,component:el.scrollWidth-el.clientWidth,canvas:el.querySelectorAll('canvas').length,targets:[...el.querySelectorAll('button,input[type=range],summary')].map(x=>x.getBoundingClientRect().height)}));
+  const layout=await s.evaluate(el=>({page:document.documentElement.scrollWidth-innerWidth,component:el.scrollWidth-el.clientWidth,canvas:el.querySelectorAll('[data-brownian-live] canvas').length,targets:[...el.querySelectorAll('button,input[type=range],summary')].map(x=>x.getBoundingClientRect().height)}));
   assert(layout.page<=1&&layout.component<=1&&layout.canvas===2,JSON.stringify(layout));assert(layout.targets.every(x=>x>=44),JSON.stringify(layout));assert.equal(errs.length,0,errs.join(';'));
   rows.push({width,locale,layout,errs,pausedOffscreen:stopped});await p.close();
  }
