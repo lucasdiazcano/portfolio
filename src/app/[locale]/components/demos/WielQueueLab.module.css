@@ -54,3 +54,20 @@
 .srOnly{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:760px){.lifecycleViewport{max-height:300px}.lifecycle{padding:.5rem}}
 @media(max-width:360px){.lifecycleTable{min-width:calc(49px + 36px * var(--events,4))}.lifecycleTable thead th:first-child{width:49px}.lifecycleLegend{gap:.25rem .45rem}.lifecycleLegend>span{font-size:.57rem}.lifecycleIntro h3{font-size:.8rem}}
+
+/* Selected-event transport; no new canvas or timer. Scroll stays local. */
+.flow{margin-top:.9rem;padding:.65rem;border:1px solid #3a5669;background:#091824;min-width:0}
+.flowIntro p:last-child{font-size:.76rem;line-height:1.4;color:#d0e2ee;margin:.35rem 0}
+.flowEquation{font:600 .87rem/1.4 var(--font-mono,monospace);color:#f0d39f;margin:.45rem 0}
+.flowViewport{max-height:390px;overflow:auto;overscroll-behavior:contain;border:1px solid #314b5e;scrollbar-color:#5d7c90 #091824;min-width:0}
+.flowViewport:focus-visible,.flowSummary:focus-visible{outline:2px solid #8bdcf0;outline-offset:2px}
+.flowSvg{display:block;width:100%;min-width:280px;height:auto}
+.flowSummary{min-height:44px;display:flex;align-items:center;font-size:.75rem;cursor:pointer;color:#d7ecf8}
+.flowSummary:before{content:'+';margin-right:.4rem;color:#e9c48c}
+.flow details[open] .flowSummary:before{content:'−'}
+.flowText{padding-inline-start:1.25rem;font-size:.73rem;line-height:1.5;color:#c1d4e2}
+@keyframes flow-arrive{from{opacity:.25}to{opacity:1}}
+.flowSvg path,.flowSvg g{animation:flow-arrive .28s ease-out both}
+@media(prefers-reduced-motion:reduce){.flowSvg path,.flowSvg g{animation:none}}
+
+@media(max-width:360px){.flowSvg{min-width:270px}}

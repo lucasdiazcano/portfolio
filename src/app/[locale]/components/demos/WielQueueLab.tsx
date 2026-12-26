@@ -3,6 +3,7 @@ import {useId,useState,type CSSProperties} from 'react';
 import {syntheticQueueContrast,syntheticQueueTimeline,type QueueSnapshot,type QueueEvent} from './wielFifo';
 import {queueLifecycle,type QueueLifecycle} from './wielUnitTrace';
 import s from './WielQueueLab.module.css';
+import {WielEventFlow} from './WielEventFlow';
 
 const contrast=syntheticQueueContrast(),extended=syntheticQueueTimeline();
 const label=(e:QueueEvent|null,es:boolean,reveal=true)=>{
@@ -51,7 +52,7 @@ function Lifecycle({trace,es,title}:{trace:QueueLifecycle;es:boolean;title:strin
  </div>;
 }
 
-function QueueScene({snapshot:a,title,es,reveal,capacity,lifecycle}:{snapshot:QueueSnapshot;title:string;es:boolean;reveal:boolean;capacity:number;lifecycle:QueueLifecycle|null}){
+function QueueScene({snapshot:a,title,es,reveal,capacity,lifecycle,flow}:{snapshot:QueueSnapshot;title:string;es:boolean;reveal:boolean;capacity:number;lifecycle:QueueLifecycle|null;flow:boolean}){
  const total=a.totalResting;
  const units=a.orders.flatMap(o=>Array.from({length:o.remaining},(_,i)=>({id:o.id,key:o.id+'-'+i})));
  const filled=a.executions.map(e=>e.id+' '+e.quantity).join(' · ');
@@ -70,12 +71,12 @@ function QueueScene({snapshot:a,title,es,reveal,capacity,lifecycle}:{snapshot:Qu
    </div>
    <dl className={s.ledger}><div><dt>{es?'En la cola':'Resting'}</dt><dd>{a.totalResting}</dd></div><div><dt>{es?'Ejecutado':'Filled'}</dt><dd>{a.totalFilled}</dd></div><div><dt>{es?'Cancelado':'Cancelled'}</dt><dd>{a.totalCancelled}</dd></div></dl>
    <p className={s.equation}>{a.totalSubmitted} = {a.totalResting} + {a.totalFilled} + {a.totalCancelled}</p>
-   {reveal&&lifecycle?<Lifecycle trace={lifecycle} es={es} title={title}/>:<div className={s.lifecycleHidden} role="status"><p className={s.kicker}>{es?'TRAZAS NO OBSERVABLES':'UNOBSERVABLE PATHS'}</p><p>{es?'El registro agregado no contiene identidades ni destinos por unidad. Revelá identidades para ver la reconstrucción ficticia hasta el evento seleccionado.':'Aggregate records contain no identities or individual-unit outcomes. Reveal identities to inspect the fictional reconstruction through the selected event.'}</p></div>}
+   {reveal&&lifecycle?(flow?<WielEventFlow trace={lifecycle} reveal={reveal} es={es}/>:<Lifecycle trace={lifecycle} es={es} title={title}/>):<div className={s.lifecycleHidden} role="status"><p className={s.kicker}>{es?'TRAZAS NO OBSERVABLES':'UNOBSERVABLE PATHS'}</p><p>{es?'El registro agregado no contiene identidades ni destinos por unidad. Revelá identidades para ver la reconstrucción ficticia hasta el evento seleccionado.':'Aggregate records contain no identities or individual-unit outcomes. Reveal identities to inspect the fictional reconstruction through the selected event.'}</p></div>}
  </article>;
 }
 export function WielQueueLab({locale}:{locale:'es'|'en'}){
  const es=locale==='es',id=useId();
- const [long,setLong]=useState(false),[step,setStep]=useState(3),[reveal,setReveal]=useState(true);
+ const [long,setLong]=useState(false),[step,setStep]=useState(3),[reveal,setReveal]=useState(true),[flow,setFlow]=useState(false);
  const list=long?extended:contrast.aheadCancelled,other=contrast.behindCancelled,active=list[step],B=other[Math.min(step,3)];
  const max=list.length-1;
  const choose=(mode:boolean)=>{setLong(mode);setStep(mode?0:3)};
@@ -86,6 +87,7 @@ export function WielQueueLab({locale}:{locale:'es'|'en'}){
    <div className={s.panel}>
     <div className={s.toolbar}>
      <div role="group" aria-label={es?'Escenario':'Scenario'} className={s.modes}><button type="button" aria-pressed={!long} onClick={()=>choose(false)}>{es?'Dos colas':'Two queues'}</button><button type="button" aria-pressed={long} onClick={()=>choose(true)}>{es?'Secuencia parcial':'Partial-fill sequence'}</button></div>
+     <button type="button" aria-pressed={flow} disabled={!reveal} onClick={()=>setFlow(v=>!v)}>{flow?(es?'Ver tabla histórica':'View history table'):(es?'Ver flujo por evento':'View event flow')}</button>
      <button type="button" aria-pressed={reveal} onClick={()=>setReveal(v=>!v)}>{reveal?(es?'Ocultar identidades':'Hide identities'):(es?'Revelar identidades':'Reveal identities')}</button>
     </div>
     <p className={s.tapeLabel}>{es?'REGISTRO AGREGADO · VOLUMEN PENDIENTE':'AGGREGATE TAPE · RESTING QUANTITY'}</p><div className={s.tape} aria-label={es?'Eventos sintéticos':'Synthetic event tape'}>
@@ -96,8 +98,8 @@ export function WielQueueLab({locale}:{locale:'es'|'en'}){
      <span>{es?'Entrantes acumuladas':'Cumulative incoming'}: <b>{active.totalOpposing}</b> · {es?'Ejecutadas':'Matched'}: <b>{active.totalFilled}</b> · {es?'No asignadas':'Unallocated'}: <b data-queue-unallocated={active.totalUnallocated}>{active.totalUnallocated}</b></span>
     </div>
     <div className={s.branches} data-single={long}>
-      <QueueScene snapshot={active} title={long?(es?'Cola detallada':'Detailed queue'):(reveal&&step>=2?(es?'Se cancela por delante':'Cancellation ahead'):(es?'Cola 1':'Queue 1'))} es={es} reveal={reveal} capacity={long?Math.max(active.totalSubmitted,1):11} lifecycle={traceA}/>
-      {!long&&<QueueScene snapshot={B} title={reveal&&step>=2?(es?'Se cancela por detrás':'Cancellation behind'):(es?'Cola 2':'Queue 2')} es={es} reveal={reveal} capacity={11} lifecycle={traceB}/>}
+      <QueueScene snapshot={active} title={long?(es?'Cola detallada':'Detailed queue'):(reveal&&step>=2?(es?'Se cancela por delante':'Cancellation ahead'):(es?'Cola 1':'Queue 1'))} es={es} reveal={reveal} capacity={long?Math.max(active.totalSubmitted,1):11} lifecycle={traceA} flow={flow}/>
+      {!long&&<QueueScene snapshot={B} title={reveal&&step>=2?(es?'Se cancela por detrás':'Cancellation behind'):(es?'Cola 2':'Queue 2')} es={es} reveal={reveal} capacity={11} lifecycle={traceB} flow={flow}/>}
     </div>
     <div className={s.result} aria-live="polite"><div><p className={s.kicker}>{es?'LO OBSERVABLE':'OBSERVABLE DATA'}</p><strong>{active.totalResting} {es?'pendientes':'resting'} · {active.totalOpposing} {es?'entrantes':'incoming'}</strong></div>
     <div><p className={s.kicker}>{es?'SUPOSICIÓN INSUFICIENTE':'INVALID ASSUMPTION'}</p><strong>{es?'Solo contacto de precio':'Price touch alone'}{reveal?': '+active.naiveFilled+'/'+active.targetOriginal:''}</strong><small>{es?'No constituye una ejecución; no revela el destino de una orden.':'Does not constitute a fill; it does not reveal an order’s outcome.'}</small></div></div>
