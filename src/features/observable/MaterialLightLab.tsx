@@ -6,6 +6,7 @@ import type { CaseLocale } from './caseRegistry';
 import record from './generated/materialLight.json';
 import delta from './generated/materialDelta.json';
 import s from './MaterialLightLab.module.css';
+import {MaterialPixelInspector} from './MaterialPixelInspector';
 
 type Direction='left'|'center'|'right';
 type Finish='original'|'matte';
@@ -91,10 +92,11 @@ export function MaterialLightLab({locale}:{locale:CaseLocale}) {
             <div className={s.scale} aria-hidden="true"><i style={{width:`${100*data.brightFraction}%`}}/></div>
             <dl><div><dt>{es?'Código medio':'Mean code'}</dt><dd>{f(data.meanCode)}</dd></div><div><dt>{es?'Mediana':'Median code'}</dt><dd>{f(data.medianCode)}</dd></div><div><dt>{es?'Otro acabado · ≥192':'Other finish · ≥192'}</dt><dd>{f(100*record.samplesByState[`${finish==='original'?'matte':'original'}-${direction}`].brightFraction)}%</dd></div><div><dt>{es?'Percentil 95':'95th percentile'}</dt><dd>{f(data.p95Code)}</dd></div></dl>
           </div>
-          <p className={s.note}>{es?'Códigos RGB de salida ponderados Rec.709, después de la transformación AgX; no son luminancia física ni medición de lux. La máscara excluye bordes antialias mediante un umbral fijo y contiene ':'Rec.709 weighted output RGB codes, after the AgX view transform; not physical luminance or a lux measurement. The mask excludes antialiased boundaries using a fixed threshold and contains '}{f(record.maskPixels,0)} {es?'píxeles. El acercamiento solo recorta la vista; la medición sigue usando toda la máscara.':'pixels. Magnification only crops the view; measurements still use the full mask.'}</p>
+          <p className={s.note}>{es?'Códigos RGB de salida ponderados Rec.709, después de la transformación AgX; no son luminancia física ni medición de lux. La máscara excluye bordes antialias mediante un umbral fijo y contiene ':'Rec.709 weighted output RGB codes, after the AgX view transform; not physical luminance or a lux measurement. The mask excludes antialiased boundaries using a fixed threshold and contains '}{f(record.maskPixels,0)} {es?'píxeles. El acercamiento solo recorta la vista; la medición sigue usando toda la máscara. Las estadísticas generales provienen de los PNG anteriores a la compresión WebP; la lupa usa los WebP publicados.':'pixels. Magnification only crops the view; measurements still use the full mask. Global statistics come from the PNGs before WebP compression; the loupe samples the published WebPs.'}</p>
           <a href="/observable/material-light/metrics.json" className={s.data}>{es?'Parámetros y mediciones':'Parameters and measurements'} ↗</a>
         </div>
       </div>
+      <MaterialPixelInspector direction={direction} locale={locale}/>
     </section>
   );
 }
