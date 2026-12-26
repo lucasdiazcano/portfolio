@@ -44,6 +44,7 @@ export const experimentVisuals={
   'poisson-spot-lab':preview('poisson-spot-lab.webp','experiment','Mancha luminosa calculada en la sombra de un disco opaco.','Computed bright spot in the shadow of an opaque disk.','Difracción de Fresnel calculada','Computed Fresnel diffraction'),
   'caustic-lab':preview('caustic-lab.webp','experiment','Patrón de luz refractada por ondas de agua.','Light pattern refracted by water ripples.','Mapa de luz calculado','Computed light map'),
   'matter-live-lab':preview('matter-live-lab.webp','experiment','Chorros de tinta de la prueba de transporte.','Ink jets in the transport experiment.','Vista de la prueba de tinta','Ink experiment view'),
+  'thermal-effusivity-lab':preview('thermal-effusivity-lab.webp','experiment','Perfiles térmicos calculados con madera y cobre.','Computed thermal profiles for wood and copper.','Captura real del contacto térmico ideal','Actual ideal thermal contact capture'),
   'heat-witness':preview('heat-witness.webp','experiment','Campo de difusión térmica anisotrópica.','Anisotropic heat diffusion field.','Vista estática del modelo de difusión','Static view of the diffusion model'),
  },
  'spatial-asset-engine':{

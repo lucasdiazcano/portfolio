@@ -29,7 +29,7 @@ for(const p of experimentIndex){
  assert.equal(getExperimentPreview(p.id,'unknown'),null);
  assert.equal(getExperimentPreview(p.id,'__proto__'),null);
 }
-assert.equal(total,28);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
+assert.equal(total,29);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
 assert.equal(getExperimentPreview('matter-engine','heat-witness').scope,'experiment');
 assert.equal(getExperimentPreview('documentary-engine','browser-mini-lab').scope,'experiment');
 assert.ok(getExperimentPreview('wiel','queue-lab'));
@@ -45,6 +45,7 @@ if(process.env.VISUALS_SKIP_FILE_CHECK!=='1'){
   assert.ok(existsSync(path),'Missing thumbnail: '+file);
   assert.ok(statSync(path).size<=25000,'Thumbnail exceeds 25 KB: '+file);size+=statSync(path).size;
  }
- assert.ok(size<130000);
+ // Keep the original average preview budget (130 KB across 28 entries).
+ assert.ok(size<Math.ceil(130000*total/28));
 }
 console.log(`PASS: ${total} entries, ${exact} exhibit evidence, ${context} related context, ${unavailable} no image, ${files.size} unique local previews; search unchanged`);

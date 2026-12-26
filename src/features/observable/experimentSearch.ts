@@ -30,6 +30,7 @@ const keywords:Keywords={
   'poisson-spot-lab':{es:'mancha de poisson arago fresnel babinet difracción disco opaco sombra luz interferencia',en:'poisson arago spot fresnel babinet diffraction opaque disk shadow light interference'},
   'caustic-lab':{es:'cáustica cáusticas agua piscina refracción luz óptica',en:'caustic caustics water pool refraction light optics'},
   'matter-live-lab':{es:'tinta transporte fluido laboratorio difusión materia',en:'ink transport fluid laboratory diffusion matter'},
+  'thermal-effusivity-lab':{es:'efusividad contacto térmico madera cobre metal piel temperatura calor',en:'effusivity thermal contact wood copper metal skin temperature heat'},
   'heat-witness':{es:'calor temperatura difusión térmica conducción física',en:'heat temperature thermal diffusion conduction physics'},
  },
  'spatial-asset-engine':{

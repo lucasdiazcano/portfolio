@@ -20,6 +20,7 @@ const journeys = {
     ['matter-live-lab', 'try', 'Live ink lab', 'Laboratorio de tinta'],
     ['brownian-trap-lab', 'try', 'Trap a Brownian particle', 'Atrapar una partícula browniana'],
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
+    ['thermal-effusivity-lab', 'try', 'Thermal contact', 'Contacto térmico'],
     ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
     ['metamerism-lab', 'try', 'Metamerism and light', 'Metamerismo y luz'],
     ['capillary-wave-lab', 'try', 'Capillary and gravity waves', 'Ondas capilares y gravitatorias'],
