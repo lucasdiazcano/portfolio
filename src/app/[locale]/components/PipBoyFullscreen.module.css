@@ -4,3 +4,11 @@
 :global(body):has(.shell) :global(.gradual-blur-page) {
   display: none;
 }
+
+/* On a slow GPU the progress animation's timer can lag after 100% loading.
+ * Once the actual device fit and terminal screen are committed, the loader
+ * is decorative only. Hide it synchronously with the browser's readiness state,
+ * so it cannot intercept input or remain in the accessibility tree. */
+.shell:has(canvas[data-fit-distance][data-screen-ready="true"]) [data-pipboy-loader] {
+  display: none;
+}

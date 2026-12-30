@@ -97,16 +97,16 @@ export default function Scene3DFullscreen() {
             
             {/* Bloom - Glow verde estilo Pip-Boy */}
             <Bloom 
-              intensity={1}
-              luminanceThreshold={0.1}
-              luminanceSmoothing={0.9}
+              intensity={0.22}
+              luminanceThreshold={0.75}
+              luminanceSmoothing={0.20}
               mipmapBlur
             />
             
             {/* Vignette - Oscurecimiento en esquinas (sutil) */}
             <Vignette 
-              offset={0.4}
-              darkness={0.5}
+              offset={0.60}
+              darkness={0.25}
             />
           </EffectComposer>
         </Suspense>

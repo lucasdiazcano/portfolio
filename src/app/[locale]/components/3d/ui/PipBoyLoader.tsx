@@ -33,7 +33,7 @@ export function PipBoyLoaderOverlay() {
   if (!visible) return null;
   
   return (
-    <div className="fixed inset-0 z-50 bg-[#001a00] flex items-center justify-center">
+    <div data-pipboy-loader className="fixed inset-0 z-50 bg-[#001a00] flex items-center justify-center">
       <div className="flex flex-col items-center gap-4 text-[#33ff66] font-mono relative p-8">
         {/* Logo/Title */}
         <div className="text-2xl tracking-widest animate-pulse">

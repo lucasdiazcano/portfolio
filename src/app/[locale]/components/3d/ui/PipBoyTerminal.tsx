@@ -2,14 +2,14 @@
 
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { RenderTexture, PerspectiveCamera } from '@react-three/drei';
+import { RenderTexture, OrthographicCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 
 import PipBoyDevice from '../models/PipBoyDevice';
 import TerminalContent from '../ui/TerminalContent';
 import { ScreenDroplets } from '../effects';
-import { DEFAULT_CRT_UNIFORMS } from '../shaders/CRTShader';
+import { crtViewWidth, CRT_VIEW_HEIGHT, CRT_SCANLINE_DEPTH, CRT_SCANLINE_CYCLES, CRT_FLICKER, CRT_VIGNETTE } from './pipBoyScreen';
 import { SCREEN_CONFIG } from '../config';
 import { PIPBOY_COLORS } from '../types';
 
@@ -24,6 +24,7 @@ interface PipBoyTerminalProps {
  * Incluye el dispositivo, pantalla con RenderTexture, luz emisiva y efectos de lluvia
  */
 export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false }: PipBoyTerminalProps) {
+  const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
   const groupRef = useRef<THREE.Group>(null);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
   const crtMatRef = useRef<THREE.ShaderMaterial>(null);
@@ -32,11 +33,11 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
   const crtUniforms = useMemo(() => ({
     uTexture: { value: null as THREE.Texture | null },
     uTime: { value: 0 },
-    uScanlineIntensity: { value: DEFAULT_CRT_UNIFORMS.uScanlineIntensity },
-    uFlickerIntensity: { value: 0.015 },
-    uDistortion: { value: 0.04 },
-    uVignetteIntensity: { value: 0.55 },
-    uTint: { value: new THREE.Vector3(0.82, 1.0, 0.88) },
+    uScanlineIntensity: { value: CRT_SCANLINE_DEPTH },
+    uScanlineCycles: { value: CRT_SCANLINE_CYCLES },
+    uFlickerIntensity: { value: CRT_FLICKER },
+    uVignetteIntensity: { value: CRT_VIGNETTE },
+    uTint: { value: new THREE.Vector3(0.96, 1.0, 0.98) },
   }), []);
   
   // Inicializar RectAreaLight helpers (necesario para que funcione correctamente)
@@ -46,7 +47,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
   
   // Intensidad de la luz de la pantalla según hora del día
   // Más brillante de noche, más tenue de día
-  const screenLightIntensity = timeIndex === 3 ? 8 : timeIndex === 0 ? 4 : timeIndex === 2 ? 5 : 2;
+  const screenLightIntensity = timeIndex === 3 ? 2.2 : timeIndex === 0 ? 1.1 : timeIndex === 2 ? 1.4 : 0.8;
 
   useFrame((state) => {
     if (groupRef.current) {
@@ -103,26 +104,26 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
               uniform sampler2D uTexture;
               uniform float uTime;
               uniform float uScanlineIntensity;
+              uniform float uScanlineCycles;
               uniform float uFlickerIntensity;
-              uniform float uDistortion;
               uniform float uVignetteIntensity;
               uniform vec3 uTint;
               varying vec2 vUv;
               void main() {
-                vec2 center = vUv - 0.5;
-                float dist = length(center);
-                vec2 uv = vUv + center * dist * dist * uDistortion;
-                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-                  gl_FragColor = vec4(0.01, 0.03, 0.015, 1.0);
-                  return;
-                }
-                vec4 color = texture2D(uTexture, uv);
-                float scanline = sin(uv.y * 420.0) * uScanlineIntensity;
-                color.rgb -= scanline * 0.35;
-                color.rgb += sin(uTime * 12.0) * uFlickerIntensity * 0.5;
-                color.rgb *= max(0.35, 1.0 - dist * uVignetteIntensity);
-                color.rgb *= uTint;
-                gl_FragColor = color;
+                // Undistorted coordinates are also the original interactive UVs.
+                vec4 sampleColor = texture2D(uTexture, vUv);
+                float phase = vUv.y * uScanlineCycles;
+                float visibility = 1.0 - smoothstep(0.35, 1.0, fwidth(phase));
+                // Multiplicative, bounded transmission: never invent alternating light
+                // in black pixels; keep the same mean at every projected scale.
+                float mask = 1.0 - 0.5 * uScanlineIntensity *
+                  (1.0 + visibility * cos(6.28318530718 * phase));
+                vec2 centered = vUv - 0.5;
+                float vignette = 1.0 - uVignetteIntensity * 2.0 * dot(centered, centered);
+                float flicker = 1.0 + sin(uTime * 12.0) * uFlickerIntensity;
+                vec3 color = max(sampleColor.rgb, vec3(0.0)) * mask * vignette * flicker * uTint;
+                gl_FragColor = vec4(color, 1.0);
+                #include <colorspace_fragment>
               }
             `}
           >
@@ -132,10 +133,15 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
               width={SCREEN_CONFIG.resolution[0]}
               height={SCREEN_CONFIG.resolution[1]}
             >
-              <PerspectiveCamera
+              <OrthographicCamera
                 makeDefault
                 manual
-                aspect={SCREEN_CONFIG.width / SCREEN_CONFIG.height}
+                left={-viewWidth / 2}
+                right={viewWidth / 2}
+                top={CRT_VIEW_HEIGHT / 2}
+                bottom={-CRT_VIEW_HEIGHT / 2}
+                near={0.1}
+                far={100}
                 position={[0, 0, 5]}
               />
               <TerminalContent hovered={hovered} reducedMotion={reducedMotion} />

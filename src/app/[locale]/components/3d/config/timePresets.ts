@@ -50,8 +50,8 @@ export const TIME_PRESETS: readonly TimePresetConfig[] = [
 
 // Gradientes de fondo para cada preset
 export const BACKGROUND_GRADIENTS = {
-  0: 'linear-gradient(to bottom, #ff9966, #ff5e62)', // Dawn
-  1: 'linear-gradient(to bottom, #87ceeb, #e0f7fa)', // Day
-  2: 'linear-gradient(to bottom, #ff6b35, #1a1a2e)', // Sunset  
-  3: 'linear-gradient(to bottom, #0f0f23, #1a1a2e)', // Night
+  0: 'linear-gradient(to bottom, #8b7771, #d8b6a1)', // Dawn
+  1: 'linear-gradient(to bottom, #738b91, #c1d0cd)', // Day
+  2: 'linear-gradient(to bottom, #9a7865, #363747)', // Sunset
+  3: 'linear-gradient(to bottom, #111a27, #283444)', // Night
 } as const;

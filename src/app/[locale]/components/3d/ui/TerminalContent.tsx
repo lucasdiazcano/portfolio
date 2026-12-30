@@ -280,7 +280,7 @@ export default function TerminalContent({ hovered, reducedMotion = false }: Term
   return (
     <>
       {/* Fondo de la pantalla - verde oscuro */}
-      <color attach="background" args={['#001a00']} />
+      <color attach="background" args={[PIPBOY_COLORS.screenBackground]} />
       
       {/* Luz para la escena interna */}
       <ambientLight intensity={2} />

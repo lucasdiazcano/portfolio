@@ -1,134 +1,72 @@
 'use client';
 
-import { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useLayoutEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
-import * as THREE from 'three';
-import { MathUtils } from 'three';
+import { AmbientLight, DirectionalLight } from 'three';
 import { TIME_PRESETS } from '../config';
-import { PIPBOY_COLORS } from '../types';
 
 interface DynamicLightingProps {
   timeIndex: number;
   reducedMotion?: boolean;
 }
 
-/**
- * Componente de iluminación dinámica con transiciones suaves
- * Maneja el sol, luna, estrellas y luz del PipBoy
+/** Fixed studio directions and user-selected daylight tint/intensity, not
+ * continuously moving arbitrary light sources. The screen has its own area light.
  */
 export default function DynamicLighting({ timeIndex, reducedMotion = false }: DynamicLightingProps) {
-  const currentPreset = TIME_PRESETS[timeIndex];
-  
-  const ambientRef = useRef<THREE.AmbientLight>(null);
-  const sunRef = useRef<THREE.DirectionalLight>(null);
-  const moonRef = useRef<THREE.PointLight>(null);
-  const pipboyLightRef = useRef<THREE.PointLight>(null);
-  
-  // Valores objetivo para interpolación
-  const targetAmbient = currentPreset.ambientIntensity;
-  const targetSunIntensity = currentPreset.sunIntensity;
-  const targetPipboyIntensity = timeIndex === 3 ? 2 : 0.8;
-  
-  // Referencias para valores interpolados
-  const starsOpacityRef = useRef(0);
-  const targetStarsOpacity = timeIndex === 3 ? 1 : 0;
-  
-  useFrame((state, delta) => {
-    const lerpSpeed = 2; // Velocidad de transición
-    const time = reducedMotion ? 0 : state.clock.elapsedTime * 0.1;
-    
-    // Interpolar intensidad de luz ambiental
-    if (ambientRef.current) {
-      ambientRef.current.intensity = MathUtils.lerp(
-        ambientRef.current.intensity, 
-        targetAmbient, 
-        delta * lerpSpeed
-      );
+  const preset = TIME_PRESETS[timeIndex];
+  const ambient = useRef<AmbientLight>(null);
+  const key = useRef<DirectionalLight>(null);
+  const fill = useRef<DirectionalLight>(null);
+  const rim = useRef<DirectionalLight>(null);
+  const canvas = useThree(state => state.gl.domElement);
+  const pendingShadow = useRef(0);
+  // With reduced motion the device's transform is stationary; the key's position
+  // and direction never change. Its color/intensity and the view camera do not
+  // invalidate a directional shadow map. Normal animated mode stays dynamic.
+  useLayoutEffect(() => {
+    const shadow = key.current?.shadow;
+    if (!shadow || !reducedMotion) return;
+    const previous = shadow.autoUpdate;
+    const refresh = () => { shadow.needsUpdate = true; pendingShadow.current = 2; };
+    shadow.autoUpdate = false;
+    refresh();
+    canvas.addEventListener('webglcontextrestored', refresh);
+    return () => {
+      canvas.removeEventListener('webglcontextrestored', refresh);
+      shadow.autoUpdate = previous;
+      shadow.needsUpdate = true;
+      pendingShadow.current = 0;
+    };
+  }, [canvas, reducedMotion]);
+  const targetAmbient = timeIndex === 3 ? .15 : .30;
+  const targetKey = timeIndex === 3 ? .65 : 1.05 + .55 * preset.sunIntensity;
+  const targetFill = timeIndex === 3 ? .30 : .78;
+  const targetRim = timeIndex === 3 ? .55 : .75;
+  useFrame((_, delta) => {
+    if (reducedMotion && pendingShadow.current > 0 && key.current) {
+      key.current.shadow.needsUpdate = true;
+      pendingShadow.current--;
     }
-    
-    // Interpolar luz del sol
-    if (sunRef.current) {
-      sunRef.current.intensity = MathUtils.lerp(
-        sunRef.current.intensity, 
-        timeIndex === 3 ? 0 : targetSunIntensity, 
-        delta * lerpSpeed
-      );
-      sunRef.current.color.lerp(currentPreset.sunColor, delta * lerpSpeed);
-      sunRef.current.position.x = Math.cos(time) * 10;
-      sunRef.current.position.y = Math.sin(time) * 5 + 3;
+    const a = reducedMotion ? 1 : 1 - Math.exp(-2.8 * delta);
+    if (ambient.current) ambient.current.intensity += a * (targetAmbient - ambient.current.intensity);
+    if (key.current) {
+      key.current.intensity += a * (targetKey - key.current.intensity);
+      key.current.color.lerp(preset.sunColor, a);
     }
-    
-    // Interpolar luz de luna
-    if (moonRef.current) {
-      moonRef.current.intensity = MathUtils.lerp(
-        moonRef.current.intensity, 
-        timeIndex === 3 ? 0.5 : 0, 
-        delta * lerpSpeed
-      );
-      moonRef.current.position.x = Math.sin(time * 0.5) * 8;
-      moonRef.current.position.y = Math.cos(time * 0.5) * 3 + 5;
-    }
-    
-    // Interpolar luz del PipBoy
-    if (pipboyLightRef.current) {
-      pipboyLightRef.current.intensity = MathUtils.lerp(
-        pipboyLightRef.current.intensity, 
-        targetPipboyIntensity, 
-        delta * lerpSpeed
-      );
-    }
-    
-    // Interpolar opacidad de estrellas
-    starsOpacityRef.current = MathUtils.lerp(
-      starsOpacityRef.current, 
-      targetStarsOpacity, 
-      delta * lerpSpeed
-    );
+    if (fill.current) fill.current.intensity += a * (targetFill - fill.current.intensity);
+    if (rim.current) rim.current.intensity += a * (targetRim - rim.current.intensity);
   });
-  
   return (
     <>
-      <ambientLight ref={ambientRef} intensity={targetAmbient} />
-      
-      {/* Luz del sol (siempre presente, intensidad interpolada) */}
-      <directionalLight
-        ref={sunRef}
-        position={[5, 5, 5]}
-        intensity={targetSunIntensity}
-        color={currentPreset.sunColor}
-        castShadow
-      />
-      
-      {/* Luz de luna (siempre presente, intensidad interpolada) */}
-      <pointLight
-        ref={moonRef}
-        position={[5, 5, 5]}
-        intensity={0}
-        color="#aabbff"
-      />
-      
-      {/* Estrellas con fade */}
-      {timeIndex === 3 && <Stars
-        radius={100} 
-        depth={50} 
-        count={2000} 
-        factor={4} 
-        saturation={0} 
-        fade 
-        speed={reducedMotion ? 0 : 1}
-      />}
-      
-      {/* Luz del PipBoy (siempre presente, más fuerte de noche) */}
-      <pointLight 
-        ref={pipboyLightRef}
-        position={[0, -2, 4]} 
-        intensity={0.8} 
-        color={PIPBOY_COLORS.screenText} 
-      />
-      
-      {/* Fill light */}
-      <pointLight position={[-5, 3, 5]} intensity={0.5} color="#ffffff" />
+      <ambientLight ref={ambient} intensity={targetAmbient} />
+      <directionalLight ref={key} position={[-4, 5, 6]} intensity={targetKey} color={preset.sunColor}
+        castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={.015} />
+      <directionalLight ref={fill} position={[5, 1, 4]} intensity={targetFill} color="#eef4ff" />
+      <directionalLight ref={rim} position={[0, 4, -5]} intensity={targetRim} color="#e7eaf1" />
+      {timeIndex === 3 && <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} fade
+        speed={reducedMotion ? 0 : 1} />}
     </>
   );
 }

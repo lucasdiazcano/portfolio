@@ -44,11 +44,11 @@ export interface Scene3DProps {
 // Colores del tema Pip-Boy
 export const PIPBOY_COLORS = {
   // Pantalla
-  screenBackground: '#001a00',
-  screenText: '#00ff88',
-  screenTextDim: '#00cc66',
-  screenTextMuted: '#006633',
-  screenAccent: '#004422',
+  screenBackground: '#04140e',
+  screenText: '#91ffb6',
+  screenTextDim: '#62de99',
+  screenTextMuted: '#3fae75',
+  screenAccent: '#21523a',
   
   // Dispositivo - Verde militar
   deviceBody: '#3d4a32',
