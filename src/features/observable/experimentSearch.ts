@@ -31,7 +31,7 @@ const keywords:Keywords={
   'capillary-wave-lab':{es:'ondas capilares gravitatorias agua tensión superficial dispersión velocidad fase grupo',en:'capillary gravity waves water surface tension dispersion phase group velocity'},
   'coherence-lab':{es:'coherencia espacial fuente extensa incoherente radio angular intensidad difracción',en:'spatial coherence extended incoherent source angular radius intensity diffraction'},
   'poisson-spot-lab':{es:'mancha de poisson arago fresnel babinet difracción disco opaco sombra luz interferencia',en:'poisson arago spot fresnel babinet diffraction opaque disk shadow light interference'},
-  'caustic-lab':{es:'cáustica cáusticas agua piscina refracción luz óptica',en:'caustic caustics water pool refraction light optics'},
+  'caustic-lab':{es:'cáustica cáusticas agua piscina refracción luz óptica movimiento',en:'caustic caustics water pool refraction light optics moving motion'},
   'matter-live-lab':{es:'tinta transporte fluido laboratorio difusión materia',en:'ink transport fluid laboratory diffusion matter'},
   'thermal-schlieren-lab':{es:'Schlieren óptica térmica calor invisible aire gradiente densidad refracción cuchilla filo ranura sombra pluma térmica',en:'Schlieren thermal optics invisible heat air density gradient refraction knife edge slit shadow thermal plume'},
   'thermal-mirage-lab':{es:'espejismo térmico inferior aire caliente asfalto refracción rayos carretera índice gradiente calor ilusión agua',en:'thermal inferior mirage hot air asphalt refraction rays road index gradient heat illusion water'},

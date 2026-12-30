@@ -73,6 +73,7 @@ export function CausticLab({locale}:{locale:CaseLocale}){
    </aside>
   </div>
   <p className={s.scope}>{es?'Modelo óptico independiente del portfolio; no es una integración del Matter Engine ni una fotografía de una piscina. E₀ = irradiancia incidente sobre el plano horizontal. Disco luminoso de 0,53°; agua pura idealizada. El corte muestra los rayos centrales sin envolver sus trayectorias.':'Independent portfolio optics model; not a Matter Engine integration or pool photograph. E₀ = incident irradiance on the horizontal plane. 0.53° source disk; idealised pure water. The section shows unwrapped central rays.'}</p>
+  <a className={s.link} href="#moving-caustic-lab">{es?'Ver las cáusticas en movimiento ↓':'See the caustics in motion ↓'}</a>
   <noscript><p className={s.note}>{es?'Vista calculada estática; habilitá JavaScript para cambiar profundidad y superficie.':'Static computed view; enable JavaScript to change depth and surface.'}</p></noscript>
  </section>
 }

@@ -12,6 +12,7 @@ import { ThermalMirageLab } from '@/features/observable/ThermalMirageLab';
 import { HeatWitness } from '@/features/observable/HeatWitness';
 import { LorenzConvectionLab } from '@/features/observable/LorenzConvectionLab';
 import { CausticLab } from '@/features/observable/CausticLab';
+import { MovingCausticLab } from '@/features/observable/MovingCausticLab';
 import { FrustratedTirLab } from '@/features/observable/FrustratedTirLab';
 import { SnellWindowLab } from '@/features/observable/SnellWindowLab';
 import { MetamerismLab } from '@/features/observable/MetamerismLab';
@@ -74,6 +75,7 @@ export default async function Page({params}:Props) {
       <MetamerismLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="metamerism-lab" />
       <CausticLab locale={locale}/>
+      <MovingCausticLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="caustic-lab" />
       <SnellWindowLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="snell-window-lab" />
