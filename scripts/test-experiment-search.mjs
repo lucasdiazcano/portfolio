@@ -10,9 +10,9 @@ const {searchExperiments,normalizeExperimentText}=await import('../src/features/
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
 const all=searchExperiments('', 'es');
-assert.equal(all.length,32);
-assert.equal(searchExperiments('  ---  ', 'en').length,32);
-assert.equal(searchExperiments('', 'es','interactive').length,30);
+assert.equal(all.length,40);
+assert.equal(searchExperiments('  ---  ', 'en').length,40);
+assert.equal(searchExperiments('', 'es','interactive').length,38);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -89,5 +89,24 @@ assert.equal(searchExperiments('mini thermal conduction','en')[0]?.anchor,'brows
 assert.equal(searchExperiments('resistencia contacto','es')[0]?.anchor,'thermal-effusivity-lab');
 assert.equal(searchExperiments('thermal contact resistance','en')[0]?.anchor,'thermal-effusivity-lab');
 
-assert.equal(searchExperiments('mezcla luces','es')[0]?.anchor,'material-light');
+assert.equal(searchExperiments('mezcla luces','es')[0]?.anchor,'scene-linear-relight');
 assert.equal(searchExperiments('radiance relighting','en')[0]?.anchor,'material-light');
+
+// Every newly indexed independent exhibit ranks for a distinct bilingual query.
+const added=[
+ ['brownian-exposure','desenfoque browniano','Brownian exposure'],
+ ['snell-window-lab','ventana Snell','Snell window'],
+ ['photoelastic-disk-lab','fotoelasticidad','photoelasticity'],
+ ['finite-depth-wave-lab','órbitas profundidad finita','finite depth orbits'],
+ ['viscous-wave-lab','disipación viscosa','viscous dissipation'],
+ ['feature-edge-lab','ángulo diedro','dihedral angle'],
+ ['two-point-diffraction','Rayleigh Sparrow','Rayleigh Sparrow'],
+ ['scene-linear-relight','mezcla lineal luces','scene linear relighting']
+];
+for(const [anchor,es,en] of added){
+ for(const [locale,q] of [['es',es],['en',en],['en',es],['es',en]])assert.equal(searchExperiments(q,locale)[0]?.anchor,anchor,`${locale} ${q}`);
+}
+for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,40);
+
+assert.equal(searchExperiments('amortiguamiento viscoso','es')[0]?.anchor,'viscous-wave-lab');
+assert.equal(searchExperiments('amortiguamiento viscoso','en')[0]?.anchor,'viscous-wave-lab');

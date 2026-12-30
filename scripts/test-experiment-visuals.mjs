@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync,statSync} from 'node:fs';
+import {existsSync,statSync,readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(specifier,context,next){
  if(specifier.startsWith('./')&&context.parentURL?.includes('/src/features/observable/')&&existsSync(new URL(specifier+'.ts',context.parentURL)))return next(specifier+'.ts',context);
@@ -29,7 +29,7 @@ for(const p of experimentIndex){
  assert.equal(getExperimentPreview(p.id,'unknown'),null);
  assert.equal(getExperimentPreview(p.id,'__proto__'),null);
 }
-assert.equal(total,32);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
+assert.equal(total,40);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
 assert.equal(getExperimentPreview('matter-engine','heat-witness').scope,'experiment');
 assert.equal(getExperimentPreview('documentary-engine','browser-mini-lab').scope,'experiment');
 assert.ok(getExperimentPreview('wiel','queue-lab'));
@@ -44,6 +44,14 @@ if(process.env.VISUALS_SKIP_FILE_CHECK!=='1'){
   const path=new URL('../public'+experimentPreviewPath(file),import.meta.url);
   assert.ok(existsSync(path),'Missing thumbnail: '+file);
   assert.ok(statSync(path).size<=25000,'Thumbnail exceeds 25 KB: '+file);size+=statSync(path).size;
+ }
+ const additions=['brownian-exposure','snell-window-lab','photoelastic-disk-lab','finite-depth-wave-lab','viscous-wave-lab','feature-edge-lab','two-point-diffraction','scene-linear-relight'];
+ for(const anchor of additions){
+  const b=readFileSync(new URL('../public'+experimentPreviewPath(anchor+'.webp'),import.meta.url));
+  assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+  // PIL output here is a lossy VP8 chunk; dimensions are stored in its keyframe header.
+  assert.equal(b.toString('ascii',12,16),'VP8 ');
+  assert.equal(b.readUInt16LE(26)&0x3fff,320);assert.equal(b.readUInt16LE(28)&0x3fff,180);
  }
  // Keep the original average preview budget (130 KB across 28 entries).
  assert.ok(size<Math.ceil(130000*total/28));

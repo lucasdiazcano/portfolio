@@ -20,23 +20,31 @@ const journeys = {
   matter: [
     ['matter-live-lab', 'try', 'Live ink lab', 'Laboratorio de tinta'],
     ['brownian-trap-lab', 'try', 'Trap a Brownian particle', 'Atrapar una partícula browniana'],
+    ['brownian-exposure', 'try', 'Brownian exposure', 'Exposición browniana'],
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
     ['thermal-effusivity-lab', 'try', 'Thermal contact', 'Contacto térmico'],
     ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
+    ['photoelastic-disk-lab', 'try', 'Photoelastic stress', 'Tensiones fotoelásticas'],
     ['metamerism-lab', 'try', 'Metamerism and light', 'Metamerismo y luz'],
+    ['caustic-lab', 'try', 'Underwater caustics', 'Cáusticas bajo el agua'],
+    ['snell-window-lab', 'try', 'Snell window', 'Ventana de Snell'],
     ['capillary-wave-lab', 'try', 'Capillary and gravity waves', 'Ondas capilares y gravitatorias'],
+    ['finite-depth-wave-lab', 'try', 'Orbits under waves', 'Órbitas bajo ondas'],
+    ['viscous-wave-lab', 'try', 'Viscous damping', 'Disipación viscosa'],
     ['poisson-spot-lab', 'try', 'Light inside a shadow', 'Luz dentro de una sombra'],
     ['coherence-lab', 'try', 'Spatial coherence', 'Coherencia espacial'],
-    ['caustic-lab', 'try', 'Underwater caustics', 'Cáusticas bajo el agua'],
     ['engine-workflow', 'read', 'Research method', 'Método de investigación'],
     ['engine-evidence', 'read', 'Evidence and scope', 'Evidencia y alcance'],
   ],
   spatial: [
     ['spatial-scanner-title', 'try', 'Inspect the camera', 'Inspeccionar la cámara'],
+    ['feature-edge-lab', 'try', 'Geometric feature edges', 'Aristas geométricas'],
     ['spatial-sections', 'try', 'Mesh cross-sections', 'Secciones de la malla'],
     ['lens-bench', 'try', 'Focus and optics', 'Enfoque y óptica'],
+    ['two-point-diffraction', 'try', 'Two-point resolution', 'Resolución de dos puntos'],
     ['mesh-budget', 'try', 'Mesh budget', 'Presupuesto de malla'],
     ['material-light', 'try', 'Light and material', 'Luz y material'],
+    ['scene-linear-relight', 'try', 'Scene-linear relighting', 'Mezcla lineal de luces'],
     ['focus-rack', 'try', 'Cinematic focus', 'Foco cinematográfico'],
     ['texture-filtering', 'try', 'Texture filtering', 'Filtrado de texturas'],
     ['surface-relief', 'try', 'Surface relief', 'Relieve de superficie'],
@@ -63,7 +71,7 @@ const modes = {
 export default function CaseJourney({ variant, locale }: { variant: CaseId; locale: CaseLocale }) {
   const stops = journeys[variant];
   return (
-    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} id="case-journey">
+    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} data-expanded-journey={stops.length > 10 ? 'true' : undefined} id="case-journey">
       <p className={styles.label}>{locale === 'es' ? 'En este caso' : 'In this case'}</p>
       <ul className={styles.stops}>
         {stops.map(([anchor, mode, en, es]) => (

@@ -39,7 +39,7 @@ export function SnellWindowLab({locale}:{locale:CaseLocale}){
  // Equal angle scale in both views; physical projected interface footprint
  // changes with depth, unlike the fixed angular boundary.
  const radius=surfaceFootprint(shownDepth);
- return <section id="snell-window-lab" className={s.lab} tabIndex={-1} data-snell-window data-snell-depth={shownDepth} data-snell-angle={angle} data-snell-tir={ray.tir}
+ return <section id="snell-window-lab" className={s.lab} tabIndex={-1} data-case-stop data-snell-window data-snell-depth={shownDepth} data-snell-angle={angle} data-snell-tir={ray.tir}
   data-snell-reflect={ray.reflected} data-snell-transmit={ray.transmitted} data-snell-radius={radius} aria-labelledby="snell-window-title">
   <header><p className={s.kicker}>ME / {es?'ÓPTICA · VENTANA DE SNELL':'OPTICS · SNELL WINDOW'}</p>
   <h3 id="snell-window-title">{es?'¿Por qué el cielo parece una ventana circular bajo el agua?':'Why does the sky appear as a circular window underwater?'}</h3>

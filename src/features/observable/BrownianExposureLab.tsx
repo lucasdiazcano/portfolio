@@ -70,7 +70,7 @@ export function BrownianExposureLab({locale,parameters}:{locale:CaseLocale;param
  const fmt=(v:number,d=3)=>v.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});
  const stiffnessBias=1/(current.expectedRelativeRms**2);
  const sampleMs=1000*witness.dtSeconds,exposureMs=1000*current.durationSeconds;
- return <section className={s.panel} id="brownian-exposure" data-brownian-exposure data-exposure-samples={samples} data-exposure-seed={seed} aria-labelledby="brownian-exposure-title">
+ return <section className={s.panel} id="brownian-exposure" tabIndex={-1} data-case-stop data-brownian-exposure data-exposure-samples={samples} data-exposure-seed={seed} aria-labelledby="brownian-exposure-title">
   <header className={s.head}><p className={s.kicker}>ME / {es?'MICROSCOPÍA · EXPOSICIÓN':'MICROSCOPY · EXPOSURE'}</p>
    <h3 id="brownian-exposure-title">{es?'Una cámara no congela todo el movimiento.':'A camera does not freeze all motion.'}</h3>
    <p>{es?'Durante la exposición, el sensor acumula luz de una partícula que sigue moviéndose en la trampa. La mancha se ensancha, pero su centro medido parece moverse menos. Eso puede hacer que la trampa parezca más rígida de lo que es.':'During exposure, the sensor accumulates light from a bead that keeps moving in the trap. The spot broadens, but its measured center appears to move less. This can make the trap seem stiffer than it is.'}</p>

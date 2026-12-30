@@ -25,10 +25,10 @@ export function FeatureEdgeLab({locale}:{locale:CaseLocale}){
   const visible=mode==='clay'?0:metrics.visibleSampledEdges[mode];
   const selected=mode==='boundary'?(es?'Bordes abiertos':'Open boundaries'):mode==='clay'?(es?'Sin líneas':'No lines'):(es?'Ángulo ≥ ':'Angle ≥ ')+mode+'°';
   const fmt=(n:number)=>n.toLocaleString(locale);
-  return <section id="feature-edge-lab" className={s.section} aria-labelledby="feature-edge-title" data-feature-mode={mode} data-feature-count={count}>
+  return <section id="feature-edge-lab" tabIndex={-1} data-case-stop className={s.section} aria-labelledby="feature-edge-title" data-feature-mode={mode} data-feature-count={count}>
     <header className={s.header}>
       <p>SAE / {es?'INSPECCIÓN DIFERENCIAL':'DIFFERENTIAL INSPECTION'}</p>
-      <h2 id="feature-edge-title" tabIndex={-1} data-case-stop>{es?'La forma más allá de la triangulación.':'Shape beyond triangulation.'}</h2>
+      <h2 id="feature-edge-title">{es?'La forma más allá de la triangulación.':'Shape beyond triangulation.'}</h2>
       <p>{es?'Las aristas internas que solo triangulan una superficie plana pueden ocultar su estructura. Compará la malla original con sus cambios de dirección geométrica, usando el ángulo real entre las normales de dos caras adyacentes.':'Internal edges that simply triangulate a flat surface can obscure its structure. Compare the original mesh with its geometric directional changes, using the actual angle between adjacent face normals.'}</p>
     </header>
     <div className={s.deck}>
