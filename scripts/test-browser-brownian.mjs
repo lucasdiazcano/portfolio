@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {registerHooks} from 'node:module';import {readFileSync} from 'node:fs';
-registerHooks({resolve(spec,context,next){if(['./lensBench','./browserDiffraction','./browserDiffractionVisual','./browserBrownian','./browserBrownianVisual','./brownianTrap'].includes(spec))return next(spec+'.ts',context);return next(spec,context)}});
+registerHooks({resolve(spec,context,next){if(['./lensBench','./browserDiffraction','./browserDiffractionVisual','./browserBrownian','./browserBrownianVisual','./browserThermal','./browserThermalVisual','./brownianTrap'].includes(spec))return next(spec+'.ts',context);return next(spec,context)}});
 const {buildBrownianFilm,brownianFilmSeed,brownianFilmFor,BROWNIAN_FILM_TEMPERATURES,BROWNIAN_FILM_STIFFNESS}=await import('../src/features/observable/browserBrownian.ts');
 const {createExperiment}=await import('../src/features/observable/brownianTrap.ts');
 const {miniPlan}=await import('../src/features/observable/browserMiniFilm.ts');

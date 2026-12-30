@@ -3,9 +3,9 @@ This feature is an on-device visual experiment, not a publicly deployed
 private Documentary Engine worker. It uses the previously public checker-shadow
 film frame and public single-element lens ray model. No private code or data
 was imported, no prompt is sent to a server, and no narration is generated.
-Two reviewed six-beat topics are available in English and Spanish question
-aliases. Unknown or compound prompts fail closed. The user can vary a visual
-parameter, choose portrait or landscape, inspect the exact timeline, play and
+Five reviewed six-beat topics are available in English and Spanish question
+aliases: perception, optical focus, diffraction, Brownian motion and [thermal conduction](browser-thermal-film.md). Unknown or compound prompts fail closed. The user can vary a visual
+parameter (modeled thermal diffusivity for heat conduction), choose portrait or landscape, inspect the exact timeline, play and
 generate a new silent WebM. This is not model-authored open-domain generation.
 The preview avoids background animation until explicitly played. Codec support
 is probed on-device. When unavailable, the preview remains usable and export

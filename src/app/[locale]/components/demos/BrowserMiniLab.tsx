@@ -11,7 +11,8 @@ export function BrowserMiniLab({locale}:{locale:'es'|'en'}){
  const [message,setMessage]=useState('');const [support,setSupport]=useState<'pending'|'yes'|'no'>('pending');const [busy,setBusy]=useState(false);const [progress,setProgress]=useState(0);const [url,setUrl]=useState('');
  const canvas=useRef<HTMLCanvasElement>(null);const source=useRef<HTMLImageElement|null>(null);const ready=useRef(false);const aborted=useRef<AbortController|null>(null);const oldURL=useRef('');const frameRef=useRef(0);
  const cleanPrompt=(s:string)=>s.replace(/^¿/,'').replace(/\?$/,'?');
- const examples=es?['¿Por qué los dos grises parecen distintos?','¿Cómo enfoca una lente?','¿Por qué la luz forma franjas?','¿Qué es el movimiento browniano?']:['Why do two gray patches look different?','How does a lens focus light?','Why does light make fringes?','What is Brownian motion?'];
+ let thermalInput=false;try{thermalInput=miniPlan(cleanPrompt(prompt),layout,variation).topic==='thermal'}catch{/* Unsupported prompts stay unprepared. */}
+ const examples=es?['¿Por qué los dos grises parecen distintos?','¿Cómo enfoca una lente?','¿Por qué la luz forma franjas?','¿Qué es el movimiento browniano?','¿Por qué se propaga el calor?']:['Why do two gray patches look different?','How does a lens focus light?','Why does light make fringes?','What is Brownian motion?','Why does heat spread?'];
  function revoke(){if(oldURL.current){URL.revokeObjectURL(oldURL.current);oldURL.current='';}setUrl('');}
  useEffect(()=>()=>{aborted.current?.abort();if(oldURL.current)URL.revokeObjectURL(oldURL.current)},[]);
  useEffect(()=>{if(!plan||!canvas.current)return;let alive=true;const c=canvas.current;ready.current=false;source.current=null;
@@ -22,7 +23,7 @@ export function BrowserMiniLab({locale}:{locale:'es'|'en'}){
  function prepare(){
   if(busy)return;
   setPlaying(false);setMessage('');revoke();frameRef.current=0;ready.current=false;setFrame(0);setSupport('pending');
-  try {setPlan(miniPlan(cleanPrompt(prompt),layout,variation));}catch{setPlan(null);setMessage(es?'Tema no disponible en este laboratorio. Probá una de las cuatro preguntas de ejemplo.':'This topic is not supported in this lab. Try one of the four example questions.');}
+  try {setPlan(miniPlan(cleanPrompt(prompt),layout,variation));}catch{setPlan(null);setMessage(es?'Tema no disponible en este laboratorio. Probá una de las cinco preguntas de ejemplo.':'This topic is not supported in this lab. Try one of the five example questions.');}
  }
  function seek(f:number){if(!plan||!canvas.current||!ready.current)return;setPlaying(false);frameRef.current=f;setFrame(f);paintMiniFrame(canvas.current,plan,source.current,f);}
  async function save(){
@@ -33,12 +34,12 @@ export function BrowserMiniLab({locale}:{locale:'es'|'en'}){
   finally{aborted.current=null;setBusy(false);frameRef.current=0;setFrame(0);paintMiniFrame(c,recipe,pic,0);}
  }
  return <section id="browser-mini-lab" tabIndex={-1} data-case-stop className={styles.lab} aria-labelledby="mini-lab-title">
-  <header className={styles.head}><p className={styles.kicker}>{es?'PROTOTIPO INTERACTIVO / PROCESAMIENTO LOCAL':'INTERACTIVE PROTOTYPE / ON-DEVICE PROCESSING'}</p><h2 id="mini-lab-title">{es?'Creá tu minidocumental visual.':'Create your visual mini documentary.'}</h2><p>{es?'Experimentá con un minuto de animación científica generado en tu propio navegador. Por ahora hay cuatro temas revisados. No se conecta al motor privado ni genera narración.':'Create one minute of scientific animation in your own browser. Four reviewed subjects are currently available. This does not connect to the private engine or generate narration.'}</p></header>
+  <header className={styles.head}><p className={styles.kicker}>{es?'PROTOTIPO INTERACTIVO / PROCESAMIENTO LOCAL':'INTERACTIVE PROTOTYPE / ON-DEVICE PROCESSING'}</p><h2 id="mini-lab-title">{es?'Creá tu minidocumental visual.':'Create your visual mini documentary.'}</h2><p>{es?'Experimentá con un minuto de animación científica generado en tu propio navegador. Por ahora hay cinco temas revisados. No se conecta al motor privado ni genera narración.':'Create one minute of scientific animation in your own browser. Five reviewed subjects are currently available. This does not connect to the private engine or generate narration.'}</p></header>
   <div className={styles.grid}><div className={styles.controls}>
-   <label htmlFor="mini-question">{es?'¿Qué querés entender?':'What do you want to understand?'}</label><div className={styles.chips}>{examples.map((x,i)=><button type="button" disabled={busy} key={x} onClick={()=>setPrompt(x)}>{(es?['Percepción','Enfoque óptico','Interferencia','Movimiento browniano']:['Perception','Optical focus','Interference','Brownian motion'])[i]}</button>)}</div>
+   <label htmlFor="mini-question">{es?'¿Qué querés entender?':'What do you want to understand?'}</label><div className={styles.chips}>{examples.map((x,i)=><button type="button" disabled={busy} key={x} onClick={()=>setPrompt(x)}>{(es?['Percepción','Enfoque óptico','Interferencia','Movimiento browniano','Conducción térmica']:['Perception','Optical focus','Interference','Brownian motion','Heat conduction'])[i]}</button>)}</div>
    <textarea id="mini-question" maxLength={180} value={prompt} disabled={busy} onChange={e=>setPrompt(e.target.value)}/>
    <label htmlFor="mini-layout">{es?'Formato':'Format'}</label><select id="mini-layout" value={layout} disabled={busy} onChange={e=>setLayout(e.target.value as Layout)}><option value="wide">16:9</option><option value="vertical">9:16</option></select>
-   <label htmlFor="mini-variation">{es?'Variación visual':'Visual variation'} <output>{Math.round(variation*100)}%</output></label><input id="mini-variation" type="range" min="0" max="1" step=".05" value={variation} disabled={busy} onChange={e=>setVariation(Number(e.target.value))}/>
+   <label htmlFor="mini-variation">{thermalInput?(es?'Difusividad térmica':'Thermal diffusivity'):(es?'Variación visual':'Visual variation')} <output>{thermalInput?(0.8+0.4*variation).toFixed(2)+' × 10⁻⁵ m²/s':Math.round(variation*100)+'%'}</output></label><input id="mini-variation" type="range" min="0" max="1" step=".05" value={variation} disabled={busy} onChange={e=>setVariation(Number(e.target.value))}/>
    <button type="button" className={styles.primary} disabled={busy} onClick={prepare}>{es?'Preparar documental':'Prepare documentary'}</button>
    <p className={styles.small}>{es?'Sin enviar el prompt a un servidor. Narrativa revisada, animación calculada al instante. No es generación abierta con IA.':'No prompt sent to a server. Reviewed narrative, newly calculated animation. Not open-ended AI generation.'}</p>
   </div><div className={styles.viewer}>

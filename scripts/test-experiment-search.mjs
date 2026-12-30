@@ -82,3 +82,6 @@ assert.equal(searchExperiments('market IOC','en')[0]?.anchor,'depth-counterfactu
 
 assert.equal(searchExperiments('detalle espacial','es')[0]?.anchor,'film-scale-lab');
 assert.equal(searchExperiments('Gaussian residual','en')[0]?.anchor,'film-scale-lab');
+
+assert.equal(searchExperiments('mini conducción térmica','es')[0]?.anchor,'browser-mini-lab');
+assert.equal(searchExperiments('mini thermal conduction','en')[0]?.anchor,'browser-mini-lab');

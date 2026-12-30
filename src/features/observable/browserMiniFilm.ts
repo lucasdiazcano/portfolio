@@ -3,7 +3,8 @@
 import { benchMetrics, traceBenchRay, lensSurfaces, lensBench } from './lensBench';
 import { paintDiffraction } from './browserDiffractionVisual';
 import { paintBrownian } from './browserBrownianVisual';
-export type Topic='perception'|'focus'|'diffraction'|'brownian';
+import { paintThermal } from './browserThermalVisual';
+export type Topic='perception'|'focus'|'diffraction'|'brownian'|'thermal';
 export type Layout='wide'|'vertical';
 export type MiniPlan={topic:Topic;layout:Layout;variation:number;title:string;beats:readonly (readonly [string,string])[];source:string;sources?:readonly {title:string;url:string}[]};
 const recipes={
@@ -34,7 +35,14 @@ const recipes={
  ['A statistical law','Einstein predicted that mean squared displacement grows with time: in two dimensions, MSD = 4Dt.'],
  ['Testing the molecular picture','Perrin tested predictions of Brownian motion, strengthening the evidence for molecules.'],
  ['A restoring force','An ideal harmonic trap limits the spread of the bead without stopping its thermal fluctuations.'],
- ['Temperature changes diffusion','Warmer water gives faster diffusion here. Many trajectories turn random motion into measurable physics.']]}
+ ['Temperature changes diffusion','Warmer water gives faster diffusion here. Many trajectories turn random motion into measurable physics.']]},
+ thermal:{title:'Why heat spreads',source:'https://doi.org/10.1017/CBO9780511693205.004',sources:[{title:'Fourier (1822)',url:'https://digitalcollections.hkust.edu.hk/Detail/objects/b458351'},{title:'Insulated heat equation',url:'https://ramanujan.math.trinity.edu/rdaileda/teach/s12/m3357/lectures/lecture_2_28_short.pdf'}],beats:[
+ ['Heat stored in a plate','A thin solid starts with an uneven temperature. Its edges are insulated and there is no further heating.'],
+ ['Heat follows the gradient','Energy conducts from warmer regions toward cooler ones. The arrows show actual modeled heat flux, not moving material.'],
+ ['The insulated boundary','No heat crosses the edges. The spatial mean stays at 30°C while the temperature field redistributes.'],
+ ['Fine structure fades first','Shorter-wavelength temperature modes decay faster. Broad gradients survive much longer.'],
+ ['The rate is measurable','The root-mean-square temperature contrast decreases as diffusion smooths the entire field.'],
+ ['Approaching equilibrium','Temperature approaches the conserved mean. The physical timeline is compressed into one minute.']]}
 } as const;
 export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  if(typeof prompt!=='string'||prompt.length>180||!prompt.trim()||/https?:|[<>\\;{}]/.test(prompt))throw new Error('unsupported');
@@ -44,8 +52,9 @@ export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  const focus=['how does a lens focus light','how does a camera focus','why does a camera need to focus','how does focus work','como enfoca una lente','como enfoca una camara','por que una lente enfoca la luz'].includes(q);
  const diffraction=['why does light make fringes','how does double slit interference work','why does light form bright and dark bands','por que la luz forma franjas','como funciona la interferencia de doble rendija','por que la luz forma bandas claras y oscuras'].includes(q);
  const brownian=['what is brownian motion','why do particles move randomly in water','how does brownian motion work','que es el movimiento browniano','como funciona el movimiento browniano','por que se mueven las particulas en el agua'].includes(q);
- if(Number(vision)+Number(focus)+Number(diffraction)+Number(brownian)!==1)throw new Error('unsupported');
- const topic=vision?'perception':focus?'focus':diffraction?'diffraction':'brownian';return {topic,layout,variation,...recipes[topic]};
+ const thermal=['why does heat spread','how does heat conduction work','how does heat diffuse','por que se propaga el calor','como funciona la conduccion termica','como se difunde el calor'].includes(q);
+ if(Number(vision)+Number(focus)+Number(diffraction)+Number(brownian)+Number(thermal)!==1)throw new Error('unsupported');
+ const topic=vision?'perception':focus?'focus':diffraction?'diffraction':brownian?'brownian':'thermal';return {topic,layout,variation,...recipes[topic]};
 }
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -100,7 +109,7 @@ export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTML
  text(ctx,'DOCUMENTARY LAB / LOCAL VISUAL PREVIEW',24,18,12,C.teal,700);text(ctx,plan.title,24,42,portrait?24:29,C.ink,650);text(ctx,String(beat+1).padStart(2,'0')+'  '+plan.beats[beat][0],24,86,portrait?20:21,C.accent,650);
  const a=portrait?{x:20,y:132,w:w-40,h:350}:{x:24,y:125,w:590,h:302};
  const b=portrait?{x:20,y:496,w:w-40,h:278}:{x:628,y:125,w:308,h:302};
- switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;case 'brownian':if(!image)throw new Error('Public Brownian optics image not loaded');paintBrownian(ctx,a,b,plan,image,i);break;default:throw new Error('Unsupported recipe');}
- const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':plan.topic==='brownian'?'Exact Gaussian-step model · 5× slow motion · synthetic optical image':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
+ switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;case 'brownian':if(!image)throw new Error('Public Brownian optics image not loaded');paintBrownian(ctx,a,b,plan,image,i);break;case 'thermal':paintThermal(ctx,a,b,plan.variation,i);break;default:throw new Error('Unsupported recipe');}
+ const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':plan.topic==='brownian'?'Exact Gaussian-step model · 5× slow motion · synthetic optical image':plan.topic==='thermal'?'Analytic insulated plate · false-color model · not thermal imaging':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
  ctx.fillStyle='#28485a';ctx.fillRect(0,h-5,w,5);ctx.fillStyle=C.teal;ctx.fillRect(0,h-5,w*(i+1)/1440,5);ctx.setTransform(1,0,0,1,0,0);
 }
