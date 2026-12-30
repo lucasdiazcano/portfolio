@@ -5,6 +5,7 @@ import {FILM_INDEX,integratedRGB,linearToSrgb,lookupFilmInto,makeFilmLut,reflect
 import type {CaseLocale} from './caseRegistry';
 import s from './ThinFilmLab.module.css';
 import {FilmFootprintLab} from './FilmFootprintLab';
+import {PhotoelasticDiskLab} from './PhotoelasticDiskLab';
 const W=640,H=470,CX=320,CY=230,R=204;
 const cachedLuts:Partial<Record<FilmPolarization,Float32Array>>={};
 const rgbCss=(rgb:number[],exposure=1)=>'rgb('+rgb.map(c=>Math.round(255*linearToSrgb(c*exposure))).join(',')+')';
@@ -97,7 +98,7 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
   const r=Math.hypot(x,y);if(r>.985){x*=.985/r;y*=.985/r;}setProbe({x,y});
  }
  const curve=(key:'mean'|'s'|'p')=>data.map((v,i)=>`${i===0?'M':'L'}${(45+i*4.03).toFixed(2)},${(160-136*v[key]/scale).toFixed(2)}`).join(' ');
- return <section ref={region} id="thin-film-lab" tabIndex={-1} data-case-stop className={s.lab} aria-labelledby={id+'title'} data-thin-film data-thickness={thickness} data-gradient={gradient} data-film-backlit={backlit} data-polarization={polarization}>
+ return <><section ref={region} id="thin-film-lab" tabIndex={-1} data-case-stop className={s.lab} aria-labelledby={id+'title'} data-thin-film data-thickness={thickness} data-gradient={gradient} data-film-backlit={backlit} data-polarization={polarization}>
   <header className={s.header}><div><p className={s.kicker}>MATTER / 03 · {es?'INTERFERENCIA ÓPTICA':'OPTICAL INTERFERENCE'}</p><h2 id={id+'title'}>{es?'El color nace en una película.':'Colour born inside a film.'}</h2><p>{es?'Dos reflejos de una película de agua interfieren. Cambiá su espesor, tocá la esfera y medí qué longitudes de onda sobreviven.':'Two reflections in a water film interfere. Change the thickness, touch the sphere and measure which wavelengths survive.'}</p></div><div className={s.badge}><span>380–780 nm</span><strong>{es?'Óptica ondulatoria':'Wave optics'}</strong><small>n = {FILM_INDEX.toFixed(3)} · 81 {es?'muestras espectrales':'spectral samples'}</small></div></header>
   <div className={s.grid}>
    <div className={s.stage}><div className={s.label}><span>01 / {es?'MEMBRANA CURVA':'CURVED MEMBRANE'}</span><span>{backlit?(es?'TRANSMISIÓN + REFLEXIÓN':'TRANSMISSION + REFLECTION'):(es?'REFLEXIÓN DE LUZ BLANCA':'WHITE-LIGHT REFLECTION')}</span></div>
@@ -133,5 +134,5 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
   </div>
   <FilmFootprintLab locale={locale}/>
   <p className={s.note}>{es?'Modelo de una película sin absorción, con aire a ambos lados. Reflexión de Airy para ambas polarizaciones; espesor prescrito, no simulado. Reflexión frontal y transmisión de lámina localmente plana sobre una diana opcional, con exposición de estudio y conversión RGB aproximada; no se modela la pared posterior ni refracción del fondo.':'Lossless film with air on both sides. Airy reflection for both polarizations; prescribed, not simulated thickness. Front reflection and locally parallel-film transmission over an optional target, using studio exposure and approximate RGB conversion; no rear wall or background refraction.'} <a href="https://openstax.org/books/university-physics-volume-3/pages/3-4-interference-in-thin-films" target="_blank" rel="noreferrer">{es?'Fundamento físico':'Physical basis'} ↗</a></p>
- </section>
+ </section><PhotoelasticDiskLab locale={locale}/></>
 }
