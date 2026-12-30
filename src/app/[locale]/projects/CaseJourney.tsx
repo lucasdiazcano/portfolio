@@ -48,6 +48,7 @@ const journeys = {
     ['material-light', 'try', 'Light and material', 'Luz y material'],
     ['scene-linear-relight', 'try', 'Scene-linear relighting', 'Mezcla lineal de luces'],
     ['focus-rack', 'try', 'Cinematic focus', 'Foco cinematográfico'],
+    ['perspective-lab', 'try', 'Perspective and focal length', 'Perspectiva y focal'],
     ['texture-filtering', 'try', 'Texture filtering', 'Filtrado de texturas'],
     ['surface-relief', 'try', 'Surface relief', 'Relieve de superficie'],
     ['engine-workflow', 'read', 'Asset pipeline', 'Flujo de activos'],

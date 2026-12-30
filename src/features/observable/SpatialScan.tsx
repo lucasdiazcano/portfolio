@@ -9,6 +9,7 @@ import { LensBench } from './LensBench';
 import { MeshBudgetLab } from './MeshBudgetLab';
 import { MaterialLightLab } from './MaterialLightLab';
 import { FocusRackLab } from './FocusRackLab';
+import { PerspectiveLab } from './PerspectiveLab';
 import { TextureFilterLab } from './TextureFilterLab';
 import { SurfaceReliefLab } from './SurfaceReliefLab';
 import validation from './generated/spatialValidation.json';
@@ -104,6 +105,7 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
     <MeshBudgetLab locale={locale}/>
     <MaterialLightLab locale={locale}/>
     <FocusRackLab locale={locale}/>
+    <PerspectiveLab locale={locale}/>
     <TextureFilterLab locale={locale}/>
     <SurfaceReliefLab locale={locale}/>
   </section>;
