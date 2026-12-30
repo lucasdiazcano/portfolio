@@ -32,6 +32,8 @@ assert.equal(searchExperiments('película nivelación','es')[0]?.anchor,'thin-fi
 assert.equal(searchExperiments('thin film leveling','en')[0]?.anchor,'thin-film-lab');
 assert.equal(searchExperiments('doppler escuchar','es')[0]?.anchor,'doppler-acoustic-lab');
 assert.equal(searchExperiments('doppler stereo','en')[0]?.anchor,'doppler-acoustic-lab');
+assert.equal(searchExperiments('fotoelasticidad mordaza','es')[0]?.anchor,'photoelastic-disk-lab');
+assert.equal(searchExperiments('photoelasticity contact jaw','en')[0]?.anchor,'photoelastic-disk-lab');
 assert.equal(searchExperiments('difusión TÉRMICA','es')[0]?.anchor,'heat-witness');
 assert.equal(searchExperiments('HEAT diffusion','en')[0]?.anchor,'heat-witness');
 assert.equal(searchExperiments('cola FIFO','es')[0]?.anchor,'queue-lab');
