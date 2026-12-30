@@ -88,3 +88,6 @@ assert.equal(searchExperiments('mini thermal conduction','en')[0]?.anchor,'brows
 
 assert.equal(searchExperiments('resistencia contacto','es')[0]?.anchor,'thermal-effusivity-lab');
 assert.equal(searchExperiments('thermal contact resistance','en')[0]?.anchor,'thermal-effusivity-lab');
+
+assert.equal(searchExperiments('mezcla luces','es')[0]?.anchor,'material-light');
+assert.equal(searchExperiments('radiance relighting','en')[0]?.anchor,'material-light');

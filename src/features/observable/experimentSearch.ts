@@ -37,7 +37,7 @@ const keywords:Keywords={
   'heat-witness':{es:'calor temperatura difusión térmica conducción física',en:'heat temperature thermal diffusion conduction physics'},
  },
  'spatial-asset-engine':{
-  'material-light':{es:'iluminación luz rugosidad material render reflejos',en:'lighting light roughness material render reflections'},
+  'material-light':{es:'iluminación luz rugosidad material render reflejos mezcla luces lineal radiancia',en:'lighting light roughness material render reflections relighting radiance linear mixing'},
   'mesh-budget':{es:'malla geometría triángulos detalle lod presupuesto 3d',en:'mesh geometry triangles detail lod budget 3d'},
   'spatial-scanner-title':{es:'cámara objeto 3d geometría escáner modelo',en:'camera object 3d geometry scanner model'},
   'spatial-sections':{es:'sección corte transversal malla geometría 3d',en:'section cross section mesh geometry 3d'},

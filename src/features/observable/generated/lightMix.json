@@ -1,0 +1,60 @@
+{
+  "width": 480,
+  "height": 360,
+  "order": [
+    "base",
+    "left",
+    "right"
+  ],
+  "encoding": "float16le-rgb",
+  "sourceSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "assetSha256": "139e9fb365118b7b054c1f9816097fa1767f1cda4a11dda0671cd0f216efbe99",
+  "bytes": 3110400,
+  "exposure": 0.6,
+  "samples": 128,
+  "reference": {
+    "0.25": {
+      "linearRmse": 0.11924130606368871,
+      "relativeLinearRmse": 0.15736804244025318,
+      "signedMeanLinearError": 0.0002382565333625089,
+      "linearLowFrequencyRmseSigma2": 0.013239542094265021,
+      "displayRmseCodes": 2.7583490323108038,
+      "displayMeanAbsCodes": 1.1749719484920087,
+      "displayP95AbsCodes": 4.465984027219444,
+      "displayLowFrequencyRmseSigma2": 0.38037614201327236,
+      "quantizationRmse": 0.00013517268234863877
+    },
+    "0.75": {
+      "linearRmse": 0.12659343789572328,
+      "relativeLinearRmse": 0.15934032636212828,
+      "signedMeanLinearError": -8.488697702853608e-05,
+      "linearLowFrequencyRmseSigma2": 0.015516413590831588,
+      "displayRmseCodes": 2.9538548185269393,
+      "displayMeanAbsCodes": 1.2195544531941458,
+      "displayP95AbsCodes": 4.589038926331558,
+      "displayLowFrequencyRmseSigma2": 0.3999812601484813,
+      "quantizationRmse": 0.00015136516594793648
+    }
+  },
+  "initialLeftWeight": 0.5,
+  "maxClippedChannelFraction": 0.0006886574074074074,
+  "endpointMeanAbsCodes": 25.153887729038424,
+  "endpointChangedPixelFraction": 0.6831018518518519,
+  "renderSeconds": {
+    "base": 14.442776575999233,
+    "left": 12.205650231999243,
+    "right": 12.587657684000078,
+    "direct25": 15.159986418999324,
+    "direct75": 15.799378193998564
+  },
+  "sceneLinear": true,
+  "keyAngles": [
+    -55,
+    55
+  ],
+  "keyEnergyW": 10,
+  "directIndirectClamp": [
+    0,
+    0
+  ]
+}

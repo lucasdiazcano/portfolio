@@ -6,6 +6,7 @@ import type { CaseLocale } from './caseRegistry';
 import record from './generated/materialLight.json';
 import delta from './generated/materialDelta.json';
 import s from './MaterialLightLab.module.css';
+import {SceneLinearRelight} from './SceneLinearRelight';
 import {MaterialPixelInspector} from './MaterialPixelInspector';
 
 type Direction='left'|'center'|'right';
@@ -97,6 +98,7 @@ export function MaterialLightLab({locale}:{locale:CaseLocale}) {
         </div>
       </div>
       <MaterialPixelInspector direction={direction} locale={locale}/>
+      <SceneLinearRelight locale={locale}/>
     </section>
   );
 }
