@@ -34,6 +34,7 @@ const keywords:Keywords={
   'caustic-lab':{es:'cáustica cáusticas agua piscina refracción luz óptica',en:'caustic caustics water pool refraction light optics'},
   'matter-live-lab':{es:'tinta transporte fluido laboratorio difusión materia',en:'ink transport fluid laboratory diffusion matter'},
   'thermal-schlieren-lab':{es:'Schlieren óptica térmica calor invisible aire gradiente densidad refracción cuchilla filo ranura sombra pluma térmica',en:'Schlieren thermal optics invisible heat air density gradient refraction knife edge slit shadow thermal plume'},
+  'thermal-mirage-lab':{es:'espejismo térmico inferior aire caliente asfalto refracción rayos carretera índice gradiente calor ilusión agua',en:'thermal inferior mirage hot air asphalt refraction rays road index gradient heat illusion water'},
   'thermal-effusivity-lab':{es:'efusividad contacto térmico resistencia conductancia madera cobre metal piel temperatura calor',en:'effusivity thermal contact resistance conductance wood copper metal skin temperature heat'},
   'brownian-exposure':{es:'exposición obturador desenfoque browniano promedio temporal microscopía fluorescencia centroide rigidez aparente',en:'exposure shutter motion blur Brownian temporal averaging microscopy fluorescence centroid apparent stiffness'},
   'snell-window-lab':{es:'ventana snell refracción reflexión interna total agua ángulo crítico cielo',en:'Snell window refraction total internal reflection underwater critical angle sky'},

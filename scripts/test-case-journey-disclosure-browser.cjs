@@ -7,7 +7,7 @@ const base=process.env.JOURNEY_TEST_URL||'http://127.0.0.1:3270';
 const out=process.env.JOURNEY_TEST_OUT||'/tmp/journey-disclosure-proof';
 fs.mkdirSync(out,{recursive:true});
 const routes={
- 'matter-engine': ['matter-live-lab','brownian-trap-lab','brownian-exposure','heat-witness','thermal-effusivity-lab','thermal-schlieren-lab','thin-film-lab','photoelastic-disk-lab','metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','doppler-acoustic-lab','poisson-spot-lab','coherence-lab','engine-workflow','engine-evidence'],
+ 'matter-engine': ['matter-live-lab','brownian-trap-lab','brownian-exposure','heat-witness','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab','thin-film-lab','photoelastic-disk-lab','metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','doppler-acoustic-lab','poisson-spot-lab','coherence-lab','engine-workflow','engine-evidence'],
  'spatial-asset-engine': ['spatial-scanner-title','feature-edge-lab','spatial-sections','lens-bench','two-point-diffraction','mesh-budget','material-light','scene-linear-relight','focus-rack','perspective-lab','texture-filtering','surface-relief','engine-workflow','engine-evidence'],
  'documentary-engine':['browser-mini-lab','film-process','product-demo','perception-context','film-scale-lab','film-editing','framing-lab','continuity-lab','film-scope'],
  wiel:['intention-flow','wiel-architecture','product-demo','wiel-simulator','depth-counterfactual','queue-lab','causal-audit']

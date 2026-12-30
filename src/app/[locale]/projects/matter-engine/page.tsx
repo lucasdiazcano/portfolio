@@ -8,6 +8,7 @@ import styles from '../Casebook.module.css';
 import { MatterLiveLab } from '@/features/observable/MatterLiveLab';
 import { ThermalEffusivityLab } from '@/features/observable/ThermalEffusivityLab';
 import { ThermalSchlierenLab } from '@/features/observable/ThermalSchlierenLab';
+import { ThermalMirageLab } from '@/features/observable/ThermalMirageLab';
 import { HeatWitness } from '@/features/observable/HeatWitness';
 import { CausticLab } from '@/features/observable/CausticLab';
 import { FrustratedTirLab } from '@/features/observable/FrustratedTirLab';
@@ -63,6 +64,8 @@ export default async function Page({params}:Props) {
       <CaseSectionNav variant="matter" locale={locale} anchor="thermal-effusivity-lab" />
       <ThermalSchlierenLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="thermal-schlieren-lab" />
+      <ThermalMirageLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="thermal-mirage-lab" />
       <ThinFilmLab locale={locale} afterFilm={<CaseSectionNav variant="matter" locale={locale} anchor="thin-film-lab" />}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="photoelastic-disk-lab" />
       <MetamerismLab locale={locale}/>

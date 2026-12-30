@@ -24,6 +24,7 @@ const journeys = {
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
     ['thermal-effusivity-lab', 'try', 'Thermal contact', 'Contacto térmico'],
     ['thermal-schlieren-lab', 'try', 'Schlieren optics', 'Óptica Schlieren'],
+    ['thermal-mirage-lab', 'try', 'Thermal mirage', 'Espejismo térmico'],
     ['thin-film-lab', 'try', 'Thin-film colour', 'Color por interferencia'],
     ['photoelastic-disk-lab', 'try', 'Photoelastic stress', 'Tensiones fotoelásticas'],
     ['metamerism-lab', 'try', 'Metamerism and light', 'Metamerismo y luz'],
