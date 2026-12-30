@@ -20,10 +20,11 @@ export function createMatterLab(atlas?:MatterAtlas){
    const lab=c.lab??{phase:'cloud' as const,seed:LAB_SEED,time:1,playing:false};
    if(seed!==lab.seed){seed=lab.seed;genome=createMatterGenome(seed);}
    if(phase!==lab.phase||requested!==lab.time){phase=lab.phase;requested=lab.time;clock=requested;prev=undefined;}
-   const playing=lab.playing&&!c.pause;
+   const playing=lab.playing&&!c.pause&&!lab.refraction;
    if(playing&&wasPlaying&&prev!==undefined&&t-prev>0&&t-prev<2)clock+=Math.min(.2,t-prev);
    prev=t;wasPlaying=playing;
    const optical=phase==='refraction',dispersion=phase==='dispersion';
+   filament.setComparison(optical?lab.refraction?.ior:undefined);
    if(dispersion&&!spectrometer){spectrometer=createPrismSpectrometer();root.add(spectrometer.root);backdrop.add(spectrometer.backdrop);}
    hero.root.visible=!optical&&!dispersion;filament.root.visible=optical;filament.backdrop.visible=optical;
    if(spectrometer){spectrometer.root.visible=dispersion;spectrometer.backdrop.visible=dispersion;}
@@ -43,5 +44,6 @@ export function createMatterLab(atlas?:MatterAtlas){
  }
  update(0,0);
  return {root,backdrop,parts:[],update,matterStage:()=>state,matterGenome:()=>telemetry,
+   refractionReading:filament.reading,resetRefractionComparison:()=>filament.setComparison(undefined),
    setMatterAtlas(next?:MatterAtlas){atlas=next;hero.setAtlas(next);},dispose:()=>{hero.dispose();filament.dispose();spectrometer?.dispose();backdrop.clear();root.clear();}};
 }

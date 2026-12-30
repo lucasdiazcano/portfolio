@@ -13,6 +13,7 @@ export function filamentMode(t:number){
  const area=taperArea+amplitude*(taperCos*Math.cos(phase)+taperSin*Math.sin(phase));
  return {amplitude,scale:Math.sqrt(taperArea/area)};
 }
+export type FilamentComparisonReading={ior:number;dropletIor:number;grid:boolean;time:number;amplitude:number;scale:number};
 export function createFilamentLab(){
  const root=new Group(),geo=new BufferGeometry();
  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -60,8 +61,20 @@ transformed=thread(uvT.x,uvT.y);
  // Luminous marker behind the thread, visible through the actual refractive
  // surface. Soft-edge geometry avoids a hard rectangular visual border.
  const planeGeo=new PlaneGeometry(14,12);
- const planeMat=new ShaderMaterial({vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec2 vUv;void main(){
+ const calibration={value:0};
+ const planeMat=new ShaderMaterial({uniforms:{uCalibration:calibration},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 vUv;uniform float uCalibration;void main(){
+ if(uCalibration>.5){
+   vec2 physical=(vUv-.5)*vec2(14.,12.);
+   vec2 d=abs(fract(physical/.6+.5)-.5)*.6;
+   vec2 aa=max(fwidth(physical),vec2(.0001));
+   vec2 line=1.-smoothstep(vec2(.012),vec2(.012)+aa,d);
+   float fine=max(line.x,line.y);
+   vec2 axis=1.-smoothstep(vec2(.018),vec2(.018)+aa,abs(physical));
+   vec3 ink=mix(vec3(.012,.035,.054),vec3(.25,.92,1.0),fine*.85);
+   ink=mix(ink,vec3(.94,.65,.23),max(axis.x,axis.y));
+   gl_FragColor=vec4(ink,1.);
+ }else{
  vec2 p=(vUv-.5)*4.8;float edge=1.-smoothstep(.45,1.4,length(p));
  float b1=exp(-pow((p.x+.7*p.y-.2)/.055,2.0));
  float b2=exp(-pow((p.x-.8*p.y+.2)/.035,2.0));
@@ -70,11 +83,17 @@ transformed=thread(uvT.x,uvT.y);
  float grid=pow(max(0.,cos(34.*(p.x+.7*p.y))),24.)*pow(max(0.,cos(34.*(p.x-.8*p.y))),24.);
  vec3 ink=vec3(.003,.008,.016)+edge*(vec3(.004,.014,.034)+b1*vec3(.17,.54,1.15)+b2*vec3(.70,.29,.07)+fringe*vec3(.42,1.3,1.8)+wave*vec3(1.4,.7,.21)+grid*vec3(.12,.35,.55));
  gl_FragColor=vec4(ink,1.);
+ }
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
  const plane=new Mesh(planeGeo,planeMat);plane.position.z=-2.8;const backdrop=new Group();backdrop.add(plane);
- return {root,backdrop,update(t:number){
+ const setComparison=(ior?:number)=>{
+   const active=ior!==undefined&&Number.isFinite(ior)&&ior>=1&&ior<=1.6;
+   const n=active?ior!:1.333;if(mat.ior!==n)mat.ior=n;if(dropletMat.ior!==n)dropletMat.ior=n;calibration.value=active?1:0;
+ };
+ const reading=():FilamentComparisonReading|undefined=>calibration.value===1?{ior:mat.ior,dropletIor:dropletMat.ior,grid:true,time:uniforms.uT.value,amplitude:uniforms.uAmplitude.value,scale:uniforms.uVolumeScale.value}:undefined;
+ return {root,backdrop,setComparison,reading,update(t:number){
   const mode=filamentMode(t);uniforms.uT.value=t;uniforms.uAmplitude.value=mode.amplitude;uniforms.uVolumeScale.value=mode.scale;
   drops.forEach((drop,i)=>{const a=i*2.399963+.22*t,sign=i%2===0?-1:1;drop.position.set(sign*(1.40+.26*Math.sin(a)),.94*Math.sin(a),.55*Math.cos(a));drop.scale.y=drop.scale.x*(1+.13*Math.sin(1.9*t+i));});
  },dispose(){geo.dispose();mat.dispose();planeGeo.dispose();planeMat.dispose();dropletGeo.dispose();dropletMat.dispose();root.clear();backdrop.clear();}};

@@ -31,6 +31,7 @@ import {
 import type { ArtifactId } from './artifacts';
 import type { MatterAtlas } from './matter/matterAtlas';
 import { createMatter } from './matter/createMatter';
+import type { FilamentComparisonReading } from './matterLabSurfaces';
 import { createMatterLab } from './matterLab';
 import type { MatterLabControls } from './matterLabControls';
 import type { LensControls } from './lensBench';
@@ -51,6 +52,8 @@ export type ProceduralExhibit = {
   setLensControls?: (controls:LensControls)=>void;
   setSpatialControls?: (controls:SpatialControls)=>SpatialFrame;
   matterStage?: () => string;
+  refractionReading?:()=>FilamentComparisonReading|undefined;
+  resetRefractionComparison?:()=>void;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
   setMatterAtlas?: (atlas?:MatterAtlas)=>void;

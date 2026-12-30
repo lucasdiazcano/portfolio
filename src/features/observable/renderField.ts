@@ -9,7 +9,8 @@ import { fieldSuspension } from './fieldVisibility';
 import { artifacts, isArtifact, type ArtifactId } from './artifacts';
 import { createCelestialMonument } from './celestialMonument';
 import { buildProceduralExhibit, type ProceduralExhibit } from './proceduralExhibits';
-import { readLabControls, type MatterLabControls } from './matterLabControls';
+import type {FilamentComparisonReading} from './matterLabSurfaces';
+import { readLabControls, readRefractionComparison, type MatterLabControls } from './matterLabControls';
 import { readLensControls, type LensControls } from './lensBench';
 import { readSpatialControls, spatialFitDistance, spatialModes, type SpatialControls, type SpatialFrame } from './spatialAssembly';
 import {studioKeyPosition,STUDIO_ORIGINAL_KEY} from './spatialStudio';
@@ -34,6 +35,8 @@ type Exhibit = {
   setLensControls?: (controls:LensControls)=>void;
   setSpatialControls?: (controls:SpatialControls)=>SpatialFrame;
   matterStage?: () => string;
+  refractionReading?:()=>FilamentComparisonReading|undefined;
+  resetRefractionComparison?:()=>void;
   matterBeat?: () => number;
   matterGenome?: () => {id:string;species:string}|undefined;
   setMatterAtlas?: (atlas: MatterAtlas | undefined) => void;
@@ -259,6 +262,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   // Only the shared, immutable camera fixture remembers a manual viewing pose across routes.
   let spatialSeat: HTMLElement|undefined;
   let studioSeat:HTMLElement|undefined;
+  let refractionSeat:HTMLElement|undefined;
   let spatialRotation: {yaw:number;pitch:number}|undefined;
   function studioStillActive(){return !!studioSeat?.isConnected&&/^\/(es|en)\/projects\/spatial-asset-engine\/?$/.test(location.pathname)&&!!readSpatialControls(studioSeat.closest<HTMLElement>('[data-observable-panel]')?.dataset).studio;}
   function restoreStudio(){
@@ -266,6 +270,12 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     controls.clear(studioSeat);if(spatialRotation)controls.set(studioSeat,spatialRotation);
     delete studioSeat.dataset.spatialStudio;delete studioSeat.dataset.spatialStudioKey;delete studioSeat.dataset.spatialStudioRoughness;studioSeat=undefined;
     const spatial=scenes.get('spatial');if(spatial){spatial.setSpatialControls?.({mode:'material',separation:0,isolated:null});spatial.key.position.set(...STUDIO_ORIGINAL_KEY);spatial.cursorLight.intensity=3.8;}
+  }
+  function refractionStillActive(){const panel=refractionSeat?.closest<HTMLElement>('#profile-matter-lab');return !!refractionSeat?.isConnected&&/^\/(es|en)\/profile\/?$/.test(location.pathname)&&!!panel&&!!readRefractionComparison(panel.dataset);}
+  function resetRefraction(){
+    if(!refractionSeat)return;
+    scenes.get('matter-lab')?.resetRefractionComparison?.();
+    delete refractionSeat.dataset.labRefractionIor;delete refractionSeat.dataset.labRefractionDropletIor;delete refractionSeat.dataset.labRefractionTime;delete refractionSeat.dataset.labRefractionGrid;delete refractionSeat.dataset.labRefractionAmplitude;delete refractionSeat.dataset.labRefractionScale;delete refractionSeat.dataset.labRefractionPose;refractionSeat=undefined;
   }
   function load(id: ArtifactId) {
     if (scenes.has(id) || failed.has(id) || disposed || pending.has(id)) return;
@@ -415,6 +425,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
         setLensControls: built.setLensControls,
         setSpatialControls: built.setSpatialControls,
         matterStage: built.matterStage,
+        refractionReading:built.refractionReading,resetRefractionComparison:built.resetRefractionComparison,
         matterBeat: built.matterBeat,
         matterGenome: built.matterGenome,
         setMatterAtlas: built.setMatterAtlas,
@@ -451,6 +462,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     const studioRoute=/^\/(es|en)\/projects\/spatial-asset-engine\/?$/.test(url);
     // Leaving the case restores the shared asset even when its seat is offscreen.
     if(studioSeat&&!studioStillActive())restoreStudio();
+    if(refractionSeat&&!refractionStillActive())resetRefraction();
     const heroSlot = visible.find(x => x.id === 'identity' && x.el.dataset.composition === 'hero');
     if (isHome(url) && heroSlot && !homeReady) prepareHome();
     const profileRoute=/^\/(es|en)\/profile\/?$/.test(url);
@@ -610,7 +622,12 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       } else {
         renderer.clearDepth();
       }
-      const dispersionSeat=id==='matter-lab'&&el.closest<HTMLElement>('[data-matter-lab]')?.dataset.labPhase==='dispersion';
+      const labPanel=id==='matter-lab'?el.closest<HTMLElement>('[data-matter-lab]'):null;
+      const labInput=labPanel?readLabControls(labPanel.dataset):undefined;
+      const refractionCompare=profileRoute&&labPanel?.id==='profile-matter-lab'&&labInput?.refraction;
+      if(labInput?.refraction&&!refractionCompare)delete labInput.refraction;
+      if(refractionCompare)refractionSeat=el;
+      const dispersionSeat=id==='matter-lab'&&labPanel?.dataset.labPhase==='dispersion';
       const base = dispersionSeat?[-2.55,3.15,8.7]:artifacts[id].camera;
       const panel=el.closest<HTMLElement>('[data-observable-panel]');
       const spatialControls=id==='spatial'?readSpatialControls(el.dataset.observableView==='case'?panel?.dataset:undefined):undefined;
@@ -623,7 +640,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       const view = studio?0:exhibit.stage;
       const opticalSeat=id==='spatial-optics';
       const cameraView = id === 'spatial' || id === 'matter-lab' || opticalSeat ? 0 : view;
-      const phase = studio?0:bounded((h * .6 - r.top) / Math.max(h, r.height), -.7, 1.2);
+      const phase = studio||refractionCompare?0:bounded((h * .6 - r.top) / Math.max(h, r.height), -.7, 1.2);
       const camera = exhibit.camera;
       camera.aspect = r.width / r.height;
       camera.fov = r.width < r.height * 1.1 ? 36 : 30;
@@ -667,7 +684,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       } else {
         revealStart.set(el, now - 900);
       }
-      if(studio)ent=1;
+      if(studio||refractionCompare)ent=1;
       exhibit.model.scale.setScalar(exhibit.baseScale * mix(0.78, 1.0, ent));
 
       // Weightless levitation & micro-tilt
@@ -679,8 +696,8 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
         exhibit.model.scale.setScalar(exhibit.baseScale * (w<680?1.26:1.17) * mix(.78,1,ent));
       // The profile uses the same current analytic matter pipeline, with its own seat.
       if(profileSculpture) exhibit.model.scale.setScalar(exhibit.baseScale * (w<680?1.48:.80) * mix(.78,1,ent));
-      exhibit.orbit.position.y = (studio||homeSculpture||profileSculpture||dispersionSeat||opticalSeat?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
-      const microTiltZ=studio||dispersionSeat||opticalSeat?0:(homeSculpture?0:Math.cos(tSec*.85+seed)*.025)+filteredX*.03;
+      exhibit.orbit.position.y = (studio||refractionCompare||homeSculpture||profileSculpture||dispersionSeat||opticalSeat?0:Math.sin(tSec*1.15+seed)*.085)+(1-ent)*-.35;
+      const microTiltZ=studio||refractionCompare||dispersionSeat||opticalSeat?0:(homeSculpture?0:Math.cos(tSec*.85+seed)*.025)+filteredX*.03;
 
       // Cursor-tracking dynamic specular sweep light & hover telemetry
       const isHovered = hasPointer && clientX >= r.left && clientX <= r.left + r.width && clientY >= r.top && clientY <= r.top + r.height;
@@ -701,12 +718,12 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
         }
       }
       if(studio&&studioSeat!==el){studioSeat=el;controls.clear(el);controls.set(el,{yaw:0,pitch:0});}
-      const manual = controls.step(el, dt);
+      const manual = refractionCompare?undefined:controls.step(el, dt);
       if(id==='spatial'&&!studio)spatialRotation=manual;
       const entranceYaw = (1 - ent) * 0.65;
       exhibit.orbit.rotation.set(
-        (manual?.pitch ?? (studio?0:.045 * filteredY)) + stagePitch,
-        (studio?(manual?.yaw??0):manual ? pose.turn + manual.yaw + stageYaw : exhibit.angle) + entranceYaw,
+        (manual?.pitch ?? (studio||refractionCompare?0:.045 * filteredY)) + stagePitch,
+        (refractionCompare?0:studio?(manual?.yaw??0):manual ? pose.turn + manual.yaw + stageYaw : exhibit.angle) + entranceYaw,
         microTiltZ,
       );
       if (manual) {
@@ -754,20 +771,25 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
         if(state && canvas.dataset.matterStage!==state)canvas.dataset.matterStage=state;
         if(profileSculpture&&state&&el.dataset.profileMatterState!==state)el.dataset.profileMatterState=state;
       } else if(id==='matter-lab') {
-        const lab=el.closest<HTMLElement>('[data-matter-lab]');
-        if(lab){
+        const lab=labPanel;
+        if(lab&&labInput){
           const number=(value:string|undefined,fallback:number)=>Number.isFinite(Number(value))?bounded(Number(value),-1,1):fallback;
           exhibit.cursorLight.position.set(number(lab.dataset.labLightX,0)*5,1.6-number(lab.dataset.labLightY,0)*3,4.1);
           exhibit.setMatterAtlas?.(atlas?.ready?atlas:labAtlas?.ready?labAtlas:undefined);
           const labAtlasStatus=atlas?.ready||labAtlas?.ready?'ready':labAtlasController?'baking':'analytic';
           if(el.dataset.labAtlas!==labAtlasStatus)el.dataset.labAtlas=labAtlasStatus;
-          const labInput=readLabControls(lab.dataset);
           exhibit.update(tSec,0,{lab:labInput,quality:w<680?0:prismQuality,compact:w<680,pixelRatio:dpr,
             pause:controls.isDragging(el),lightX:number(lab.dataset.labLightX,0),lightY:number(lab.dataset.labLightY,0)});
           const state=exhibit.matterStage?.(),genome=exhibit.matterGenome?.();
           if(state&&el.dataset.labState!==state)el.dataset.labState=state;
           if(genome&&el.dataset.labGenome!==genome.id){el.dataset.labGenome=genome.id;el.dataset.labSpecies=genome.species;}
           if(labInput.phase==='dispersion'){const exact=String(labInput.incidence??48);if(el.dataset.labIncidenceRendered!==exact)el.dataset.labIncidenceRendered=exact;}else delete el.dataset.labIncidenceRendered;
+          const reading=refractionCompare?exhibit.refractionReading?.():undefined;
+          if(reading){
+            const set=(k:string,v:number|string|boolean)=>{const next=String(v);if(el.dataset[k]!==next)el.dataset[k]=next;};
+            set('labRefractionIor',reading.ior);set('labRefractionDropletIor',reading.dropletIor);set('labRefractionTime',reading.time);set('labRefractionGrid',reading.grid);set('labRefractionAmplitude',reading.amplitude);set('labRefractionScale',reading.scale);
+            set('labRefractionPose',[...camera.position.toArray(),...exhibit.orbit.position.toArray(),exhibit.orbit.rotation.x,exhibit.orbit.rotation.y,exhibit.orbit.rotation.z,exhibit.model.scale.x,...exhibit.key.position.toArray(),exhibit.key.intensity,...exhibit.cursorLight.position.toArray(),exhibit.cursorLight.intensity].join(','));
+          }else {delete el.dataset.labRefractionIor;delete el.dataset.labRefractionDropletIor;delete el.dataset.labRefractionTime;delete el.dataset.labRefractionGrid;delete el.dataset.labRefractionAmplitude;delete el.dataset.labRefractionScale;delete el.dataset.labRefractionPose;}
         }
       } else if(opticalSeat){
         const lens=el.closest<HTMLElement>('[data-lens-bench]');
@@ -876,6 +898,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       visibility();
     }
     if(studioSeat&&!studioStillActive())restoreStudio();
+    if(refractionSeat&&!refractionStillActive())resetRefraction();
     let stageChanged = false;
     for (const m of records) {
       if (m.type === 'attributes' && m.attributeName === 'data-stage') {
@@ -886,7 +909,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     }
     wake(stageChanged ? 700 : 460);
   });
-  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y','data-lab-incidence','data-lens-aperture','data-lens-sensor','data-assembly-separation','data-assembly-isolated','data-studio-enabled','data-studio-azimuth','data-studio-elevation','data-studio-roughness'] });
+  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y','data-lab-incidence','data-lab-refraction-compare','data-lab-ior','data-lens-aperture','data-lens-sensor','data-assembly-separation','data-assembly-isolated','data-studio-enabled','data-studio-azimuth','data-studio-elevation','data-studio-roughness'] });
   function restorePosters() {
     for (const { el } of slots) {
       delete el.dataset.observableReady;
@@ -901,6 +924,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     e.preventDefault();
     contextLost = true;
     restoreStudio();
+    resetRefraction();
     labAtlasController?.abort();labAtlasController=undefined;labAtlas?.dispose();labAtlas=undefined;labAtlasFallback=false;
     homeReady = false;
     atlasRebakeRequired = !!atlas;
@@ -937,6 +961,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   visibility();
   return () => {
     disposed = true;
+    resetRefraction();
     labAtlasController?.abort();labAtlasController=undefined;labAtlas?.dispose();labAtlas=undefined;
     bootController?.abort();
     bootController = undefined;
