@@ -15,6 +15,7 @@ const journeys = {
     ['film-editing', 'try', 'Editing bench', 'Mesa de montaje'],
     ['framing-lab', 'try', 'Reframe a shot', 'Reencuadrar un plano'],
     ['continuity-lab', 'try', 'Inspect continuity', 'Inspeccionar continuidad'],
+    ['rolling-rotor-lab', 'try', 'Rolling shutter', 'Obturador rodante'],
     ['film-scope', 'read', 'Authorship and scope', 'Autoría y alcance'],
   ],
   matter: [

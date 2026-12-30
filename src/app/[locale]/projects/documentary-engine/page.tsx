@@ -13,6 +13,7 @@ import { CaseDemo } from '../CaseDemo';
 import { BrowserMiniLab } from '../../components/demos/BrowserMiniLab';
 import { FilmScaleLab } from '../../components/demos/FilmScaleLab';
 import { PerceptionContextLab } from '../../components/demos/PerceptionContextLab';
+import { RollingRotorLab } from '@/features/observable/RollingRotorLab';
 import { DocumentaryContinuityLab } from '../../components/demos/DocumentaryContinuityLab';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
 import styles from '../Casebook.module.css';
@@ -128,6 +129,8 @@ export default async function DocumentaryPage({ params }: Props) {
           <div id="film-editing" tabIndex={-1} data-case-stop style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage beforeFraming={<CaseSectionNav variant="documentary" locale={locale} anchor="film-editing" />} afterFraming={<CaseSectionNav variant="documentary" locale={locale} anchor="framing-lab" />} /></div>
           <DocumentaryContinuityLab locale={locale} />
           <CaseSectionNav variant="documentary" locale={locale} anchor="continuity-lab" />
+          <RollingRotorLab locale={locale} />
+          <CaseSectionNav variant="documentary" locale={locale} anchor="rolling-rotor-lab" />
           <section className={styles.cutBench} aria-labelledby="edit-bench">
             <Reveal className={styles.benchHeading}>
               <p className={styles.mono}>01 → 03 / Pipeline</p>

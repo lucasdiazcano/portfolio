@@ -34,9 +34,9 @@ async function popupFrom(ctx,p,link,url,requests){
   const {ctx,p,requests,errors}=await setup(b,width,locale),es=locale==='es';console.log('start',width,locale);
   await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'load',timeout:45000});
   const index=p.locator('#experiment-index'),finder=p.getByRole('region',{name:es?'Encontrá un experimento.':'Find an experiment.'}),search=finder.getByRole('searchbox');
-  await finder.getByRole('button',{name:es?/Explorar las 49 vistas/:/Browse all 49 previews/}).click();
+  await finder.getByRole('button',{name:es?/Explorar las 50 vistas/:/Browse all 50 previews/}).click();
   console.log('finder ready');const hrefs=await finder.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.equal(hrefs.length,49);assert.equal(new Set(hrefs).size,49);assert.equal(hrefs.filter(h=>h.startsWith('/'+locale+root+'/')).length,23);
+  assert.equal(hrefs.length,50);assert.equal(new Set(hrefs).size,50);assert.equal(hrefs.filter(h=>h.startsWith('/'+locale+root+'/')).length,23);
   for(const a of anchors)assert(hrefs.includes(expected(locale,a)),a);
   const directory=index.locator('details');await directory.locator('summary').click();const dirs=await directory.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.deepEqual([...dirs].sort(),[...hrefs].sort());
   await index.getByRole('button',{name:/Matter Engine/}).click();
@@ -72,7 +72,7 @@ async function popupFrom(ctx,p,link,url,requests){
  // Actual native no-JS directory/shelf/showcase links, plus old direct fragments without redirects.
  for(const locale of ['es','en']){
   const {ctx,p,requests}=await setup(b,320,locale,false);
-  await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'domcontentloaded'});const directory=p.locator('#experiment-index details');await directory.locator('summary').click();const links=await directory.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.equal(links.length,49);
+  await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'domcontentloaded'});const directory=p.locator('#experiment-index details');await directory.locator('summary').click();const links=await directory.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.equal(links.length,50);
   for(const a of anchors)assert(links.includes(expected(locale,a)),a);
   const a=directory.locator('a[href="'+expected(locale,'caustic-lab')+'"]');await a.focus();let start=requests.length;await Promise.all([p.waitForURL(base+expected(locale,'caustic-lab')),p.keyboard.press('Enter')]);await settle(p);const focused=await inspectTransfer(requests,p,start);assert(focused.doc>0);assert.equal(await p.locator('#caustic-lab').count(),1);
   const legacyLink=p.locator('a[href="/'+locale+root+'#caustic-lab"]').first();start=requests.length;await legacyLink.click();await p.waitForURL(base+'/'+locale+root+'#caustic-lab');await settle(p);const legacy=await inspectTransfer(requests,p,start);assert(legacy.doc>focused.doc);for(const id of anchors)assert.equal(await p.locator('#'+id).count(),1);

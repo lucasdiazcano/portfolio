@@ -25,6 +25,7 @@ export const experimentVisuals={
   'perception-context':checker,
   'film-scale-lab':preview('film-scale-lab.webp','experiment','Fotograma de un ojo y su detalle espacial gaussiano.','An eye film frame and its Gaussian spatial detail.','Comparación multiescala calculada de fotograma público','Computed multiscale comparison of a public frame'),
   'film-editing':preview('film-editing.webp','experiment','Fotograma de la película pública.','A still from the public film.','Fotograma fuente del editor','Editor source frame'),
+  'rolling-rotor-lab':preview('rolling-rotor-lab.webp','experiment','Rotor sintético con obturador global y rodante.','Synthetic rotor with global and rolling shutters.','Exposición integrada por filas · 900 rpm','Integrated row exposure · 900 rpm'),
   'continuity-lab':preview('continuity-lab.webp','experiment','Fotograma de un bosque empleado para comparar continuidad.','Forest frame used in the continuity comparison.','Fotograma de la prueba de continuidad','Frame from the continuity test'),
   'framing-lab':preview('framing-lab.webp','experiment','Ojo humano en un fotograma del documental.','A human eye in a documentary frame.','Fotograma fuente para reencuadrar','Source frame for reframing'),
   'product-demo':preview('documentary-product-demo.webp','experiment','Imagen de portada del documental sobre percepción.','Cover image for the documentary about perception.','Portada de la película pública','Public film cover'),

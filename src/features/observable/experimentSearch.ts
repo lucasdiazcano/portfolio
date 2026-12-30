@@ -12,6 +12,7 @@ const keywords:Keywords={
   'perception-context':{es:'ojo visión percepción ilusión contraste luz',en:'eye vision perception illusion contrast light'},
   'film-scale-lab':{es:'detalle espacial frecuencia gaussiano filtro suavizado residual textura multiescala',en:'spatial detail frequency Gaussian filter smoothing residual texture multiscale'},
   'film-editing':{es:'montaje editor edición clips cortes fragmentos audio subtítulos',en:'editing editor montage clips cuts footage audio captions subtitles'},
+  'rolling-rotor-lab':{es:'obturador rodante rolling shutter global exposición filas lectura sensor rotor aspas movimiento desenfoque',en:'rolling shutter global exposure row readout sensor rotor blades motion blur'},
   'continuity-lab':{es:'continuidad edición cortes secuencia montaje huella temporal luminancia diferencias fotogramas',en:'continuity editing cuts sequence montage temporal trace luma frame differences'},
   'framing-lab':{es:'encuadre reencuadre composición vertical horizontal plano',en:'framing reframing composition portrait landscape shot'},
   'product-demo':{es:'película video documental percepción diez minutos',en:'film video documentary perception ten minutes'},

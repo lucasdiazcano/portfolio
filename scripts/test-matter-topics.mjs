@@ -16,9 +16,9 @@ const expected={
  materials:['ThinFilmLab','FilmLevelingLab','PhotoelasticContactLab'],
  motion:['BrownianTrapLab','BrownianCouplingLab','DopplerAcousticLab','DopplerAuditionLab']
 };
-test('all 23 actual indexed Matter experiments exactly once; original 48 catalog entries retained plus rotating water',()=>{
+test('all 23 actual indexed Matter experiments exactly once; original 49 catalog entries retained plus rolling shutter',()=>{
  const all=experimentIndex.flatMap(p=>p.entries),matter=experimentIndex.find(p=>p.id==='matter-engine').entries;
- assert.equal(all.length,49);assert.equal(matter.length,23);assert.equal(matterTopicCount,23);
+ assert.equal(all.length,50);assert.equal(matter.length,23);assert.equal(matterTopicCount,23);
  const selected=matterTopics.flatMap(t=>t.anchors);assert.equal(new Set(selected).size,23);assert.deepEqual([...selected].sort(),matter.map(e=>e[0]).sort());
  for(const anchor of selected){const entry=matterEntry(anchor);assert.equal(entry.anchor,anchor);assert.equal(entry.preview.scope,'experiment');assert(existsSync(new URL('../public'+entry.preview.path,import.meta.url)));assert(entry.label.es.length>4&&entry.label.en.length>4);}
  const stops=matterTopics.flatMap(t=>matterTopicStops(t.id).map(x=>x.anchor));assert.equal(stops.length,27);assert.equal(new Set(stops).size,27);
