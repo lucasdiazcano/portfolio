@@ -5,7 +5,7 @@ import { ACESFilmicToneMapping } from 'three';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useRef, useState, lazy, type CSSProperties, type ReactNode } from 'react';
 import CityScene, { type GameInput, type CameraView, type NavigationStatus } from './CityScene';
 import { COMPANY_BRANDS, type CompanyBrand } from './brands';
 import { MUSEUM_ROOMS, type MuseumRoom } from './world';
@@ -13,7 +13,9 @@ import styles from './city.module.css';
 import { BenchmarkTour, type TourResult } from './benchmark';
 import { createCityRenderer, type CityRendererFactory, type RendererIdentity } from './renderer';
 
-const DiagnosticsProbe = dynamic(() => import('./DiagnosticsProbe'), { ssr: false });
+// R3F is a separate reconciler: Next's CSR bailout/use() wrapper is not supported inside Canvas.
+// The City route is already client-only; React.lazy preserves the opt-in diagnostic chunk.
+const DiagnosticsProbe = lazy(() => import('./DiagnosticsProbe'));
 const DiagnosticsPanel = dynamic(() => import('./DiagnosticsPanel'), { ssr: false });
 
 /** Shares the room's palette with its DOM interaction and career description. */
@@ -214,7 +216,7 @@ export default function CityGame() {
           frameloop={paused ? 'never' : 'always'}
           fallback={<span>{spanish ? 'Ciudad 3D interactiva. Los proyectos también están disponibles desde el menú.' : 'Interactive 3D city. Projects are also available from the menu.'}</span>}
           onCreated={({ gl }) => { gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.08; setIdentity(rendererIdentity.current); setReady(true); }}>
-          <Suspense fallback={null}><CityScene input={input} marker={marker} onExhibit={setNearby} rooms={rooms} spanish={spanish} view={view} interactive={started && !paused && selected === null} onReadRoom={setSelected} onNavigate={navigate} onNavigationStatus={setNavigationStatus} />
+          <Suspense fallback={null}><CityScene input={input} marker={marker} onExhibit={setNearby} rooms={rooms} spanish={spanish} view={view} quality={quality} interactive={started && !paused && selected === null} onReadRoom={setSelected} onNavigate={navigate} onNavigationStatus={setNavigationStatus} />
             {diagnostics.enabled && <DiagnosticsProbe input={input} onAssetsReady={recordAssetsReady} />}
           </Suspense>
         </Canvas>

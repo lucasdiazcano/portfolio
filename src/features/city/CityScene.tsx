@@ -1,7 +1,7 @@
 'use client';
 
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useRef, useState, useMemo, useLayoutEffect, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { Environment, Html, Lightformer, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
 import { findPath, followPath, type Waypoint } from './navigation';
@@ -12,6 +12,7 @@ import { advanceMotion, cameraFraction, RUN_SPEED, WALK_SPEED, type Motion } fro
 import type { BenchmarkTour } from './benchmark';
 import PortenoCorner from './PortenoCorner';
 import { Block, Sign } from './ScenePrimitives';
+import {makeGroundMaterial,applyMetricGroundUV} from './groundRender';
 import { BUILDINGS, GALLERY, groundHeight, MUSEUM_ROOMS, nearbyExhibit, SPAWN, WORLD_BOUNDS, type MuseumRoom } from './world';
 
 export type CameraView = 'isometric' | 'third-person';
@@ -36,6 +37,7 @@ interface SceneProps {
   rooms: MuseumRoom[];
   spanish: boolean;
   view: CameraView;
+  quality: 'low' | 'high';
   interactive: boolean;
   onReadRoom: (index: number) => void;
   onNavigate: (command: GameInput['command']) => void;
@@ -98,8 +100,19 @@ const ROAD_DASHES = Array.from({ length: 8 }, (_, i) => ({ at: [0, 0.005, 23 - i
 const CROSSWALK = Array.from({ length: 7 }, (_, i) => ({ at: [-5.4 + i * 1.8, 0.015, 3] as [number, number, number], size: [0.85, 0.02, 3.2] as [number, number, number] }));
 const SKYLINE = Array.from({ length: 16 }, (_, i) => ({ at: [-65 + i * 9, 8 + (i % 4) * 3, -75] as [number, number, number], size: [7, 16 + (i % 4) * 6, 8] as [number, number, number] }));
 
+/** Geometry and collision dimensions are unchanged; only the world-metric UV material changes. */
+function MetricGround({at,size,surface,quality}:{at:[number,number,number];size:[number,number,number];surface:ReturnType<typeof makeGroundMaterial>;quality:'low'|'high'}){
+  const [x,y,z]=at,[w,h,d]=size;
+  const geometry=useRef<THREE.BoxGeometry>(null);
+  useLayoutEffect(()=>{if(geometry.current)applyMetricGroundUV(geometry.current,[w,h,d],[x,y,z],surface.tileM)},[w,h,d,x,y,z,surface.tileM]);
+  return <mesh position={at} material={quality==='low'?surface.lowMaterial:surface.material} castShadow receiveShadow><boxGeometry ref={geometry} args={size}/></mesh>;
+}
+
 /** Provides a readable, walkable district and a walkable museum of the owner’s career. */
-function District({ rooms, spanish, view, cutaway }: Pick<SceneProps, 'rooms' | 'spanish' | 'view'> & { cutaway: boolean }) {
+function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, 'rooms' | 'spanish' | 'view' | 'quality'> & { cutaway: boolean }) {
+  const surfaces=useMemo(()=>({road:makeGroundMaterial('asphalt'),sidewalk:makeGroundMaterial('concrete')}),[]);
+  useLayoutEffect(()=>{surfaces.road.setQuality(quality);surfaces.sidewalk.setQuality(quality)},[surfaces,quality]);
+  useEffect(()=>()=>{surfaces.road.dispose();surfaces.sidewalk.dispose()},[surfaces]);
   return <>
     <color attach="background" args={['#b8bfc0']} />
     <fog attach="fog" args={['#c2c4be', 30, 112]} />
@@ -110,9 +123,9 @@ function District({ rooms, spanish, view, cutaway }: Pick<SceneProps, 'rooms' | 
     </Environment>
     <hemisphereLight args={['#e4eaec', '#6c5a49', 1.55]} />
     <directionalLight position={[-15, 25, 18]} intensity={2.9} color="#ffd4a3" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-normalBias={0.04} shadow-bias={-0.0005} shadow-radius={2.5} />
-    <Block at={[0, -0.22, -5]} size={[100, 0.4, 120]} color="#464e53" />
-    <Block at={[-16, -0.02, -5]} size={[14, 0.3, 70]} color="#8a8d89" />
-    <Block at={[16, -0.02, -5]} size={[14, 0.3, 70]} color="#8a8d89" />
+    <MetricGround at={[0, -0.22, -5]} size={[100, 0.4, 120]} surface={surfaces.road} quality={quality} />
+    <MetricGround at={[-16, -0.02, -5]} size={[14, 0.3, 70]} surface={surfaces.sidewalk} quality={quality} />
+    <MetricGround at={[16, -0.02, -5]} size={[14, 0.3, 70]} surface={surfaces.sidewalk} quality={quality} />
     <Block at={[0, -0.02, GALLERY.z]} size={[GALLERY.width, 0.22, GALLERY.depth]} color="#cec7b6" />
     <InstancedBlocks items={ROAD_DASHES} color="#cdc2a2" receiveShadow />
     {[-1, 1].map((side) => <Block key={side} at={[side * 8.8, 0.04, 7]} size={[0.08, 0.03, 30]} color="#d6bb88" />)}
@@ -270,7 +283,7 @@ export default function CityScene(props: SceneProps) {
   const cutaway = props.view === 'isometric' && inside;
   return <>
     {props.view === 'isometric' ? <OrthographicCamera makeDefault position={[18, 18.8, 33]} zoom={30} near={0.1} far={200} /> : <PerspectiveCamera makeDefault fov={55} near={0.1} far={200} />}
-    <District rooms={props.rooms} spanish={props.spanish} view={props.view} cutaway={cutaway} />
+    <District rooms={props.rooms} spanish={props.spanish} view={props.view} quality={props.quality} cutaway={cutaway} />
     <Player {...props} onInside={setInside} />
     {props.view === 'isometric' && <>
       <mesh position={[0, 0.15, -15]} rotation={[-Math.PI / 2, 0, 0]} onClick={(event) => {
