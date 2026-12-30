@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {test} from 'node:test';import {registerHooks} from 'node:module';
-registerHooks({resolve(spec,context,next){if(['./lensBench','./browserDiffraction','./browserDiffractionVisual','./browserBrownian','./browserBrownianVisual','./browserThermal','./browserThermalVisual','./browserMirageVisual','./thermalMirage','./brownianTrap'].includes(spec))return next(spec+'.ts',context);return next(spec,context)}});
+registerHooks({resolve(spec,context,next){if(['./lensBench','./browserDiffraction','./browserDiffractionVisual','./browserBrownian','./browserBrownianVisual','./browserThermal','./browserThermalVisual','./browserMirageVisual','./browserRackVisual','./thermalMirage','./brownianTrap'].includes(spec))return next(spec+'.ts',context);return next(spec,context)}});
 const {thermalState,thermalPoint,thermalTimeAt,thermalParameters,THERMAL_PLATE:P,THERMAL_TIMES}=await import('../src/features/observable/browserThermal.ts');
 const {miniPlan}=await import('../src/features/observable/browserMiniFilm.ts');
 const eq=(a,b,tol)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);

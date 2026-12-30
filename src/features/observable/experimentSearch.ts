@@ -8,7 +8,7 @@ type Keywords={ [P in typeof experimentIndex[number] as P['id']]: { [A in P['ent
 /** Curated aliases describe only existing experiences, not unimplemented features. */
 const keywords:Keywords={
  'documentary-engine':{
-  'browser-mini-lab':{es:'mini documental generar video animación ciencia navegador doble rendija interferencia difracción enfoque óptico percepción calor conducción térmica difusión térmica documental espejismo asfalto',en:'mini documentary create video animation science browser double slit interference diffraction optical focus perception heat thermal conduction diffusion documentary mirage hot road'},
+  'browser-mini-lab':{es:'mini documental generar video animación ciencia navegador doble rendija interferencia difracción enfoque óptico percepción calor conducción térmica difusión térmica documental espejismo asfalto cambio de enfoque reenfoque campo de luz',en:'mini documentary create video animation science browser double slit interference diffraction optical focus perception heat thermal conduction diffusion documentary mirage hot road focus rack refocus light field'},
   'perception-context':{es:'ojo visión percepción ilusión contraste luz',en:'eye vision perception illusion contrast light'},
   'film-scale-lab':{es:'detalle espacial frecuencia gaussiano filtro suavizado residual textura multiescala',en:'spatial detail frequency Gaussian filter smoothing residual texture multiscale'},
   'film-editing':{es:'montaje editor edición clips cortes fragmentos audio subtítulos',en:'editing editor montage clips cuts footage audio captions subtitles'},

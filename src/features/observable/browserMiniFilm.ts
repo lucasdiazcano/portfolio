@@ -5,7 +5,8 @@ import { paintDiffraction } from './browserDiffractionVisual';
 import { paintBrownian } from './browserBrownianVisual';
 import { paintThermal } from './browserThermalVisual';
 import { paintMirage } from './browserMirageVisual';
-export type Topic='perception'|'focus'|'diffraction'|'brownian'|'thermal'|'mirage';
+import { paintRackFilm, type RackFrames } from './browserRackVisual';
+export type Topic='perception'|'focus'|'diffraction'|'brownian'|'thermal'|'mirage'|'rack';
 export type Layout='wide'|'vertical';
 export type MiniPlan={topic:Topic;layout:Layout;variation:number;title:string;beats:readonly (readonly [string,string])[];source:string;sources?:readonly {title:string;url:string}[]};
 const recipes={
@@ -50,7 +51,14 @@ const recipes={
  ['A returning ray','Some rays turn above the surface. Rays striking the ground terminate; the road is not a mirror.'],
  ['Two paths, one landmark','A direct and a returning path can reach the same sign. The lower image is inverted by the ray mapping.'],
  ['Cooling removes the illusion','As the refractive-index gradient weakens, the returning path can no longer reach the landmark.'],
- ['Compare the two atmospheres','Same source and camera. Only the prescribed temperature profile changes the image.']]}
+ ['Compare the two atmospheres','Same source and camera. Only the prescribed temperature profile changes the image.']]},
+ rack:{title:'Changing focus after capture',source:'https://graphics.stanford.edu/papers/lfcamera/',sources:[{title:'Light field rendering (1996)',url:'https://graphics.stanford.edu/papers/light/'}],beats:[
+ ['A foreground detail in focus','The lens is sharpest near the selected focus plane. The rear dial is farther away.'],
+ ['Sample the circular pupil','Thirty-two native pinhole views sample the same scene through different pupil positions.'],
+ ['Move the focus plane','Align the views for a new distance, then sum their radiance. A two-second rack brings the rear detail forward in focus.'],
+ ['The rear detail','The sharp region shifts toward the back of the camera. The scene and exposure remain fixed.'],
+ ['Rack back to the lens','Reverse the same computed frames. Nothing moves except the plane of focus.'],
+ ['One capture, different focus','Near and far views come from the same sampled pupil. Finite sampling can soften details.']]}
 } as const;
 export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  if(typeof prompt!=='string'||prompt.length>180||!prompt.trim()||/https?:|[<>\\;{}]/.test(prompt))throw new Error('unsupported');
@@ -62,8 +70,9 @@ export function miniPlan(prompt:string,layout:Layout,variation:number):MiniPlan{
  const brownian=['what is brownian motion','why do particles move randomly in water','how does brownian motion work','que es el movimiento browniano','como funciona el movimiento browniano','por que se mueven las particulas en el agua'].includes(q);
  const thermal=['why does heat spread','how does heat conduction work','how does heat diffuse','por que se propaga el calor','como funciona la conduccion termica','como se difunde el calor'].includes(q);
  const mirage=['why do hot roads look wet','how does a thermal mirage work','why do mirages happen','por que parece mojado el asfalto caliente','como funciona un espejismo termico','por que se producen los espejismos'].includes(q);
- if(Number(vision)+Number(focus)+Number(diffraction)+Number(brownian)+Number(thermal)+Number(mirage)!==1)throw new Error('unsupported');
- const topic=vision?'perception':focus?'focus':diffraction?'diffraction':brownian?'brownian':thermal?'thermal':'mirage';return {topic,layout,variation,...recipes[topic]};
+ const rack=['how does a light field refocus a photograph','how can we refocus after capture','how does a focus rack work','como reenfoca un campo de luz','como reenfocar despues de capturar','como funciona el cambio de enfoque'].includes(q);
+ if(Number(vision)+Number(focus)+Number(diffraction)+Number(brownian)+Number(thermal)+Number(mirage)+Number(rack)!==1)throw new Error('unsupported');
+ const topic=vision?'perception':focus?'focus':diffraction?'diffraction':brownian?'brownian':thermal?'thermal':mirage?'mirage':'rack';return {topic,layout,variation,...recipes[topic]};
 }
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
@@ -110,7 +119,7 @@ function optics(ctx:CanvasRenderingContext2D,r:Rect,d:Rect,beat:number,u:number,
  const mag=R/8;for(const hit of m.spots){ctx.fillStyle='#8be8ff';ctx.beginPath();ctx.arc(cx+hit.y*mag,cy+hit.z*mag,1.8,0,Math.PI*2);ctx.fill();}
  text(ctx,'RMS '+m.rms.toFixed(3)+' mm',cx,d.y+d.h*.76,16,C.accent,700,'center');text(ctx,'Aperture '+a.toFixed(1)+' mm · sensor '+sensor.toFixed(1)+' mm',cx,d.y+d.h*.87,Math.min(13,d.w/24),C.sub,500,'center');
 }
-export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTMLImageElement|null,frame:number){
+export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTMLImageElement|null,frame:number,rack?:RackFrames|null){
  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D unavailable');const W=canvas.width,H=canvas.height,portrait=H>W;
  const s=W/(portrait?540:960);ctx.setTransform(s,0,0,s,0,0);const w=W/s,h=H/s;
  const i=Math.min(1439,Math.max(0,Math.floor(frame))),beat=Math.floor(i/240),u=(i%240)/239;
@@ -118,7 +127,7 @@ export function paintMiniFrame(canvas:HTMLCanvasElement,plan:MiniPlan,image:HTML
  text(ctx,'DOCUMENTARY LAB / LOCAL VISUAL PREVIEW',24,18,12,C.teal,700);text(ctx,plan.title,24,42,portrait?24:29,C.ink,650);text(ctx,String(beat+1).padStart(2,'0')+'  '+plan.beats[beat][0],24,86,portrait?20:21,C.accent,650);
  const a=portrait?{x:20,y:132,w:w-40,h:350}:{x:24,y:125,w:590,h:302};
  const b=portrait?{x:20,y:496,w:w-40,h:278}:{x:628,y:125,w:308,h:302};
- switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;case 'brownian':if(!image)throw new Error('Public Brownian optics image not loaded');paintBrownian(ctx,a,b,plan,image,i);break;case 'thermal':paintThermal(ctx,a,b,plan.variation,i);break;case 'mirage':paintMirage(ctx,a,b,beat,u,plan.variation);break;default:throw new Error('Unsupported recipe');}
- const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':plan.topic==='brownian'?'Exact Gaussian-step model · 5× slow motion · synthetic optical image':plan.topic==='thermal'?'Analytic insulated plate · false-color model · not thermal imaging':plan.topic==='mirage'?'Idealized dry air · fixed camera · no actual road footage':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
+ switch(plan.topic){case 'perception':if(!image)throw new Error('Perception image not loaded');perception(ctx,a,b,image,beat,u,plan.variation);break;case 'focus':optics(ctx,a,b,beat,u,plan.variation);break;case 'diffraction':paintDiffraction(ctx,a,b,beat,u,plan.variation);break;case 'brownian':if(!image)throw new Error('Public Brownian optics image not loaded');paintBrownian(ctx,a,b,plan,image,i);break;case 'thermal':paintThermal(ctx,a,b,plan.variation,i);break;case 'mirage':paintMirage(ctx,a,b,beat,u,plan.variation);break;case 'rack':if(!rack)throw new Error('Pupil frames not prepared');paintRackFilm(ctx,a,b,rack,i);break;default:throw new Error('Unsupported recipe');}
+ const y=portrait?800:444;round(ctx,{x:20,y,w:w-40,h:portrait?132:77},'#13283a');wrapped(ctx,plan.beats[beat][1],36,y+13,w-72,portrait?21:19);text(ctx,plan.topic==='perception'?'Public film crop · contextual lightness demonstration':plan.topic==='focus'?'Ideal spherical lens in air · no diffraction model':plan.topic==='brownian'?'Exact Gaussian-step model · 5× slow motion · synthetic optical image':plan.topic==='thermal'?'Analytic insulated plate · false-color model · not thermal imaging':plan.topic==='mirage'?'Idealized dry air · fixed camera · no actual road footage':plan.topic==='rack'?'Sampled geometric optics · fixed exposure · not a calibrated camera':'Far-field angular intensity · phase cue is schematic',36,y+(portrait?94:58),12,C.sub);
  ctx.fillStyle='#28485a';ctx.fillRect(0,h-5,w,5);ctx.fillStyle=C.teal;ctx.fillRect(0,h-5,w*(i+1)/1440,5);ctx.setTransform(1,0,0,1,0,0);
 }
