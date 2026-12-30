@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "sourceSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "claySha256": "1dfce402b8bb35d66e1c63c8047eff7f1b891dba55be399440cd8b57c4bb8bdd",
+  "rasterSize": [
+    720,
+    540
+  ],
+  "triangleCount": 41464,
+  "depthToleranceM": 1e-06,
+  "areaTolerancePixelSquared": 1e-12,
+  "parameterTolerance": 1e-10,
+  "slopeTolerance": 1e-14,
+  "tilePx": 32,
+  "candidateTests": 3492411,
+  "clipSeconds": 11.661517649998132,
+  "modes": {
+    "15": {
+      "total": 21884,
+      "visible": 7971,
+      "partial": 1430,
+      "hidden": 13913,
+      "totalLengthM": 60.12849933222881,
+      "visibleLengthM": 15.84797911066147,
+      "projectedDegenerate": 0
+    },
+    "30": {
+      "total": 9109,
+      "visible": 3965,
+      "partial": 945,
+      "hidden": 5144,
+      "totalLengthM": 23.79859186039052,
+      "visibleLengthM": 5.947582810623379,
+      "projectedDegenerate": 0
+    },
+    "60": {
+      "total": 2560,
+      "visible": 1298,
+      "partial": 542,
+      "hidden": 1262,
+      "totalLengthM": 8.650965489912005,
+      "visibleLengthM": 2.355490113698467,
+      "projectedDegenerate": 0
+    },
+    "90": {
+      "total": 2149,
+      "visible": 1214,
+      "partial": 515,
+      "hidden": 935,
+      "totalLengthM": 4.975277906345801,
+      "visibleLengthM": 2.3459574064468645,
+      "projectedDegenerate": 0
+    },
+    "boundary": {
+      "total": 104,
+      "visible": 13,
+      "partial": 4,
+      "hidden": 91,
+      "totalLengthM": 0.17645573590163421,
+      "visibleLengthM": 0.015692731151644608,
+      "projectedDegenerate": 0
+    }
+  },
+  "images": {
+    "15-visible": {
+      "file": "exact-15-visible.webp",
+      "bytes": 130880,
+      "sha256": "bf840fdffe50355af7c2ad90dfc3db3b83d8e1ee016ba38e671c81c2d062a60a"
+    },
+    "15-hidden": {
+      "file": "exact-15-hidden.webp",
+      "bytes": 235370,
+      "sha256": "f4fc089d82ebf2efa740ce531ab61f52ff127ec11f97a433e0bd084cb6039c70"
+    },
+    "30-visible": {
+      "file": "exact-30-visible.webp",
+      "bytes": 122484,
+      "sha256": "5a612f43850ccb5fef782944a3bd08908f9388f1822d2ba0196152d1ef83075f"
+    },
+    "30-hidden": {
+      "file": "exact-30-hidden.webp",
+      "bytes": 192356,
+      "sha256": "981f0caff33b28cf98d5a57356936eb94d113de20d9bbe58cdeef469cb57b296"
+    },
+    "60-visible": {
+      "file": "exact-60-visible.webp",
+      "bytes": 106622,
+      "sha256": "a90f5884c3a1e6460dab4e7f6d55c1c9236663a45aac69db0ff54b4b022f48ef"
+    },
+    "60-hidden": {
+      "file": "exact-60-hidden.webp",
+      "bytes": 129370,
+      "sha256": "f1b9df9662639164ea7c3c8811b74ceff93455e0c1ae15e9110f3a22c04aea7e"
+    },
+    "90-visible": {
+      "file": "exact-90-visible.webp",
+      "bytes": 106730,
+      "sha256": "5ab8c7d6b548a171260cd61140da9861c14ed5b0979e451887970bd3bb1e83e0"
+    },
+    "90-hidden": {
+      "file": "exact-90-hidden.webp",
+      "bytes": 123952,
+      "sha256": "2712381a79b2dc422f95757a50db1832bbb8e746e3ca577bc155f2b37bca0e2e"
+    },
+    "boundary-visible": {
+      "file": "exact-boundary-visible.webp",
+      "bytes": 97746,
+      "sha256": "64feb395f37dbf2b2688b73af24e487a0924f376b1f14d975adc9d5d68143e1f"
+    },
+    "boundary-hidden": {
+      "file": "exact-boundary-hidden.webp",
+      "bytes": 99976,
+      "sha256": "a2b40d22ae761a25ba48f55cd6049c5f2c585c5c2372262cf173b1ae07f39309"
+    }
+  }
+}
