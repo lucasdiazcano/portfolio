@@ -28,6 +28,7 @@ const journeys = {
     ['metamerism-lab', 'try', 'Metamerism and light', 'Metamerismo y luz'],
     ['caustic-lab', 'try', 'Underwater caustics', 'Cáusticas bajo el agua'],
     ['snell-window-lab', 'try', 'Snell window', 'Ventana de Snell'],
+    ['frustrated-tir-lab', 'try', 'Frustrated total reflection', 'Reflexión total frustrada'],
     ['capillary-wave-lab', 'try', 'Capillary and gravity waves', 'Ondas capilares y gravitatorias'],
     ['finite-depth-wave-lab', 'try', 'Orbits under waves', 'Órbitas bajo ondas'],
     ['viscous-wave-lab', 'try', 'Viscous damping', 'Disipación viscosa'],
