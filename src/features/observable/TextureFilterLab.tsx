@@ -5,6 +5,8 @@ import Image from 'next/image';
 import type {CaseLocale} from './caseRegistry';
 import evidence from './generated/textureFiltering.json';
 import s from './TextureFilterLab.module.css';
+import {TextureFootprintMicroscope} from './TextureFootprintMicroscope';
+import {DEFAULT_PIXEL,displayedPixel,pickedPixel,type Pixel} from './textureFootprint';
 
 type Method='nearest'|'bilinear'|'mip'|'anisotropic';
 type Copy=Record<CaseLocale,string>;
@@ -23,7 +25,9 @@ export function TextureFilterLab({locale}:{locale:CaseLocale}){
  const es=locale==='es';
  const [selectedView,setView]=useState(0),[selectedMethod,setMethod]=useState<Method>('mip');
  const [active,setActive]=useState<{view:number;method:Method}>({view:0,method:'mip'});
+ const [pixel,setPixel]=useState<Pixel>(DEFAULT_PIXEL);
  const [split,setSplit]=useState(50),[zoom,setZoom]=useState(false),[error,setError]=useState(false),[retry,setRetry]=useState(0);
+ const [markerX,markerY]=displayedPixel(pixel,zoom),markerVisible=markerX>=0&&markerX<=1&&markerY>=0&&markerY<=1;
  const pending=(selectedView!==active.view||selectedMethod!==active.method)&&!error;
  const actual=data.views[active.view],metric=actual.metrics[active.method];
  const info=methods.find(m=>m.id===active.method)!;
@@ -49,10 +53,10 @@ export function TextureFilterLab({locale}:{locale:CaseLocale}){
     <div role="group" aria-label={es?'Filtro de textura':'Texture filter'} className={s.group}>{methods.map(m=><button type="button" key={m.id} aria-pressed={selectedMethod===m.id} onClick={()=>changeMethod(m.id)}>{m.name[locale]}</button>)}</div>
   </div>
   <div className={s.stage} data-texture-view={actual.id} data-texture-method={active.method} aria-busy={pending}>
-    <div className={s.frame} data-zoom={zoom?'far':'full'} style={{aspectRatio:data.width+'/'+data.height,'--split':split+'%'} as CSSProperties}>
+    <div className={s.frame} data-zoom={zoom?'far':'full'} onPointerUp={e=>{if(e.button!==0)return;const b=e.currentTarget.getBoundingClientRect();if(b.width>0&&b.height>0)setPixel(pickedPixel((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,zoom))}} style={{aspectRatio:data.width+'/'+data.height,'--split':split+'%'} as CSSProperties}>
       <Image className={s.image} src={imgPath(active.view,'reference')} alt={es?'Piso en perspectiva, referencia de integración densa.':'Perspective floor, densely integrated reference.'} width={data.width} height={data.height} unoptimized sizes="(max-width: 760px) 95vw, 82vw"/>
       <div className={s.candidate}><Image className={s.image} src={imgPath(active.view,active.method)} alt={(es?'Muestreo con ':'Sampled using ')+info.name[locale]} width={data.width} height={data.height} unoptimized sizes="(max-width: 760px) 95vw, 82vw"/></div>
-      <i className={s.divider} aria-hidden="true"/><span className={s.labelLeft}>{info.name[locale]}</span><span className={s.labelRight}>{es?'REFERENCIA':'REFERENCE'}</span>
+      {markerVisible&&<span aria-hidden="true" className={s.pixelMarker} data-footprint-marker style={{left:markerX*100+'%',top:markerY*100+'%'}}/>}<i className={s.divider} aria-hidden="true"/><span className={s.labelLeft}>{info.name[locale]}</span><span className={s.labelRight}>{es?'REFERENCIA':'REFERENCE'}</span>
     </div>
     <div className={s.wipe}><label htmlFor="texture-wipe">{es?'Deslizar comparación':'Move comparison'} <output htmlFor="texture-wipe">{split}%</output></label><input id="texture-wipe" type="range" min={0} max={100} step={1} value={split} onChange={e=>setSplit(Number(e.currentTarget.value))} aria-valuetext={es?split+'% filtro, '+(100-split)+'% referencia':split+'% filter, '+(100-split)+'% reference'}/><button type="button" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?(es?'Ver todo':'Full view'):(es?'Ampliar zona lejana':'Magnify far detail')}</button></div>
     <p className={s.status} role="status" aria-live="polite">{pending?(es?'Cargando la comparación…':'Loading comparison…'):(es?'Comparación sincronizada.':'Synchronized comparison.')+' '+info.detail[locale]}</p>
@@ -64,6 +68,7 @@ export function TextureFilterLab({locale}:{locale:CaseLocale}){
     <div><dt>{es?'Consultas medias':'Mean probes'}</dt><dd>{number(metric.meanTaps)}</dd><small>{es?'por píxel; no FPS':'per pixel; not FPS'}</small></div>
     <div><dt>{es?'Anisotropía máxima':'Maximum anisotropy'}</dt><dd>{number(actual.maxAnisotropy)}×</dd><small>{es?'ejes de la huella':'footprint axes'}</small></div>
   </dl>
+  <TextureFootprintMicroscope locale={locale} pixel={pixel} onPixel={setPixel} pitch={actual.pitchDeg} method={active.method} methodLabel={info.name[locale]} candidateSrc={imgPath(active.view,active.method)} referenceSrc={imgPath(active.view,'reference')} hiddenMarker={!markerVisible}/>
   <p className={s.note}>{es?'Experimento controlado: mismo plano, proyección y textura difusa CC0. Imágenes calculadas en CPU, no un benchmark de GPU ni un render PBR. Cada consulta al filtro puede combinar varios texels. La referencia integra 256 posiciones por píxel, con verificación independiente en una muestra de píxeles. La textura CC0 original de 4 m se reescala a una repetición de 2 m en el modelo, sin mapa de relieve.':'Controlled study: same plane, projection and CC0 diffuse texture. CPU-computed images, not a GPU benchmark or PBR render. One probe is one filter lookup, not one individual texel. The reference integrates 256 positions per pixel, with an independent check on a pixel subset. The original 4 m CC0 texture is rescaled to a 2 m repeat in the model, without a relief map.'} <a href="https://polyhaven.com/a/floor_tiles_02" target="_blank" rel="noreferrer">Floor Tiles 02 · Poly Haven ↗</a></p>
  </section>;
 }

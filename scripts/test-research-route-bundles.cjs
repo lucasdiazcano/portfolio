@@ -17,7 +17,7 @@ const matterLabs = [
   'MetamerismLab','CapillaryWaveLab','DopplerAcousticLab','PoissonSpotLab','PoissonCoherenceLab','BrownianTrapLab','ThinFilmLab',
 ];
 const matterIDs = ['frustrated-tir-lab','viscous-wave-lab','thermal-effusivity-lab','matter-live-lab','thermal-schlieren-lab','thermal-mirage-lab','lorenz-convection-lab'];
-const spatialIDs = ['perspective-lab','feature-edge-lab','spatial-scanner-title'];
+const spatialIDs = ['perspective-lab','feature-edge-lab','spatial-scanner-title','texture-footprint-microscope'];
 const dataHash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const sourceManifest = route => {
   const p = path.join(__dirname, '../.next/server/app/[locale]/projects', route, 'page_client-reference-manifest.js');
