@@ -9,11 +9,11 @@ registerHooks({resolve(specifier,context,next){
 const {searchExperiments,normalizeExperimentText}=await import('../src/features/observable/experimentSearch.ts');
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
-const groups={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab','rotating-water-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab']};
+const groups={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab','rotating-water-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab','plate-modes-lab']};
 const all=searchExperiments('', 'es');
-assert.equal(all.length,50);
-assert.equal(searchExperiments('  ---  ', 'en').length,50);
-assert.equal(searchExperiments('', 'es','interactive').length,48);
+assert.equal(all.length,51);
+assert.equal(searchExperiments('  ---  ', 'en').length,51);
+assert.equal(searchExperiments('', 'es','interactive').length,49);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -117,7 +117,7 @@ const added=[
 for(const [anchor,es,en] of added){
  for(const [locale,q] of [['es',es],['en',en],['en',es],['es',en]])assert.equal(searchExperiments(q,locale)[0]?.anchor,anchor,`${locale} ${q}`);
 }
-for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,50);
+for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,51);
 
 assert.equal(searchExperiments('amortiguamiento viscoso','es')[0]?.anchor,'viscous-wave-lab');
 assert.equal(searchExperiments('amortiguamiento viscoso','en')[0]?.anchor,'viscous-wave-lab');
@@ -145,3 +145,6 @@ assert.equal(searchExperiments('rolling shutter rotor','en')[0]?.anchor,'rolling
 
 assert.equal(searchExperiments('líneas reflexión cebra','es')[0]?.anchor,'spatial-scanner-title');
 assert.equal(searchExperiments('zebra reflection lines','en')[0]?.anchor,'spatial-scanner-title');
+
+assert.equal(searchExperiments('modos degenerados placa','es')[0]?.anchor,'plate-modes-lab');
+assert.equal(searchExperiments('elastic plate Chladni','en')[0]?.anchor,'plate-modes-lab');

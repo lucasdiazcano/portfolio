@@ -19,6 +19,7 @@ export const experimentIndex=[
   ['finite-depth-wave-lab','interactive',{es:'Explorar órbitas bajo las ondas',en:'Explore orbits beneath waves'}],
   ['viscous-wave-lab','interactive',{es:'Comparar disipación viscosa',en:'Compare viscous dissipation'}],
   ['doppler-acoustic-lab','interactive',{es:'Explorar el efecto Doppler',en:'Explore the Doppler effect'}],
+  ['plate-modes-lab','interactive',{es:'Combinar modos de una placa elástica',en:'Mix elastic plate modes'}],
   ['frustrated-tir-lab','interactive',{es:'Explorar la reflexión total frustrada',en:'Explore frustrated total reflection'}],
   ['thermal-schlieren-lab','interactive',{es:'Visualizar calor invisible',en:'Visualize invisible heat'}],
   ['thermal-mirage-lab','interactive',{es:'Explicar un espejismo térmico',en:'Explain a thermal mirage'}],

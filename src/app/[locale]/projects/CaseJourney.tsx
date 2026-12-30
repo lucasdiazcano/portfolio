@@ -40,6 +40,7 @@ const journeys = {
     ['shallow-current-lab', 'try', 'Opposing currents', 'Corrientes enfrentadas'],
     ['rotating-water-lab', 'try', 'Rotating water', 'Agua en rotación'],
     ['doppler-acoustic-lab', 'try', 'Acoustic Doppler effect', 'Efecto Doppler acústico'],
+    ['plate-modes-lab', 'try', 'Degenerate plate modes', 'Modos degenerados de placa'],
     ['poisson-spot-lab', 'try', 'Light inside a shadow', 'Luz dentro de una sombra'],
     ['coherence-lab', 'try', 'Spatial coherence', 'Coherencia espacial'],
     ['engine-workflow', 'read', 'Research method', 'Método de investigación'],

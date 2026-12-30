@@ -7,7 +7,7 @@ const root='/projects/matter-engine',groups={
  heat:{ids:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],modules:['HeatWitness','LorenzConvectionLab','ThermalEffusivityLab','ThermalSchlierenLab','ThermalMirageLab']},
  light:{ids:['metamerism-lab','caustic-lab','moving-caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],modules:['MetamerismLab','CausticLab','MovingCausticLab','SnellWindowLab','FrustratedTirLab','PoissonSpotLab','PoissonCoherenceLab']},
  materials:{ids:['thin-film-lab','film-leveling-lab','photoelastic-disk-lab','photoelastic-contact-lab'],modules:['ThinFilmLab','FilmLevelingLab','PhotoelasticContactLab']},
- motion:{ids:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab','doppler-audition-lab'],modules:['BrownianTrapLab','BrownianCouplingLab','DopplerAcousticLab','DopplerAuditionLab']}
+ motion:{ids:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab','doppler-audition-lab','plate-modes-lab'],modules:['BrownianTrapLab','BrownianCouplingLab','DopplerAcousticLab','DopplerAuditionLab','PlateModesLab']}
 },allIds=Object.values(groups).flatMap(g=>g.ids),allModules=Object.values(groups).flatMap(g=>g.modules),routeIds=['full','explore',...Object.keys(groups)];
 const route=r=>root+(r==='full'?'':'/'+r),manifest=r=>{const c={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../.next/server/app/[locale]/projects/matter-engine',r==='full'?'':r,'page_client-reference-manifest.js'),'utf8'),c);return Object.keys(Object.values(c.__RSC_MANIFEST)[0].clientModules)};
 const canon=(l,r)=>'https://www.lucasdiazcano.com/'+l+route(r);
@@ -53,7 +53,7 @@ const canon=(l,r)=>'https://www.lucasdiazcano.com/'+l+route(r);
     await p.screenshot({path:out+'/'+r+'-'+width+'-'+locale+'.png'});
    }
    if(r==='explore'){
-    const cards=p.locator('[data-matter-experiment]');assert.equal(await cards.count(),23);assert.equal(facts.canvases,0);assert.equal(facts.buttons,0);
+    const cards=p.locator('[data-matter-experiment]');assert.equal(await cards.count(),24);assert.equal(facts.canvases,0);assert.equal(facts.buttons,0);
     const links=await cards.evaluateAll(es=>es.map(e=>({id:e.dataset.matterExperiment,href:e.getAttribute('href'),img:e.querySelector('img').getAttribute('src'),loading:e.querySelector('img').loading,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})));
     for(const c of links){const topic=Object.keys(groups).find(g=>groups[g].ids.includes(c.id));assert.equal(c.href,'/'+locale+route(topic)+'#'+c.id);assert(c.loading==='lazy'&&c.w>=44&&c.h>=44);assert(c.img.startsWith('/observable/experiment-index/visual/'))}
     assert(!reqs.some(x=>x.url.includes('_rsc=')&&x.url.includes('matter-engine/')));
@@ -70,7 +70,7 @@ const canon=(l,r)=>'https://www.lucasdiazcano.com/'+l+route(r);
  }
  // True native no-JS catalog and all six routes in both languages. Every destination remains present.
  for(const locale of ['en','es'])for(const r of routeIds.slice(1)){const p=await b.newPage({viewport:{width:320,height:900},javaScriptEnabled:false,reducedMotion:'reduce'});await p.goto(base+'/'+locale+route(r),{waitUntil:'domcontentloaded',timeout:60000});
-  if(r==='explore'){assert.equal(await p.locator('[data-matter-experiment]').count(),23);const a=p.locator('[data-matter-experiment]').first();const href=await a.getAttribute('href');await a.focus();await Promise.all([p.waitForURL(base+href),p.keyboard.press('Enter')]);assert.equal(await p.locator('#'+href.split('#')[1]).count(),1)}
+  if(r==='explore'){assert.equal(await p.locator('[data-matter-experiment]').count(),24);const a=p.locator('[data-matter-experiment]').first();const href=await a.getAttribute('href');await a.focus();await Promise.all([p.waitForURL(base+href),p.keyboard.press('Enter')]);assert.equal(await p.locator('#'+href.split('#')[1]).count(),1)}
   else for(const id of groups[r].ids)assert.equal(await p.locator('#'+id).count(),1);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);await p.close();
  }

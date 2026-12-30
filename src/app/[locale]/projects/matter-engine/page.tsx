@@ -18,6 +18,7 @@ import { FrustratedTirLab } from '@/features/observable/FrustratedTirLab';
 import { SnellWindowLab } from '@/features/observable/SnellWindowLab';
 import { MetamerismLab } from '@/features/observable/MetamerismLab';
 import { CapillaryWaveLab } from '@/features/observable/CapillaryWaveLab';
+import { PlateModesLab } from '@/features/observable/PlateModesLab';
 import { DopplerAcousticLab } from '@/features/observable/DopplerAcousticLab';
 import { DopplerAuditionLab } from '@/features/observable/DopplerAuditionLab';
 import { PoissonSpotLab } from '@/features/observable/PoissonSpotLab';
@@ -101,6 +102,8 @@ export default async function Page({params}:Props) {
       <DopplerAcousticLab locale={locale}/>
       <DopplerAuditionLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="doppler-acoustic-lab" />
+      <PlateModesLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="plate-modes-lab" />
       <PoissonSpotLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="poisson-spot-lab" />
       <PoissonCoherenceLab locale={locale}/>

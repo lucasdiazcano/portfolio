@@ -4,6 +4,7 @@ import MatterTopicShell,{TopicSectionNav} from '../MatterTopicShell';
 import {matterTopicMetadata} from '@/features/observable/matterTopicMetadata';
 import { BrownianCouplingLab } from '@/features/observable/BrownianCouplingLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
+import { PlateModesLab } from '@/features/observable/PlateModesLab';
 import { DopplerAcousticLab } from '@/features/observable/DopplerAcousticLab';
 import { DopplerAuditionLab } from '@/features/observable/DopplerAuditionLab';
 type Props={params:Promise<{locale:string}>};
@@ -20,5 +21,7 @@ export default async function Page({params}:Props){
   {step("doppler-acoustic-lab")}
   <DopplerAuditionLab locale={locale}/>
   {step("doppler-audition-lab")}
+  <PlateModesLab locale={locale}/>
+  {step("plate-modes-lab")}
  </MatterTopicShell>;
 }
