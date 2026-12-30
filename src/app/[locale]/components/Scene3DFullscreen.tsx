@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import {
   EffectComposer,
   Bloom,
@@ -23,7 +23,8 @@ import {
   useTabGlitch,
   GlitchEffect,
 } from './3d';
-import LayoutDebugPanel from './3d/ui/LayoutDebugPanel';
+import { useLocale } from 'next-intl';
+import styles from './PipBoyFullscreen.module.css';
 import { PipBoyLoader, PipBoyLoaderOverlay } from './3d/ui/PipBoyLoader';
 
 /**
@@ -45,10 +46,20 @@ export default function Scene3DFullscreen() {
   
   // Estado de lluvia
   const [isRaining, setIsRaining] = useState(false);
+  const [resetView, setResetView] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const locale = useLocale();
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
   const rainIntensity = useRainIntensity(isRaining);
   
   return (
-    <div className="w-full h-screen relative overflow-hidden">
+    <div className={`${styles.shell} relative isolate grid h-[100dvh] w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden`}>
       {/* Loader con progreso - fuera del Canvas para evitar conflictos */}
       <PipBoyLoaderOverlay />
       
@@ -58,29 +69,31 @@ export default function Scene3DFullscreen() {
       {/* Overlay de lluvia */}
       <RainOverlay rainIntensity={rainIntensity} />
       
-      {/* Controles UI */}
-      <BackButton />
-      <TimeControl timeIndex={timeIndex} onTimeChange={setTimeIndex} />
-      <RainControl isRaining={isRaining} onToggle={() => setIsRaining(prev => !prev)} />
-      <Instructions />
-      
-      {/* Panel de debug para ajustar layout - Presiona D para mostrar */}
-      <LayoutDebugPanel />
-
+      <header className="relative z-20 flex flex-wrap items-center justify-between gap-2 p-2 sm:p-3 sm:pr-[88px] bg-black/30" aria-label={locale === 'es' ? 'Controles del dispositivo' : 'Device controls'}>
+        <div className="flex min-h-16 w-full flex-wrap items-center content-center gap-2 pr-[72px] sm:w-auto sm:pr-0">
+          <BackButton />
+          <RainControl isRaining={isRaining} onToggle={() => setIsRaining(prev => !prev)} />
+          <button type="button" aria-label={locale === 'es' ? 'Recentrar dispositivo' : 'Reset view'} onClick={() => setResetView(value => value + 1)} className="min-h-10 rounded border border-green-500/40 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300">
+            {locale === 'es' ? 'CENTRAR' : 'CENTER'}
+          </button>
+        </div>
+        <TimeControl timeIndex={timeIndex} onTimeChange={setTimeIndex} />
+      </header>
+      <div className="relative z-10 min-h-0 min-w-0" data-pipboy-stage>
       {/* Canvas 3D a pantalla completa */}
       <Canvas
-        className="absolute inset-0 z-10"
+        className="absolute inset-0"
         camera={{ position: [0, 0, 6], fov: 45 }}
         style={{ background: 'transparent' }}
         shadows
       >
         <Suspense fallback={<PipBoyLoader />}>
-          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} />
+          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} />
           
           {/* Post-processing effects - Sutiles para no afectar mucho el dispositivo */}
           <EffectComposer>
             {/* Glitch - Efecto de interferencia durante el boot */}
-            <GlitchEffect ref={glitchRef} duration={80} intensity={0.1} />
+            <GlitchEffect ref={reducedMotion ? undefined : glitchRef} duration={80} intensity={0.1} />
             
             {/* Bloom - Glow verde estilo Pip-Boy */}
             <Bloom 
@@ -98,6 +111,8 @@ export default function Scene3DFullscreen() {
           </EffectComposer>
         </Suspense>
       </Canvas>
+      </div>
+      <div className="relative z-20"><Instructions /></div>
     </div>
   );
 }

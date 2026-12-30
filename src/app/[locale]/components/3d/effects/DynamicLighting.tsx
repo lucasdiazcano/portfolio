@@ -10,13 +10,14 @@ import { PIPBOY_COLORS } from '../types';
 
 interface DynamicLightingProps {
   timeIndex: number;
+  reducedMotion?: boolean;
 }
 
 /**
  * Componente de iluminación dinámica con transiciones suaves
  * Maneja el sol, luna, estrellas y luz del PipBoy
  */
-export default function DynamicLighting({ timeIndex }: DynamicLightingProps) {
+export default function DynamicLighting({ timeIndex, reducedMotion = false }: DynamicLightingProps) {
   const currentPreset = TIME_PRESETS[timeIndex];
   
   const ambientRef = useRef<THREE.AmbientLight>(null);
@@ -35,7 +36,7 @@ export default function DynamicLighting({ timeIndex }: DynamicLightingProps) {
   
   useFrame((state, delta) => {
     const lerpSpeed = 2; // Velocidad de transición
-    const time = state.clock.elapsedTime * 0.1;
+    const time = reducedMotion ? 0 : state.clock.elapsedTime * 0.1;
     
     // Interpolar intensidad de luz ambiental
     if (ambientRef.current) {
@@ -108,15 +109,15 @@ export default function DynamicLighting({ timeIndex }: DynamicLightingProps) {
       />
       
       {/* Estrellas con fade */}
-      <Stars 
+      {timeIndex === 3 && <Stars
         radius={100} 
         depth={50} 
         count={2000} 
         factor={4} 
         saturation={0} 
         fade 
-        speed={1}
-      />
+        speed={reducedMotion ? 0 : 1}
+      />}
       
       {/* Luz del PipBoy (siempre presente, más fuerte de noche) */}
       <pointLight 

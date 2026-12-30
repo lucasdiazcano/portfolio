@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@react-three/drei';
+import Text from '../PipBoyText';
 import { PIPBOY_COLORS } from '../../types';
 import { usePipBoyStore, selectSelectedIndex } from '../../store';
 import { useDataTabContent } from '../../hooks/usePortfolioData';
@@ -23,21 +23,21 @@ export default function DataView() {
   const items = [
     {
       id: 'education',
-      icon: '📚',
+      icon: '▣',
       title: 'EDUCATION',
       line1: data.education.institution,
       line2: data.education.period,
     },
     {
       id: 'languages',
-      icon: '🌐',
+      icon: '◇',
       title: 'LANGUAGES',
       line1: `${data.languages.spanish.name}: ${data.languages.spanish.level}`,
       line2: `${data.languages.english.name}: ${data.languages.english.level}`,
     },
     {
       id: 'contact',
-      icon: '📡',
+      icon: '◆',
       title: 'CONTACT',
       line1: 'Available for opportunities',
       line2: 'github.com/lucasdiaz',

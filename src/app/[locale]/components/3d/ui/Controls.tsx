@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useLocale } from 'next-intl';
 import { TIME_PRESETS, BACKGROUND_GRADIENTS } from '../config';
 
 interface TimeControlProps {
@@ -8,98 +9,50 @@ interface TimeControlProps {
   onTimeChange: (index: number) => void;
 }
 
-/**
- * Control de ciclo día/noche con botones y slider
- */
 export function TimeControl({ timeIndex, onTimeChange }: TimeControlProps) {
+  const es = useLocale() === 'es';
+  const labels = es ? ['ALBA', 'DÍA', 'OCASO', 'NOCHE'] : ['DAWN', 'DAY', 'SUNSET', 'NIGHT'];
   return (
-    <div className="absolute top-4 right-4 z-50 flex flex-col items-end gap-2 font-mono">
-      <div className="px-4 py-2 bg-black/50 border border-green-500/30 rounded backdrop-blur-sm">
-        <div className="text-green-400 text-xs mb-2">TIME OF DAY</div>
-        <div className="flex gap-1">
-          {TIME_PRESETS.map((preset, idx) => (
-            <button
-              key={preset.name}
-              onClick={() => onTimeChange(idx)}
-              className={`px-3 py-1 text-xs rounded transition-all duration-300 ${
-                timeIndex === idx 
-                  ? 'bg-green-500 text-black font-bold scale-105' 
-                  : 'bg-green-900/30 text-green-400 hover:bg-green-800/50'
-              }`}
-            >
-              {preset.name}
-            </button>
-          ))}
-        </div>
+    <section aria-label={es ? 'Hora del día' : 'Time of day'} className="min-w-0 basis-full grow rounded border border-green-500/30 bg-black/70 p-2 sm:basis-auto sm:max-w-[360px] font-mono">
+      <div className="mb-1 text-xs text-green-300">{es ? 'HORA DEL DÍA' : 'TIME OF DAY'}</div>
+      <div className="grid grid-cols-4 gap-1">
+        {TIME_PRESETS.map((preset, idx) => (
+          <button key={preset.name} type="button" aria-pressed={timeIndex === idx} onClick={() => onTimeChange(idx)}
+            className={`min-h-9 rounded px-1 text-[10px] sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300 ${timeIndex === idx ? 'bg-green-400 font-bold text-black' : 'bg-green-900/40 text-green-200 hover:bg-green-800/60'}`}>
+            {labels[idx]}
+          </button>
+        ))}
       </div>
-      
-      {/* Slider alternativo */}
-      <div className="px-4 py-2 bg-black/50 border border-green-500/30 rounded backdrop-blur-sm w-full">
-        <input
-          type="range"
-          min={0}
-          max={TIME_PRESETS.length - 1}
-          value={timeIndex}
-          onChange={(e) => onTimeChange(parseInt(e.target.value))}
-          className="w-full accent-green-500 cursor-pointer"
-        />
-        <div className="flex justify-between text-[10px] text-green-500/50 mt-1">
-          <span>🌅</span>
-          <span>☀️</span>
-          <span>🌇</span>
-          <span>🌙</span>
-        </div>
-      </div>
-    </div>
+      <input type="range" aria-label={es ? 'Seleccionar hora del día' : 'Select time of day'} min={0} max={TIME_PRESETS.length - 1}
+        value={timeIndex} onChange={e => onTimeChange(Number(e.target.value))} className="mt-2 block h-3 w-full accent-green-500 cursor-pointer" />
+    </section>
   );
 }
 
-interface RainControlProps {
-  isRaining: boolean;
-  onToggle: () => void;
-}
-
-/**
- * Control de lluvia
- */
+interface RainControlProps { isRaining: boolean; onToggle: () => void; }
 export function RainControl({ isRaining, onToggle }: RainControlProps) {
+  const es = useLocale() === 'es';
   return (
-    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 font-mono">
-      <button
-        onClick={onToggle}
-        className={`px-4 py-2 rounded backdrop-blur-sm transition-all duration-300 border ${
-          isRaining 
-            ? 'bg-blue-600/50 border-blue-400 text-blue-200' 
-            : 'bg-black/50 border-green-500/30 text-green-400 hover:bg-green-900/30'
-        }`}
-      >
-        {isRaining ? '🌧️ RAIN ON' : '☀️ RAIN OFF'}
-      </button>
-    </div>
+    <button type="button" onClick={onToggle} aria-pressed={isRaining} className={`min-h-10 rounded border px-3 py-2 font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300 ${isRaining ? 'border-blue-400 bg-blue-900/80 text-blue-100' : 'border-green-500/40 bg-black/70 text-green-200 hover:bg-green-900/70'}`}>
+      {es ? (isRaining ? 'LLUVIA SÍ' : 'LLUVIA NO') : (isRaining ? 'RAIN ON' : 'RAIN OFF')}
+    </button>
   );
 }
 
-/**
- * Botón para volver al portfolio
- */
 export function BackButton() {
+  const locale = useLocale();
   return (
-    <Link 
-      href="/"
-      className="absolute top-4 left-4 z-50 px-4 py-2 bg-green-900/50 border border-green-500/50 text-green-400 font-mono text-sm rounded hover:bg-green-800/50 transition-colors backdrop-blur-sm"
-    >
-      ← BACK TO PORTFOLIO
+    <Link href={`/${locale}`} className="inline-flex min-h-10 items-center rounded border border-green-500/50 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300">
+      ← PORTFOLIO
     </Link>
   );
 }
 
-/**
- * Instrucciones de uso
- */
 export function Instructions() {
+  const es = useLocale() === 'es';
   return (
-    <div className="absolute bottom-4 left-4 z-50 text-green-500/50 font-mono text-xs">
-      DRAG TO ROTATE • CLICK TABS TO NAVIGATE • TOGGLE RAIN ↑
+    <div className="px-3 py-2 text-center font-mono text-[10px] sm:text-xs text-[#d7ffe3] bg-[#07120f] pointer-events-none">
+      {es ? 'Arrastrá para girar · Pellizcá o usá la rueda para acercar · Q/E, W/S y Enter para navegar' : 'Drag to rotate · Pinch or scroll to zoom · Q/E, W/S and Enter to navigate'}
     </div>
   );
 }

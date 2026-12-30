@@ -1,0 +1,6 @@
+/* Unlike scrollable portfolio pages, this fixed 3D stage has active controls
+ * and an instruction footer. The portfolio-wide aesthetic blur must not cover them.
+ */
+:global(body):has(.shell) :global(.gradual-blur-page) {
+  display: none;
+}

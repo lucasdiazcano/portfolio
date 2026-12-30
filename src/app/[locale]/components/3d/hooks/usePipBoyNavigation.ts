@@ -30,7 +30,8 @@ export function usePipBoyKeyboard() {
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     // Ignorar si está en un input o textarea
     const target = event.target as HTMLElement;
-    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        target.closest?.('button,a,input,textarea,select,[contenteditable="true"],[role="button"]')) {
       return;
     }
     
@@ -132,5 +133,6 @@ export function usePipBoyScroll() {
  */
 export function usePipBoyNavigation() {
   usePipBoyKeyboard();
-  usePipBoyScroll();
+  // Wheel over the 3D stage belongs exclusively to OrbitControls zoom.
+  // List selection is still exposed via pointer and W/S or arrow keys.
 }

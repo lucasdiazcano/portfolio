@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@react-three/drei';
+import Text from '../PipBoyText';
 import { PIPBOY_COLORS } from '../../types';
 import { ReactNode, useState, useEffect, useRef } from 'react';
 import { useLayoutDebug } from '../LayoutDebugPanel';

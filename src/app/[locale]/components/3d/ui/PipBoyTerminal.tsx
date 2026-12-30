@@ -15,6 +15,7 @@ import { PIPBOY_COLORS } from '../types';
 
 interface PipBoyTerminalProps {
   rainIntensity?: number;
+  reducedMotion?: boolean;
   timeIndex?: number; // Para ajustar intensidad según hora del día
 }
 
@@ -22,7 +23,7 @@ interface PipBoyTerminalProps {
  * Componente principal del terminal PipBoy
  * Incluye el dispositivo, pantalla con RenderTexture, luz emisiva y efectos de lluvia
  */
-export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1 }: PipBoyTerminalProps) {
+export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false }: PipBoyTerminalProps) {
   const groupRef = useRef<THREE.Group>(null);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
   const crtMatRef = useRef<THREE.ShaderMaterial>(null);
@@ -50,18 +51,18 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1 }: Pip
   useFrame((state) => {
     if (groupRef.current) {
       // Movimiento flotante suave
-      groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.05;
-      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.03;
-      groupRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.2) * 0.02;
+      groupRef.current.position.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.5) * 0.05;
+      groupRef.current.rotation.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.3) * 0.03;
+      groupRef.current.rotation.x = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.2) * 0.02;
     }
     
     // Efecto de parpadeo sutil en la luz de la pantalla
     if (screenLightRef.current) {
-      const flicker = 1 + Math.sin(state.clock.elapsedTime * 30) * 0.02;
+      const flicker = reducedMotion ? 1 : 1 + Math.sin(state.clock.elapsedTime * 30) * 0.02;
       screenLightRef.current.intensity = screenLightIntensity * flicker;
     }
     if (crtMatRef.current) {
-      crtMatRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      crtMatRef.current.uniforms.uTime.value = reducedMotion ? 0 : state.clock.elapsedTime;
     }
   });
 
@@ -137,7 +138,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1 }: Pip
                 aspect={SCREEN_CONFIG.width / SCREEN_CONFIG.height}
                 position={[0, 0, 5]}
               />
-              <TerminalContent hovered={hovered} />
+              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} />
             </RenderTexture>
           </shaderMaterial>
         </mesh>

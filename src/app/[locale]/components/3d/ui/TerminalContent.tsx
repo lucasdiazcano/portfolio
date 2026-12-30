@@ -1,8 +1,9 @@
 'use client';
 
-import { Text } from '@react-three/drei';
-import { useRef, useState, useEffect } from 'react';
+import Text from './PipBoyText';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 import gsap from 'gsap';
 import { PIPBOY_COLORS } from '../types';
 import { usePipBoyStore, PIPBOY_TABS, selectCurrentTab, selectIsViewingDetail, type PipBoyStore, type PipBoyTab } from '../store';
@@ -88,6 +89,7 @@ function PowerOnOverlay({ onComplete }: { onComplete: () => void }) {
 
 interface TerminalContentProps {
   hovered: boolean;
+  reducedMotion?: boolean;
 }
 
 /**
@@ -156,7 +158,7 @@ function TabHeader() {
  * Contenido dinámico según el tab seleccionado
  * Con efecto de transición animada
  */
-function DynamicContent() {
+function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const currentTab = usePipBoyStore(selectCurrentTab);
   const isViewingDetail = usePipBoyStore(selectIsViewingDetail);
   const contentRef = useRef<THREE.Group>(null);
@@ -166,6 +168,11 @@ function DynamicContent() {
   // Animación de transición entre tabs
   useEffect(() => {
     if (!contentRef.current) return;
+    if (reducedMotion) {
+      setDisplayTab(currentTab);
+      setDisplayDetail(isViewingDetail);
+      return;
+    }
     
     // Si el tab o detalle cambió, hacer transición
     if (displayTab !== currentTab || displayDetail !== isViewingDetail) {
@@ -205,7 +212,7 @@ function DynamicContent() {
         ease: 'power2.out',
       });
     }
-  }, [currentTab, isViewingDetail, displayTab, displayDetail]);
+  }, [reducedMotion, currentTab, isViewingDetail, displayTab, displayDetail]);
   
   // Si estamos viendo detalle de proyecto
   if (displayDetail && displayTab === 'PROJECTS') {
@@ -243,8 +250,32 @@ function DynamicContent() {
  * Contenido de la terminal que se renderiza dentro del RenderTexture
  * Ahora conectado al store de Zustand para navegación real
  */
-export default function TerminalContent({ hovered }: TerminalContentProps) {
+export default function TerminalContent({ hovered, reducedMotion = false }: TerminalContentProps) {
   const [isPoweredOn, setIsPoweredOn] = useState(false);
+  const poweredOn = useCallback(() => setIsPoweredOn(true), []);
+  // GSAP's frame-based clock can lag substantially on a CPU-rendered/mobile GPU.
+  // The decorative intro must not gate access to actual terminal content.
+  useEffect(() => {
+    if (isPoweredOn || reducedMotion) return;
+    const deadline = window.setTimeout(poweredOn, 3000);
+    return () => window.clearTimeout(deadline);
+  }, [isPoweredOn, reducedMotion, poweredOn]);
+  const canvas = useThree(state => state.gl.domElement);
+  const tab = usePipBoyStore(selectCurrentTab);
+  const selected = usePipBoyStore(state => state.selectedItemIndex);
+  const detail = usePipBoyStore(selectIsViewingDetail);
+  useEffect(() => {
+    canvas.dataset.screenReady = String(isPoweredOn || reducedMotion);
+    canvas.dataset.terminalTab = tab;
+    canvas.dataset.terminalIndex = String(selected);
+    canvas.dataset.terminalDetail = String(detail);
+    return () => {
+      delete canvas.dataset.screenReady;
+      delete canvas.dataset.terminalTab;
+      delete canvas.dataset.terminalIndex;
+      delete canvas.dataset.terminalDetail;
+    };
+  }, [canvas, isPoweredOn, reducedMotion, tab, selected, detail]);
   
   return (
     <>
@@ -255,12 +286,12 @@ export default function TerminalContent({ hovered }: TerminalContentProps) {
       <ambientLight intensity={2} />
       
       {/* Overlay de encendido con flicker */}
-      {!isPoweredOn && (
-        <PowerOnOverlay onComplete={() => setIsPoweredOn(true)} />
+      {!isPoweredOn && !reducedMotion && (
+        <PowerOnOverlay onComplete={poweredOn} />
       )}
       
       {/* Contenido principal - solo visible después del boot */}
-      {isPoweredOn && (
+      {(isPoweredOn || reducedMotion) && (
         <>
           {/* Header con tabs */}
           <TabHeader />
@@ -272,7 +303,7 @@ export default function TerminalContent({ hovered }: TerminalContentProps) {
           </mesh>
 
           {/* Contenido dinámico según tab */}
-          <DynamicContent />
+          <DynamicContent reducedMotion={reducedMotion} />
 
           {/* Footer */}
           <Text 

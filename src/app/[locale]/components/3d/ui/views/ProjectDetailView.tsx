@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@react-three/drei';
+import Text from '../PipBoyText';
 import { PIPBOY_COLORS } from '../../types';
 import { usePipBoyStore, type PipBoyStore } from '../../store';
 import { 
@@ -87,7 +87,7 @@ export default function ProjectDetailView() {
       {/* English Communication badge si aplica */}
       {project.englishCommunication && (
         <Badge variant="highlight" position={[-0.8, LAYOUT.contentTop - 0.55, 0]}>
-          🇺🇸 ENGLISH TEAM
+          ENGLISH TEAM
         </Badge>
       )}
       

@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@react-three/drei';
+import Text from '../PipBoyText';
 import { PIPBOY_COLORS } from '../../types';
 import { usePipBoyStore, selectSkills, selectSelectedIndex, type PortfolioSkill } from '../../store';
 import { 
