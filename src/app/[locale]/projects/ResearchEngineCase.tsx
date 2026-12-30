@@ -1,3 +1,4 @@
+import { CaseLanguage } from './CaseLanguage';
 import { Link } from '@/i18n/routing';
 import type { ReactNode } from 'react';
 import { getFeaturedCase, type CaseLocale } from '@/features/observable/caseRegistry';
@@ -5,7 +6,7 @@ import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
 import { Reveal } from '../components/ObservatoryMotion';
 import styles from './Casebook.module.css';
-import CaseJourney, { CaseSectionNav } from './CaseJourney';
+import CaseJourney, { CaseSectionNav, getCaseJourneyAnchors } from './CaseJourney';
 
 const content = {
   matter: {
@@ -66,7 +67,7 @@ export default function ResearchEngineCase({ locale, kind, children }: { locale:
   return (
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
-        <PortfolioNav locale={locale} current={item.route} />
+        <PortfolioNav locale={locale} current={item.route} languageSwitch={<CaseLanguage route={item.route} locale={locale} anchors={getCaseJourneyAnchors(kind)} />} />
         <main id="portfolio-main" tabIndex={-1}>
           <CaseJourney variant={kind} locale={locale} />
           {children}

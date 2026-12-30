@@ -1,3 +1,4 @@
+import { CaseLanguage } from './CaseLanguage';
 import type { Metadata } from 'next';
 import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
@@ -44,7 +45,7 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
   return (
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
-        <PortfolioNav locale={locale} current="/projects" />
+        <PortfolioNav locale={locale} current="/projects" languageSwitch={<CaseLanguage route="/projects" locale={locale} anchors={['portfolio-main', 'experiment-index', 'interactive-bench', 'matter-engine', 'spatial-asset-engine', 'client-work', 'archive-labs', ...projects.map((project,index)=>`client-${getCareerEntry(project.brandId)?.id ?? index}`)]} />} />
         <main id="portfolio-main" tabIndex={-1}>
           <header className={`${styles.indexIntro} ${display.intro}`}>
             <p className={styles.mono}>{es ? 'Archivo técnico / Lucas Díaz Cano' : 'Case archive / Lucas Díaz Cano'}</p>

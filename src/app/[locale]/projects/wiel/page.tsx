@@ -1,3 +1,4 @@
+import { CaseLanguage } from '../CaseLanguage';
 import type { Metadata } from 'next';
 import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { setRequestLocale } from 'next-intl/server';
@@ -14,7 +15,7 @@ import { WielQueueLab } from '../../components/demos/WielQueueLab';
 import { WielSweepCompare } from '../../components/demos/WielSweepCompare';
 import { WielCausalLab } from '../../components/demos/WielCausalLab';
 import styles from '../Casebook.module.css';
-import CaseJourney, { CaseSectionNav } from '../CaseJourney';
+import CaseJourney, { CaseSectionNav, getCaseJourneyAnchors } from '../CaseJourney';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -89,7 +90,7 @@ export default async function WielPage({ params }: Props) {
   return (
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
-        <PortfolioNav locale={locale} current="/projects/wiel" />
+        <PortfolioNav locale={locale} current="/projects/wiel" languageSwitch={<CaseLanguage route="/projects/wiel" locale={locale} anchors={getCaseJourneyAnchors('wiel')} />} />
         <main id="portfolio-main" tabIndex={-1}>
           <CaseJourney variant="wiel" locale={locale} />
           <header className={`${spatial.detailHero} ${spatial.signalHero}`}>

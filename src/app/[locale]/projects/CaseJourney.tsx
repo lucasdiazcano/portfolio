@@ -72,6 +72,10 @@ const modes = {
   read: { en: 'Read', es: 'Leer' },
 } as const;
 
+export function getCaseJourneyAnchors(variant: CaseId): readonly string[] {
+  return ['portfolio-main', 'case-journey', ...journeys[variant].map((stop) => stop[0])];
+}
+
 export default function CaseJourney({ variant, locale }: { variant: CaseId; locale: CaseLocale }) {
   const stops = journeys[variant];
   const longJourney = stops.length > 10;

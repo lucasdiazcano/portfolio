@@ -1,3 +1,4 @@
+import { CaseLanguage } from '../CaseLanguage';
 import type { Metadata } from 'next';
 import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import { setRequestLocale } from 'next-intl/server';
@@ -15,7 +16,7 @@ import { PerceptionContextLab } from '../../components/demos/PerceptionContextLa
 import { DocumentaryContinuityLab } from '../../components/demos/DocumentaryContinuityLab';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
 import styles from '../Casebook.module.css';
-import CaseJourney, { CaseSectionNav } from '../CaseJourney';
+import CaseJourney, { CaseSectionNav, getCaseJourneyAnchors } from '../CaseJourney';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -76,7 +77,7 @@ export default async function DocumentaryPage({ params }: Props) {
   return (
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
-        <PortfolioNav locale={locale} current="/projects/documentary-engine" />
+        <PortfolioNav locale={locale} current="/projects/documentary-engine" languageSwitch={<CaseLanguage route="/projects/documentary-engine" locale={locale} anchors={getCaseJourneyAnchors('documentary')} />} />
         <main id="portfolio-main" tabIndex={-1}>
           <CaseJourney variant="documentary" locale={locale} />
           <header className={`${spatial.detailHero} ${spatial.filmHero}`}>

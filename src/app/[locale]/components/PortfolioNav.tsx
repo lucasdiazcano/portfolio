@@ -3,6 +3,7 @@ import Image from 'next/image';
 import GraphicsControl from '@/features/observable/GraphicsControl';
 import MobileWorldNav from './MobileWorldNav';
 import { ScrollProgressHairline } from './ObservatoryMotion';
+import type { ReactNode } from 'react';
 import styles from './StationChrome.module.css';
 
 type Locale = 'en' | 'es';
@@ -18,7 +19,7 @@ function Mark() {
     width={36} height={48} className={styles.symbol} unoptimized priority />;
 }
 
-export function PortfolioNav({ locale, current }: { locale: Locale; current: string }) {
+export function PortfolioNav({ locale, current, languageSwitch }: { locale: Locale; current: string; languageSwitch?: ReactNode }) {
   const en = locale === 'en';
   const alternate = en ? 'es' : 'en';
   return (
@@ -29,9 +30,11 @@ export function PortfolioNav({ locale, current }: { locale: Locale; current: str
           <Mark />
           <span><strong>Lucas Díaz Cano</strong><small>{en ? 'Systems Observatory' : 'Observatorio de sistemas'}</small></span>
         </Link>
-        <Link className={styles.language} href={current} locale={alternate} hrefLang={alternate} lang={alternate}>
-          <span aria-hidden="true">{alternate.toUpperCase()}</span>{en ? 'Español' : 'English'}
-        </Link>
+        {languageSwitch ?? (
+          <Link className={styles.language} href={current} locale={alternate} hrefLang={alternate} lang={alternate}>
+            <span aria-hidden="true">{alternate.toUpperCase()}</span>{en ? 'Español' : 'English'}
+          </Link>
+        )}
       </div>
       <nav className={styles.nav} aria-label={en ? 'Main navigation' : 'Navegación principal'}>
         {sections.map(({ href, id, ...label }) => (
