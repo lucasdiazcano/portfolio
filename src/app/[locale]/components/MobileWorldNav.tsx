@@ -28,8 +28,9 @@ export default function MobileWorldNav({ locale }: { locale: 'es' | 'en' }) {
   }, []);
   return (
     <details ref={details} className={styles.mobileWorld}>
-      <summary aria-label={locale === 'es' ? 'Mundos independientes' : 'Independent worlds'}>Lab<span aria-hidden="true">⌄</span></summary>
+      <summary aria-label={locale === 'es' ? 'Lab: experimentos y mundos independientes' : 'Lab: experiments and independent worlds'}>Lab<span aria-hidden="true">⌄</span></summary>
       <div className={styles.worldPanel}>
+        <a href={`/${locale}/projects#experiment-index`} onClick={() => { if (details.current) details.current.open = false; }}>{locale === 'es' ? 'Explorar experimentos' : 'Explore experiments'} <span aria-hidden="true">↗</span></a>
         <Link prefetch={false} href="/city" onClick={() => { if (details.current) details.current.open = false; }}>CITY <span aria-hidden="true">↗</span></Link>
         <Link prefetch={false} href="/pipboy" onClick={() => { if (details.current) details.current.open = false; }}>PIP-BOY <span aria-hidden="true">↗</span></Link>
       </div>

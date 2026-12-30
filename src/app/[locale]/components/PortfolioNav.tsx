@@ -44,6 +44,7 @@ export function PortfolioNav({ locale, current, languageSwitch }: { locale: Loca
           </Link>
         ))}
         <div className={styles.side}>
+          <a className={styles.desktopWorld} href={`/${locale}/projects#experiment-index`}>{en ? 'Experiments' : 'Experimentos'}<span aria-hidden="true">↗</span></a>
           <Link className={styles.desktopWorld} prefetch={false} href="/city">CITY<span aria-hidden="true">↗</span></Link>
           <Link className={styles.desktopWorld} prefetch={false} href="/pipboy">PIP-BOY<span aria-hidden="true">↗</span></Link>
           <MobileWorldNav locale={locale} />
