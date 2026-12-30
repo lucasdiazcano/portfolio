@@ -4,6 +4,7 @@ import type {CaseLocale} from './caseRegistry';
 import {dispersion,WAVELENGTHS,crossoverMm,CENTROIDS_M,packetCenter,frameAtPlayback,type Wavelength} from './capillaryWave';
 import s from './CapillaryWaveLab.module.css';
 import {CapillaryCompare} from './CapillaryCompare';
+import {FiniteDepthWaveLab} from './FiniteDepthWaveLab';
 const names=['capillary','crossover','gravity'] as const;
 const curve=(which:'phase'|'group')=>Array.from({length:101},(_,i)=>{const w=3*Math.exp(Math.log(100/3)*i/100);return `${44+396*i/100},${155-220*dispersion(w)[which]}`}).join(' ');
 const x=(w:number)=>44+396*Math.log(w/3)/Math.log(100/3);
@@ -16,7 +17,7 @@ export function CapillaryWaveLab({locale}:{locale:CaseLocale}){
  const track=(e:React.SyntheticEvent<HTMLVideoElement>)=>setFrame(frameAtPlayback(e.currentTarget.currentTime));
  const fmt=(v:number,digits=2)=>v.toLocaleString(locale,{maximumFractionDigits:digits,minimumFractionDigits:digits});
  useEffect(()=>{const el=section.current;if(!el)return;const stop=()=>{if(document.hidden)video.current?.pause()};const io=new IntersectionObserver(entries=>{if(!entries[0]?.isIntersecting)video.current?.pause()});io.observe(el);document.addEventListener('visibilitychange',stop);return()=>{io.disconnect();document.removeEventListener('visibilitychange',stop)}},[]);
- return <section ref={section} id="capillary-wave-lab" tabIndex={-1} data-case-stop className={s.lab} aria-labelledby="capillary-wave-title">
+ return <><section ref={section} id="capillary-wave-lab" tabIndex={-1} data-case-stop className={s.lab} aria-labelledby="capillary-wave-title">
   <header><p className={s.kicker}>ME / {es?'ONDAS EN EL AGUA':'WATER WAVES'}</p><h2 id="capillary-wave-title">{es?'¿Por qué un paquete de ondas cortas puede adelantar a uno de ondas largas?':'Why can a packet of short waves outrun longer waves?'}</h2><p>{es?'Una perturbación mueve la superficie del agua. Para ondas cortas domina la tensión superficial; para las largas, la gravedad. La velocidad de una cresta y la del paquete de ondas no siempre coinciden.':'A disturbance moves the water surface. Surface tension dominates short waves; gravity dominates longer ones. A crest and the wave packet need not travel at the same speed.'}</p></header>
   <div className={s.switch} role="group" aria-label={es?'Longitud de onda':'Wavelength'}>{WAVELENGTHS.map((w,i)=><button key={w} type="button" aria-pressed={index===i} onClick={()=>{if(i===index&&!failed)return;video.current?.pause();setFailed(false);setFrame(null);setIndex(i)}}>{i===1?fmt(w,1):fmt(w,0)} mm <small>{(es?['Capilar','Transición','Gravedad']:['Capillary','Crossover','Gravity'])[i]}</small></button>)}</div>
   <div className={s.grid}>
@@ -34,5 +35,5 @@ export function CapillaryWaveLab({locale}:{locale:CaseLocale}){
   <p className={s.note}>{es?'Modelo lineal de agua a 20 °C, 18 cm de profundidad (aproximación profunda para la frecuencia central): ρ = 998,2 kg/m³, σ = 0,07275 N/m. Modelo de pequeña amplitud, sin viscosidad, rotura ni paredes. El cruce de fuerzas está en':'Linear water model at 20 °C, 18 cm deep (deep-water approximation for the central frequency): ρ = 998.2 kg/m³, σ = 0.07275 N/m. Small-amplitude model, no viscosity, breaking or walls. Restoring terms cross at'} {fmt(crossoverMm)} mm. {es?'Lectura científica:':'Scientific reading:'} <a href="https://doi.org/10.1088/1367-2630/ab376a">New Journal of Physics (2019)</a> · <a href="https://iapws.org/technical-guidance/release/Surf-H2O">IAPWS</a>.</p>
   <p className={s.note}>{es?'Textura y luz de estudio CC0:':'CC0 tile and studio lighting:'} <a href="https://polyhaven.com/a/tiled_floor_001">Tiled Floor 001</a> · <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08</a>. {es?'Reflejos y refracción aproximados, no irradiancia de cáusticas.':'Approximate reflection and refraction, not caustic irradiance.'}</p>
   <noscript><style>{'#capillary-wave-lab [role=group]{display:none!important}'}</style><p className={s.note}>{es?'Vista inicial: 5 mm. Activá JavaScript para comparar longitudes.':'Initial view: 5 mm. Enable JavaScript to compare wavelengths.'}</p></noscript>
- </section>
+ </section><FiniteDepthWaveLab locale={locale} onPlay={()=>video.current?.pause()}/></>
 }
