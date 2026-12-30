@@ -14,9 +14,9 @@ const baselineMode = process.env.RESEARCH_ROUTE_BASELINE_MODE === '1';
 const routes = ['matter-engine', 'spatial-asset-engine'];
 const matterLabs = [
   'MatterLiveLab','ThermalEffusivityLab','ThermalSchlierenLab','ThermalMirageLab','HeatWitness','LorenzConvectionLab','CausticLab','MovingCausticLab','FrustratedTirLab','SnellWindowLab',
-  'MetamerismLab','CapillaryWaveLab','DopplerAcousticLab','PoissonSpotLab','PoissonCoherenceLab','BrownianTrapLab','ThinFilmLab','FilmLevelingLab',
+  'MetamerismLab','CapillaryWaveLab','DopplerAcousticLab','DopplerAuditionLab','PoissonSpotLab','PoissonCoherenceLab','BrownianTrapLab','ThinFilmLab','FilmLevelingLab',
 ];
-const matterIDs = ['frustrated-tir-lab','viscous-wave-lab','thermal-effusivity-lab','matter-live-lab','thermal-schlieren-lab','thermal-mirage-lab','lorenz-convection-lab','moving-caustic-lab','film-leveling-lab'];
+const matterIDs = ['frustrated-tir-lab','viscous-wave-lab','thermal-effusivity-lab','matter-live-lab','thermal-schlieren-lab','thermal-mirage-lab','lorenz-convection-lab','moving-caustic-lab','film-leveling-lab','doppler-audition-lab'];
 const spatialIDs = ['perspective-lab','feature-edge-lab','spatial-scanner-title','texture-footprint-microscope'];
 const dataHash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const sourceManifest = route => {

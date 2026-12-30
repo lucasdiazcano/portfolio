@@ -18,6 +18,7 @@ import { SnellWindowLab } from '@/features/observable/SnellWindowLab';
 import { MetamerismLab } from '@/features/observable/MetamerismLab';
 import { CapillaryWaveLab } from '@/features/observable/CapillaryWaveLab';
 import { DopplerAcousticLab } from '@/features/observable/DopplerAcousticLab';
+import { DopplerAuditionLab } from '@/features/observable/DopplerAuditionLab';
 import { PoissonSpotLab } from '@/features/observable/PoissonSpotLab';
 import { PoissonCoherenceLab } from '@/features/observable/PoissonCoherenceLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
@@ -85,6 +86,7 @@ export default async function Page({params}:Props) {
       <CapillaryWaveLab locale={locale} afterCapillary={<CaseSectionNav variant="matter" locale={locale} anchor="capillary-wave-lab" />} afterDepth={<CaseSectionNav variant="matter" locale={locale} anchor="finite-depth-wave-lab" />}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="viscous-wave-lab" />
       <DopplerAcousticLab locale={locale}/>
+      <DopplerAuditionLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="doppler-acoustic-lab" />
       <PoissonSpotLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="poisson-spot-lab" />
