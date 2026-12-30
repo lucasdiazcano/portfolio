@@ -46,6 +46,7 @@ const keywords:Keywords={
   'frustrated-tir-lab':{es:'reflexión interna total frustrada FTIR túnel óptico tunelamiento acoplamiento evanescente polarización vidrio aire',en:'frustrated total internal reflection FTIR optical tunneling evanescent coupling polarization glass air'},
   'doppler-acoustic-lab':{es:'efecto Doppler ondas sonido acústica frecuencia fuente móvil propagación tiempo retardado acercamiento alejamiento tono escuchar estéreo audio',en:'Doppler effect acoustic sound waves frequency moving source propagation retarded time approach recede pitch listen stereo audio'},
   'viscous-wave-lab':{es:'viscosidad amortiguamiento viscoso disipación viscosa ondas capilares energía semivida',en:'viscosity damping viscous dissipation capillary waves energy half life'},
+  'rotating-water-lab':{es:'rotación agua núcleo seco parábola centrífuga equilibrio hidrostática fluido',en:'rotation rotating water dry core parabola centrifugal equilibrium hydrostatics fluid'},
   'shallow-current-lab':{es:'aguas someras colisión corrientes choque hidráulico Saint Venant Riemann Froude separación rarefacción expansión fluido',en:'shallow water opposing current collision hydraulic bore Saint Venant Riemann Froude separation rarefaction flow'},
   'heat-witness':{es:'calor temperatura difusión térmica conducción física',en:'heat temperature thermal diffusion conduction physics'},
  },

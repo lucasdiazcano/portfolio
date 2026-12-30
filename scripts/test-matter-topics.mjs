@@ -10,18 +10,18 @@ const {portfolioShareMetadata}=await import('../src/features/observable/shareMet
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const page='src/app/[locale]/projects/matter-engine/';
 const expected={
- fluids:['MatterLiveLab','CapillaryWaveLab','ShallowCurrentLab'],
+ fluids:['MatterLiveLab','CapillaryWaveLab','ShallowCurrentLab','RotatingWaterLab'],
  heat:['HeatWitness','LorenzConvectionLab','ThermalEffusivityLab','ThermalSchlierenLab','ThermalMirageLab'],
  light:['MetamerismLab','CausticLab','MovingCausticLab','SnellWindowLab','FrustratedTirLab','PoissonSpotLab','PoissonCoherenceLab'],
  materials:['ThinFilmLab','FilmLevelingLab','PhotoelasticContactLab'],
  motion:['BrownianTrapLab','BrownianCouplingLab','DopplerAcousticLab','DopplerAuditionLab']
 };
-test('all 22 actual indexed Matter experiments exactly once; original 47 catalog entries retained plus coupled beads',()=>{
+test('all 23 actual indexed Matter experiments exactly once; original 48 catalog entries retained plus rotating water',()=>{
  const all=experimentIndex.flatMap(p=>p.entries),matter=experimentIndex.find(p=>p.id==='matter-engine').entries;
- assert.equal(all.length,48);assert.equal(matter.length,22);assert.equal(matterTopicCount,22);
- const selected=matterTopics.flatMap(t=>t.anchors);assert.equal(new Set(selected).size,22);assert.deepEqual([...selected].sort(),matter.map(e=>e[0]).sort());
+ assert.equal(all.length,49);assert.equal(matter.length,23);assert.equal(matterTopicCount,23);
+ const selected=matterTopics.flatMap(t=>t.anchors);assert.equal(new Set(selected).size,23);assert.deepEqual([...selected].sort(),matter.map(e=>e[0]).sort());
  for(const anchor of selected){const entry=matterEntry(anchor);assert.equal(entry.anchor,anchor);assert.equal(entry.preview.scope,'experiment');assert(existsSync(new URL('../public'+entry.preview.path,import.meta.url)));assert(entry.label.es.length>4&&entry.label.en.length>4);}
- const stops=matterTopics.flatMap(t=>matterTopicStops(t.id).map(x=>x.anchor));assert.equal(stops.length,26);assert.equal(new Set(stops).size,26);
+ const stops=matterTopics.flatMap(t=>matterTopicStops(t.id).map(x=>x.anchor));assert.equal(stops.length,27);assert.equal(new Set(stops).size,27);
  assert.deepEqual(stops.filter(a=>!selected.includes(a)).sort(),['doppler-audition-lab','film-leveling-lab','moving-caustic-lab','photoelastic-contact-lab']);
 });
 test('route-specific entry modules use only assigned actual labs; shared shell and catalog have no lab runtime imports',()=>{
@@ -32,7 +32,7 @@ test('route-specific entry modules use only assigned actual labs; shared shell a
   for(const stop of matterTopicStops(topic))assert(p.includes(`step("${stop.anchor}")`),topic+' '+stop.anchor);
   assert.doesNotMatch(p,/import\s*\(|dynamic\(/);
  }
- assert.equal(new Set(labs).size,22);
+ assert.equal(new Set(labs).size,23);
  for(const f of [page+'MatterTopicShell.tsx',page+'explore/page.tsx','src/features/observable/matterTopics.ts'])assert.doesNotMatch(read(f),/from ['"].*(?:[A-Z]\w+Lab|HeatWitness)['"]/);
  assert.doesNotMatch(read(page+'MatterTopicShell.tsx'),/'use client'/);
  assert.doesNotMatch(read(page+'explore/page.tsx'),/'use client'/);

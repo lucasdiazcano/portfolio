@@ -29,7 +29,7 @@ for(const p of experimentIndex){
  assert.equal(getExperimentPreview(p.id,'unknown'),null);
  assert.equal(getExperimentPreview(p.id,'__proto__'),null);
 }
-assert.equal(total,48);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
+assert.equal(total,49);assert.equal(exact,total);assert.equal(context,0);assert.equal(unavailable,0);assert.equal(files.size,total);
 assert.equal(getExperimentPreview('matter-engine','heat-witness').scope,'experiment');
 assert.equal(getExperimentPreview('documentary-engine','browser-mini-lab').scope,'experiment');
 assert.ok(getExperimentPreview('wiel','queue-lab'));
@@ -45,7 +45,7 @@ if(process.env.VISUALS_SKIP_FILE_CHECK!=='1'){
   assert.ok(existsSync(path),'Missing thumbnail: '+file);
   assert.ok(statSync(path).size<=25000,'Thumbnail exceeds 25 KB: '+file);size+=statSync(path).size;
  }
- const additions=['brownian-coupling-lab','brownian-exposure','snell-window-lab','photoelastic-disk-lab','finite-depth-wave-lab','viscous-wave-lab','feature-edge-lab','two-point-diffraction','scene-linear-relight','doppler-acoustic-lab','frustrated-tir-lab','perspective-lab','thermal-schlieren-lab','thermal-mirage-lab','lorenz-convection-lab','shallow-current-lab'];
+ const additions=['brownian-coupling-lab','brownian-exposure','snell-window-lab','photoelastic-disk-lab','finite-depth-wave-lab','viscous-wave-lab','feature-edge-lab','two-point-diffraction','scene-linear-relight','doppler-acoustic-lab','frustrated-tir-lab','perspective-lab','thermal-schlieren-lab','thermal-mirage-lab','lorenz-convection-lab','shallow-current-lab','rotating-water-lab'];
  for(const anchor of additions){
   const b=readFileSync(new URL('../public'+experimentPreviewPath(anchor+'.webp'),import.meta.url));
   assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');

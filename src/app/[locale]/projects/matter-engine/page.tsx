@@ -25,6 +25,7 @@ import { PoissonCoherenceLab } from '@/features/observable/PoissonCoherenceLab';
 import { BrownianCouplingLab } from '@/features/observable/BrownianCouplingLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
 import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
+import { RotatingWaterLab } from '@/features/observable/RotatingWaterLab';
 import { ShallowCurrentLab } from '@/features/observable/ShallowCurrentLab';
 import { PhotoelasticContactLab } from '@/features/observable/PhotoelasticContactLab';
 import { FilmLevelingLab } from '@/features/observable/FilmLevelingLab';
@@ -95,6 +96,8 @@ export default async function Page({params}:Props) {
       <CaseSectionNav variant="matter" locale={locale} anchor="viscous-wave-lab" />
       <ShallowCurrentLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="shallow-current-lab" />
+      <RotatingWaterLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="rotating-water-lab" />
       <DopplerAcousticLab locale={locale}/>
       <DopplerAuditionLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="doppler-acoustic-lab" />

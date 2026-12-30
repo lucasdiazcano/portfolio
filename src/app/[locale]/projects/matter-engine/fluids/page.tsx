@@ -4,6 +4,7 @@ import MatterTopicShell,{TopicSectionNav} from '../MatterTopicShell';
 import {matterTopicMetadata} from '@/features/observable/matterTopicMetadata';
 import { MatterLiveLab } from '@/features/observable/MatterLiveLab';
 import { CapillaryWaveLab } from '@/features/observable/CapillaryWaveLab';
+import { RotatingWaterLab } from '@/features/observable/RotatingWaterLab';
 import { ShallowCurrentLab } from '@/features/observable/ShallowCurrentLab';
 type Props={params:Promise<{locale:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{return matterTopicMetadata((await params).locale==='es'?'es':'en','fluids');}
@@ -17,5 +18,7 @@ export default async function Page({params}:Props){
   {step("viscous-wave-lab")}
   <ShallowCurrentLab locale={locale}/>
   {step("shallow-current-lab")}
+  <RotatingWaterLab locale={locale}/>
+  {step("rotating-water-lab")}
  </MatterTopicShell>;
 }

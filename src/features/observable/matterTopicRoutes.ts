@@ -2,7 +2,7 @@
 export const MATTER_ROOT='/projects/matter-engine';
 export const MATTER_EXPLORE=MATTER_ROOT+'/explore';
 export const matterTopicAnchors={
- fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab'],
+ fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab','rotating-water-lab'],
  heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],
  light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],
  materials:['thin-film-lab','photoelastic-disk-lab'],
