@@ -4,6 +4,7 @@ import {benchMetrics,lensLines} from './lensBench';
 import type {CaseLocale} from './caseRegistry';
 import rawData from './apertureDiffractionData.json';
 import s from './ApertureDiffractionControl.module.css';
+import {TwoPointDiffraction} from './TwoPointDiffraction';
 
 type AiryCase={
   apertureRadiusMm:number;
@@ -70,7 +71,7 @@ export function ApertureDiffractionControl({locale,aperture,geometricRmsUm,bestS
  const fmt=(v:number,d=2)=>v.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});
  const points=reading.intensity.map((v,i)=>`${x(i*data.radialStepUm).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
  const airyRadius=reading.firstZeroUm;
- return <section className={s.panel} id="aperture-diffraction" data-aperture-diffraction={reading.apertureRadiusMm} data-airy-aperture={reading.apertureRadiusMm} aria-labelledby="aperture-diffraction-title">
+ return <><section className={s.panel} id="aperture-diffraction" data-aperture-diffraction={reading.apertureRadiusMm} data-airy-aperture={reading.apertureRadiusMm} aria-labelledby="aperture-diffraction-title">
   <header className={s.head}><p className={s.kicker}>04 · {es?'DIFRACCIÓN / ABERRACIÓN':'DIFFRACTION / ABERRATION'}</p>
    <h4 id="aperture-diffraction-title">{es?'Cerrar el diafragma tiene dos efectos opuestos.':'Closing the aperture has two opposing effects.'}</h4>
    <p>{es?'Una apertura pequeña elimina los rayos que pasan por los bordes de la lente y reduce la aberración esférica. Pero la propia naturaleza ondulatoria de la luz ensancha el punto ideal de foco. Mové el diafragma del banco para observar ambos efectos.':'A smaller aperture removes rays passing near the lens edge, reducing spherical aberration. But the wave nature of light broadens the ideal focal spot. Move the bench aperture to see both effects.'}</p>
@@ -112,7 +113,7 @@ export function ApertureDiffractionControl({locale,aperture,geometricRmsUm,bestS
   <p className={s.note}>{es?'Dos referencias, dos métricas diferentes. El radio al primer cero de Airy no es un radio RMS. No sumamos ni convolucionamos estas magnitudes. El patrón ondulatorio es de una apertura circular ideal, iluminación uniforme y aproximación escalar paraxial; los puntos del banco son refracción geométrica de una lente esférica sin difracción. Ninguna imagen representa la PSF real de esta lente.':'Two references, two different metrics. Airy’s first-zero radius is not an RMS radius. We do not add or convolve these quantities. The wave pattern is for an ideal circular aperture, uniform illumination and scalar paraxial approximation; the bench points are geometric refraction through a spherical lens without diffraction. Neither image is the real point-spread function of this lens.'}</p>
   <p className={s.note}>{es?`f efectiva = ${fmt(data.eflMm,3)} mm. El plano ideal de foco y el mínimo RMS geométrico no siguen la posición actual del sensor ni el modo de tres colores.`:`Effective f = ${fmt(data.eflMm,3)} mm. The ideal focal plane and geometric RMS minimum do not follow the current sensor position or three-line mode.`} <a href="https://openstax.org/books/university-physics-volume-3/pages/4-5-circular-apertures-and-resolution">{es?'Óptica física: apertura circular':'Physical optics: circular aperture'}</a>.</p>
   <noscript><p className={s.note}>{es?'Vista estática inicial. Otros patrones ideales:':'Initial static view. Other ideal patterns:'} {shortcutRadii.filter(r=>r!==reading.apertureRadiusMm).map(r=><span key={r}><a href={asset(getCase(r).image)}>{fmt(r*2,0)} mm</a> · </span>)}</p></noscript>
- </section>;
+ </section><TwoPointDiffraction locale={locale} firstZero={airyRadius} relativePeak={reading.relativeCenterIntensity}/></>;
 }
 
 
