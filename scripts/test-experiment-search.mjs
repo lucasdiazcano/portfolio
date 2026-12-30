@@ -85,3 +85,6 @@ assert.equal(searchExperiments('Gaussian residual','en')[0]?.anchor,'film-scale-
 
 assert.equal(searchExperiments('mini conducción térmica','es')[0]?.anchor,'browser-mini-lab');
 assert.equal(searchExperiments('mini thermal conduction','en')[0]?.anchor,'browser-mini-lab');
+
+assert.equal(searchExperiments('resistencia contacto','es')[0]?.anchor,'thermal-effusivity-lab');
+assert.equal(searchExperiments('thermal contact resistance','en')[0]?.anchor,'thermal-effusivity-lab');
