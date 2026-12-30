@@ -22,6 +22,7 @@ import { DopplerAcousticLab } from '@/features/observable/DopplerAcousticLab';
 import { DopplerAuditionLab } from '@/features/observable/DopplerAuditionLab';
 import { PoissonSpotLab } from '@/features/observable/PoissonSpotLab';
 import { PoissonCoherenceLab } from '@/features/observable/PoissonCoherenceLab';
+import { BrownianCouplingLab } from '@/features/observable/BrownianCouplingLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
 import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
 import { ShallowCurrentLab } from '@/features/observable/ShallowCurrentLab';
@@ -66,6 +67,8 @@ export default async function Page({params}:Props) {
       <CaseSectionNav variant="matter" locale={locale} anchor="matter-live-lab" />
       <BrownianTrapLab locale={locale} afterTrap={<CaseSectionNav variant="matter" locale={locale} anchor="brownian-trap-lab" />}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="brownian-exposure" />
+      <BrownianCouplingLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="brownian-coupling-lab" />
       <HeatWitness locale={locale} />
       <CaseSectionNav variant="matter" locale={locale} anchor="heat-witness" />
       <LorenzConvectionLab locale={locale}/>

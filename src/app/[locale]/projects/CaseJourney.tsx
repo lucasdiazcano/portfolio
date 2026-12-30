@@ -21,6 +21,7 @@ const journeys = {
     ['matter-live-lab', 'try', 'Live ink lab', 'Laboratorio de tinta'],
     ['brownian-trap-lab', 'try', 'Trap a Brownian particle', 'Atrapar una partícula browniana'],
     ['brownian-exposure', 'try', 'Brownian exposure', 'Exposición browniana'],
+    ['brownian-coupling-lab', 'try', 'Coupled Brownian beads', 'Esferas brownianas acopladas'],
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
     ['lorenz-convection-lab','try','Convection onset','Inicio de la convección'],
     ['thermal-effusivity-lab', 'try', 'Thermal contact', 'Contacto térmico'],

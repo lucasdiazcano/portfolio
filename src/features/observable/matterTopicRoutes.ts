@@ -6,7 +6,7 @@ export const matterTopicAnchors={
  heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],
  light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],
  materials:['thin-film-lab','photoelastic-disk-lab'],
- motion:['brownian-trap-lab','brownian-exposure','doppler-acoustic-lab'],
+ motion:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab'],
 } as const;
 export type MatterTopicId=keyof typeof matterTopicAnchors;
 export type MatterTopicAnchor=typeof matterTopicAnchors[MatterTopicId][number];

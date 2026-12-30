@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {setRequestLocale} from 'next-intl/server';
 import MatterTopicShell,{TopicSectionNav} from '../MatterTopicShell';
 import {matterTopicMetadata} from '@/features/observable/matterTopicMetadata';
+import { BrownianCouplingLab } from '@/features/observable/BrownianCouplingLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
 import { DopplerAcousticLab } from '@/features/observable/DopplerAcousticLab';
 import { DopplerAuditionLab } from '@/features/observable/DopplerAuditionLab';
@@ -13,6 +14,8 @@ export default async function Page({params}:Props){
  return <MatterTopicShell locale={locale} id="motion">
   <BrownianTrapLab locale={locale} afterTrap={step("brownian-trap-lab")}/>
   {step("brownian-exposure")}
+  <BrownianCouplingLab locale={locale}/>
+  {step("brownian-coupling-lab")}
   <DopplerAcousticLab locale={locale}/>
   {step("doppler-acoustic-lab")}
   <DopplerAuditionLab locale={locale}/>

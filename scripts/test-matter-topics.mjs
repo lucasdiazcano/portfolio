@@ -14,14 +14,14 @@ const expected={
  heat:['HeatWitness','LorenzConvectionLab','ThermalEffusivityLab','ThermalSchlierenLab','ThermalMirageLab'],
  light:['MetamerismLab','CausticLab','MovingCausticLab','SnellWindowLab','FrustratedTirLab','PoissonSpotLab','PoissonCoherenceLab'],
  materials:['ThinFilmLab','FilmLevelingLab','PhotoelasticContactLab'],
- motion:['BrownianTrapLab','DopplerAcousticLab','DopplerAuditionLab']
+ motion:['BrownianTrapLab','BrownianCouplingLab','DopplerAcousticLab','DopplerAuditionLab']
 };
-test('all 21 actual indexed Matter experiments exactly once; original 47 catalog entries retained',()=>{
+test('all 22 actual indexed Matter experiments exactly once; original 47 catalog entries retained plus coupled beads',()=>{
  const all=experimentIndex.flatMap(p=>p.entries),matter=experimentIndex.find(p=>p.id==='matter-engine').entries;
- assert.equal(all.length,47);assert.equal(matter.length,21);assert.equal(matterTopicCount,21);
- const selected=matterTopics.flatMap(t=>t.anchors);assert.equal(new Set(selected).size,21);assert.deepEqual([...selected].sort(),matter.map(e=>e[0]).sort());
+ assert.equal(all.length,48);assert.equal(matter.length,22);assert.equal(matterTopicCount,22);
+ const selected=matterTopics.flatMap(t=>t.anchors);assert.equal(new Set(selected).size,22);assert.deepEqual([...selected].sort(),matter.map(e=>e[0]).sort());
  for(const anchor of selected){const entry=matterEntry(anchor);assert.equal(entry.anchor,anchor);assert.equal(entry.preview.scope,'experiment');assert(existsSync(new URL('../public'+entry.preview.path,import.meta.url)));assert(entry.label.es.length>4&&entry.label.en.length>4);}
- const stops=matterTopics.flatMap(t=>matterTopicStops(t.id).map(x=>x.anchor));assert.equal(stops.length,25);assert.equal(new Set(stops).size,25);
+ const stops=matterTopics.flatMap(t=>matterTopicStops(t.id).map(x=>x.anchor));assert.equal(stops.length,26);assert.equal(new Set(stops).size,26);
  assert.deepEqual(stops.filter(a=>!selected.includes(a)).sort(),['doppler-audition-lab','film-leveling-lab','moving-caustic-lab','photoelastic-contact-lab']);
 });
 test('route-specific entry modules use only assigned actual labs; shared shell and catalog have no lab runtime imports',()=>{
@@ -32,7 +32,7 @@ test('route-specific entry modules use only assigned actual labs; shared shell a
   for(const stop of matterTopicStops(topic))assert(p.includes(`step("${stop.anchor}")`),topic+' '+stop.anchor);
   assert.doesNotMatch(p,/import\s*\(|dynamic\(/);
  }
- assert.equal(new Set(labs).size,21);
+ assert.equal(new Set(labs).size,22);
  for(const f of [page+'MatterTopicShell.tsx',page+'explore/page.tsx','src/features/observable/matterTopics.ts'])assert.doesNotMatch(read(f),/from ['"].*(?:[A-Z]\w+Lab|HeatWitness)['"]/);
  assert.doesNotMatch(read(page+'MatterTopicShell.tsx'),/'use client'/);
  assert.doesNotMatch(read(page+'explore/page.tsx'),/'use client'/);

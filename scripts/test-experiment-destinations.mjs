@@ -8,8 +8,8 @@ const {focusedMatterTopic}=await import('../src/features/observable/matterTopicR
 const {experimentIndex}=await import('../src/features/observable/experimentIndex.ts');
 const {getFeaturedCase}=await import('../src/features/observable/caseRegistry.ts');
 const {searchExperiments}=await import('../src/features/observable/experimentSearch.ts');
-const expected={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','doppler-acoustic-lab']};
-test('94 bilingual registered discovery destinations: 42 focused Matter, 52 unchanged',()=>{
+const expected={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab']};
+test('96 bilingual registered discovery destinations: 44 focused Matter, 52 unchanged',()=>{
  const seen=new Set();let changed=0,unchanged=0;
  for(const locale of ['es','en'])for(const project of experimentIndex)for(const [anchor] of project.entries){
   const root=getFeaturedCase(project.id).route,topic=project.id==='matter-engine'?Object.keys(expected).find(id=>expected[id].includes(anchor)):undefined;
@@ -18,7 +18,7 @@ test('94 bilingual registered discovery destinations: 42 focused Matter, 52 unch
   assert.equal(experimentHref(project.id,anchor),href);assert.equal(localizedExperimentHref(project.id,anchor,locale),'/'+locale+href);
   const result=searchExperiments('',locale).find(e=>e.projectId===project.id&&e.anchor===anchor);assert.equal(result.href,href);assert.equal(result.localizedHref,'/'+locale+href);seen.add(result.localizedHref);
  }
- assert.equal(changed,42);assert.equal(unchanged,52);assert.equal(seen.size,94);
+ assert.equal(changed,44);assert.equal(unchanged,52);assert.equal(seen.size,96);
 });
 test('unregistered anchors and non-Matter anchors are never inferred or redirected',()=>{
  for(const a of ['engine-workflow','engine-evidence','moving-caustic-lab','photoelastic-contact-lab','film-leveling-lab','doppler-audition-lab','Capillary-wave-lab','capillary-wave','capillary-wave-lab/','__proto__','constructor','toString','']){

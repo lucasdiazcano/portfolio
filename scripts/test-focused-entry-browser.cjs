@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- actual production Chromium witness */
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
 const base=process.env.FOCUSED_ENTRY_TEST_URL||'http://127.0.0.1:3396',out=process.env.FOCUSED_ENTRY_TEST_OUT||'/tmp/focused-entry-proof';fs.mkdirSync(out,{recursive:true});
-const root='/projects/matter-engine',groups={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','doppler-acoustic-lab']},anchors=Object.values(groups).flat(),expected=(l,a)=>'/'+l+root+'/'+Object.keys(groups).find(k=>groups[k].includes(a))+'#'+a;
+const root='/projects/matter-engine',groups={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','brownian-coupling-lab','doppler-acoustic-lab']},anchors=Object.values(groups).flat(),expected=(l,a)=>'/'+l+root+'/'+Object.keys(groups).find(k=>groups[k].includes(a))+'#'+a;
 const focusedUrl=u=>/\/projects\/matter-engine\/(?:explore|fluids|heat|light|materials|motion)(?:[?#]|$)/.test(u);
 const settle=async p=>{await p.waitForLoadState('load');await p.waitForTimeout(700)};
 async function setup(b,width,locale,js=true){
@@ -34,15 +34,15 @@ async function popupFrom(ctx,p,link,url,requests){
   const {ctx,p,requests,errors}=await setup(b,width,locale),es=locale==='es';console.log('start',width,locale);
   await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'load',timeout:45000});
   const index=p.locator('#experiment-index'),finder=p.getByRole('region',{name:es?'Encontrá un experimento.':'Find an experiment.'}),search=finder.getByRole('searchbox');
-  await finder.getByRole('button',{name:es?/Explorar las 47 vistas/:/Browse all 47 previews/}).click();
+  await finder.getByRole('button',{name:es?/Explorar las 48 vistas/:/Browse all 48 previews/}).click();
   console.log('finder ready');const hrefs=await finder.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.equal(hrefs.length,47);assert.equal(new Set(hrefs).size,47);assert.equal(hrefs.filter(h=>h.startsWith('/'+locale+root+'/')).length,21);
+  assert.equal(hrefs.length,48);assert.equal(new Set(hrefs).size,48);assert.equal(hrefs.filter(h=>h.startsWith('/'+locale+root+'/')).length,22);
   for(const a of anchors)assert(hrefs.includes(expected(locale,a)),a);
   const directory=index.locator('details');await directory.locator('summary').click();const dirs=await directory.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.deepEqual([...dirs].sort(),[...hrefs].sort());
   await index.getByRole('button',{name:/Matter Engine/}).click();
   const detail=index.locator('[data-selected="matter-engine"]');
   const matterLinks=await detail.locator('ul a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.equal(matterLinks.length,21);assert.deepEqual([...matterLinks].sort(),anchors.map(a=>expected(locale,a)).sort());
+  assert.equal(matterLinks.length,22);assert.deepEqual([...matterLinks].sort(),anchors.map(a=>expected(locale,a)).sort());
   const full=detail.locator('a[href="/'+locale+root+'"]');assert.equal(await full.count(),1);
   await search.fill(es?'cáusticas':'caustics');const found=finder.locator('a:visible').first();assert.equal(await found.getAttribute('href'),expected(locale,'caustic-lab'));
   await found.hover();await p.waitForTimeout(800);
@@ -64,7 +64,7 @@ async function popupFrom(ctx,p,link,url,requests){
   await art.scrollIntoViewIfNeeded();const box=await art.boundingBox();await p.setViewportSize({width,height:Math.ceil(box.height+140)});await art.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await art.screenshot({path:out+'/home-matter-'+width+'-'+locale+'.png'});
   const dimensions=await art.evaluate(e=>({overflow:document.documentElement.scrollWidth-innerWidth,targets:[...e.querySelectorAll('a')].filter(a=>a.getBoundingClientRect().height>0).map(a=>[a.getBoundingClientRect().width,a.getBoundingClientRect().height])}));assert(dimensions.overflow<=1);assert(!errors.length,errors.join(';'));
   // Native home CTA and archive scientific link both deliver the intended focused route.
-  await launch.click();await p.waitForURL(base+'/'+locale+root+'/explore');assert.equal(await p.locator('[data-matter-experiment]').count(),21);
+  await launch.click();await p.waitForURL(base+'/'+locale+root+'/explore');assert.equal(await p.locator('[data-matter-experiment]').count(),22);
   await p.goto(base+'/'+locale+'/projects#matter-engine',{waitUntil:'domcontentloaded'});const heat=p.locator('a[href="'+expected(locale,'heat-witness')+'"]').last();assert(await heat.count());await heat.click();await p.waitForURL(base+expected(locale,'heat-witness'));assert.equal(await p.locator('#heat-witness').count(),1);
   results.push({locale,width,focused:{doc:focused.m.doc,script:focused.m.script},legacy:{doc:baseline.m.doc,script:baseline.m.script},incremental:{script:incremental.script,rsc:incremental.rsc},dimensions});
   console.log(results.at(-1));await ctx.close();
@@ -72,7 +72,7 @@ async function popupFrom(ctx,p,link,url,requests){
  // Actual native no-JS directory/shelf/showcase links, plus old direct fragments without redirects.
  for(const locale of ['es','en']){
   const {ctx,p,requests}=await setup(b,320,locale,false);
-  await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'domcontentloaded'});const directory=p.locator('#experiment-index details');await directory.locator('summary').click();const links=await directory.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.equal(links.length,47);
+  await p.goto(base+'/'+locale+'/projects#experiment-index',{waitUntil:'domcontentloaded'});const directory=p.locator('#experiment-index details');await directory.locator('summary').click();const links=await directory.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.equal(links.length,48);
   for(const a of anchors)assert(links.includes(expected(locale,a)),a);
   const a=directory.locator('a[href="'+expected(locale,'caustic-lab')+'"]');await a.focus();let start=requests.length;await Promise.all([p.waitForURL(base+expected(locale,'caustic-lab')),p.keyboard.press('Enter')]);await settle(p);const focused=await inspectTransfer(requests,p,start);assert(focused.doc>0);assert.equal(await p.locator('#caustic-lab').count(),1);
   const legacyLink=p.locator('a[href="/'+locale+root+'#caustic-lab"]').first();start=requests.length;await legacyLink.click();await p.waitForURL(base+'/'+locale+root+'#caustic-lab');await settle(p);const legacy=await inspectTransfer(requests,p,start);assert(legacy.doc>focused.doc);for(const id of anchors)assert.equal(await p.locator('#'+id).count(),1);
