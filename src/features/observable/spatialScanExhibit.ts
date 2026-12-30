@@ -1,5 +1,6 @@
 import { Box3, Box3Helper, Group, Mesh, MeshBasicMaterial, Vector3, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import {createSpatialReflectionMaterial} from './spatialReflectionMaterial';
 import {createSpatialStudioMaterial} from './spatialStudioMaterial';
 import validation from './generated/spatialValidation.json';
 import type { ProceduralExhibit } from './proceduralExhibits';
@@ -27,6 +28,7 @@ export async function loadSpatialScan():Promise<ProceduralExhibit> {
   let assembly:ReturnType<typeof createSpatialAssembly>;
   try {assembly=createSpatialAssembly(scene,validation.componentTriangles);} catch(error){cleanup();throw error;}
   let studio:ReturnType<typeof createSpatialStudioMaterial>;try{studio=createSpatialStudioMaterial(scene);}catch(error){cleanup();throw error;}
+  let reflection:ReturnType<typeof createSpatialReflectionMaterial>;try{reflection=createSpatialReflectionMaterial(meshes);}catch(error){cleanup();throw error;}
   const root=new Group();root.add(scene);root.updateMatrixWorld(true);
   const wire=new MeshBasicMaterial({color:'#83c4d7',wireframe:true,transparent:true,opacity:.46,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const topologyBase=new MeshBasicMaterial({color:'#101c29'});
@@ -37,19 +39,22 @@ export async function loadSpatialScan():Promise<ProceduralExhibit> {
   let active:SpatialScanMode='material',disposed=false;
   const apply=(controls:SpatialControls)=>{
     const mode=controls.mode;
-    if(mode!=='material'||!controls.studio)studio.restore();
+    const useReflection=mode==='material'&&!!controls.reflection&&!controls.studio,useStudio=mode==='material'&&!!controls.studio&&!controls.reflection;
+    if(!useReflection)reflection.restore();
+    if(!useStudio)studio.restore();
     if(mode!==active){for(const p of materialBases){p.node.material=mode==='topology'?topologyBase:p.material;p.lines.visible=mode==='topology';}bounds.visible=mode==='bounds';active=mode;}
-    if(mode==='material'&&controls.studio)studio.apply(controls.studio);
+    if(useStudio&&controls.studio)studio.apply(controls.studio);
+    if(useReflection&&controls.reflection)reflection.apply(controls.reflection);
     const frame=assembly.apply(controls);
     // Keep the visible assembly centered without changing its constituent
     // local transforms. Material/topology/bounds restore the original center.
     root.position.copy(frame.center).negate();
-    return controls.studio&&mode==='material'?{...frame,studioRoughness:studio.roughness()}:frame;
+    return useReflection?{...frame,reflection:reflection.reading()}:useStudio?{...frame,studioRoughness:studio.roughness()}:frame;
   };
   return {
     root,parts:[],
     update:(_t,stage)=>apply({mode:spatialModeAt(stage),separation:0,isolated:null}),
     setSpatialControls:apply,
-    dispose:()=>{if(disposed)return;disposed=true;studio.restore();cleanup();wire.dispose();topologyBase.dispose();bounds.geometry.dispose();if(Array.isArray(bounds.material))bounds.material.forEach(m=>m.dispose());else bounds.material.dispose();},
+    dispose:()=>{if(disposed)return;disposed=true;reflection.restore();studio.restore();cleanup();wire.dispose();topologyBase.dispose();bounds.geometry.dispose();if(Array.isArray(bounds.material))bounds.material.forEach(m=>m.dispose());else bounds.material.dispose();},
   };
 }

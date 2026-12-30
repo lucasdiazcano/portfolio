@@ -142,3 +142,6 @@ assert.equal(searchExperiments('rotating water dry core','en')[0]?.anchor,'rotat
 
 assert.equal(searchExperiments('obturador rodante','es')[0]?.anchor,'rolling-rotor-lab');
 assert.equal(searchExperiments('rolling shutter rotor','en')[0]?.anchor,'rolling-rotor-lab');
+
+assert.equal(searchExperiments('líneas reflexión cebra','es')[0]?.anchor,'spatial-scanner-title');
+assert.equal(searchExperiments('zebra reflection lines','en')[0]?.anchor,'spatial-scanner-title');

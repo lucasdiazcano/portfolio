@@ -54,7 +54,7 @@ const keywords:Keywords={
  'spatial-asset-engine':{
   'material-light':{es:'iluminación luz rugosidad material render reflejos mezcla luces lineal radiancia',en:'lighting light roughness material render reflections relighting radiance linear mixing'},
   'mesh-budget':{es:'malla geometría triángulos detalle lod presupuesto 3d',en:'mesh geometry triangles detail lod budget 3d'},
-  'spatial-scanner-title':{es:'cámara objeto 3d geometría escáner modelo',en:'camera object 3d geometry scanner model'},
+  'spatial-scanner-title':{es:'cámara objeto 3d geometría escáner modelo cebra líneas reflexión normales superficie',en:'camera object 3d geometry scanner model zebra reflection lines normals surface'},
   'spatial-sections':{es:'sección corte transversal malla geometría 3d',en:'section cross section mesh geometry 3d'},
   'lens-bench':{es:'lente enfoque óptico distancia profundidad nitidez cámara aberración difracción diafragma',en:'lens optical focus distance depth sharpness camera aberration diffraction aperture'},
   'perspective-lab':{es:'perspectiva distancia cámara focal zoom dolly acercamiento alejamiento compresión perspectiva proyección lente',en:'perspective camera distance focal length dolly zoom compression projection lens'},

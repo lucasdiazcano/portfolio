@@ -65,3 +65,7 @@
 
 .studioControls{margin-top:.1rem;margin-bottom:.8rem}.studioSliders{display:grid;grid-template-columns:1fr;gap:0 .7rem;min-width:0}.studioSlider{min-width:0}
 @media(max-width:680px){.studioControls{padding:.55rem .65rem;margin-bottom:.6rem}.studioControls .staticNotice{margin:.4rem 0 0;line-height:1.35;font-size:.72rem}.studioControls .studioButton{margin-top:.35rem}.studioSliders{grid-template-columns:repeat(2,minmax(0,1fr))}.studioSlider:last-child{grid-column:1/-1}.studioControls .separationLabel{margin:.45rem 0 0;font-size:.75rem;gap:.25rem}.studioControls .separationSlider{min-height:44px}.studioControls .separationLabel output{font-size:.76rem}}
+
+.reflectionControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .65rem;margin:.55rem 0 0}.reflectionControls>label{display:flex;flex-direction:column;gap:.3rem;color:#e0edf6;font:600 .76rem/1.3 system-ui;min-width:0}.reflectionControls select{min-height:44px;width:100%;background:#152c40;color:#e8f5fd;border:1px solid #66859a;padding:.35rem;font:600 .76rem/1.3 system-ui}.reflectionControls select:focus-visible{outline:2px solid #e8c48b;outline-offset:2px}.reflectionAxis{grid-column:1/-1}.reflectionAxis .separationLabel{margin:.25rem 0 0}
+
+.diagnosticSwitch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;align-items:stretch}.diagnosticSwitch .studioButton{height:auto;margin-top:.55rem;font-size:.76rem}@media(max-width:680px){.diagnosticSwitch .studioButton{height:auto;margin-top:.35rem;font-size:.72rem;padding:.45rem .5rem;line-height:1.25}}

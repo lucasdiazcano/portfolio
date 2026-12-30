@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Box3,Group,PerspectiveCamera,Vector3} from 'three';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(spec,context,next){if(spec==='./spatialStudio')return next(spec+'.ts',context);return next(spec,context)}});
+registerHooks({resolve(spec,context,next){if(spec==='./spatialStudio'||spec==='./spatialReflection')return next(spec+'.ts',context);return next(spec,context)}});
 const {createSpatialAssembly,isSpatialComponent,readSpatialControls,spatialComponents,spatialFitDistance,spatialModeAt}=await import('../src/features/observable/spatialAssembly.ts');
 const bytes=readFileSync(new URL('../public/observable/spatial.glb',import.meta.url));
 const validation=JSON.parse(readFileSync(new URL('../public/observable/spatial/validation.json',import.meta.url)));

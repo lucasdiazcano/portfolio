@@ -1,3 +1,4 @@
+import {readSpatialReflection,type SpatialReflectionControls} from './spatialReflection';
 import {readSpatialStudio,type SpatialStudioControls} from './spatialStudio';
 import { Box3, Mesh, Vector3, type Object3D } from 'three';
 
@@ -5,10 +6,10 @@ export const spatialComponents = ['Body','TopPlate','LensBarrel','LensGlass','Sh
 export type SpatialComponent = typeof spatialComponents[number];
 export const spatialModes = ['material','topology','components','bounds'] as const;
 export type SpatialScanMode = typeof spatialModes[number];
-export type SpatialControls = { mode:SpatialScanMode; separation:number; isolated:SpatialComponent|null;studio?:SpatialStudioControls };
+export type SpatialControls = { mode:SpatialScanMode; separation:number; isolated:SpatialComponent|null;studio?:SpatialStudioControls;reflection?:SpatialReflectionControls };
 export type SpatialFrame = {
   radius:number; center:Vector3; separation:number; isolated:SpatialComponent|null;
-  visible:readonly SpatialComponent[]; triangles:number;studioRoughness?:number;
+  visible:readonly SpatialComponent[]; triangles:number;studioRoughness?:number;reflection?:{assigned:number;bands:number;axis:number[];normal:string};
 };
 export const isSpatialComponent = (name:unknown):name is SpatialComponent =>
   typeof name==='string' && (spatialComponents as readonly string[]).includes(name);
@@ -18,7 +19,7 @@ export function spatialModeAt(stage:number):SpatialScanMode {
 }
 export function readSpatialControls(dataset?:DOMStringMap):SpatialControls {
   const mode=dataset?.stage!==undefined && /^[0-3]$/.test(dataset.stage)?spatialModes[Number(dataset.stage)]:'material';
-  if(mode!=='components'){const studio=readSpatialStudio(dataset);return {mode,separation:0,isolated:null,...(studio?{studio}:{})};}
+  if(mode!=='components'){const conflict=dataset?.studioEnabled==='true'&&dataset.reflectionEnabled==='true',studio=conflict?undefined:readSpatialStudio(dataset),reflection=conflict?undefined:readSpatialReflection(dataset);return {mode,separation:0,isolated:null,...(studio?{studio}:{}),...(reflection?{reflection}:{})};}
   const raw=dataset?.assemblySeparation;
   const percent=raw!==undefined && /^(?:0|[1-9]\d?|100)$/.test(raw)?Number(raw):0;
   return {mode,separation:percent/100,isolated:isSpatialComponent(dataset?.assemblyIsolated)?dataset.assemblyIsolated:null};
