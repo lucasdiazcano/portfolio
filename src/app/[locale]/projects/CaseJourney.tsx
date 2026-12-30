@@ -31,6 +31,7 @@ const journeys = {
     ['capillary-wave-lab', 'try', 'Capillary and gravity waves', 'Ondas capilares y gravitatorias'],
     ['finite-depth-wave-lab', 'try', 'Orbits under waves', 'Órbitas bajo ondas'],
     ['viscous-wave-lab', 'try', 'Viscous damping', 'Disipación viscosa'],
+    ['doppler-acoustic-lab', 'try', 'Acoustic Doppler effect', 'Efecto Doppler acústico'],
     ['poisson-spot-lab', 'try', 'Light inside a shadow', 'Luz dentro de una sombra'],
     ['coherence-lab', 'try', 'Spatial coherence', 'Coherencia espacial'],
     ['engine-workflow', 'read', 'Research method', 'Método de investigación'],
