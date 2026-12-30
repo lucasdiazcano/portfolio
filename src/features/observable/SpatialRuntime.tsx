@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
 import { graphicsChanged, staticPreferred } from './graphicsPreference';
 import styles from './Observable.module.css';
+import {acquireFieldContext,releaseFieldContext} from './fieldContext';
+import {readGraphicsAvailability,serverGraphicsAvailability,subscribeGraphicsAvailability,reportGraphicsAvailability} from './graphicsAvailability';
 
 const homePath = /^\/(?:es|en)\/?$/;
 const progressEvent = 'observable:boot-progress';
 const frameEvent = 'observable:first-frame';
 
 function HomeBoot({ target, english }: { target: RefObject<HTMLCanvasElement | null>; english: boolean }) {
-  const [phase, setPhase] = useState<'visible' | 'fade' | 'gone'>('visible');
+  const [phase, setPhase] = useState<'visible' | 'fade' | 'gone'>(() => readGraphicsAvailability() === 'recovering' ? 'gone' : 'visible');
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState('atlas');
   useEffect(() => {
@@ -41,11 +43,21 @@ function HomeBoot({ target, english }: { target: RefObject<HTMLCanvasElement | n
         finish = window.setTimeout(() => setPhase('gone'), 350);
       }, Math.max(0, 650 - (performance.now() - started)));
     };
+    const onLost = () => {
+      dismissing = true;
+      window.clearTimeout(settle);
+      window.clearTimeout(finish);
+      window.clearTimeout(watchdog);
+      setPhase('gone');
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener(progressEvent, onProgress);
     canvas.addEventListener(frameEvent, onFrame);
     // In an already-warmed renderer the first frame can predate this effect.
-    if (canvas.dataset.observableFirstFrame === location.pathname) onFrame();
+    if (readGraphicsAvailability() === 'recovering') onLost();
+    else if (canvas.dataset.observableFirstFrame === location.pathname) onFrame();
     return () => {
+      canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener(progressEvent, onProgress);
       canvas.removeEventListener(frameEvent, onFrame);
       window.clearTimeout(watchdog);
@@ -75,6 +87,8 @@ export default function SpatialRuntime() {
   const enabled = /^\/(?:es|en)(?:\/(?:projects(?:\/(?:wiel|documentary-engine|spatial-asset-engine))?|profile|blog(?:\/[^/]+)?))?\/?$/.test(path);
   const target = useRef<HTMLCanvasElement>(null);
   const [motion, setMotion] = useState(false);
+  const availability = useSyncExternalStore(subscribeGraphicsAvailability,readGraphicsAvailability,serverGraphicsAvailability);
+  const unavailable = availability === 'unavailable';
 
   useEffect(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)');
@@ -96,19 +110,75 @@ export default function SpatialRuntime() {
 
   useEffect(() => {
     const canvas = target.current;
-    if (!enabled || !motion || !canvas) return;
-    document.documentElement.dataset.spatialMotion = 'on';
+    if (!enabled || !motion || unavailable || !canvas) return;
+    // Preflight on the *actual* renderer canvas, before importing any renderer
+    // code or showing the boot overlay. Preserve the user's persisted choice.
+    const context = acquireFieldContext(canvas, innerWidth);
+    if (!context) {
+      reportGraphicsAvailability('unavailable');
+      return;
+    }
+    reportGraphicsAvailability('starting');
     let stopped = false;
+    let loading = false;
+    let lostBeforeMount = false;
     let dispose: (() => void) | undefined;
+    const fail = () => {
+      if (stopped) return;
+      canvas.hidden = true;
+      delete document.documentElement.dataset.spatialMotion;
+      reportGraphicsAvailability('unavailable');
+    };
     const boot = () => {
+      if (stopped || loading || dispose) return;
+      if (context.isContextLost()) {
+        lostBeforeMount = true;
+        reportGraphicsAvailability('recovering');
+        return;
+      }
+      loading = true;
       void import('./renderField').then(({ mountField }) => {
-        if (!stopped) dispose = mountField(canvas, {
+        if (stopped) return;
+        if (context.isContextLost()) {
+          lostBeforeMount = true;
+          reportGraphicsAvailability('recovering');
+          return;
+        }
+        const mounted = mountField(canvas, context, {
           onBootProgress: (value, stage) =>
             canvas.dispatchEvent(new CustomEvent(progressEvent, { detail: { value, stage } })),
           onFirstFrame: () => canvas.dispatchEvent(new Event(frameEvent)),
         });
-      }).catch(() => { /* SSR artwork remains in place */ });
+        if (!mounted) { fail(); return; }
+        dispose = mounted;
+        if (!context.isContextLost()) {
+          document.documentElement.dataset.spatialMotion = 'on';
+          reportGraphicsAvailability('available');
+        } else {
+          reportGraphicsAvailability('recovering');
+        }
+      }).catch(fail).finally(() => { loading = false; });
     };
+    const lost = (e: Event) => {
+      if (stopped) return;
+      e.preventDefault(); // The existing renderer can restore a transient loss.
+      if (!dispose) lostBeforeMount = true;
+      delete document.documentElement.dataset.spatialMotion;
+      reportGraphicsAvailability('recovering');
+    };
+    const restored = () => {
+      if (stopped) return;
+      if (dispose) {
+        document.documentElement.dataset.spatialMotion = 'on';
+        reportGraphicsAvailability('available');
+      } else if (lostBeforeMount) {
+        lostBeforeMount = false;
+        reportGraphicsAvailability('starting');
+        boot();
+      }
+    };
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', restored);
     // Delegated zero-rerender 3D tilt + specular sheen for cards (pointer-fine only).
     const cardSelector = '[data-spatial-card], main [class*="feature"], main [class*="minor"] article, main [class*="labGrid"] article, main [class*="panel"], main [class*="deckItem"], main [class*="clientRow"], main [class*="caveat"], main [class*="photo"], main [class*="contact"], main [class*="featurePost"], main [class*="archiveRow"], main [class*="signalPath"] > ol > li, main [class*="skillMap"] > li';
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -148,7 +218,7 @@ export default function SpatialRuntime() {
       activeCard.setAttribute('data-spatial-hover', 'true');
     };
     const onCardMove = (e: PointerEvent) => {
-      if (!fine.matches || e.pointerType !== 'mouse' || !(e.target instanceof Element)) return;
+      if (readGraphicsAvailability() !== 'available' || !fine.matches || e.pointerType !== 'mouse' || !(e.target instanceof Element)) return;
       cursorPctX = Math.max(0, Math.min(100, (e.clientX / Math.max(1, window.innerWidth)) * 100));
       cursorPctY = Math.max(0, Math.min(100, (e.clientY / Math.max(1, window.innerHeight)) * 100));
       cursorDirty = true;
@@ -206,14 +276,18 @@ export default function SpatialRuntime() {
       window.removeEventListener('pointermove', onCardMove);
       document.removeEventListener('pointerleave', onCardLeave);
       window.clearTimeout(timer);
-      dispose?.();
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
+      if (dispose) dispose();
+      else releaseFieldContext(context);
+      if (readGraphicsAvailability() !== 'unavailable') reportGraphicsAvailability('idle');
     };
-  }, [enabled, motion]);
+  }, [enabled, motion, unavailable]);
 
-  if (!enabled || !motion) return null;
+  if (!enabled || !motion || unavailable) return null;
   return <>
     <canvas ref={target} data-observable-canvas aria-hidden="true"
       style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2 }} />
-    {homePath.test(path) && <HomeBoot key={path} target={target} english={path.startsWith('/en')} />}
+    {homePath.test(path) && availability !== 'idle' && <HomeBoot key={path} target={target} english={path.startsWith('/en')} />}
   </>;
 }

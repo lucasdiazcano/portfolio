@@ -728,7 +728,8 @@
   outline-offset: 3px;
 }
 
-.graphicsToggle:disabled {
+.graphicsToggle:disabled,
+.graphicsToggle[aria-disabled="true"] {
   cursor: default;
 }
 

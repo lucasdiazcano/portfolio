@@ -63,11 +63,11 @@ type FieldBootCallbacks = {
   onFirstFrame?: () => void;
 };
 
-export function mountField(canvas: HTMLCanvasElement, boot: FieldBootCallbacks = {}): () => void {
+export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, boot: FieldBootCallbacks = {}): (() => void) | null {
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ canvas, alpha: true, powerPreference: innerWidth < 680 ? 'low-power' : 'high-performance', antialias: true });
-  } catch { canvas.hidden = true; return () => undefined; }
+    renderer = new WebGLRenderer({ canvas, context, alpha: true, powerPreference: innerWidth < 680 ? 'low-power' : 'high-performance', antialias: true });
+  } catch { canvas.hidden = true; return null; }
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.26;
