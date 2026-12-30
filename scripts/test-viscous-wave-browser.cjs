@@ -1,0 +1,23 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- standalone browser witness */
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
+const base=process.env.VISCOUS_TEST_URL||'http://127.0.0.1:3276',out=process.env.VISCOUS_TEST_OUT||'/tmp/viscous-browser';fs.mkdirSync(out,{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});const rows=[];
+for(const [width,locale] of [[1280,'en'],[1280,'es'],[390,'es'],[320,'en']]){
+ const p=await b.newPage({viewport:{width,height:1000},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('observable.graphics','static'));
+ await p.goto(`${base}/${locale}/projects/matter-engine#viscous-wave-lab`,{waitUntil:'domcontentloaded'});const panel=p.locator('#viscous-wave-lab');await panel.waitFor();await panel.scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelectorAll('#viscous-wave-lab canvas[data-ready=true]').length===2);
+ const btn=name=>panel.getByRole('button',{name,exact:true}),slider=panel.getByRole('slider'),attr=name=>panel.getAttribute(name);
+ assert.equal(await attr('data-wave-playing'),'false');
+ const capture=async name=>{const box=await panel.boundingBox();await p.setViewportSize({width,height:Math.ceil(Math.max(1000,box.height+180))});await panel.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await panel.screenshot({path:`${out}/${name}-${width}-${locale}.png`});await p.setViewportSize({width,height:1000})};
+ const diff=()=>panel.locator('canvas').evaluateAll(c=>{const a=c[0].getContext('2d').getImageData(0,0,c[0].width,c[0].height).data,b=c[1].getContext('2d').getImageData(0,0,c[1].width,c[1].height).data;let n=0,mae=0;for(let i=0;i<a.length;i+=4){const d=Math.max(...[0,1,2].map(j=>Math.abs(a[i+j]-b[i+j])));if(d>8)n++;mae+=d}return{changed:n,mae:mae/(a.length/4)}});
+ await btn(locale==='es'?'Inicio':'Start').click();await p.waitForTimeout(120);assert.deepEqual(await diff(),{changed:0,mae:0});
+ await slider.fill('0.25');await p.waitForTimeout(120);
+ assert(Math.abs(Number(await panel.locator('[data-viscous-ratio]').getAttribute('data-viscous-ratio'))-.454040739)<1e-9);const weak=await diff();assert(weak.changed>5000,JSON.stringify(weak));await capture('weak');
+ await btn('4 cSt').click();await p.waitForTimeout(120);assert(Math.abs(Number(await panel.locator('[data-viscous-ratio]').getAttribute('data-viscous-ratio'))-.0424990563)<1e-9);const strong=await diff();assert(strong.changed>5000);await capture('strong');
+ await btn(locale==='es'?'17,2 mm':'17.2 mm').click();await p.waitForTimeout(120);assert(Math.abs(Number(await panel.locator('[data-viscous-ratio]').getAttribute('data-viscous-ratio'))-.765757047)<1e-9);await capture('long');
+ await btn('5 mm').click();await btn(locale==='es'?'Reproducir':'Play').click();assert.equal(await attr('data-wave-playing'),'true');await p.waitForTimeout(350);assert(Number(await attr('data-wave-time'))>.25);await btn(locale==='es'?'Pausar':'Pause').click();const stopped=await attr('data-wave-time');await p.waitForTimeout(200);assert.equal(await attr('data-wave-time'),stopped);
+ await slider.focus();await p.keyboard.press('End');assert.equal(Number(await attr('data-wave-time')),.5);await btn(locale==='es'?'Repetir':'Replay').click();await p.waitForTimeout(150);assert(Number(await attr('data-wave-time'))<.1);await btn(locale==='es'?'Pausar':'Pause').click();
+ const layout=await panel.evaluate(e=>({overflow:e.scrollWidth-e.clientWidth,page:document.documentElement.scrollWidth-innerWidth,controls:[...e.querySelectorAll('button,input')].map(x=>x.getBoundingClientRect().height),paint:[...e.querySelectorAll('canvas')].map(x=>Number(x.dataset.paintMs))}));assert(layout.overflow<=1&&layout.page<=1&&layout.controls.every(x=>x>=44),JSON.stringify(layout));assert.equal(errors.length,0,errors.join(';'));rows.push({width,locale,weak,strong,layout});await p.close();
+}
+const p=await b.newPage({viewport:{width:320,height:1000},javaScriptEnabled:false});await p.goto(`${base}/es/projects/matter-engine#viscous-wave-lab`,{waitUntil:'domcontentloaded'});const panel=p.locator('#viscous-wave-lab');assert.equal(await panel.locator('svg').count(),2);assert.equal(await panel.locator('input').isVisible(),false);await p.close();
+await b.close();fs.writeFileSync(`${out}/results.json`,JSON.stringify(rows,null,2));console.log(rows)
+})().catch(e=>{console.error(e);process.exit(1)});

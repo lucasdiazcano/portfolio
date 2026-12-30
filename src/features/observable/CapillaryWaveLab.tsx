@@ -5,6 +5,7 @@ import {dispersion,WAVELENGTHS,crossoverMm,CENTROIDS_M,packetCenter,frameAtPlayb
 import s from './CapillaryWaveLab.module.css';
 import {CapillaryCompare} from './CapillaryCompare';
 import {FiniteDepthWaveLab} from './FiniteDepthWaveLab';
+import {ViscousWaveLab} from './ViscousWaveLab';
 const names=['capillary','crossover','gravity'] as const;
 const curve=(which:'phase'|'group')=>Array.from({length:101},(_,i)=>{const w=3*Math.exp(Math.log(100/3)*i/100);return `${44+396*i/100},${155-220*dispersion(w)[which]}`}).join(' ');
 const x=(w:number)=>44+396*Math.log(w/3)/Math.log(100/3);
@@ -35,5 +36,5 @@ export function CapillaryWaveLab({locale}:{locale:CaseLocale}){
   <p className={s.note}>{es?'Modelo lineal de agua a 20 °C, 18 cm de profundidad (aproximación profunda para la frecuencia central): ρ = 998,2 kg/m³, σ = 0,07275 N/m. Modelo de pequeña amplitud, sin viscosidad, rotura ni paredes. El cruce de fuerzas está en':'Linear water model at 20 °C, 18 cm deep (deep-water approximation for the central frequency): ρ = 998.2 kg/m³, σ = 0.07275 N/m. Small-amplitude model, no viscosity, breaking or walls. Restoring terms cross at'} {fmt(crossoverMm)} mm. {es?'Lectura científica:':'Scientific reading:'} <a href="https://doi.org/10.1088/1367-2630/ab376a">New Journal of Physics (2019)</a> · <a href="https://iapws.org/technical-guidance/release/Surf-H2O">IAPWS</a>.</p>
   <p className={s.note}>{es?'Textura y luz de estudio CC0:':'CC0 tile and studio lighting:'} <a href="https://polyhaven.com/a/tiled_floor_001">Tiled Floor 001</a> · <a href="https://polyhaven.com/a/studio_small_08">Studio Small 08</a>. {es?'Reflejos y refracción aproximados, no irradiancia de cáusticas.':'Approximate reflection and refraction, not caustic irradiance.'}</p>
   <noscript><style>{'#capillary-wave-lab [role=group]{display:none!important}'}</style><p className={s.note}>{es?'Vista inicial: 5 mm. Activá JavaScript para comparar longitudes.':'Initial view: 5 mm. Enable JavaScript to compare wavelengths.'}</p></noscript>
- </section><FiniteDepthWaveLab locale={locale} onPlay={()=>video.current?.pause()}/></>
+ </section><FiniteDepthWaveLab locale={locale} onPlay={()=>video.current?.pause()}/><ViscousWaveLab locale={locale}/></>
 }
