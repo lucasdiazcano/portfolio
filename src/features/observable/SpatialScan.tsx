@@ -10,6 +10,7 @@ import { FeatureEdgeLab } from './FeatureEdgeLab';
 import { LensBench } from './LensBench';
 import { MeshBudgetLab } from './MeshBudgetLab';
 import { MaterialLightLab } from './MaterialLightLab';
+import { LightFieldFocusLab } from './LightFieldFocusLab';
 import { FocusRackLab } from './FocusRackLab';
 import { PerspectiveLab } from './PerspectiveLab';
 import { TextureFilterLab } from './TextureFilterLab';
@@ -124,7 +125,7 @@ export function SpatialScan({locale,intro,navigation}:{locale:CaseLocale;intro:R
     {navigation?.["mesh-budget"]}
     <MaterialLightLab locale={locale} beforeRelight={navigation?.["material-light"]}/>
     {navigation?.["scene-linear-relight"]}
-    <FocusRackLab locale={locale}/>
+    <FocusRackLab locale={locale}/><LightFieldFocusLab locale={locale}/>
     {navigation?.["focus-rack"]}
     <PerspectiveLab locale={locale}/>
     {navigation?.["perspective-lab"]}

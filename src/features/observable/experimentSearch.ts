@@ -59,7 +59,7 @@ const keywords:Keywords={
   'spatial-sections':{es:'sección corte transversal malla geometría 3d',en:'section cross section mesh geometry 3d'},
   'lens-bench':{es:'lente enfoque óptico distancia profundidad nitidez cámara aberración difracción diafragma',en:'lens optical focus distance depth sharpness camera aberration diffraction aperture'},
   'perspective-lab':{es:'perspectiva distancia cámara focal zoom dolly acercamiento alejamiento compresión perspectiva proyección lente',en:'perspective camera distance focal length dolly zoom compression projection lens'},
-  'focus-rack':{es:'foco enfoque cinematográfico lente profundidad campo cámara',en:'focus rack cinematic lens depth field camera'},
+  'focus-rack':{es:'foco enfoque cinematográfico lente profundidad campo cámara campo luz reenfoque computacional pupila',en:'focus rack cinematic lens depth field camera light field computational refocus pupil'},
   'surface-relief':{es:'relieve adoquín piedra geometría altura desplazamiento bump sombras superficie',en:'relief cobblestone stone geometry height displacement bump shadows surface'},
   'feature-edge-lab':{es:'aristas normales ángulo diedro geometría topología bordes abiertos malla',en:'feature edges normals dihedral angle geometry topology open boundaries mesh'},
   'two-point-diffraction':{es:'Rayleigh Sparrow Airy dos puntos fuentes resolución difracción apertura diafragma',en:'Rayleigh Sparrow Airy two point sources resolution diffraction aperture pupil'},

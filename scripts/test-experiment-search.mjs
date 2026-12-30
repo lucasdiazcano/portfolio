@@ -148,3 +148,6 @@ assert.equal(searchExperiments('zebra reflection lines','en')[0]?.anchor,'spatia
 
 assert.equal(searchExperiments('modos degenerados placa','es')[0]?.anchor,'plate-modes-lab');
 assert.equal(searchExperiments('elastic plate Chladni','en')[0]?.anchor,'plate-modes-lab');
+
+assert.equal(searchExperiments('reenfoque computacional pupila','es')[0]?.anchor,'focus-rack');
+assert.equal(searchExperiments('computational refocus pupil','en')[0]?.anchor,'focus-rack');
