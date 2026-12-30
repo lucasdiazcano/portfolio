@@ -91,7 +91,7 @@ export default function CaseJourney({ variant, locale }: { variant: CaseId; loca
       </ul>
   );
   return (
-    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} data-expanded-journey={longJourney ? 'true' : undefined} id="case-journey">
+    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} data-expanded-journey={longJourney ? 'true' : undefined} id="case-journey" tabIndex={-1}>
       {longJourney ? (
         <details className={styles.disclosure}>
           <summary className={styles.summary}>{locale === 'es' ? `Explorar ${stops.length} secciones` : `Explore ${stops.length} sections`}</summary>
@@ -104,5 +104,29 @@ export default function CaseJourney({ variant, locale }: { variant: CaseId; loca
         </>
       )}
     </nav>
+  );
+}
+
+// The caller places this server-rendered row after the corresponding exhibit.
+// Nested client controls receive rendered nodes, not the cross-route registry.
+export function CaseSectionNav({ variant, locale, anchor }: { variant: CaseId; locale: CaseLocale; anchor: string }) {
+  const stops: readonly Stop[] = journeys[variant];
+  const i = stops.findIndex((stop) => stop[0] === anchor);
+  if (i < 0) throw new Error(`Unknown case stop: ${anchor}`);
+  const es = locale === 'es';
+  const label = (stop: Stop) => stop[es ? 3 : 2];
+  const previous = stops[i - 1], next = stops[i + 1];
+  return (
+    <div className={styles.sectionNav} role="group" aria-label={(es ? 'Explorar desde ' : 'Explore from ') + label(stops[i]!)} data-case-section-nav={anchor}>
+      <p className={styles.sectionCount}><span>{String(i + 1).padStart(2, '0')} / {String(stops.length).padStart(2, '0')}</span> {label(stops[i]!)}</p>
+      <div className={styles.sectionSteps}>
+        {previous && <a href={'#' + previous[0]}><small>{es ? 'Anterior' : 'Previous'}</small><strong>← {label(previous)}</strong></a>}
+        {next && <a href={'#' + next[0]}><small>{es ? 'Siguiente' : 'Next'}</small><strong>{label(next)} →</strong></a>}
+      </div>
+      <div className={styles.sectionReturn}>
+        <a href="#case-journey">{es ? 'Índice del caso' : 'Case index'} ↑</a>
+        <a href={`/${locale}/projects#experiment-index`}>{es ? 'Todos los experimentos' : 'All experiments'}</a>
+      </div>
+    </div>
   );
 }

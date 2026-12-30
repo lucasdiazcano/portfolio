@@ -1,5 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import ResearchEngineCase, { ResearchEngineIntro } from '../ResearchEngineCase';
+import { CaseSectionNav } from '../CaseJourney';
 import Image from 'next/image';
 import type { CaseLocale } from '@/features/observable/caseRegistry';
 import spatial from '@/features/observable/Observable.module.css';
@@ -53,19 +54,33 @@ export default async function Page({params}:Props) {
     <ResearchEngineCase locale={locale} kind="matter">
       <header className={spatial.detailHero}><ResearchEngineIntro locale={locale} kind="matter" /><ThinFilmEvidencePlate locale={locale} /></header>
       <MatterLiveLab locale={locale} />
-      <BrownianTrapLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="matter-live-lab" />
+      <BrownianTrapLab locale={locale} afterTrap={<CaseSectionNav variant="matter" locale={locale} anchor="brownian-trap-lab" />}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="brownian-exposure" />
       <HeatWitness locale={locale} />
+      <CaseSectionNav variant="matter" locale={locale} anchor="heat-witness" />
       <ThermalEffusivityLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="thermal-effusivity-lab" />
       <ThermalSchlierenLab locale={locale}/>
-      <ThinFilmLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="thermal-schlieren-lab" />
+      <ThinFilmLab locale={locale} afterFilm={<CaseSectionNav variant="matter" locale={locale} anchor="thin-film-lab" />}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="photoelastic-disk-lab" />
       <MetamerismLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="metamerism-lab" />
       <CausticLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="caustic-lab" />
       <SnellWindowLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="snell-window-lab" />
       <FrustratedTirLab locale={locale}/>
-      <CapillaryWaveLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="frustrated-tir-lab" />
+      <CapillaryWaveLab locale={locale} afterCapillary={<CaseSectionNav variant="matter" locale={locale} anchor="capillary-wave-lab" />} afterDepth={<CaseSectionNav variant="matter" locale={locale} anchor="finite-depth-wave-lab" />}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="viscous-wave-lab" />
       <DopplerAcousticLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="doppler-acoustic-lab" />
       <PoissonSpotLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="poisson-spot-lab" />
       <PoissonCoherenceLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="coherence-lab" />
     </ResearchEngineCase>
   );
 }

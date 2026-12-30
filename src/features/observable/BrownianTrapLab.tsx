@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import type {CaseLocale} from './caseRegistry';
@@ -60,7 +61,7 @@ function append(trails:Trails,state:Snapshot){
  if(trails.trap.length>180)trails.trap.shift();
 }
 
-export function BrownianTrapLab({locale}:{locale:CaseLocale}){
+export function BrownianTrapLab({locale,afterTrap}:{locale:CaseLocale;afterTrap?:ReactNode}){
  const es=locale==='es';
  const [parameters,setParameters]=useState<TrapParameters>(DEFAULT_PARAMETERS);
  const [playing,setPlaying]=useState(false);
@@ -225,6 +226,7 @@ export function BrownianTrapLab({locale}:{locale:CaseLocale}){
    <p>{es?'Imagen sintética: difracción escalar de pupila circular (530 nm, NA 0,65, agua n=1,333), integración incoherente de la esfera fluorescente en profundidad y ganancia fija para todos los planos. Si no carga el atlas, se usa la aproximación gaussiana anterior en foco. El laboratorio de exposición inferior conserva su propia aproximación. No es una cámara medida ni calcula fuerza del haz, calentamiento, paredes, hidrodinámica o inercia.':'Synthetic image: scalar circular-pupil diffraction (530 nm, NA 0.65, water n=1.333), incoherent depth integration of the fluorescent sphere and fixed gain for all focus planes. If the atlas fails to load, the original in-focus Gaussian approximation is used. The exposure lab below retains its separate approximation. Not a measured microscope, beam-force calculation, or a model of heating, walls, hydrodynamics or inertia.'}</p>
    <p>{es?'Referencias':'References'}: <a href="https://doi.org/10.1063/1.1645654">Berg-Sørensen &amp; Flyvbjerg (2004)</a> · <a href="https://iapws.org/technical-guidance/release/viscosity">IAPWS</a> · <a href="https://doi.org/10.1364/JOSAA.9.000154">Gibson &amp; Lanni (1992)</a>.</p>
   </details>
+  {afterTrap}
   <BrownianExposureLab locale={locale} parameters={parameters}/>
   <noscript><style>{'#brownian-trap-lab [data-brownian-live]{display:none!important}'}</style><figure className={s.fallback}><Image unoptimized src="/observable/brownian-trap/preview.webp" width={960} height={540} alt={es?'Vista previa estática del experimento de difusión y trampa.':'Static preview of the free diffusion and trap experiment.'} loading="lazy"/></figure><p className={s.note}>{es?'Activá JavaScript para animar trayectorias. En la trampa por defecto σ≈0,227 µm y el RMS radial de equilibrio ≈0,321 µm.':'Enable JavaScript to animate trajectories. The default trap has σ≈0.227 µm and equilibrium radial RMS ≈0.321 µm.'}</p></noscript>
  </section>;

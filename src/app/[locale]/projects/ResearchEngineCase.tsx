@@ -5,7 +5,7 @@ import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
 import { Reveal } from '../components/ObservatoryMotion';
 import styles from './Casebook.module.css';
-import CaseJourney from './CaseJourney';
+import CaseJourney, { CaseSectionNav } from './CaseJourney';
 
 const content = {
   matter: {
@@ -74,7 +74,9 @@ export default function ResearchEngineCase({ locale, kind, children }: { locale:
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow" tabIndex={-1} data-case-stop>{t.heading}</h2></Reveal>
             <ol>{t.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><Reveal delay={i*60}><h3>{title}</h3><p>{body}</p></Reveal></li>)}</ol>
           </section>
+          <CaseSectionNav variant={kind} locale={locale} anchor="engine-workflow" />
           <aside id="engine-evidence" tabIndex={-1} data-case-stop className={styles.caveat} aria-labelledby="engine-evidence-title"><Reveal><h2 id="engine-evidence-title">{es?'Evidencia y alcance':'Evidence and scope'}</h2><p>{t.evidence}</p><p>{t.limits}</p></Reveal></aside>
+          <CaseSectionNav variant={kind} locale={locale} anchor="engine-evidence" />
           <Link href={kind==='matter'?'/projects/spatial-asset-engine':'/projects/documentary-engine'} className={styles.next}>{es?'Explorar otro motor':'Explore another engine'} <span aria-hidden="true">↗</span></Link>
         </main>
         <PortfolioFooter locale={locale} />

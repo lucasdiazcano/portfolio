@@ -8,7 +8,9 @@ const guide = file('app/[locale]/projects/CaseJourney.tsx');
 test('case journey is a server-rendered native, bilingual fragment guide', () => {
   assert.match(guide, /<nav className=\{styles\.rail\} aria-label=\{locale === 'es' \? 'En este caso' : 'In this case'\}/);
   assert.match(guide, /<a href=\{'#' \+ anchor\}/);
-  assert.doesNotMatch(guide, /use client|onClick|canvas|tabIndex/);
+  assert.doesNotMatch(guide, /use client|onClick|canvas/);
+  assert.match(guide, /id="case-journey"\s+tabIndex=\{-1\}/);
+  assert.doesNotMatch(guide, /tabIndex=\{\s*(?:0|[1-9]\d*)\s*\}/);
   for (const route of ['documentary-engine','wiel']) {
     assert.match(file('app/[locale]/projects/' + route + '/page.tsx'), /<CaseJourney variant=/);
   }

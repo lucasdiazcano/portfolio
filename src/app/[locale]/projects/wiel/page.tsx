@@ -14,7 +14,7 @@ import { WielQueueLab } from '../../components/demos/WielQueueLab';
 import { WielSweepCompare } from '../../components/demos/WielSweepCompare';
 import { WielCausalLab } from '../../components/demos/WielCausalLab';
 import styles from '../Casebook.module.css';
-import CaseJourney from '../CaseJourney';
+import CaseJourney, { CaseSectionNav } from '../CaseJourney';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -113,6 +113,7 @@ export default async function WielPage({ params }: Props) {
             <Reveal><h2 id="intention-flow" tabIndex={-1} data-case-stop>{t.flow}</h2></Reveal>
             <Explore id="wiel" caption={t.simulation} steps={t.steps} />
           </section>
+          <CaseSectionNav variant="wiel" locale={locale} anchor="intention-flow" />
           <section className={spatial.structure} aria-labelledby="wiel-architecture">
             <Reveal>
               <p className={spatial.sectionTag}>04 / SYSTEM MAP</p>
@@ -134,11 +135,17 @@ export default async function WielPage({ params }: Props) {
               ))}
             </ol>
           </section>
+          <CaseSectionNav variant="wiel" locale={locale} anchor="wiel-architecture" />
           <CaseDemo locale={locale} project="wiel" />
+          <CaseSectionNav variant="wiel" locale={locale} anchor="product-demo" />
           <div style={{ marginTop: '1.75rem' }}><WielDemo locale={locale} /></div>
+          <CaseSectionNav variant="wiel" locale={locale} anchor="wiel-simulator" />
           <WielSweepCompare locale={locale} />
+          <CaseSectionNav variant="wiel" locale={locale} anchor="depth-counterfactual" />
           <WielQueueLab locale={locale} />
+          <CaseSectionNav variant="wiel" locale={locale} anchor="queue-lab" />
           <WielCausalLab locale={locale} />
+          <CaseSectionNav variant="wiel" locale={locale} anchor="causal-audit" />
           <section className={styles.caveat}>
             <Reveal>
               <h2>{t.title2}</h2>

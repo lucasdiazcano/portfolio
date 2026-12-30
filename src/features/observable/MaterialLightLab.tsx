@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import Image from 'next/image';
@@ -14,7 +15,7 @@ type Finish='original'|'matte';
 const names={left:{en:'−55°',es:'−55°'},center:{en:'0°',es:'0°'},right:{en:'+55°',es:'+55°'}} as const;
 const finishes={original:{en:'Original finish',es:'Acabado original'},matte:{en:'Matte variant',es:'Variante mate'}} as const;
 
-export function MaterialLightLab({locale}:{locale:CaseLocale}) {
+export function MaterialLightLab({locale,beforeRelight}:{locale:CaseLocale;beforeRelight?:ReactNode}) {
   const es=locale==='es';
   const [direction,setDirection]=useState<Direction>('center');
   const [finish,setFinish]=useState<Finish>('original');
@@ -98,6 +99,7 @@ export function MaterialLightLab({locale}:{locale:CaseLocale}) {
         </div>
       </div>
       <MaterialPixelInspector direction={direction} locale={locale}/>
+      {beforeRelight}
       <SceneLinearRelight locale={locale}/>
     </section>
   );

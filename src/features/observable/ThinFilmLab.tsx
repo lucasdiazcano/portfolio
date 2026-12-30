@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {FILM_INDEX,integratedRGB,linearToSrgb,lookupFilmInto,makeFilmLut,reflectedPeak,spectrum,surfaceSample,type FilmPolarization} from './thinFilm';
@@ -66,7 +67,7 @@ function paint(canvas:HTMLCanvasElement,lut:Float32Array,thickness:number,gradie
  }
  ctx.putImageData(img,0,0);
 }
-export function ThinFilmLab({locale}:{locale:CaseLocale}){
+export function ThinFilmLab({locale,afterFilm}:{locale:CaseLocale;afterFilm?:ReactNode}){
  const es=locale==='es',id=useId(),canvas=useRef<HTMLCanvasElement>(null),region=useRef<HTMLElement>(null);
  const [thickness,setThickness]=useState(355),[gradient,setGradient]=useState(245),[probe,setProbe]=useState({x:-.31,y:.28}),[visible,setVisible]=useState(false),[backlit,setBacklit]=useState(false),[polarization,setPolarization]=useState<FilmPolarization>('mean');
  const sample=surfaceSample(probe.x,probe.y,thickness,gradient);
@@ -134,5 +135,5 @@ export function ThinFilmLab({locale}:{locale:CaseLocale}){
   </div>
   <FilmFootprintLab locale={locale}/>
   <p className={s.note}>{es?'Modelo de una película sin absorción, con aire a ambos lados. Reflexión de Airy para ambas polarizaciones; espesor prescrito, no simulado. Reflexión frontal y transmisión de lámina localmente plana sobre una diana opcional, con exposición de estudio y conversión RGB aproximada; no se modela la pared posterior ni refracción del fondo.':'Lossless film with air on both sides. Airy reflection for both polarizations; prescribed, not simulated thickness. Front reflection and locally parallel-film transmission over an optional target, using studio exposure and approximate RGB conversion; no rear wall or background refraction.'} <a href="https://openstax.org/books/university-physics-volume-3/pages/3-4-interference-in-thin-films" target="_blank" rel="noreferrer">{es?'Fundamento físico':'Physical basis'} ↗</a></p>
- </section><PhotoelasticDiskLab locale={locale}/></>
+ </section>{afterFilm}<PhotoelasticDiskLab locale={locale}/></>
 }

@@ -25,7 +25,7 @@ const modes = [
   { name:'bounds', es:'Validación', en:'Validation', detailEs:'Caja métrica según los vértices del activo: 140 × 95 × 80,8 mm.', detailEn:'Metric bounding box from the asset vertices: 140 × 95 × 80.8 mm.' },
 ] as const;
 
-export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) {
+export function SpatialScan({locale,intro,navigation}:{locale:CaseLocale;intro:ReactNode;navigation?:Readonly<Record<string,ReactNode>>}) {
   const es=locale==='es',[stage,setStage]=useState(0),mode=modes[stage];
   const [separation,setSeparation]=useState(100),[isolated,setIsolated]=useState<SpatialComponent|null>(null),[ready,setReady]=useState(false);
   const visual=useRef<HTMLDivElement>(null);
@@ -99,14 +99,24 @@ export function SpatialScan({locale,intro}:{locale:CaseLocale;intro:ReactNode}) 
         return <li key={name}><span className={e.index}>0{i+1}</span><a className={e.partReference} href={'/observable/spatial/parts/'+name+'.webp'}>{assemblyLabels[name][locale]} <span aria-hidden="true">↗</span></a><span className={e.meter} aria-hidden="true"><i style={{width:(100*count/validation.triangles)+'%'}}/></span><span className={e.triangles}>{count.toLocaleString(locale)}</span></li>;
       })}</ol>
     </div>
+    {navigation?.["spatial-scanner-title"]}
     <FeatureEdgeLab locale={locale}/>
+    {navigation?.["feature-edge-lab"]}
     <SpatialSectionLab locale={locale}/>
-    <LensBench locale={locale}/>
+    {navigation?.["spatial-sections"]}
+    <LensBench locale={locale} beforeTwoPoint={navigation?.["lens-bench"]}/>
+    {navigation?.["two-point-diffraction"]}
     <MeshBudgetLab locale={locale}/>
-    <MaterialLightLab locale={locale}/>
+    {navigation?.["mesh-budget"]}
+    <MaterialLightLab locale={locale} beforeRelight={navigation?.["material-light"]}/>
+    {navigation?.["scene-linear-relight"]}
     <FocusRackLab locale={locale}/>
+    {navigation?.["focus-rack"]}
     <PerspectiveLab locale={locale}/>
+    {navigation?.["perspective-lab"]}
     <TextureFilterLab locale={locale}/>
+    {navigation?.["texture-filtering"]}
     <SurfaceReliefLab locale={locale}/>
+    {navigation?.["surface-relief"]}
   </section>;
 }

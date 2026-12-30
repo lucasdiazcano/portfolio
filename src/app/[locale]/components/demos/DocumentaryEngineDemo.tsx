@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 
 import {useId,useRef,useState,useEffect} from 'react';
 import { Link } from '@/i18n/routing';
@@ -10,7 +11,7 @@ import {SOURCE,SHOTS,initialEdit,validEdit,duration,moveClip,manifest,sha256} fr
 
 const clock=(t:number)=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
 const poster=(n:number)=>'/demos/editor/shot-'+n+'.webp';
-export function DocumentaryEngineDemo({locale,onCasePage=false}:{locale:'es'|'en';onCasePage?:boolean}){
+export function DocumentaryEngineDemo({locale,onCasePage=false,beforeFraming,afterFraming}:{locale:'es'|'en';onCasePage?:boolean;beforeFraming?:ReactNode;afterFraming?:ReactNode}){
  const es=locale==='es',l=es?1:0,id=useId(),video=useRef<HTMLVideoElement>(null);
  const [clips,setClips]=useState(initialEdit),[selected,setSelected]=useState('mist');
  const [play,setPlay]=useState<'idle'|'clip'|'sequence'>('idle'),[time,setTime]=useState(0);
@@ -62,7 +63,9 @@ export function DocumentaryEngineDemo({locale,onCasePage=false}:{locale:'es'|'en
  <p className={s.waveLegend}>{es?'Envolvente de audio real · RMS de 125 ms · ganancia visual 4×':'Actual audio envelope · 125 ms RMS · 4× visual gain'}</p>
  <div className={s.actions}><button type="button" onClick={()=>launch('sequence',clips[0])} disabled={play!=='idle'}>{es?'▶ Reproducir montaje':'▶ Play edit'}</button><button type="button" onClick={()=>{stop();setClips(initialEdit());setSelected('mist');setDigest('');}}>{es?'Restablecer':'Reset edit'}</button></div>
  <DocumentaryAudioScope locale={locale} clip={clip} playhead={play==='idle'?null:time} onPlayFrom={at=>launch('clip',clip,at)} onStop={stop}/>
+ {onCasePage&&beforeFraming}
  <DocumentaryFramingLab locale={locale}/>
+ {onCasePage&&afterFraming}
  <div className={s.verify}><div><p className={s.kicker}>02 / {es?'VERIFICACIÓN':'VERIFICATION'}</p><b>{validEdit(clips)?(es?'Cortes válidos · sin huecos de montaje':'Valid cuts · contiguous edit'):(es?'Cortes inválidos':'Invalid cuts')}</b><p>{es?'Comprobá SHA-256 de la película pública (22 MB, descarga a pedido).':'Check SHA-256 of the public source film (22 MB, on-demand download).'}</p><button type="button" disabled={verification==='checking'} onClick={()=>void verify()}>{verification==='checking'?(es?'Comprobando…':'Checking…'):verification==='verified'?(es?'✓ Fuente verificada':'✓ Verified source'):verification==='failed'?(es?'Error · Reintentar':'Failed · Retry'):(es?'Verificar archivo':'Verify source file')}</button></div><div><p className={s.kicker}>03 / EXPORT</p><b>{es?'Lista de decisión de edición':'Edit decision list'}</b><p>{es?'Descargá el JSON con los puntos de corte exactos en fotogramas. La vista previa usa el reloj del navegador. No se genera un MP4 ni se ejecuta el motor privado.':'Download the JSON with frame-exact cut points. Preview uses the browser playback clock. No MP4 render or private engine execution.'}</p><button type="button" disabled={!validEdit(clips)} onClick={()=>void exportEdit()}>{es?'Descargar EDL ↓':'Download EDL ↓'}</button>{digest&&<code className={s.digest}>SHA-256 {digest}</code>}</div></div>
  {issue&&<p role="alert">{issue}</p>}
  <footer className={s.footer}>{onCasePage?<a href="#product-demo">{es?'Ver película completa ↑':'Watch full film ↑'}</a>:<Link href="/projects/documentary-engine#product-demo">{es?'Ver película completa ↗':'Watch full film ↗'}</Link>}<span>{es?'Prueba editorial local · material de la película final':'Local editorial experiment · footage from the final film'}</span></footer></section>;

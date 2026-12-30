@@ -7,7 +7,20 @@
   margin-block: .35rem 0;
   border-block: 1px solid var(--journey-edge);
   background: linear-gradient(100deg, rgba(12, 27, 43, .8), rgba(7, 16, 26, .7));
+  scroll-margin-top: 6rem;
 }
+.sectionNav { display: grid; gap: .5rem; margin: 1rem 0; padding: .6rem; border-block: 1px solid #344b60; background: #0d1927; color: #f1f7fe; min-width: 0; }
+.sectionCount { font-size: .8rem; margin: 0; overflow-wrap: anywhere; }
+.sectionCount span { color: #e8c48b; font: 700 .75rem ui-monospace, monospace; }
+.sectionSteps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.sectionSteps a:only-child { grid-column: 1 / -1; }
+.sectionSteps a, .sectionReturn a { min-height: 44px; display: flex; justify-content: center; flex-direction: column; padding: .4rem .6rem; border: 1px solid #40566a; color: #e7f3fc; overflow-wrap: anywhere; text-decoration: none; font-size: .8rem; line-height: 1.3; }
+.sectionSteps small { color: #bdcfe0; }
+.sectionReturn { display: flex; gap: .5rem; flex-wrap: wrap; }
+.sectionReturn a { flex: 1 1 8rem; }
+.sectionNav a:hover { border-color: #e8c48b; }
+.sectionNav a:focus-visible { outline: 2px solid #87dbff; outline-offset: 2px; }
+@media (min-width: 921px) { .sectionNav { grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr) minmax(0, 1.3fr); align-items: center; } }
 .label {
   align-self: center;
   margin: 0;

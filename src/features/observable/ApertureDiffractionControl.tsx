@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {benchMetrics,lensLines} from './lensBench';
 import type {CaseLocale} from './caseRegistry';
@@ -64,7 +65,7 @@ function RayMap({spots,rmsUm,range,locale,id}:{spots:Spot[];rmsUm:number;range:n
  </div>
 }
 
-export function ApertureDiffractionControl({locale,aperture,geometricRmsUm,bestSensorMm}:{locale:CaseLocale;aperture:number;geometricRmsUm:number;bestSensorMm:number}){
+export function ApertureDiffractionControl({locale,aperture,geometricRmsUm,bestSensorMm,beforeTwoPoint}:{locale:CaseLocale;aperture:number;geometricRmsUm:number;bestSensorMm:number;beforeTwoPoint?:ReactNode}){
  const es=locale==='es',reading=getCase(aperture);
  const best=bestSensorMm,rmsUm=geometricRmsUm;
  const spots=useMemo(()=>benchMetrics(reading.apertureRadiusMm,bestSensorMm,lensLines[1].index).spots,[reading.apertureRadiusMm,bestSensorMm]);
@@ -113,7 +114,7 @@ export function ApertureDiffractionControl({locale,aperture,geometricRmsUm,bestS
   <p className={s.note}>{es?'Dos referencias, dos métricas diferentes. El radio al primer cero de Airy no es un radio RMS. No sumamos ni convolucionamos estas magnitudes. El patrón ondulatorio es de una apertura circular ideal, iluminación uniforme y aproximación escalar paraxial; los puntos del banco son refracción geométrica de una lente esférica sin difracción. Ninguna imagen representa la PSF real de esta lente.':'Two references, two different metrics. Airy’s first-zero radius is not an RMS radius. We do not add or convolve these quantities. The wave pattern is for an ideal circular aperture, uniform illumination and scalar paraxial approximation; the bench points are geometric refraction through a spherical lens without diffraction. Neither image is the real point-spread function of this lens.'}</p>
   <p className={s.note}>{es?`f efectiva = ${fmt(data.eflMm,3)} mm. El plano ideal de foco y el mínimo RMS geométrico no siguen la posición actual del sensor ni el modo de tres colores.`:`Effective f = ${fmt(data.eflMm,3)} mm. The ideal focal plane and geometric RMS minimum do not follow the current sensor position or three-line mode.`} <a href="https://openstax.org/books/university-physics-volume-3/pages/4-5-circular-apertures-and-resolution">{es?'Óptica física: apertura circular':'Physical optics: circular aperture'}</a>.</p>
   <noscript><p className={s.note}>{es?'Vista estática inicial. Otros patrones ideales:':'Initial static view. Other ideal patterns:'} {shortcutRadii.filter(r=>r!==reading.apertureRadiusMm).map(r=><span key={r}><a href={asset(getCase(r).image)}>{fmt(r*2,0)} mm</a> · </span>)}</p></noscript>
- </section><TwoPointDiffraction locale={locale} firstZero={airyRadius} relativePeak={reading.relativeCenterIntensity}/></>;
+ </section>{beforeTwoPoint}<TwoPointDiffraction locale={locale} firstZero={airyRadius} relativePeak={reading.relativeCenterIntensity}/></>;
 }
 
 

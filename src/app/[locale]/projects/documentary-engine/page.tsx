@@ -15,7 +15,7 @@ import { PerceptionContextLab } from '../../components/demos/PerceptionContextLa
 import { DocumentaryContinuityLab } from '../../components/demos/DocumentaryContinuityLab';
 import { DocumentaryEngineDemo } from '../../components/demos/DocumentaryEngineDemo';
 import styles from '../Casebook.module.css';
-import CaseJourney from '../CaseJourney';
+import CaseJourney, { CaseSectionNav } from '../CaseJourney';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -97,6 +97,7 @@ export default async function DocumentaryPage({ params }: Props) {
             <Exhibit id="documentary" view="case" priority />
           </header>
           <BrowserMiniLab locale={locale} />
+          <CaseSectionNav variant="documentary" locale={locale} anchor="browser-mini-lab" />
           <section id="film-process" tabIndex={-1} data-case-stop aria-label={locale === 'es' ? 'Flujo de producción' : 'Production workflow'}>
           <Explore
             id="documentary"
@@ -116,11 +117,16 @@ export default async function DocumentaryPage({ params }: Props) {
             ]}
           />
           </section>
+          <CaseSectionNav variant="documentary" locale={locale} anchor="film-process" />
           <div className={styles.screening}><CaseDemo locale={locale} project="documentary-engine" /></div>
+          <CaseSectionNav variant="documentary" locale={locale} anchor="product-demo" />
           <PerceptionContextLab locale={locale} />
+          <CaseSectionNav variant="documentary" locale={locale} anchor="perception-context" />
           <FilmScaleLab locale={locale} />
-          <div id="film-editing" tabIndex={-1} data-case-stop style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage /></div>
+          <CaseSectionNav variant="documentary" locale={locale} anchor="film-scale-lab" />
+          <div id="film-editing" tabIndex={-1} data-case-stop style={{ marginTop: '1.75rem' }}><DocumentaryEngineDemo locale={locale} onCasePage beforeFraming={<CaseSectionNav variant="documentary" locale={locale} anchor="film-editing" />} afterFraming={<CaseSectionNav variant="documentary" locale={locale} anchor="framing-lab" />} /></div>
           <DocumentaryContinuityLab locale={locale} />
+          <CaseSectionNav variant="documentary" locale={locale} anchor="continuity-lab" />
           <section className={styles.cutBench} aria-labelledby="edit-bench">
             <Reveal className={styles.benchHeading}>
               <p className={styles.mono}>01 → 03 / Pipeline</p>
@@ -142,6 +148,7 @@ export default async function DocumentaryPage({ params }: Props) {
               <p>{t.limits}</p>
             </Reveal>
           </aside>
+          <CaseSectionNav variant="documentary" locale={locale} anchor="film-scope" />
           <Link className={styles.next} href="/projects/wiel">{t.next} <span aria-hidden="true">↗</span></Link>
         </main>
         <PortfolioFooter locale={locale} />
