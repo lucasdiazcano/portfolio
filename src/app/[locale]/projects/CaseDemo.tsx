@@ -6,6 +6,7 @@ import chapterRecord from '@/features/observable/generated/documentaryChapters.j
 import { displayCueTime } from './demoCaptions';
 import { documentaryEvidenceEvent } from '@/features/observable/productionEvidence';
 import { DemoTranscript } from './DemoTranscript';
+import { activeWielMediaMoment, wielDemoMoments, WIEL_DEMO_DURATION } from '@/features/observable/wielDemoMoments';
 import styles from './Casebook.module.css';
 
 type Language = 'es' | 'en';
@@ -13,7 +14,13 @@ type Language = 'es' | 'en';
 export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel' | 'documentary-engine' }) {
   const video = useRef<HTMLVideoElement>(null);
   const [currentSecond,setCurrentSecond]=useState(0);
-  const updateTime=useCallback((element:HTMLVideoElement)=>{if(project==='documentary-engine'&&Number.isFinite(element.currentTime))setCurrentSecond(Math.max(0,Math.min(chapterRecord.durationSeconds,Math.floor(element.currentTime))));},[project]);
+  const updateTime=useCallback((element:HTMLVideoElement)=>{
+    if (!Number.isFinite(element.currentTime)) return;
+    const seconds = project === 'wiel'
+      ? Math.min(WIEL_DEMO_DURATION, element.currentTime)
+      : Math.min(chapterRecord.durationSeconds, Math.floor(element.currentTime));
+    setCurrentSecond(Math.max(0, seconds));
+  },[project]);
   const seek=useCallback((seconds: number)=>{
     const element = video.current;
     if (!element) return;
@@ -45,6 +52,11 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
   const src = `/demos/${project}-en`;
   const chapterTitles=es?['El mundo percibido','De la luz a las señales','El contexto y la claridad','La imagen ausente','Profundidad y movimiento','Lo que pasa inadvertido','Percepción en el tiempo','Combinar pistas','Materia y acción','Una construcción viva']:['The world we experience','From light to signals','Context shapes lightness','The missing image','Depth and motion','What attention misses','Perception in time','Combining uncertain cues','Matter and action','A living construction'];
   const activeChapter=Math.min(chapterTitles.length-1,Math.floor(currentSecond/60));
+  const activeMoment = wiel ? activeWielMediaMoment(currentSecond) : -1;
+  function jumpMoment(seconds: number) {
+    video.current?.pause();
+    jumpChapter(seconds);
+  }
   const label = wiel ? (es ? 'Wiel en acción' : 'Wiel in action') : (es ? 'El mundo que percibimos' : 'The World We Experience');
   return (
     <section id="product-demo" data-case-stop className={styles.demo} aria-labelledby="product-demo-title" tabIndex={-1}>
@@ -55,12 +67,31 @@ export function CaseDemo({ locale, project }: { locale: Language; project: 'wiel
         </div>
         <p className={styles.mono}>{es ? 'Narración en inglés' : 'English narration'}</p>
       </div>
+      {wiel && <nav className={styles.wielMoments} aria-label={es ? 'Momentos de la demo' : 'Recorded demo moments'} data-wiel-case-moments data-wiel-case-active={activeMoment}>
+        <div className={styles.filmstripHeading}>
+          <p className={styles.mono}>{es ? 'TRES MOMENTOS GRABADOS' : 'THREE RECORDED MOMENTS'}</p>
+          <small>{es ? 'Elegí un momento para ubicar el video sin reproducirlo.' : 'Choose a moment to seek without playing.'}</small>
+        </div>
+        <ol data-wiel-case-js>{wielDemoMoments.map((moment,i)=><li key={moment.id}>
+          <button type="button" data-wiel-case-moment={moment.id} aria-current={activeMoment===i?'true':undefined} onClick={()=>jumpMoment(moment.start)}>
+            <div className={styles.wielMomentStill}>
+              <Image src={`/observable/wiel-home/${moment.id}.webp`} width={960} height={540} unoptimized loading="lazy" alt=""/>
+            </div>
+            <span className={styles.wielMomentCopy}><time>{displayCueTime(moment.start)}–{displayCueTime(moment.end)}</time><strong>{moment.label[locale]}</strong></span>
+          </button>
+        </li>)}</ol>
+        <noscript><style>{'[data-wiel-case-js]{display:none!important}'}</style><ul>{wielDemoMoments.map(moment=><li key={moment.id}><a href={`${src}.mp4#t=${moment.start}`}>{moment.label[locale]} · {displayCueTime(moment.start)}</a></li>)}</ul></noscript>
+      </nav>}
       <video ref={video} className={styles.demoVideo} aria-label={label} controls playsInline preload="none" onTimeUpdate={e=>updateTime(e.currentTarget)} onSeeked={e=>updateTime(e.currentTarget)} onLoadedMetadata={e=>updateTime(e.currentTarget)} poster={`/demos/${project}.jpg`}>
         <source src={`${src}.mp4`} type="video/mp4" />
         <track kind="captions" src={`${src}.vtt`} srcLang="en" label="English" default={wiel && !es} />
         <track kind="subtitles" src={`/demos/${project}-es.vtt`} srcLang="es" label="Español" default={!wiel || es} />
         <a href={`${src}.mp4`}>{es ? 'Descargar video' : 'Download video'}</a>
       </video>
+      {wiel && <div className={styles.filmPlayhead}>
+        <div><span className={styles.filmChapterTag}>{es?'VIDEO COMPLETO':'FULL VIDEO'}</span><strong>{activeMoment>=0 ? wielDemoMoments[activeMoment].title[locale] : (es?'Otros momentos del recorrido':'Other moments in the walkthrough')}</strong><time>{displayCueTime(currentSecond)} / {displayCueTime(WIEL_DEMO_DURATION)}</time></div>
+        <progress value={currentSecond} max={WIEL_DEMO_DURATION} aria-label={es?'Avance de la demo':'Demo playback progress'}/>
+      </div>}
       {!wiel&&<div className={styles.filmPlayhead} data-film-active-chapter={activeChapter}>
         <div><span className={styles.filmChapterTag}>{es?'CAPÍTULO':'CHAPTER'} {String(activeChapter+1).padStart(2,'0')} / 10</span><strong>{chapterTitles[activeChapter]}</strong><time>{displayCueTime(currentSecond)} / 10:00</time></div>
         <progress value={currentSecond} max={chapterRecord.durationSeconds} aria-label={es?'Avance del documental':'Documentary playback progress'}/>

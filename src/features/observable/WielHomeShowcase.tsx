@@ -3,11 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Link} from '@/i18n/routing';
 import type {CaseLocale} from './caseRegistry';
 import s from './WielHomeShowcase.module.css';
-const chapters=[
- {id:'market',frame:240,start:179/24,end:447/24,anchor:'wiel-simulator',label:{en:'Market',es:'Mercado'},title:{en:'From a market list to a chart',es:'Del mercado al gráfico'},body:{en:'Recorded public demo: asset lists, volume rankings and the selected chart.',es:'Demo pública grabada: listas de activos, ranking de volumen y gráfico seleccionado.'},link:{en:'Try the local simulator',es:'Probar el simulador local'}},
- {id:'voice',frame:912,start:794/24,end:1102/24,anchor:'intention-flow',label:{en:'Voice & intent',es:'Voz e intención'},title:{en:'An instruction before an order',es:'Una instrucción antes de una orden'},body:{en:'The interface supports text and voice; the recorded microphone remains inactive.',es:'La interfaz admite texto y voz; en la grabación el micrófono permanece desactivado.'},link:{en:'Inspect the intent flow',es:'Inspeccionar el flujo de intención'}},
- {id:'rules',frame:1776,start:1596/24,end:1866/24,anchor:'causal-audit',label:{en:'Rule test',es:'Ensayo de reglas'},title:{en:'Inspect a losing strategy',es:'Inspeccioná una estrategia que perdió'},body:{en:'The recorded historical test returned −1.04%. It is not a prediction or a recommendation.',es:'El ensayo histórico grabado arrojó −1,04 %. No es una predicción ni una recomendación.'},link:{en:'Explore the causal audit',es:'Explorar la auditoría causal'}},
-] as const;
+import { wielDemoMoments as chapters } from './wielDemoMoments';
 const fmt=(t:number)=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function WielHomeShowcase({locale}:{locale:CaseLocale}){
  const es=locale==='es';const [index,setIndex]=useState(0),[active,setActive]=useState(false),[failed,setFailed]=useState(false),[imageError,setImageError]=useState(false);

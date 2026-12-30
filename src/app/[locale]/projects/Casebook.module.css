@@ -1312,3 +1312,20 @@
 }
 .transcriptEmpty { padding: .7rem; }
 .transcriptList mark { background: #e8c48b; color: #081326; border-radius: 2px; padding: 0 .06em; }
+
+/* Native Wiel film jump points: compact visual navigation above the full player. */
+.wielMoments{margin:0 0 .9rem}
+.wielMoments ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;margin:.6rem 0 0;padding:0}
+.wielMoments li{min-width:0}
+.wielMoments button{width:100%;height:100%;min-height:44px;display:grid;grid-template-columns:minmax(70px,1.1fr) minmax(0,1fr);gap:.6rem;align-items:center;text-align:left;padding:.3rem;background:#09141f;border:1px solid var(--line);color:var(--paper);cursor:pointer}
+.wielMoments button:hover{border-color:var(--brass);background:#172a36}
+.wielMoments button:focus-visible{outline:2px solid #e8c48b;outline-offset:2px}
+.wielMoments button[aria-current=true]{border-color:#e8c48b;background:#172a36;box-shadow:inset 0 -3px #e8c48b}
+.wielMomentStill{aspect-ratio:16/9;overflow:hidden;min-width:0;background:#101c28}
+.wielMomentStill img{width:100%;height:100%;object-fit:cover;display:block}
+.wielMomentCopy{display:grid;gap:.2rem;padding:.15rem;min-width:0}
+.wielMomentCopy time{color:var(--brass);font:600 .7rem/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wielMomentCopy strong{font-size:.85rem;line-height:1.25;overflow-wrap:anywhere}
+.wielMoments ul{margin:.5rem 0;padding-left:1rem}
+.wielMoments ul a{display:inline-flex;align-items:center;min-height:44px;color:var(--brass)}
+@media(max-width:680px){.wielMoments ol{grid-template-columns:1fr;gap:.35rem}.wielMoments button{grid-template-columns:86px minmax(0,1fr);min-height:56px}}
