@@ -1,6 +1,7 @@
 import {Link} from '@/i18n/routing';
 import {getFeaturedCase,type CaseId,type CaseLocale} from './caseRegistry';
 import {experimentIndex} from './experimentIndex';
+import {experimentHref} from './experimentDestination';
 import {getExperimentPreview,experimentPreviewPath} from './experimentVisuals';
 import s from './HomeExperimentShelf.module.css';
 
@@ -31,7 +32,7 @@ export function HomeExperimentShelf({locale}:{locale:CaseLocale}){
     // A shelf entry must point to a present exhibit with actual evidence.
     if(!experimentIndex.find(p=>p.id===project)?.entries.some(e=>e[0]===anchor&&e[1]==='interactive')||preview?.scope!=='experiment')
       throw new Error(`Invalid featured home experiment: ${project}#${anchor}`);
-    return <li key={anchor} data-home-experiment={anchor}><Link href={`${item.route}#${anchor}`} prefetch={false} className={s.card}>
+    return <li key={anchor} data-home-experiment={anchor}><Link href={experimentHref(project,anchor)} prefetch={false} className={s.card}>
      <span className={s.preview}>
       {/* eslint-disable-next-line @next/next/no-img-element -- existing tiny, exact local evidence WebP */ }
       <img src={experimentPreviewPath(preview.file)} width={320} height={180} alt={preview.alt[locale]} loading="lazy" decoding="async"/>

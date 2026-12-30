@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {setRequestLocale} from 'next-intl/server';
 import {MatterTopicFrame,MatterTopicTabs} from '../MatterTopicShell';
 import s from '../MatterTopic.module.css';
+import {localizedExperimentHref} from '@/features/observable/experimentDestination';
 import {matterTopicMetadata} from '@/features/observable/matterTopicMetadata';
 import {matterTopics,matterEntry,matterTopicPath,matterTopicCount,MATTER_EXPLORE,MATTER_ROOT} from '@/features/observable/matterTopics';
 type Props={params:Promise<{locale:string}>};
@@ -20,7 +21,7 @@ export default async function Page({params}:Props){
   {matterTopics.map((topic,i)=><section className={s.group} key={topic.id} id={'topic-'+topic.id} tabIndex={-1} aria-labelledby={'topic-title-'+topic.id}>
     <header className={s.groupHead}><div><p className={s.kicker}>{String(i+1).padStart(2,'0')} / {topic.anchors.length} {es?'experimentos':'experiments'}</p><h2 id={'topic-title-'+topic.id}>{topic.title[locale]}</h2><p>{topic.description[locale]}</p></div>
      <a className={s.primary} href={`/${locale}${matterTopicPath(topic.id)}`} aria-label={(es?'Abrir tema: ':'Open topic: ')+topic.title[locale]}>{es?'Abrir tema':'Open topic'} <span aria-hidden="true">↗</span></a></header>
-    <ul className={s.grid}>{topic.anchors.map(anchor=>{const entry=matterEntry(anchor);return <li key={anchor}><a data-matter-experiment={anchor} className={s.card} href={`/${locale}${matterTopicPath(topic.id)}#${anchor}`}>
+    <ul className={s.grid}>{topic.anchors.map(anchor=>{const entry=matterEntry(anchor);return <li key={anchor}><a data-matter-experiment={anchor} className={s.card} href={localizedExperimentHref('matter-engine',anchor,locale)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- existing immutable local WebP exhibit previews */}
       <img src={entry.preview.path} width={320} height={180} loading="lazy" decoding="async" alt={entry.preview.alt[locale]}/>
       <div className={s.cardBody}><strong>{entry.label[locale]}</strong><small>{entry.preview.caption[locale]}</small><span>{es?'Abrir experimento':'Open experiment'} ↗</span></div>

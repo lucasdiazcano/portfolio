@@ -19,7 +19,8 @@ test('native fallback directory, interactive accessible selection and reduced mo
  assert.match(component,/<details className=\{s.directory\}>/);
  assert.match(component,/aria-pressed=\{i===selected\}/);
  assert.match(component,/aria-controls=\{id\+'-detail'\}/);
- assert.match(component,/href=\{entry.route\+'#'\+anchor\}/);
+ assert.match(component,/href=\{experimentHref\(active.id,anchor\)\} prefetch=\{false\}/);
+ assert.match(component,/href=\{experimentHref\(item.id,anchor\)\} prefetch=\{false\}/);
  assert.match(read('src/features/observable/ExperimentIndex.module.css'),/prefers-reduced-motion:reduce/);
  assert.match(read('src/app/[locale]/projects/page.tsx'),/<ExperimentIndex locale=\{locale\}/);
 });

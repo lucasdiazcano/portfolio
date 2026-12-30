@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/routing';
 import { getFeaturedCase, type CaseLocale } from './caseRegistry';
 import { experimentIndex } from './experimentIndex';
+import {experimentHref} from './experimentDestination';
 import { ExperimentFinder } from './ExperimentFinder';
 import s from './ExperimentIndex.module.css';
 
@@ -32,14 +33,14 @@ export function ExperimentIndex({locale}:{locale:CaseLocale}){
         <p className={s.eyebrow}>{entry.title}</p><h3>{active.title[locale]}</h3><p>{active.hint[locale]}</p>
       </div>
       <ul className={s.actions}>
-        {active.entries.map(([anchor,mode,label])=><li key={anchor}><Link href={entry.route+'#'+anchor} className={s.action}><span>{label[locale]}</span><small>{kind(mode)} ↗</small></Link></li>)}
+        {active.entries.map(([anchor,mode,label])=><li key={anchor}><Link href={experimentHref(active.id,anchor)} prefetch={false} className={s.action}><span>{label[locale]}</span><small>{kind(mode)} ↗</small></Link></li>)}
       </ul>
-      <Link href={entry.route} className={s.caseLink}>{es?'Ver el caso y su arquitectura':'View the complete case and architecture'} ↗</Link>
+      <Link href={entry.route} prefetch={false} className={s.caseLink}>{es?'Ver el caso y su arquitectura':'View the complete case and architecture'} ↗</Link>
     </div>
    </div>
    <details className={s.directory}>
     <summary>{es?'Todos los experimentos por proyecto':'All experiments by project'}</summary>
-    <div>{experimentIndex.map(item=>{const info=getFeaturedCase(item.id);return <section key={item.id}><h3>{info.title}</h3><ul>{item.entries.map(([anchor,,label])=><li key={anchor}><Link href={info.route+'#'+anchor}>{label[locale]} ↗</Link></li>)}</ul></section>})}</div>
+    <div>{experimentIndex.map(item=>{const info=getFeaturedCase(item.id);return <section key={item.id}><h3>{info.title}</h3><ul>{item.entries.map(([anchor,,label])=><li key={anchor}><Link href={experimentHref(item.id,anchor)} prefetch={false}>{label[locale]} ↗</Link></li>)}</ul></section>})}</div>
    </details>
  </section>;
 }

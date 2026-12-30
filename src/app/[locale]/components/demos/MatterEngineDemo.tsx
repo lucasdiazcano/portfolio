@@ -1,5 +1,6 @@
 'use client';
 
+import {localizedExperimentHref} from '@/features/observable/experimentDestination';
 import { useId, useState } from 'react';
 import { Exhibit } from '@/features/observable/Exhibit';
 import { detectorSpectrum, SPECTRAL_BANDS, SPECTRAL_COLORS, silicaIndex } from '@/features/observable/prismOptics';
@@ -96,7 +97,7 @@ export function MatterEngineDemo({locale}:{locale:'es'|'en'}){
      <input id={id+'t'} type="range" min="0" max="21.9" step=".1" value={time} onChange={e=>{setPlaying(false);setTime(Number(e.target.value));}}/>
      <button type="button" className={lab.play} aria-pressed={playing} onClick={()=>setPlaying(v=>!v)}>{playing?(es?'Pausar evolución':'Pause evolution'):(es?'Animar evolución':'Animate evolution')}</button>
     </fieldset>}
-    <p className={lab.note}>{dispersion?(es?'Banco óptico de Prisma. El detector se calcula en tiempo real; guías de rayos con grosor ilustrativo.':'Prisma optical bench. The detector is calculated in real time; ray guide thickness is illustrative.'):(es?'Prisma es el runtime gráfico de este portfolio, distinto del laboratorio científico Matter Engine. El campo no simula cambios de temperatura ni predice una sustancia concreta.':'Prisma is the portfolio graphics runtime, distinct from the Matter Engine research laboratory. This field does not simulate temperature changes or predict a specific substance.')} <a href={`/${locale}/projects/matter-engine#heat-witness`}>{es?'Experimento científico de difusión ↗':'Scientific diffusion experiment ↗'}</a></p>
+    <p className={lab.note}>{dispersion?(es?'Banco óptico de Prisma. El detector se calcula en tiempo real; guías de rayos con grosor ilustrativo.':'Prisma optical bench. The detector is calculated in real time; ray guide thickness is illustrative.'):(es?'Prisma es el runtime gráfico de este portfolio, distinto del laboratorio científico Matter Engine. El campo no simula cambios de temperatura ni predice una sustancia concreta.':'Prisma is the portfolio graphics runtime, distinct from the Matter Engine research laboratory. This field does not simulate temperature changes or predict a specific substance.')} <a href={localizedExperimentHref('matter-engine','heat-witness',locale)}>{es?'Experimento científico de difusión ↗':'Scientific diffusion experiment ↗'}</a></p>
    </div>
   </div>
  </div>;

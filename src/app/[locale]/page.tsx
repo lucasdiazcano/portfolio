@@ -11,6 +11,7 @@ import { MatterShowcase } from '@/features/observable/MatterShowcase';
 import { WielHomeShowcase } from '@/features/observable/WielHomeShowcase';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
+import {MATTER_EXPLORE} from '@/features/observable/matterTopicRoutes';
 import { HomeExperimentShelf } from '@/features/observable/HomeExperimentShelf';
 import { LiveLabBench } from './components/demos/LiveLabBench';
 import s from '@/features/observable/Observable.module.css';
@@ -158,7 +159,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 {matter.facts.map(([label,value]) => <div key={value}><dt>{label[locale]}</dt><dd>{value}</dd></div>)}
               </dl>
               <div className={s.featureActions}>
-                <Link className={s.link} href={matter.route}>{c.open} ↗</Link>
+                <Link className={s.link} href={MATTER_EXPLORE} prefetch={false}>{locale==='es'?'Explorar por temas':'Explore by topic'} ↗</Link>
+                <Link className={`${s.link} ${s.linkSecondary}`} href={matter.route} prefetch={false}>{c.open} ↗</Link>
                 <a className={`${s.link} ${s.linkSecondary}`} href={matterLaboratoryUrl} target="_blank" rel="noopener noreferrer">{locale==='es'?'Laboratorio en vivo':'Live laboratory'} ↗</a>
               </div>
             </Reveal>

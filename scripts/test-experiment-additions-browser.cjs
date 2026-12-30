@@ -2,21 +2,21 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
 const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3281',out=process.env.FINDER_TEST_OUT||'/tmp/experiment-index-additions-browser';fs.mkdirSync(out,{recursive:true});
 const additions=[
- ['matter-engine','brownian-exposure','desenfoque browniano','Brownian exposure'],
- ['matter-engine','snell-window-lab','ventana Snell','Snell window'],
- ['matter-engine','photoelastic-disk-lab','fotoelasticidad','photoelasticity'],
- ['matter-engine','finite-depth-wave-lab','órbitas profundidad finita','finite depth orbits'],
- ['matter-engine','viscous-wave-lab','amortiguamiento viscoso','viscous dissipation'],
+ ['matter-engine/motion','brownian-exposure','desenfoque browniano','Brownian exposure'],
+ ['matter-engine/light','snell-window-lab','ventana Snell','Snell window'],
+ ['matter-engine/materials','photoelastic-disk-lab','fotoelasticidad','photoelasticity'],
+ ['matter-engine/fluids','finite-depth-wave-lab','órbitas profundidad finita','finite depth orbits'],
+ ['matter-engine/fluids','viscous-wave-lab','amortiguamiento viscoso','viscous dissipation'],
  ['spatial-asset-engine','feature-edge-lab','ángulo diedro','dihedral angle'],
  ['spatial-asset-engine','two-point-diffraction','Rayleigh Sparrow','Rayleigh Sparrow'],
  ['spatial-asset-engine','scene-linear-relight','mezcla lineal luces','scene linear relighting'],
- ['matter-engine','doppler-acoustic-lab','efecto Doppler','Doppler effect'],
- ['matter-engine','frustrated-tir-lab','reflexión total frustrada','frustrated total internal reflection'],
+ ['matter-engine/motion','doppler-acoustic-lab','efecto Doppler','Doppler effect'],
+ ['matter-engine/light','frustrated-tir-lab','reflexión total frustrada','frustrated total internal reflection'],
  ['spatial-asset-engine','perspective-lab','perspectiva distancia','dolly zoom'],
- ['matter-engine','thermal-schlieren-lab','calor invisible','Schlieren'],
- ['matter-engine','thermal-mirage-lab','espejismo térmico','thermal mirage'],
- ['matter-engine','lorenz-convection-lab','convección Rayleigh Bénard','Lorenz convection'],
- ['matter-engine','shallow-current-lab','aguas someras choque','shallow water opposing currents']
+ ['matter-engine/heat','thermal-schlieren-lab','calor invisible','Schlieren'],
+ ['matter-engine/heat','thermal-mirage-lab','espejismo térmico','thermal mirage'],
+ ['matter-engine/heat','lorenz-convection-lab','convección Rayleigh Bénard','Lorenz convection'],
+ ['matter-engine/fluids','shallow-current-lab','aguas someras choque','shallow water opposing currents']
 ];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});const rows=[];
 for(const [width,locale] of [[1280,'en'],[1280,'es'],[390,'es'],[320,'en']]){
@@ -27,8 +27,9 @@ for(const [width,locale] of [[1280,'en'],[1280,'es'],[390,'es'],[320,'en']]){
  for(const [project,anchor,esQuery,enQuery] of checks){
   await q.fill(es?esQuery:enQuery);const link=find.locator('a:visible').first();assert.match(await link.getAttribute('href'),new RegExp('/projects/'+project+'#'+anchor+'$'));const img=link.locator('img');await img.evaluate(x=>x.decode());assert.deepEqual(await img.evaluate(x=>[x.naturalWidth,x.naturalHeight]),[320,180]);
  }
- await q.fill(es?'aguas someras choque':'shallow water opposing currents');await find.locator('a:visible').first().click();await p.waitForURL('**/matter-engine#shallow-current-lab');assert.equal(await p.locator('#shallow-current-lab').count(),1);
- await p.goto(`${base}/${locale}/projects#experiment-index`,{waitUntil:'domcontentloaded'});await q.fill(es?'reflexión total frustrada':'frustrated total internal reflection');await find.locator('a:visible').first().click();await p.waitForURL('**/matter-engine#frustrated-tir-lab');assert.equal(await p.locator('#frustrated-tir-lab').count(),1);
+ await q.fill(es?'aguas someras choque':'shallow water opposing currents');await find.locator('a:visible').first().click();await p.waitForURL('**/matter-engine/fluids#shallow-current-lab');assert.equal(await p.locator('#shallow-current-lab').count(),1);
+ await p.goto(`${base}/${locale}/projects#experiment-index`,{waitUntil:'domcontentloaded'});await q.fill(es?'reflexión total frustrada':'frustrated total internal reflection');await find.locator('a:visible').first().click();await p.waitForURL('**/matter-engine/light#frustrated-tir-lab');assert.equal(await p.locator('#frustrated-tir-lab').count(),1);
+ await p.goto(`${base}/${locale}/projects/matter-engine`,{waitUntil:'domcontentloaded'});
  const nav=p.locator('#case-journey');await nav.scrollIntoViewIfNeeded();await nav.locator('summary').click();const navLayout=await nav.evaluate(e=>({overflow:e.scrollWidth-e.clientWidth,links:[...e.querySelectorAll('a')].map(a=>({w:a.getBoundingClientRect().width,h:a.getBoundingClientRect().height})),cols:getComputedStyle(e.querySelector('ul')).gridTemplateColumns}));assert(navLayout.overflow<=1&&navLayout.links.every(x=>x.h>=44&&x.w>=116),JSON.stringify(navLayout));
  await nav.screenshot({path:`${out}/matter-journey-${width}-${locale}.png`});const link=nav.locator('a[href="#viscous-wave-lab"]');await link.focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>location.hash==='#viscous-wave-lab'&&document.activeElement.id==='viscous-wave-lab');assert.equal(await p.locator('#viscous-wave-lab').getAttribute('tabindex'),'-1');
  await p.goto(`${base}/${locale}/projects/spatial-asset-engine`,{waitUntil:'domcontentloaded'});const snav=p.locator('#case-journey');await snav.scrollIntoViewIfNeeded();await snav.locator('summary').click();await snav.screenshot({path:`${out}/spatial-journey-${width}-${locale}.png`});await snav.locator('a[href="#perspective-lab"]').click();await p.waitForFunction(()=>location.hash==='#perspective-lab'&&document.activeElement.id==='perspective-lab');assert.equal(await p.locator('#perspective-lab').getAttribute('data-perspective-active'),'85');await snav.locator('a[href="#scene-linear-relight"]').click();await p.waitForFunction(()=>location.hash==='#scene-linear-relight'&&document.activeElement.id==='scene-linear-relight');assert.equal(await p.locator('#scene-linear-relight').getAttribute('data-light-mix-state'),'idle');

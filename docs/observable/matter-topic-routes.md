@@ -1,6 +1,6 @@
 # Matter Engine focused exploration
 
-The original Matter Engine case remains at /[locale]/projects/matter-engine and its fragment URLs, lab implementations, case journey, workflow and evidence remain in place. The main project archive keeps its 47 existing experiment entries and their legacy destination paths.
+The original Matter Engine case remains at /[locale]/projects/matter-engine and its fragment URLs, lab implementations, case journey, workflow and evidence remain in place. The main project archive keeps its 47 existing experiment entries. Its 21 Matter discovery targets now use the appropriate focused topic fragment; all original fragment URLs still resolve directly, with no redirect.
 
 A new visual entry point /[locale]/projects/matter-engine/explore is grouped into five focused routes:
 
@@ -32,3 +32,15 @@ Observed ES desktop on this build:
 | Motion | 94574 | 307837 | 5 |
 
 Measured at initial navigation, after load plus 650 ms, before user interaction; images, HTML and JS measured separately. HTML is decoded response bytes; JS is Chromium Network.loadingFinished.encodedDataLength (includes transfer overhead). The original full-case initial JS transfer on the previous exact production build was 539691 B. This change re-partitions shared script chunks, increasing full-case transfer about 0.8% while focused pages reduce it by approximately 28–49% versus the same-build full case. The catalog reduces decoded HTML by approximately 89%. Actual module manifests confirm 0 catalog lab modules and 3–7 direct lab modules per topic, compared with 21 in the original full case.
+
+
+## Existing entry points use the focused routes
+
+The tiny data-only matterTopicRoutes registry is shared by the catalog and experimentDestination. It contains exactly the 21 indexed Matter anchors and their five topic IDs. The discovery helper routes only those exact registered Matter anchors to the focused topic. Non-Matter anchors and unregistered Matter fragments retain the original case path. The 47-result Finder (visual/list), selected project lab links, native no-JS directory, home curated shelf, home Matter showcase (including its no-JS links), the archive's scientific diffusion shortcut and the focused catalog use this common destination function. Every full-case link and canonical URL remain explicit, and the home Matter card also offers a separate topic-explorer launch. The new discovery links disable speculative Next route prefetch; user clicks still navigate normally.
+
+The local production browser witness test-focused-entry-browser.cjs opens a cold tab via the actual visible Finder result using Control-click, with HTTP cache disabled, and compares the actual full-case link from the same archive. Chromium Navigation/Resource Timing transferSize, ES1280:
+- Caustics focused light route: document 42,958 B, scripts 389,553 B; combined 432,511 B.
+- Explicit full Matter case: document 156,685 B, scripts 542,233 B; combined 698,918 B.
+- Combined initial document plus scripts reduced 38.1%; not total asset bytes or measured user latency. The regular same-tab keyboard click also succeeds, reusing the source bundle; this is a separate incremental navigation measurement.
+
+The destination unit suite checks all 94 bilingual registered URLs independently (42 focused Matter, 52 unchanged), plus unknown/prototype/case-mismatch anchors and non-Matter fallbacks. Native no-JS navigation and existing full-case anchor resolution are retained.

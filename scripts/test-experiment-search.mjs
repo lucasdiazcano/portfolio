@@ -9,6 +9,7 @@ registerHooks({resolve(specifier,context,next){
 const {searchExperiments,normalizeExperimentText}=await import('../src/features/observable/experimentSearch.ts');
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
+const groups={fluids:['matter-live-lab','capillary-wave-lab','finite-depth-wave-lab','viscous-wave-lab','shallow-current-lab'],heat:['heat-witness','lorenz-convection-lab','thermal-effusivity-lab','thermal-schlieren-lab','thermal-mirage-lab'],light:['metamerism-lab','caustic-lab','snell-window-lab','frustrated-tir-lab','poisson-spot-lab','coherence-lab'],materials:['thin-film-lab','photoelastic-disk-lab'],motion:['brownian-trap-lab','brownian-exposure','doppler-acoustic-lab']};
 const all=searchExperiments('', 'es');
 assert.equal(all.length,47);
 assert.equal(searchExperiments('  ---  ', 'en').length,47);
@@ -19,7 +20,8 @@ for(const locale of ['es','en']){
  for(const item of searchExperiments('',locale)){
   const c=featuredCases.find(p=>p.id===item.projectId);
   const entry=experimentIndex.find(p=>p.id===item.projectId).entries.find(e=>e[0]===item.anchor);
-  assert.equal(item.href,c.route+'#'+item.anchor);
+  const topic=item.projectId==='matter-engine'?Object.keys(groups).find(id=>groups[id].includes(item.anchor)):null;
+  assert.equal(item.href,c.route+(topic?'/'+topic:'')+'#'+item.anchor);
   assert.equal(item.localizedHref,'/'+locale+item.href);assert.equal(item.label,entry[2][locale]);
  }
 }

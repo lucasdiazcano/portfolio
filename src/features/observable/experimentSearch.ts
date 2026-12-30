@@ -1,4 +1,5 @@
 import { experimentIndex } from './experimentIndex';
+import {experimentHref,localizedExperimentHref} from './experimentDestination';
 import { featuredCases, type CaseId, type CaseLocale } from './caseRegistry';
 export type ExperimentKind='interactive'|'watch';
 export type ExperimentFilter='all'|ExperimentKind;
@@ -85,7 +86,7 @@ function build(locale:CaseLocale):Indexed[]{
   for(const [anchor,kind,label] of p.entries){
    const aliases=(keywords[p.id] as Record<string,SearchCopy>)[anchor];
    if(!aliases)throw new Error('Missing explicit experiment keywords');
-   out.push({item:{projectId:p.id,projectTitle:c.title,anchor,kind,label:label[locale],href:`${c.route}#${anchor}`,localizedHref:`/${locale}${c.route}#${anchor}`},ordinal:out.length,
+   out.push({item:{projectId:p.id,projectTitle:c.title,anchor,kind,label:label[locale],href:experimentHref(p.id,anchor),localizedHref:localizedExperimentHref(p.id,anchor,locale)},ordinal:out.length,
      fields:[field(label[locale],12,8),field(aliases[locale],10,6),field(anchor,5,3),field(c.title,4,2),field(p.title[locale],4,2),field(p.hint[locale],2,1),field(label[other],11,7),field(aliases[other],9,5),field(p.title[other],3,1),field(p.hint[other],2,1)]});
   }
  }

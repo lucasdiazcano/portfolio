@@ -14,7 +14,7 @@ const base=process.env.FINDER_TEST_URL||'http://127.0.0.1:3210',out=process.env.
   assert.equal(await s.locator('img').count(),0);assert.equal(requests.filter(x=>x.includes('/experiment-index/visual/')).length,0);
   const browse=s.getByRole('button',{name:es?/Explorar las 47 vistas/:/Browse all 47 previews/});await browse.click();assert.equal(await s.locator('a:visible').count(),47);assert.equal(await s.locator('img').count(),47);await s.locator('img').first().scrollIntoViewIfNeeded();await p.waitForFunction(()=>{const i=document.querySelector('[data-experiment-view="visual"] img');return i?.complete&&i.naturalWidth===320;});await s.screenshot({path:path.join(out,'all-'+width+'.png')});await clear.click();assert.equal(await s.locator('img').count(),0);assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
   await q.focus();await q.fill(es?'CAUSTICAS':'cáusticas');assert.match(await status.innerText(),/1 result|1 resultado/);
-  assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/matter-engine#caustic-lab$/);
+  assert.equal(await s.locator('a:visible').count(),1);assert.match(await s.locator('a:visible').getAttribute('href'),/\/projects\/matter-engine\/light#caustic-lab$/);
   assert.equal(await p.evaluate(()=>document.activeElement.type),'search');
   await s.screenshot({path:path.join(out,'caustics-'+width+'.png')});
   const visual=s.getByRole('button',{name:'Visual',exact:true}),list=s.getByRole('button',{name:es?'Lista':'List',exact:true});

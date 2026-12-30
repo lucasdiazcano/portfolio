@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- local production Chromium witness */
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const base=process.env.HOME_SHELF_TEST_URL||'http://127.0.0.1:3312',out=process.env.HOME_SHELF_TEST_OUT||'/tmp/home-shelf-browser';fs.mkdirSync(out,{recursive:true});
-const cases=[['documentary-engine','film-scale-lab'],['wiel','depth-counterfactual'],['matter-engine','photoelastic-disk-lab'],['spatial-asset-engine','scene-linear-relight']];
+const cases=[['documentary-engine','film-scale-lab'],['wiel','depth-counterfactual'],['matter-engine/materials','photoelastic-disk-lab'],['spatial-asset-engine','scene-linear-relight']];
 const before=process.env.HOME_SHELF_BASELINE?JSON.parse(fs.readFileSync(process.env.HOME_SHELF_BASELINE,'utf8')):null;
 const stable=ids=>ids.filter(id=>!/^_[RS]_/.test(id));
 (async()=>{

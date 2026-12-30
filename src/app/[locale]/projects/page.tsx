@@ -12,6 +12,7 @@ import { Reveal } from '../components/ObservatoryMotion';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { LiveLabBench } from '../components/demos/LiveLabBench';
+import {MATTER_EXPLORE} from '@/features/observable/matterTopicRoutes';
 import { MatterEngineDemo } from '../components/demos/MatterEngineDemo';
 import styles from './Casebook.module.css';
 
@@ -102,8 +103,8 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
               </div>
               <h2 id="matter-engine-title">{matter.title}</h2>
               <p>{matter.summary[locale]}</p>
-              <a href={`/${locale}/projects/matter-engine/explore`} className={styles.routeText}>{es?'Explorar por temas':'Explore by topic'} ↗</a><br/>
-              <Link href={matter.route} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link><br/><a href={matterLaboratoryUrl} className={styles.routeText} target="_blank" rel="noopener noreferrer">{es?'Laboratorio en vivo':'Live laboratory'} ↗</a>
+              <a href={`/${locale}${MATTER_EXPLORE}`} className={styles.routeText}>{es?'Explorar por temas':'Explore by topic'} ↗</a><br/>
+              <Link href={matter.route} prefetch={false} className={styles.routeText}>{es?'Abrir el caso':'Open the case'} ↗</Link><br/><a href={matterLaboratoryUrl} className={styles.routeText} target="_blank" rel="noopener noreferrer">{es?'Laboratorio en vivo':'Live laboratory'} ↗</a>
             </Reveal>
 
             <Reveal delay={80}>

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from '@/i18n/routing';
 import type {CaseLocale} from './caseRegistry';
+import {experimentHref} from './experimentDestination';
 import s from './MatterShowcase.module.css';
 const items=[
  {id:'capillary',name:{es:'Ondas',en:'Waves'},title:{es:'Una superficie en movimiento',en:'A surface in motion'},caption:{es:'Ondas capilares de 5 mm. La envolvente avanza más rápido que las crestas. Superficie calculada, óptica aproximada.',en:'5 mm capillary waves. The packet outruns the crests. Computed surface, approximate optics.'},metric:{es:'Velocidad de grupo',en:'Group speed'},value:{es:'44,81 cm/s',en:'44.81 cm/s'},poster:'/observable/capillary-wave/capillary.webp',width:768,height:480,anchor:'capillary-wave-lab',movie:'/observable/capillary-wave/capillary.mp4'},
@@ -30,9 +31,9 @@ export function MatterShowcase({locale}:{locale:CaseLocale}){
   <div data-showcase-js className={s.select} role="group" aria-label={es?'Elegir experimento':'Choose experiment'}>{items.map((v,i)=><button type="button" key={v.id} aria-pressed={i===index} onClick={()=>select(i)}>{v.name[locale]}</button>)}</div>
   <figcaption className={s.caption}>
    <div className={s.finding} aria-live="polite"><div><strong>{item.title[locale]}</strong><p>{item.caption[locale]}</p></div><div className={s.metric}><small>{item.metric[locale]}</small><b>{item.value[locale]}</b></div></div>
-   <div className={s.actions}>{item.movie&&<button type="button" data-showcase-js aria-pressed={active} onClick={toggle}><span aria-hidden="true">{active?'■':'▶︎'}</span>{active?(es?'Cerrar video':'Close video'):(es?'Reproducir 5 s':'Play 5 s')}</button>}<Link href={`/projects/matter-engine#${item.anchor}`}>{es?'Explorar experimento':'Explore experiment'} ↗</Link>{item.movie&&<small>{es?'0,5 s físicos · 10× lento':'0.5 physical seconds · 10× slower'}</small>}</div>
+   <div className={s.actions}>{item.movie&&<button type="button" data-showcase-js aria-pressed={active} onClick={toggle}><span aria-hidden="true">{active?'■':'▶︎'}</span>{active?(es?'Cerrar video':'Close video'):(es?'Reproducir 5 s':'Play 5 s')}</button>}<Link href={experimentHref('matter-engine',item.anchor)} prefetch={false}>{es?'Explorar experimento':'Explore experiment'} ↗</Link>{item.movie&&<small>{es?'0,5 s físicos · 10× lento':'0.5 physical seconds · 10× slower'}</small>}</div>
    {videoError&&<p role="status" className={s.unavailable}>{es?'Video no disponible. La imagen y el experimento siguen disponibles.':'Video unavailable. The image and experiment remain available.'}</p>}
   </figcaption>
-  <noscript><style>{'[data-showcase-js]{display:none!important}'}</style><ul className={s.staticLinks}>{items.slice(1).map(v=><li key={v.id}><Link href={`/projects/matter-engine#${v.anchor}`}>{v.title[locale]} ↗</Link></li>)}</ul></noscript>
+  <noscript><style>{'[data-showcase-js]{display:none!important}'}</style><ul className={s.staticLinks}>{items.slice(1).map(v=><li key={v.id}><Link href={experimentHref('matter-engine',v.anchor)} prefetch={false}>{v.title[locale]} ↗</Link></li>)}</ul></noscript>
  </figure>
 }
