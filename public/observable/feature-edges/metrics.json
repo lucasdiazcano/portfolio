@@ -1,0 +1,73 @@
+{
+  "sourceSha256": "6320a555dc3da0b755335d19af9b3d3bf9095f3e52a58afca27d22b2bdef98b1",
+  "triangles": 41464,
+  "storedVertices": 42433,
+  "weldedVertices": 21261,
+  "meshNodes": 29,
+  "edges": 62248,
+  "counts": {
+    "paired": 62144,
+    "boundary": 104,
+    "nonmanifold": 0,
+    "winding": 0
+  },
+  "thresholds": [
+    15,
+    30,
+    60,
+    90
+  ],
+  "features": {
+    "15": 21884,
+    "30": 9109,
+    "60": 2560,
+    "90": 2149
+  },
+  "visibleSampledEdges": {
+    "all": 20304,
+    "boundary": 8,
+    "15": 6237,
+    "30": 3286,
+    "60": 1250,
+    "90": 1162
+  },
+  "gridMeters": 1e-06,
+  "thresholdToleranceDegrees": 1e-06,
+  "sensitivity": {
+    "1e-07": {
+      "edges": 62248,
+      "boundary": 104,
+      "features": {
+        "15": 21884,
+        "30": 9109,
+        "60": 2560,
+        "90": 2149
+      }
+    },
+    "1e-06": {
+      "edges": 62248,
+      "boundary": 104,
+      "features": {
+        "15": 21884,
+        "30": 9109,
+        "60": 2560,
+        "90": 2149
+      }
+    },
+    "1e-05": {
+      "edges": 62248,
+      "boundary": 104,
+      "features": {
+        "15": 21884,
+        "30": 9109,
+        "60": 2560,
+        "90": 2149
+      }
+    }
+  },
+  "rasterSize": [
+    720,
+    540
+  ],
+  "view": "orthographic elevated front, opaque illustrative clay; sampled depth tolerance 0.2 mm"
+}
