@@ -11,6 +11,7 @@ import { MatterShowcase } from '@/features/observable/MatterShowcase';
 import { WielHomeShowcase } from '@/features/observable/WielHomeShowcase';
 import { getCareerEntry } from '@/features/observable/careerRegistry';
 import { EngineAtlas } from '@/features/observable/EngineAtlas';
+import { HomeExperimentShelf } from '@/features/observable/HomeExperimentShelf';
 import { LiveLabBench } from './components/demos/LiveLabBench';
 import s from '@/features/observable/Observable.module.css';
 
@@ -111,6 +112,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </nav>
           </Reveal>
 
+          <HomeExperimentShelf locale={locale} />
           <EngineAtlas locale={locale} />
 
           <article className={s.feature} id="documentary-engine">
