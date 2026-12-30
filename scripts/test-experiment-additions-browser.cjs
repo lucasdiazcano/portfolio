@@ -12,14 +12,15 @@ const additions=[
  ['spatial-asset-engine','scene-linear-relight','mezcla lineal luces','scene linear relighting'],
  ['matter-engine','doppler-acoustic-lab','efecto Doppler','Doppler effect'],
  ['matter-engine','frustrated-tir-lab','reflexión total frustrada','frustrated total internal reflection'],
- ['spatial-asset-engine','perspective-lab','perspectiva distancia','dolly zoom']
+ ['spatial-asset-engine','perspective-lab','perspectiva distancia','dolly zoom'],
+ ['matter-engine','thermal-schlieren-lab','calor invisible','Schlieren']
 ];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});const rows=[];
 for(const [width,locale] of [[1280,'en'],[1280,'es'],[390,'es'],[320,'en']]){
  const p=await b.newPage({viewport:{width,height:1000},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('observable.graphics','static'));const es=locale==='es';
  await p.goto(`${base}/${locale}`,{waitUntil:'domcontentloaded'});const homeLink=p.getByRole('link',{name:es?/Explorar experimentos/:/Explore experiments/});await homeLink.click();await p.waitForURL('**/projects#experiment-index');
  const find=p.getByRole('region',{name:es?'Encontrá un experimento.':'Find an experiment.'});await find.waitFor();const q=find.getByRole('searchbox');
- const checks=width===1280?additions:additions.filter((_,i)=>i===2||i===4||i===7||i===8||i===9||i===10);
+ const checks=width===1280?additions:additions.filter((_,i)=>i===2||i===4||i===7||i===8||i===9||i===10||i===11);
  for(const [project,anchor,esQuery,enQuery] of checks){
   await q.fill(es?esQuery:enQuery);const link=find.locator('a:visible').first();assert.match(await link.getAttribute('href'),new RegExp('/projects/'+project+'#'+anchor+'$'));const img=link.locator('img');await img.evaluate(x=>x.decode());assert.deepEqual(await img.evaluate(x=>[x.naturalWidth,x.naturalHeight]),[320,180]);
  }

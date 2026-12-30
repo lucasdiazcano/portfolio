@@ -6,6 +6,7 @@ import spatial from '@/features/observable/Observable.module.css';
 import styles from '../Casebook.module.css';
 import { MatterLiveLab } from '@/features/observable/MatterLiveLab';
 import { ThermalEffusivityLab } from '@/features/observable/ThermalEffusivityLab';
+import { ThermalSchlierenLab } from '@/features/observable/ThermalSchlierenLab';
 import { HeatWitness } from '@/features/observable/HeatWitness';
 import { CausticLab } from '@/features/observable/CausticLab';
 import { FrustratedTirLab } from '@/features/observable/FrustratedTirLab';
@@ -55,6 +56,7 @@ export default async function Page({params}:Props) {
       <BrownianTrapLab locale={locale}/>
       <HeatWitness locale={locale} />
       <ThermalEffusivityLab locale={locale}/>
+      <ThermalSchlierenLab locale={locale}/>
       <ThinFilmLab locale={locale}/>
       <MetamerismLab locale={locale}/>
       <CausticLab locale={locale}/>

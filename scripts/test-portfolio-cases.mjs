@@ -59,7 +59,7 @@ test('shared case shell does not pull route-only client labs into both bundles',
   const shared=read('projects/ResearchEngineCase.tsx');
   const matter=read('projects/matter-engine/page.tsx');
   const spatial=read('projects/spatial-asset-engine/page.tsx');
-  const labs=['MatterLiveLab','BrownianTrapLab','HeatWitness','ThermalEffusivityLab','ThinFilmLab','MetamerismLab','CausticLab','SnellWindowLab','FrustratedTirLab','CapillaryWaveLab','DopplerAcousticLab','PoissonSpotLab','PoissonCoherenceLab'];
+  const labs=['MatterLiveLab','BrownianTrapLab','HeatWitness','ThermalEffusivityLab','ThermalSchlierenLab','ThinFilmLab','MetamerismLab','CausticLab','SnellWindowLab','FrustratedTirLab','CapillaryWaveLab','DopplerAcousticLab','PoissonSpotLab','PoissonCoherenceLab'];
   for(const name of labs){
     assert.match(matter,new RegExp('import \\{ '+name+' \\}'));
     assert.doesNotMatch(shared,new RegExp(name));

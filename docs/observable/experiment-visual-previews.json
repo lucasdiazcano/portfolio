@@ -263,5 +263,18 @@
     "crop": null,
     "bytes": 6266,
     "sha256": "b07b1fa4806ba2f5ca89a092c30da43f9ca3dbbe34f4b8d5c1bb7f3d70cc0bc2"
+  },
+  "thermal-schlieren-lab": {
+    "source": "preview-source.png",
+    "source_scope": "actual final production browser capture: default thermal and Schlieren fields, exact model",
+    "source_sha256": "d53879021c991d087971f65d4bfb06d84b3bb9c39cf81f3fb038b1234f13bfd1",
+    "crop": [
+      0,
+      41,
+      1112,
+      588
+    ],
+    "bytes": 1290,
+    "sha256": "d3f949980245094744a1c1e71e03b75cc084e456a92305967a26f1dc8863c2ac"
   }
 }

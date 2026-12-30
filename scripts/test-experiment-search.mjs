@@ -10,9 +10,9 @@ const {searchExperiments,normalizeExperimentText}=await import('../src/features/
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
 const all=searchExperiments('', 'es');
-assert.equal(all.length,43);
-assert.equal(searchExperiments('  ---  ', 'en').length,43);
-assert.equal(searchExperiments('', 'es','interactive').length,41);
+assert.equal(all.length,44);
+assert.equal(searchExperiments('  ---  ', 'en').length,44);
+assert.equal(searchExperiments('', 'es','interactive').length,42);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -106,7 +106,7 @@ const added=[
 for(const [anchor,es,en] of added){
  for(const [locale,q] of [['es',es],['en',en],['en',es],['es',en]])assert.equal(searchExperiments(q,locale)[0]?.anchor,anchor,`${locale} ${q}`);
 }
-for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,43);
+for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,44);
 
 assert.equal(searchExperiments('amortiguamiento viscoso','es')[0]?.anchor,'viscous-wave-lab');
 assert.equal(searchExperiments('amortiguamiento viscoso','en')[0]?.anchor,'viscous-wave-lab');
@@ -116,3 +116,5 @@ for(const [q,l] of [['efecto Doppler','es'],['Doppler effect','en'],['fuente mó
 for(const [q,l] of [['reflexión total frustrada','es'],['frustrated total internal reflection','en'],['acoplamiento evanescente','es'],['FTIR','en']])assert.equal(searchExperiments(q,l)[0]?.anchor,'frustrated-tir-lab');
 
 for(const [q,l] of [['dolly zoom','en'],['perspectiva distancia','es'],['perspective compression','en'],['compresión perspectiva','es']])assert.equal(searchExperiments(q,l)[0]?.anchor,'perspective-lab');
+
+for(const [q,l] of [['Schlieren','en'],['calor invisible','es'],['knife edge','en'],['pluma térmica','es']])assert.equal(searchExperiments(q,l)[0]?.anchor,'thermal-schlieren-lab');
