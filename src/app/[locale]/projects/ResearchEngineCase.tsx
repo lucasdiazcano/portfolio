@@ -1,19 +1,5 @@
 import { Link } from '@/i18n/routing';
-import Image from 'next/image';
-import { MatterLiveLab } from '@/features/observable/MatterLiveLab';
-import { ThermalEffusivityLab } from '@/features/observable/ThermalEffusivityLab';
-import { HeatWitness } from '@/features/observable/HeatWitness';
-import { CausticLab } from '@/features/observable/CausticLab';
-import { FrustratedTirLab } from '@/features/observable/FrustratedTirLab';
-import { SnellWindowLab } from '@/features/observable/SnellWindowLab';
-import { MetamerismLab } from '@/features/observable/MetamerismLab';
-import { CapillaryWaveLab } from '@/features/observable/CapillaryWaveLab';
-import { DopplerAcousticLab } from '@/features/observable/DopplerAcousticLab';
-import { PoissonSpotLab } from '@/features/observable/PoissonSpotLab';
-import { PoissonCoherenceLab } from '@/features/observable/PoissonCoherenceLab';
-import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
-import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
-import { SpatialScan } from '@/features/observable/SpatialScan';
+import type { ReactNode } from 'react';
 import { getFeaturedCase, type CaseLocale } from '@/features/observable/caseRegistry';
 import spatial from '@/features/observable/Observable.module.css';
 import { PortfolioFooter, PortfolioNav } from '../components/PortfolioNav';
@@ -56,33 +42,11 @@ const content = {
   },
 };
 
-function ThinFilmEvidencePlate({ locale }: { locale: CaseLocale }) {
-  const es = locale === 'es';
-  return (
-    <figure className={styles.matterEvidencePlate}>
-      <div className={styles.matterEvidenceImage}>
-        <span className={styles.matterEvidenceStamp}>{es ? 'MODELO ÓPTICO · VISTA DE REFERENCIA' : 'OPTICAL MODEL · REFERENCE VIEW'}</span>
-        <Image src="/observable/thin-film-reference.webp" width={640} height={470}
-          loading="eager" unoptimized
-          alt={es ? 'Esfera de película delgada con bandas iridiscentes de interferencia espectral.' : 'Thin-film sphere with iridescent spectral interference bands.'} />
-      </div>
-      <figcaption className={styles.matterEvidenceCaption}>
-        <div>
-          <p className={styles.mono}>{es ? '380–780 nm / 81 muestras' : '380–780 nm / 81 samples'}</p>
-          <strong>{es ? 'El espesor transforma la luz.' : 'Thickness transforms light.'}</strong>
-          <small>{es ? 'Imagen calculada por el laboratorio óptico del portfolio, independiente de Matter Engine.' : 'Computed by the portfolio’s optics laboratory, independent of Matter Engine.'}</small>
-        </div>
-        <a href="#thin-film-lab">{es ? 'Cambiar el espesor' : 'Change the thickness'} <span aria-hidden="true">↓</span></a>
-      </figcaption>
-    </figure>
-  );
-}
-
-export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocale; kind: 'matter' | 'spatial' }) {
+export function ResearchEngineIntro({ locale, kind }: { locale: CaseLocale; kind: 'matter' | 'spatial' }) {
   const es = locale === 'es';
   const item = getFeaturedCase(kind==='matter'?'matter-engine':'spatial-asset-engine');
   const t = content[kind][locale];
-  const introductoryCopy = (
+  return (
             <div className={spatial.detailCopy}>
               <Link className={styles.back} href="/projects" data-art-flight={kind==='spatial'?'spatial':undefined}>← {es?'Todos los proyectos':'All projects'}</Link>
               <p className={spatial.sectionTag}>{item.number} / {item.status[locale]}</p>
@@ -93,16 +57,19 @@ export default function ResearchEngineCase({ locale, kind }: { locale: CaseLocal
               {kind==='matter' && <a href="https://github.com/lucasdiazcano/matter-engine" className={spatial.link} target="_blank" rel="noopener noreferrer">{t.github} ↗</a>}
             </div>
   );
+}
+
+export default function ResearchEngineCase({ locale, kind, children }: { locale: CaseLocale; kind: 'matter' | 'spatial'; children: ReactNode }) {
+  const es = locale === 'es';
+  const item = getFeaturedCase(kind==='matter'?'matter-engine':'spatial-asset-engine');
+  const t = content[kind][locale];
   return (
     <div className={styles.caseShell}>
       <div className={styles.wrap}>
         <PortfolioNav locale={locale} current={item.route} />
         <main id="portfolio-main" tabIndex={-1}>
           <CaseJourney variant={kind} locale={locale} />
-          {kind==='spatial'
-            ? <SpatialScan locale={locale} intro={introductoryCopy} />
-            : <header className={spatial.detailHero}>{introductoryCopy}<ThinFilmEvidencePlate locale={locale} /></header>}
-          {kind==='matter' && <><MatterLiveLab locale={locale} /><BrownianTrapLab locale={locale}/><HeatWitness locale={locale} /><ThermalEffusivityLab locale={locale}/><ThinFilmLab locale={locale}/><MetamerismLab locale={locale}/><CausticLab locale={locale}/><SnellWindowLab locale={locale}/><FrustratedTirLab locale={locale}/><CapillaryWaveLab locale={locale}/><DopplerAcousticLab locale={locale}/><PoissonSpotLab locale={locale}/><PoissonCoherenceLab locale={locale}/></>}
+          {children}
           <section className={styles.cutBench} aria-labelledby="engine-workflow">
             <Reveal className={styles.benchHeading}><p className={styles.mono}>01 → 03 / Pipeline</p><h2 id="engine-workflow" tabIndex={-1} data-case-stop>{t.heading}</h2></Reveal>
             <ol>{t.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">0{i+1}</span><Reveal delay={i*60}><h3>{title}</h3><p>{body}</p></Reveal></li>)}</ol>

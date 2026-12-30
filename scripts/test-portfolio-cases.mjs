@@ -45,7 +45,7 @@ test('engine atlas exposes native controls and distinguishes experimental relati
   assert.match(read('page.tsx'),/<EngineAtlas locale=\{locale\}/);
 });
 test('Matter case links its public optical model to the real thin-film lab',()=>{
-  const c=read('projects/ResearchEngineCase.tsx');
+  const c=read('projects/matter-engine/page.tsx');
   assert.match(c,/ThinFilmEvidencePlate locale=\{locale\}/);
   assert.match(c,/src="\/observable\/thin-film-reference.webp"/);
   assert.match(c,/href="#thin-film-lab"/);
@@ -53,4 +53,21 @@ test('Matter case links its public optical model to the real thin-film lab',()=>
   assert.match(c,/independiente de Matter Engine/);
   const lab=readFileSync(new URL('../src/features/observable/ThinFilmLab.tsx',import.meta.url),'utf8');
   assert.match(lab,/id="thin-film-lab" tabIndex=\{-1\}/);
+});
+
+test('shared case shell does not pull route-only client labs into both bundles',()=>{
+  const shared=read('projects/ResearchEngineCase.tsx');
+  const matter=read('projects/matter-engine/page.tsx');
+  const spatial=read('projects/spatial-asset-engine/page.tsx');
+  const labs=['MatterLiveLab','BrownianTrapLab','HeatWitness','ThermalEffusivityLab','ThinFilmLab','MetamerismLab','CausticLab','SnellWindowLab','FrustratedTirLab','CapillaryWaveLab','DopplerAcousticLab','PoissonSpotLab','PoissonCoherenceLab'];
+  for(const name of labs){
+    assert.match(matter,new RegExp('import \\{ '+name+' \\}'));
+    assert.doesNotMatch(shared,new RegExp(name));
+    assert.doesNotMatch(spatial,new RegExp(name));
+  }
+  assert.match(spatial,/import \{ SpatialScan \}/);
+  assert.doesNotMatch(shared,/SpatialScan/);
+  assert.doesNotMatch(matter,/SpatialScan/);
+  assert.match(shared,/children: ReactNode/);
+  assert.match(shared,/\{children\}/);
 });
