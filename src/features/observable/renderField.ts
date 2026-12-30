@@ -761,11 +761,13 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
           exhibit.setMatterAtlas?.(atlas?.ready?atlas:labAtlas?.ready?labAtlas:undefined);
           const labAtlasStatus=atlas?.ready||labAtlas?.ready?'ready':labAtlasController?'baking':'analytic';
           if(el.dataset.labAtlas!==labAtlasStatus)el.dataset.labAtlas=labAtlasStatus;
-          exhibit.update(tSec,0,{lab:readLabControls(lab.dataset),quality:w<680?0:prismQuality,compact:w<680,pixelRatio:dpr,
+          const labInput=readLabControls(lab.dataset);
+          exhibit.update(tSec,0,{lab:labInput,quality:w<680?0:prismQuality,compact:w<680,pixelRatio:dpr,
             pause:controls.isDragging(el),lightX:number(lab.dataset.labLightX,0),lightY:number(lab.dataset.labLightY,0)});
           const state=exhibit.matterStage?.(),genome=exhibit.matterGenome?.();
           if(state&&el.dataset.labState!==state)el.dataset.labState=state;
           if(genome&&el.dataset.labGenome!==genome.id){el.dataset.labGenome=genome.id;el.dataset.labSpecies=genome.species;}
+          if(labInput.phase==='dispersion'){const exact=String(labInput.incidence??48);if(el.dataset.labIncidenceRendered!==exact)el.dataset.labIncidenceRendered=exact;}else delete el.dataset.labIncidenceRendered;
         }
       } else if(opticalSeat){
         const lens=el.closest<HTMLElement>('[data-lens-bench]');
@@ -884,7 +886,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     }
     wake(stageChanged ? 700 : 460);
   });
-  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y','data-lens-aperture','data-lens-sensor','data-assembly-separation','data-assembly-isolated','data-studio-enabled','data-studio-azimuth','data-studio-elevation','data-studio-roughness'] });
+  mutation.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-stage','data-lab-phase','data-lab-seed','data-lab-time','data-lab-playing','data-lab-light-x','data-lab-light-y','data-lab-incidence','data-lens-aperture','data-lens-sensor','data-assembly-separation','data-assembly-isolated','data-studio-enabled','data-studio-azimuth','data-studio-elevation','data-studio-roughness'] });
   function restorePosters() {
     for (const { el } of slots) {
       delete el.dataset.observableReady;
@@ -892,6 +894,7 @@ export function mountField(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       delete el.dataset.spatialVisible;delete el.dataset.spatialTriangles;delete el.dataset.spatialSeparation;delete el.dataset.spatialIsolated;
       delete el.dataset.objectYaw;
       delete el.dataset.objectPitch;
+      delete el.dataset.labIncidenceRendered;
     }
   }
   const lost = (e: Event) => {
