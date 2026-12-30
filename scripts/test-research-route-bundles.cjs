@@ -13,10 +13,10 @@ const prior = process.env.RESEARCH_ROUTE_BASELINE;
 const baselineMode = process.env.RESEARCH_ROUTE_BASELINE_MODE === '1';
 const routes = ['matter-engine', 'spatial-asset-engine'];
 const matterLabs = [
-  'MatterLiveLab','ThermalEffusivityLab','ThermalSchlierenLab','ThermalMirageLab','HeatWitness','CausticLab','FrustratedTirLab','SnellWindowLab',
+  'MatterLiveLab','ThermalEffusivityLab','ThermalSchlierenLab','ThermalMirageLab','HeatWitness','LorenzConvectionLab','CausticLab','FrustratedTirLab','SnellWindowLab',
   'MetamerismLab','CapillaryWaveLab','DopplerAcousticLab','PoissonSpotLab','PoissonCoherenceLab','BrownianTrapLab','ThinFilmLab',
 ];
-const matterIDs = ['frustrated-tir-lab','viscous-wave-lab','thermal-effusivity-lab','matter-live-lab','thermal-schlieren-lab','thermal-mirage-lab'];
+const matterIDs = ['frustrated-tir-lab','viscous-wave-lab','thermal-effusivity-lab','matter-live-lab','thermal-schlieren-lab','thermal-mirage-lab','lorenz-convection-lab'];
 const spatialIDs = ['perspective-lab','feature-edge-lab','spatial-scanner-title'];
 const dataHash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const sourceManifest = route => {

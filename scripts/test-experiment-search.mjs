@@ -10,9 +10,9 @@ const {searchExperiments,normalizeExperimentText}=await import('../src/features/
 import {experimentIndex} from '../src/features/observable/experimentIndex.ts';
 import {featuredCases} from '../src/features/observable/caseRegistry.ts';
 const all=searchExperiments('', 'es');
-assert.equal(all.length,45);
-assert.equal(searchExperiments('  ---  ', 'en').length,45);
-assert.equal(searchExperiments('', 'es','interactive').length,43);
+assert.equal(all.length,46);
+assert.equal(searchExperiments('  ---  ', 'en').length,46);
+assert.equal(searchExperiments('', 'es','interactive').length,44);
 assert.equal(searchExperiments('', 'es','watch').length,2);
 assert.deepEqual(all.map(x=>x.anchor),experimentIndex.flatMap(p=>p.entries.map(e=>e[0])));
 for(const locale of ['es','en']){
@@ -106,7 +106,7 @@ const added=[
 for(const [anchor,es,en] of added){
  for(const [locale,q] of [['es',es],['en',en],['en',es],['es',en]])assert.equal(searchExperiments(q,locale)[0]?.anchor,anchor,`${locale} ${q}`);
 }
-for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,45);
+for(const locale of ['es','en'])assert.equal(new Set(searchExperiments('',locale).map(x=>x.localizedHref)).size,46);
 
 assert.equal(searchExperiments('amortiguamiento viscoso','es')[0]?.anchor,'viscous-wave-lab');
 assert.equal(searchExperiments('amortiguamiento viscoso','en')[0]?.anchor,'viscous-wave-lab');
@@ -120,3 +120,5 @@ for(const [q,l] of [['dolly zoom','en'],['perspectiva distancia','es'],['perspec
 for(const [q,l] of [['Schlieren','en'],['calor invisible','es'],['knife edge','en'],['pluma térmica','es']])assert.equal(searchExperiments(q,l)[0]?.anchor,'thermal-schlieren-lab');
 
 for(const [q,l] of [['espejismo inferior','es'],['thermal mirage','en'],['hot air asphalt','en']])assert.equal(searchExperiments(q,l)[0]?.anchor,'thermal-mirage-lab');
+
+for(const [q,l] of [['convección Rayleigh Bénard','es'],['Lorenz convection','en'],['convection onset','en']])assert.equal(searchExperiments(q,l)[0]?.anchor,'lorenz-convection-lab');

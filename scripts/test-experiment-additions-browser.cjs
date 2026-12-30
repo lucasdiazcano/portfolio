@@ -14,7 +14,8 @@ const additions=[
  ['matter-engine','frustrated-tir-lab','reflexión total frustrada','frustrated total internal reflection'],
  ['spatial-asset-engine','perspective-lab','perspectiva distancia','dolly zoom'],
  ['matter-engine','thermal-schlieren-lab','calor invisible','Schlieren'],
- ['matter-engine','thermal-mirage-lab','espejismo térmico','thermal mirage']
+ ['matter-engine','thermal-mirage-lab','espejismo térmico','thermal mirage'],
+ ['matter-engine','lorenz-convection-lab','convección Rayleigh Bénard','Lorenz convection']
 ];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});const rows=[];
 for(const [width,locale] of [[1280,'en'],[1280,'es'],[390,'es'],[320,'en']]){

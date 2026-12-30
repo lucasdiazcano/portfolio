@@ -22,6 +22,7 @@ const journeys = {
     ['brownian-trap-lab', 'try', 'Trap a Brownian particle', 'Atrapar una partícula browniana'],
     ['brownian-exposure', 'try', 'Brownian exposure', 'Exposición browniana'],
     ['heat-witness', 'try', 'Heat in 3D', 'Calor en 3D'],
+    ['lorenz-convection-lab','try','Convection onset','Inicio de la convección'],
     ['thermal-effusivity-lab', 'try', 'Thermal contact', 'Contacto térmico'],
     ['thermal-schlieren-lab', 'try', 'Schlieren optics', 'Óptica Schlieren'],
     ['thermal-mirage-lab', 'try', 'Thermal mirage', 'Espejismo térmico'],

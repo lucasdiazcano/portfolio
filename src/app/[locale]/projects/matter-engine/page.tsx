@@ -10,6 +10,7 @@ import { ThermalEffusivityLab } from '@/features/observable/ThermalEffusivityLab
 import { ThermalSchlierenLab } from '@/features/observable/ThermalSchlierenLab';
 import { ThermalMirageLab } from '@/features/observable/ThermalMirageLab';
 import { HeatWitness } from '@/features/observable/HeatWitness';
+import { LorenzConvectionLab } from '@/features/observable/LorenzConvectionLab';
 import { CausticLab } from '@/features/observable/CausticLab';
 import { FrustratedTirLab } from '@/features/observable/FrustratedTirLab';
 import { SnellWindowLab } from '@/features/observable/SnellWindowLab';
@@ -60,6 +61,8 @@ export default async function Page({params}:Props) {
       <CaseSectionNav variant="matter" locale={locale} anchor="brownian-exposure" />
       <HeatWitness locale={locale} />
       <CaseSectionNav variant="matter" locale={locale} anchor="heat-witness" />
+      <LorenzConvectionLab locale={locale}/>
+      <CaseSectionNav variant="matter" locale={locale} anchor="lorenz-convection-lab" />
       <ThermalEffusivityLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="thermal-effusivity-lab" />
       <ThermalSchlierenLab locale={locale}/>
