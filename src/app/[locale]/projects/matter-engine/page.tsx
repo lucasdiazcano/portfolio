@@ -1,5 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import ResearchEngineCase, { ResearchEngineIntro } from '../ResearchEngineCase';
+import { MatterExploreCallout } from './MatterTopicShell';
 import { CaseSectionNav } from '../CaseJourney';
 import Image from 'next/image';
 import type { CaseLocale } from '@/features/observable/caseRegistry';
@@ -60,6 +61,7 @@ export default async function Page({params}:Props) {
   return (
     <ResearchEngineCase locale={locale} kind="matter">
       <header className={spatial.detailHero}><ResearchEngineIntro locale={locale} kind="matter" /><ThinFilmEvidencePlate locale={locale} /></header>
+      <MatterExploreCallout locale={locale}/>
       <MatterLiveLab locale={locale} />
       <CaseSectionNav variant="matter" locale={locale} anchor="matter-live-lab" />
       <BrownianTrapLab locale={locale} afterTrap={<CaseSectionNav variant="matter" locale={locale} anchor="brownian-trap-lab" />}/>
