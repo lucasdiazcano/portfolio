@@ -35,3 +35,11 @@ Re-run the pure regression:
 ```
 node --test scripts/test-case-journey.mjs scripts/test-portfolio-cases.mjs scripts/test-observable-anchors.mjs scripts/test-observable-media.mjs
 ```
+
+## Long journeys: native progressive disclosure
+
+The existing Matter (19 stops) and Spatial Asset (14 stops) menus now default to a compact native HTML `<details>` disclosure; Documentary (9) and Wiel (7) are unchanged. English/Spanish summary names include the number of destinations. All anchors, ordering and server-rendered destination headings remain intact. No client-side state or extra JavaScript, keyboard Enter/Space and no-JS native disclosure work. Fresh deep links resolve to content outside the disclosure; same-document hash navigation intentionally preserves its existing open/closed state.
+
+Actual matched production Chromium before/after: 24 viewport/locale/case combinations (320, 390, 1440 CSS px; EN/ES; all four cases), all hrefs/text/order and headings exact, no horizontal overflow. Long rail 46px collapsed. ES mobile 320 Matter title y850.61→303.66 (546.95px), Spatial y678.45→303.66 (374.80px); ES390 title rises486.97/319.25px. Desktop1440ES rises229.89/146.58px. Short rails and heading positions unchanged exactly in all12 checks. Expanded visible targets ≥44.79px high and ≥144px wide in test viewports. Dedicated actual 16 browser cases include native keyboard, no JavaScript, open/close, direct hash, first/last stop focus, and both short cases; existing additions/finder/texture browser suites passed. All 43 catalog experiments remain unchanged.
+
+Run `node scripts/test-case-journey.mjs` and `JOURNEY_TEST_URL=http://127.0.0.1:PORT node scripts/test-case-journey-disclosure-browser.cjs` against a local production build.

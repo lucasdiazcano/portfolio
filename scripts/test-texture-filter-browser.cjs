@@ -8,6 +8,7 @@ const base=process.env.TEXTURE_TEST_URL||'http://127.0.0.1:3210',out=process.env
   const es=locale==='es',errors=[],api=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url())});
   await p.goto(base+'/'+locale+'/projects/spatial-asset-engine',{waitUntil:'domcontentloaded',timeout:45000});
   const section=p.locator('#texture-filtering');
+  await p.locator('#case-journey summary').click();
   await p.locator('#case-journey a[href="#texture-filtering"]').click();await p.waitForFunction(()=>location.hash==='#texture-filtering');
   const top=await section.evaluate(e=>e.getBoundingClientRect().top);assert(top>=(width<=680?8:64),JSON.stringify({width,top}));
   const stage=section.locator('[data-texture-method]'),methods=section.getByRole('group',{name:es?'Filtro de textura':'Texture filter'}),views=section.getByRole('group',{name:es?'Perspectiva':'Perspective'});

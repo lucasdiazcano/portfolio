@@ -18,6 +18,25 @@
   letter-spacing: .14em;
   text-transform: uppercase;
 }
+.rail[data-expanded-journey="true"] { grid-template-columns: minmax(0, 1fr); }
+.disclosure { min-width: 0; }
+.summary {
+  min-height: 2.75rem;
+  padding: .7rem .85rem;
+  border-inline-start: 2px solid var(--brass, #e8c48b);
+  cursor: pointer;
+  color: var(--paper, #f1f7fe);
+  font-size: .875rem;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.summary::marker { color: var(--brass-bright, #f5dbb0); }
+.summary:is(:hover, :focus-visible) {
+  background-color: rgba(128, 183, 220, .12);
+  color: var(--ice-bright, #b6ebff);
+}
+.summary:focus-visible { outline: 2px solid var(--ice, #87dbff); outline-offset: -3px; }
 .stops {
   list-style: none;
   margin: 0;

@@ -73,9 +73,8 @@ const modes = {
 
 export default function CaseJourney({ variant, locale }: { variant: CaseId; locale: CaseLocale }) {
   const stops = journeys[variant];
-  return (
-    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} data-expanded-journey={stops.length > 10 ? 'true' : undefined} id="case-journey">
-      <p className={styles.label}>{locale === 'es' ? 'En este caso' : 'In this case'}</p>
+  const longJourney = stops.length > 10;
+  const stopList = (
       <ul className={styles.stops}>
         {stops.map(([anchor, mode, en, es]) => (
           <li key={anchor}>
@@ -89,6 +88,20 @@ export default function CaseJourney({ variant, locale }: { variant: CaseId; loca
           </li>
         ))}
       </ul>
+  );
+  return (
+    <nav className={styles.rail} aria-label={locale === 'es' ? 'En este caso' : 'In this case'} data-expanded-journey={longJourney ? 'true' : undefined} id="case-journey">
+      {longJourney ? (
+        <details className={styles.disclosure}>
+          <summary className={styles.summary}>{locale === 'es' ? `Explorar ${stops.length} secciones` : `Explore ${stops.length} sections`}</summary>
+          {stopList}
+        </details>
+      ) : (
+        <>
+          <p className={styles.label}>{locale === 'es' ? 'En este caso' : 'In this case'}</p>
+          {stopList}
+        </>
+      )}
     </nav>
   );
 }

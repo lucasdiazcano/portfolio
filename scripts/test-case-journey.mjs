@@ -37,3 +37,16 @@ test('all case journey destinations are real focusable anchors', () => {
     assert.equal([...files.matchAll(new RegExp('id="' + id + '"', 'g'))].length,1,id);
   }
 });
+
+test('long native journeys are collapsed and retain the same stop list', () => {
+  assert.match(guide,/const longJourney = stops.length > 10/);
+  assert.match(guide, /<details className=\{styles\.disclosure\}>/);
+  assert.match(guide, /<summary className=\{styles\.summary\}>/);
+  assert.match(guide, /Explorar \$\{stops\.length\} secciones/);
+  assert.match(guide, /Explore \$\{stops\.length\} sections/);
+  assert.equal([...guide.matchAll(/<ul className=\{styles\.stops\}>/g)].length,1);
+  assert.doesNotMatch(guide, /<details[^>]*\bopen(?:=|\s|>)/);
+  const css = file('app/[locale]/projects/CaseJourney.module.css');
+  assert.match(css, /\.summary\s*\{[^}]*min-height: 2\.75rem/);
+  assert.match(css, /\.summary:focus-visible/);
+});
