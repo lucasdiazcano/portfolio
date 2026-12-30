@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {SPATIAL_STUDIO_DEFAULT} from './spatialStudio';
 import { spatialComponents, type SpatialComponent } from './spatialAssembly';
 import { Exhibit } from './Exhibit';
 import { SpatialSectionLab } from './SpatialSectionLab';
@@ -28,6 +29,7 @@ const modes = [
 export function SpatialScan({locale,intro,navigation}:{locale:CaseLocale;intro:ReactNode;navigation?:Readonly<Record<string,ReactNode>>}) {
   const es=locale==='es',[stage,setStage]=useState(0),mode=modes[stage];
   const [separation,setSeparation]=useState(100),[isolated,setIsolated]=useState<SpatialComponent|null>(null),[ready,setReady]=useState(false);
+  const [studio,setStudio]=useState(false),[studioControls,setStudioControls]=useState(SPATIAL_STUDIO_DEFAULT);
   const visual=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const host=visual.current;
@@ -42,16 +44,23 @@ export function SpatialScan({locale,intro,navigation}:{locale:CaseLocale;intro:R
     queueMicrotask(update);
     return ()=>{mounted=false;observer.disconnect();};
   },[]);
-  const chooseStage=(next:number)=>{setStage(next);if(next!==2)setIsolated(null);};
+  const chooseStage=(next:number)=>{setStage(next);if(next!==2)setIsolated(null);if(next!==0)setStudio(false);};
   const activePart=isolated?assemblyLabels[isolated][locale]:(es?'Todos los conjuntos':'All assemblies');
   const selectedCount=isolated?validation.componentTriangles[isolated]:validation.triangles;
   const partPoster=stage===2&&isolated?'/observable/spatial/parts/'+isolated+'.webp':null;
-  return <section className={e.section} aria-labelledby="spatial-scanner-title" id="spatial-scanner" data-observable-panel data-stage={stage} data-assembly-separation={stage===2?separation:0} data-assembly-isolated={stage===2?(isolated??'all'):'all'}>
+  return <section className={e.section} aria-labelledby="spatial-scanner-title" id="spatial-scanner" data-observable-panel data-stage={stage} data-assembly-separation={stage===2?separation:0} data-assembly-isolated={stage===2?(isolated??'all'):'all'} data-studio-enabled={stage===0&&studio&&ready} data-studio-azimuth={studioControls.azimuth} data-studio-elevation={studioControls.elevation} data-studio-roughness={Math.round(studioControls.roughness*100)}>
     <header className={`${s.detailHero} ${e.hero}`}>
       {intro}
       <div className={e.visual} ref={visual}>
         <Exhibit id="spatial" view="case" poster={partPoster??('/observable/spatial/'+mode.name+'.webp')} />
         <div className={e.modeControls}>
+          {stage===0&&<div className={`${e.assemblyControls} ${e.studioControls}`} aria-label={es?'Estudio de iluminación 3D':'Live 3D lighting studio'}>
+            <div className={e.controlHead}><span className={s.codex}>SAE / {es?'ESTUDIO DE MATERIAL':'MATERIAL STUDIO'}</span><span className={e.liveStatus} data-live={ready}>{ready?(es?'3D activo':'Live 3D'):(es?'Render estático':'Static render')}</span></div>
+            <button type="button" className={e.studioButton} aria-pressed={studio&&ready} disabled={!ready} onClick={()=>setStudio(v=>!v)}>{studio&&ready?(es?'Salir del estudio':'Exit studio'):(es?'Activar estudio 3D':'Enable 3D studio')}</button>
+            {!ready?<p className={e.staticNotice}>{es?'La iluminación continua requiere WebGL2.':'Continuous lighting requires WebGL2.'} <a href="#material-light">{es?'Compará los renders sin 3D.':'Compare the offline renders.'}</a></p>:studio?<><p className={e.staticNotice}>{es?'Luz direccional relativa a la cámara. Solo cambia la rugosidad de la cubierta. Podés girar el modelo manualmente.':'Camera-relative directional light. Only the top shell changes roughness. Rotate the model manually.'}</p>
+            <div className={e.studioSliders}>{([{key:'azimuth',es:'Azimut de luz',en:'Light azimuth',min:-180,max:180,step:1,unit:'°'},{key:'elevation',es:'Elevación de luz',en:'Light elevation',min:15,max:75,step:1,unit:'°'},{key:'roughness',es:'Rugosidad del titanio',en:'Titanium roughness',min:.15,max:.85,step:.01,unit:''}] as const).map(v=><div key={v.key} className={e.studioSlider}><label className={e.separationLabel} htmlFor={'studio-'+v.key}><span>{v[locale]}</span><output htmlFor={'studio-'+v.key}>{studioControls[v.key].toFixed(v.key==='roughness'?2:0)}{v.unit}</output></label><input className={e.separationSlider} id={'studio-'+v.key} type="range" min={v.min} max={v.max} step={v.step} value={studioControls[v.key]} onChange={event=>setStudioControls(old=>({...old,[v.key]:Number(event.target.value)}))}/></div>)}</div>
+            <button type="button" className={e.studioButton} onClick={()=>setStudioControls(SPATIAL_STUDIO_DEFAULT)}>{es?'Restablecer luz y rugosidad':'Reset light and roughness'}</button><p className={e.staticNotice}>{es?'PBR ilustrativo; no es medición ni render Cycles.':'Illustrative PBR; not a material measurement or Cycles render.'}</p></>:<p className={e.staticNotice}>{es?'Inspeccioná el acabado del titanio bajo una luz controlada sin cambiar la malla.':'Examine the titanium finish under controlled lighting without changing the mesh.'}</p>}
+          </div>}
           <p className={s.codex}>{es?'VISTAS DEL MISMO ACTIVO':'VIEWS OF THE SAME ASSET'}</p>
           <ol className={e.modes}>{modes.map((m,i)=><li key={m.name}><button type="button" aria-pressed={stage===i} onClick={()=>chooseStage(i)}><span>0{i+1}</span>{m[locale]}</button></li>)}</ol>
           <p className={e.modeDescription} aria-live="polite">{es?mode.detailEs:mode.detailEn}</p>

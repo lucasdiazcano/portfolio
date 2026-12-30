@@ -60,3 +60,8 @@
 .partReference span{color:#e8c48b;font-size:.8em}
 .partReference:hover{text-decoration:underline}
 .partReference:focus-visible{outline:2px solid #e8c48b;outline-offset:2px}
+
+.studioButton{width:100%;min-height:44px;padding:.5rem .7rem;margin-top:.6rem;border:1px solid #66859a;color:#e8f5fd;background:#152c40;font:650 .8rem/1.35 system-ui,sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}.studioButton[aria-pressed=true]{border-color:#e8c48b;color:#e8c48b}.studioButton:disabled{opacity:.6;cursor:not-allowed}.studioButton:focus-visible,.staticNotice a:focus-visible{outline:2px solid #e8c48b;outline-offset:2px}.staticNotice a{color:#e8c48b;text-decoration:underline;text-underline-offset:3px}
+
+.studioControls{margin-top:.1rem;margin-bottom:.8rem}.studioSliders{display:grid;grid-template-columns:1fr;gap:0 .7rem;min-width:0}.studioSlider{min-width:0}
+@media(max-width:680px){.studioControls{padding:.55rem .65rem;margin-bottom:.6rem}.studioControls .staticNotice{margin:.4rem 0 0;line-height:1.35;font-size:.72rem}.studioControls .studioButton{margin-top:.35rem}.studioSliders{grid-template-columns:repeat(2,minmax(0,1fr))}.studioSlider:last-child{grid-column:1/-1}.studioControls .separationLabel{margin:.45rem 0 0;font-size:.75rem;gap:.25rem}.studioControls .separationSlider{min-height:44px}.studioControls .separationLabel output{font-size:.76rem}}
