@@ -22,6 +22,7 @@ import { PoissonSpotLab } from '@/features/observable/PoissonSpotLab';
 import { PoissonCoherenceLab } from '@/features/observable/PoissonCoherenceLab';
 import { BrownianTrapLab } from '@/features/observable/BrownianTrapLab';
 import { ThinFilmLab } from '@/features/observable/ThinFilmLab';
+import { FilmLevelingLab } from '@/features/observable/FilmLevelingLab';
 import { portfolioShareMetadata } from '@/features/observable/shareMetadata';
 import type { Metadata } from 'next';
 type Props = { params: Promise<{ locale: string }> };
@@ -70,7 +71,7 @@ export default async function Page({params}:Props) {
       <CaseSectionNav variant="matter" locale={locale} anchor="thermal-schlieren-lab" />
       <ThermalMirageLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="thermal-mirage-lab" />
-      <ThinFilmLab locale={locale} afterFilm={<CaseSectionNav variant="matter" locale={locale} anchor="thin-film-lab" />}/>
+      <ThinFilmLab locale={locale} afterFilm={<><FilmLevelingLab locale={locale}/><CaseSectionNav variant="matter" locale={locale} anchor="thin-film-lab" /></>}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="photoelastic-disk-lab" />
       <MetamerismLab locale={locale}/>
       <CaseSectionNav variant="matter" locale={locale} anchor="metamerism-lab" />

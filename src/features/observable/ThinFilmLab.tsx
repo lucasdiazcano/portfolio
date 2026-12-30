@@ -135,5 +135,6 @@ export function ThinFilmLab({locale,afterFilm}:{locale:CaseLocale;afterFilm?:Rea
   </div>
   <FilmFootprintLab locale={locale}/>
   <p className={s.note}>{es?'Modelo de una película sin absorción, con aire a ambos lados. Reflexión de Airy para ambas polarizaciones; espesor prescrito, no simulado. Reflexión frontal y transmisión de lámina localmente plana sobre una diana opcional, con exposición de estudio y conversión RGB aproximada; no se modela la pared posterior ni refracción del fondo.':'Lossless film with air on both sides. Airy reflection for both polarizations; prescribed, not simulated thickness. Front reflection and locally parallel-film transmission over an optional target, using studio exposure and approximate RGB conversion; no rear wall or background refraction.'} <a href="https://openstax.org/books/university-physics-volume-3/pages/3-4-interference-in-thin-films" target="_blank" rel="noreferrer">{es?'Fundamento físico':'Physical basis'} ↗</a></p>
+ <a className={s.note} href="#film-leveling-lab">{es?'Ver interferencia durante la nivelación de una película líquida ↓':'See interference during liquid-film leveling ↓'}</a>
  </section>{afterFilm}<PhotoelasticDiskLab locale={locale}/></>
 }

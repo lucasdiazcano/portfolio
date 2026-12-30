@@ -28,6 +28,8 @@ assert.equal(searchExperiments('CÁUSTICAS','es')[0]?.anchor,'caustic-lab');
 assert.equal(searchExperiments('caust','en')[0]?.anchor,'caustic-lab');
 assert.equal(searchExperiments('cáusticas movimiento','es')[0]?.anchor,'caustic-lab');
 assert.equal(searchExperiments('moving caustics','en')[0]?.anchor,'caustic-lab');
+assert.equal(searchExperiments('película nivelación','es')[0]?.anchor,'thin-film-lab');
+assert.equal(searchExperiments('thin film leveling','en')[0]?.anchor,'thin-film-lab');
 assert.equal(searchExperiments('difusión TÉRMICA','es')[0]?.anchor,'heat-witness');
 assert.equal(searchExperiments('HEAT diffusion','en')[0]?.anchor,'heat-witness');
 assert.equal(searchExperiments('cola FIFO','es')[0]?.anchor,'queue-lab');
