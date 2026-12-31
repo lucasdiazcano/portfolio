@@ -48,10 +48,12 @@ export const TIME_PRESETS: readonly TimePresetConfig[] = [
   },
 ] as const;
 
-// Gradientes de fondo para cada preset
+// Artistic color grades of one original static environment panorama.
+// Time presets retain the actual existing device lights; these gradients are
+// optical staging, not a relit 3D landscape or a physical atmosphere solver.
 export const BACKGROUND_GRADIENTS = {
-  0: 'linear-gradient(to bottom, #8b7771, #d8b6a1)', // Dawn
-  1: 'linear-gradient(to bottom, #738b91, #c1d0cd)', // Day
-  2: 'linear-gradient(to bottom, #9a7865, #363747)', // Sunset
-  3: 'linear-gradient(to bottom, #111a27, #283444)', // Night
+  0: 'linear-gradient(180deg, rgba(74,49,55,.24), rgba(42,29,27,.30)), radial-gradient(ellipse at 50% 53%, rgba(19,19,24,.22), rgba(11,13,20,.44))',
+  1: 'linear-gradient(180deg, transparent 40%, rgba(0,0,0,.12) 65%, rgba(0,0,0,.16) 80%), linear-gradient(rgba(20,30,40,.02),rgba(20,30,40,.02)), linear-gradient(180deg, rgba(27,32,35,.06), rgba(29,23,17,.15)), radial-gradient(ellipse at 50% 53%, rgba(15,20,22,.18), rgba(9,15,19,.23))',
+  2: 'linear-gradient(180deg, rgba(82,36,20,.25), rgba(50,28,34,.42)), radial-gradient(ellipse at 46% 55%, rgba(27,18,23,.22), rgba(12,12,25,.45))',
+  3: 'linear-gradient(180deg, rgba(80,104,142,.55), rgba(72,94,132,.55)), radial-gradient(ellipse at 50% 53%, rgba(13,23,41,.03), rgba(7,14,31,.18))',
 } as const;

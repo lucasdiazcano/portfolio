@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {BACKGROUND_GRADIENTS,TIME_PRESETS} from '../src/app/[locale]/components/3d/config/timePresets.ts';
+assert.equal(new Set(Object.values(BACKGROUND_GRADIENTS)).size,4);
+assert(Object.values(BACKGROUND_GRADIENTS).every(x=>x.includes('linear-gradient')&&x.includes('radial-gradient')));
+assert.deepEqual(TIME_PRESETS.map(p=>[p.name,p.preset,p.ambientIntensity,p.sunIntensity]),[['DAWN','dawn',.6,1],['DAY','warehouse',1.2,2],['SUNSET','sunset',.8,1],['NIGHT','night',.3,.5]]);
+const css=readFileSync(new URL('../src/app/[locale]/components/PipBoyFullscreen.module.css',import.meta.url),'utf8');
+for(const rule of ['grid-template-columns:repeat(4,minmax(0,1fr))','grid-template-columns:repeat(5,minmax(0,1fr))','min-height:44px','width:calc(100% - 70px)'])assert(css.includes(rule),rule);assert(css.includes('@media(max-width:800px)'));assert(css.includes('@media(max-width:760px)'));
+const estimates=[320,390].map(width=>{const inner=width-16,view=inner-70,viewButton=(view-15)/4,envButton=(inner-16)/5,header=16+8+14+5+44+14+5+44+3+26;assert(viewButton>=44&&envButton>=44&&header<=210);return {width,viewButton,envButton,estimatedHeader:header};});
+const image=readFileSync(new URL('../public/pipboy/mojave-wasteland.webp',import.meta.url));assert.equal(image.length,184662);assert.equal(createHash('sha256').update(image).digest('hex'),'6882aed8eac93e4cf0dd097fb1a2c79fe1f6d5a2485882f3928089b625b12108');assert(css.includes("background-image:url('/pipboy/mojave-wasteland.webp')"));
+console.log({estimates,lightingPreserved:'original presets and intensities, background CSS only',note:'CSS algebra only; actual browser fit, contrast, keyboard and touch required'});

@@ -7,6 +7,7 @@ import { AmbientLight, DirectionalLight } from 'three';
 import { TIME_PRESETS } from '../config';
 
 interface DynamicLightingProps {
+  showStars?:boolean;
   timeIndex: number;
   reducedMotion?: boolean;
 }
@@ -14,7 +15,7 @@ interface DynamicLightingProps {
 /** Fixed studio directions and user-selected daylight tint/intensity, not
  * continuously moving arbitrary light sources. The screen has its own area light.
  */
-export default function DynamicLighting({ timeIndex, reducedMotion = false }: DynamicLightingProps) {
+export default function DynamicLighting({ timeIndex, reducedMotion = false,showStars=true }: DynamicLightingProps) {
   const preset = TIME_PRESETS[timeIndex];
   const ambient = useRef<AmbientLight>(null);
   const key = useRef<DirectionalLight>(null);
@@ -65,7 +66,7 @@ export default function DynamicLighting({ timeIndex, reducedMotion = false }: Dy
         castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={.015} />
       <directionalLight ref={fill} position={[5, 1, 4]} intensity={targetFill} color="#eef4ff" />
       <directionalLight ref={rim} position={[0, 4, -5]} intensity={targetRim} color="#e7eaf1" />
-      {timeIndex === 3 && <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} fade
+      {showStars && timeIndex === 3 && <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} fade
         speed={reducedMotion ? 0 : 1} />}
     </>
   );

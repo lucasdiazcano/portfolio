@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-import time, json, os, pathlib
+import time, json, os, pathlib, re
 base=os.environ.get('PIPBOY_BASE','http://127.0.0.1:3220')
 out=pathlib.Path(os.environ.get('PIPBOY_OUT','/tmp/pipboy-fit-qa'));out.mkdir(parents=True,exist_ok=True)
 rows=[]
@@ -43,10 +43,10 @@ with sync_playwright() as p:
      assert page.locator('canvas[data-screen-ready=true]').count()==1
      data['reduced_motion_ready']=True
     if w==390:
-     rain=page.locator('header button[aria-pressed]').first
+     rain=page.get_by_role('button',name=re.compile('^LLUVIA (NO|SÍ)$' if locale=='es' else '^RAIN (ON|OFF)$'))
      rain.focus();rain.press('Enter');assert rain.get_attribute('aria-pressed')=='true'
      rain.press('Space');assert rain.get_attribute('aria-pressed')=='false'
-     night=page.locator('header button[aria-pressed]').last
+     night=page.get_by_role('button',name='NOCHE' if locale=='es' else 'NIGHT',exact=True)
      night.focus();night.press('Enter');assert night.get_attribute('aria-pressed')=='true'
      day=page.get_by_role('button',name='DÍA' if locale=='es' else 'DAY',exact=True)
      day.click();assert day.get_attribute('aria-pressed')=='true'
@@ -74,7 +74,7 @@ with sync_playwright() as p:
      assert all(x[1] for x in hits),hits
      data['resized_hit_tests']=hits
      page.screenshot(path=str(out/f'{locale}-resized.png'),timeout=25000)
-     page.locator('header button').nth(1).click();page.wait_for_timeout(500)
+     page.get_by_role('button',name='Recentrar dispositivo' if locale=='es' else 'Reset view',exact=True).click();page.wait_for_timeout(500)
      page.screenshot(path=str(out/f'{locale}-reset.png'),timeout=25000)
      data['keyboard_controls']='pass'
     rows.append(data)

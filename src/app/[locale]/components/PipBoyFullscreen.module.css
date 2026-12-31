@@ -17,3 +17,83 @@
   outline: 2px solid #86efac;
   outline-offset: -3px;
 }
+
+/* Scoped instrument groups. Actual semantic buttons, not fake CRT/HUD overlays.
+ * The fixed global theme toggle retains its reserved upper-right area. */
+.toolbar {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(340px,520px);
+  align-items:center;
+  gap:14px;
+  padding:10px 84px 10px 12px;
+  background:linear-gradient(180deg,rgba(19,29,31,.98),rgba(8,17,20,.95));
+  border-bottom:1px solid rgba(175,194,178,.22);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.viewGroup,.environmentGroup {min-width:0;}
+.groupTitle {
+  color:#b1c7b7;
+  font-size:10px;
+  font-weight:600;
+  line-height:14px;
+  letter-spacing:.085em;
+  margin-bottom:5px;
+}
+.viewButtons {display:flex;flex-wrap:wrap;gap:6px;}
+.environmentButtons {display:grid;grid-template-columns:minmax(78px,1.15fr) repeat(4,minmax(0,1fr));gap:5px;}
+.instrumentButton {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  min-width:44px;
+  padding:5px 12px;
+  border:1px solid #56695e;
+  border-radius:3px;
+  background:linear-gradient(170deg,#26342e,#13201b);
+  color:#d2ead9;
+  font-size:12px;
+  line-height:1.2;
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+}
+.instrumentButton:hover {background:#2b4739;border-color:#8bb3a1;}
+.instrumentButton[aria-pressed="true"] {background:#325a40;border-color:#a3cca9;color:#edffe9;}
+.rainButton[aria-pressed="true"] {background:#304b65;border-color:#83a6c4;color:#edf7ff;}
+.instrumentButton:focus-visible,.timeSlider:focus-visible {outline:2px solid #adf0c4;outline-offset:2px;}
+.timeSlider {
+  display:block;
+  width:100%;
+  min-height:26px;
+  margin:3px 0 0;
+  accent-color:#a0cba9;
+  cursor:pointer;
+}
+.backShort {display:none;}
+@media(max-width:800px){
+  .toolbar {grid-template-columns:minmax(0,1fr);gap:8px;padding:8px;}
+  .viewGroup {width:calc(100% - 70px);}
+  .viewButtons {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+  .environmentButtons {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}
+  .instrumentButton {min-width:44px;min-height:44px;font-size:11px;padding:4px;white-space:normal;}
+  .environmentButtons .instrumentButton {font-size:10px;padding:3px;}
+  .backFull {display:none;}
+  .backShort {display:inline;}
+}
+
+
+/* Original 1672×941 photographic scenic plate, not an imported Fallout asset.
+ * One fixed CSS image, no camera-loop allocation/draw or duplicated textures.
+ * Actual time grades animate opacity only, with reduced-motion opt out. */
+.wastelandBackdrop {position:absolute;inset:0;pointer-events:none;overflow:hidden;background:#141a20;}
+.wastelandImage {position:absolute;inset:0;background-image:url('/pipboy/mojave-wasteland.webp');background-size:cover;background-position:50% 56%;}
+.viewButtons [data-pipboy-display-control] {min-width:0;}
+.viewButtons [data-pipboy-display-control] > button {width:100%;gap:5px;}
+.screenShort {display:none;}
+@media(max-width:760px){
+ .wastelandImage {background-position:50% 53%;}
+ .viewButtons .instrumentButton {padding:3px;font-size:10px;}
+ .screenFull {display:none;}
+ .screenShort {display:inline;}
+}

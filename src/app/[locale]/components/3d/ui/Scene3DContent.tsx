@@ -14,6 +14,7 @@ import {SCREEN_CONFIG} from '../config';
 // Three camera is a mutable renderer-owned object, not React state.
 function setPerspectiveAspect(camera:PerspectiveCamera,aspect:number){camera.aspect=aspect;}
 interface Scene3DContentProps {
+  scenicBackground?:boolean;
   displaySettings:DisplaySettings;
   timeIndex: number;
   rainIntensity: number;
@@ -23,7 +24,7 @@ interface Scene3DContentProps {
   screenLabel: string;
 }
 
-export default function Scene3DContent({ displaySettings,timeIndex, rainIntensity, resetView, reducedMotion, screenFocused, screenLabel }: Scene3DContentProps) {
+export default function Scene3DContent({ scenicBackground=false,displaySettings,timeIndex, rainIntensity, resetView, reducedMotion, screenFocused, screenLabel }: Scene3DContentProps) {
   const device = useRef<Group>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const measured = useRef<Box3 | null>(null);
@@ -91,7 +92,7 @@ export default function Scene3DContent({ displaySettings,timeIndex, rainIntensit
   const envIntensity = timeIndex === 3 ? 0.43 : timeIndex === 0 ? 0.75 : timeIndex === 2 ? 0.65 : 1.0;
   return (
     <>
-      <DynamicLighting timeIndex={timeIndex} reducedMotion={reducedMotion || screenFocused} />
+      <DynamicLighting showStars={!scenicBackground} timeIndex={timeIndex} reducedMotion={reducedMotion || screenFocused} />
       {/* Static local studio reflection sources; no external HDR dependency. */}
       <Environment frames={1} resolution={128} background={false} environmentIntensity={envIntensity}>
         <Lightformer form="rect" intensity={2.8} position={[0, 5, 5]} scale={[7, 3, 1]} target={[0, 0, 0]} />

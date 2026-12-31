@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useId,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
+import styles from '../../PipBoyFullscreen.module.css';
 import {DEFAULT_DISPLAY,PHOSPHORS,MIN_BRIGHTNESS,MAX_BRIGHTNESS,type DisplaySettings,type Phosphor} from '../display/phosphor';
 export default function DisplayControl({settings,onChange}:{settings:DisplaySettings;onChange:(settings:DisplaySettings)=>void}){
  const es=useLocale()==='es',id=useId(),[open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null),button=useRef<HTMLButtonElement>(null);
@@ -13,7 +14,7 @@ export default function DisplayControl({settings,onChange}:{settings:DisplaySett
  },[open]);
  const names:Record<Phosphor,string>=es?{green:'Verde',amber:'Ámbar',ice:'Azul glaciar',white:'Blanco'}:{green:'Green',amber:'Amber',ice:'Ice blue',white:'White'};
  return <div ref={root} data-pipboy-display-control>
-  <button ref={button} type="button" aria-expanded={open} aria-controls={id} aria-label={es?'Ajustes de pantalla':'Display settings'} onClick={()=>setOpen(v=>!v)} className="min-h-11 rounded border border-green-500/50 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-green-300">
+  <button ref={button} type="button" aria-expanded={open} aria-controls={id} aria-label={es?'Ajustes de pantalla':'Display settings'} onClick={()=>setOpen(v=>!v)} className={styles.instrumentButton}>
     CRT <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{background:PHOSPHORS[settings.phosphor]}}/>
   </button>
   {open&&<section id={id} aria-label={es?'Ajustes del fósforo CRT':'CRT phosphor settings'} className="absolute left-2 top-full z-30 w-[min(18rem,calc(100vw-1rem))] rounded border border-green-500/60 bg-[#071510] p-3 font-mono text-xs text-green-100 shadow-2xl">
