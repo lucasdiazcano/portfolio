@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect, useMemo, useLayoutEffect, type RefObject } from 'react';
+import { useLocale } from 'next-intl';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RenderTexture, OrthographicCamera } from '@react-three/drei';
 import * as THREE from 'three';
@@ -12,8 +13,13 @@ import { ScreenDroplets } from '../effects';
 import { crtViewWidth, CRT_VIEW_HEIGHT, CRT_SCANLINE_DEPTH, CRT_SCANLINE_CYCLES, CRT_FLICKER, CRT_VIGNETTE } from './pipBoyScreen';
 import { SCREEN_CONFIG } from '../config';
 import { PIPBOY_COLORS } from '../types';
-import { PIPBOY_TABS, usePipBoyStore } from '../store';
+import { PIPBOY_TABS, usePipBoyStore, type PortfolioProject, type PortfolioSkill } from '../store';
 import { focusedTabFromUv } from './pipBoyScreenFocus';
+import { compactFocused, compactItems, compactActionFromUv, stepCompact, compactCursorKey, compactCursorPage, withCompactCursor, type CompactCursors } from './pipBoyCompact';
+import { useDataTabContent, useProfileData } from '../hooks/usePortfolioData';
+import CompactTerminal from './CompactTerminal';
+
+const EMPTY_PROJECTS:PortfolioProject[]=[],EMPTY_SKILLS:PortfolioSkill[]=[];
 
 interface PipBoyTerminalProps {
   rainIntensity?: number;
@@ -30,6 +36,42 @@ interface PipBoyTerminalProps {
 export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
   const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
   const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera);
+  const {width,height}=useThree(state=>state.size);
+  const compact=compactFocused(screenFocused,width,height,SCREEN_CONFIG.width/SCREEN_CONFIG.height);
+  const es=useLocale()==='es',profile=useProfileData(),data=useDataTabContent();
+  const tab=usePipBoyStore(state=>compact?state.currentTab:'STATS'),selected=usePipBoyStore(state=>compact?state.selectedItemIndex:0),detail=usePipBoyStore(state=>compact&&state.isViewingDetail);
+  const projects=usePipBoyStore(state=>compact?state.projects:EMPTY_PROJECTS),skills=usePipBoyStore(state=>compact?state.skills:EMPTY_SKILLS);
+  const items=compact?compactItems(tab,detail,{profile,data,projects,skills},es):[];
+  const [cursors,setCursors]=useState<CompactCursors>({});
+  const item=items[selected]??null,page=compactCursorPage(cursors,compactCursorKey(tab,detail,selected),item?.pages.length??0);
+  const step=(direction:-1|1)=>{
+    const next=stepCompact(items,selected,page,direction,detail);
+    if(next.index!==selected)usePipBoyStore.getState().selectItem(next.index);
+    setCursors(previous=>withCompactCursor(previous,compactCursorKey(tab,detail,next.index),next.page,items[next.index]?.pages.length??0));
+  };
+  // The native listeners must retain the same pointer-down state across a React
+  // render; only their most recent navigation action changes.
+  const stepRef=useRef(step);
+  useLayoutEffect(()=>{stepRef.current=step;});
+  useLayoutEffect(()=>{
+    canvas.setAttribute('data-terminal-layout',compact?'compact':'standard');
+    if(compact){canvas.setAttribute('data-compact-page',String(page));canvas.setAttribute('data-compact-pages',String(item?.pages.length??0));}
+    else{canvas.removeAttribute('data-compact-page');canvas.removeAttribute('data-compact-pages');}
+    return()=>{canvas.removeAttribute('data-terminal-layout');canvas.removeAttribute('data-compact-page');canvas.removeAttribute('data-compact-pages');};
+  },[canvas,compact,page,item?.pages.length]);
+  useEffect(()=>{
+    if(!compact)return;
+    const key=(event:KeyboardEvent)=>{
+      const target=event.target as HTMLElement|null;
+      if(event.altKey||event.ctrlKey||event.metaKey||event.defaultPrevented||target?.closest?.('button,a,input,textarea,select,[contenteditable="true"],[role="button"]'))return;
+      const direction=['w','W','ArrowUp'].includes(event.key)?-1:['s','S','ArrowDown'].includes(event.key)?1:0;
+      if(direction){event.preventDefault();event.stopPropagation();stepRef.current(direction);}
+    };
+    // Keep the existing body/canvas keyboard scope, but consume W/S before the
+    // legacy item handler so a compact content page is never skipped.
+    window.addEventListener('keydown',key,{capture:true});
+    return()=>window.removeEventListener('keydown',key,{capture:true});
+  },[compact]);
   // Portal event priority can depend on which content currently occupies the texture.
   // Capture only a matched focused tab from the actual physical CRT mesh, before
   // any virtual-scene handlers get a chance to consume the same click.
@@ -41,12 +83,23 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
     function pointerCancel(){down=null;}
     function click(event:MouseEvent){
       const origin=down;down=null;
-      if(!origin||Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>8||event.button!==0 || usePipBoyStore.getState().isViewingDetail || !screenRef?.current)return;
+      if(!origin||Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>8||event.button!==0 || !screenRef?.current)return;
       const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
       pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
       ray.setFromCamera(pointer,camera);
       const [hit]=ray.intersectObject(screenRef.current,false);
       if(!hit?.uv)return;
+      const state=usePipBoyStore.getState();
+      if(compact){
+        const action=compactActionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT,state.isViewingDetail,state.currentTab==='PROJECTS'&&!!state.getCurrentProject());
+        if(!action)return;
+        event.stopImmediatePropagation();
+        if(action.kind==='tab')state.setTab(PIPBOY_TABS[action.index]);
+        else if(action.kind==='detail')state.toggleDetail();
+        else stepRef.current(action.direction);
+        return;
+      }
+      if(state.isViewingDetail)return;
       const index=focusedTabFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
       if(index!==null){event.stopImmediatePropagation();usePipBoyStore.getState().setTab(PIPBOY_TABS[index]);}
     }
@@ -54,7 +107,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
     canvas.addEventListener('pointercancel',pointerCancel,{capture:true});
     canvas.addEventListener('click',click,{capture:true});
     return()=>{canvas.removeEventListener('pointerdown',pointerDown,{capture:true});canvas.removeEventListener('pointercancel',pointerCancel,{capture:true});canvas.removeEventListener('click',click,{capture:true});};
-  },[screenFocused,screenRef,canvas,camera,viewWidth]);
+  },[screenFocused,screenRef,canvas,camera,viewWidth,compact]);
   const groupRef = useRef<THREE.Group>(null);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
   const crtMatRef = useRef<THREE.ShaderMaterial>(null);
@@ -182,7 +235,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
                 far={100}
                 position={[0, 0, 5]}
               />
-              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} />
+              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} compact={compact?<CompactTerminal es={es} tabIndex={PIPBOY_TABS.indexOf(tab)} detail={detail} project={tab==='PROJECTS'} item={item} index={selected} count={items.length} page={page}/>:null} />
             </RenderTexture>
           </shaderMaterial>
         </mesh>

@@ -1,7 +1,7 @@
 'use client';
 
 import Text from './PipBoyText';
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import gsap from 'gsap';
@@ -91,6 +91,7 @@ interface TerminalContentProps {
   hovered: boolean;
   reducedMotion?: boolean;
   screenFocused?: boolean;
+  compact?: ReactNode;
 }
 
 /**
@@ -257,7 +258,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
  * Contenido de la terminal que se renderiza dentro del RenderTexture
  * Ahora conectado al store de Zustand para navegación real
  */
-export default function TerminalContent({ hovered, reducedMotion = false, screenFocused = false }: TerminalContentProps) {
+export default function TerminalContent({ hovered, reducedMotion = false, screenFocused = false, compact = null }: TerminalContentProps) {
   const [isPoweredOn, setIsPoweredOn] = useState(false);
   const poweredOn = useCallback(() => setIsPoweredOn(true), []);
   // GSAP's frame-based clock can lag substantially on a CPU-rendered/mobile GPU.
@@ -298,7 +299,7 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
       )}
       
       {/* Contenido principal - solo visible después del boot */}
-      {(isPoweredOn || reducedMotion) && (
+      {(isPoweredOn || reducedMotion) && (compact ?? (
         <>
           {/* Header con tabs */}
           <TabHeader screenFocused={screenFocused} />
@@ -322,7 +323,7 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
             {`// PIP-BOY 3000 MARK IV // STATUS: ${hovered ? 'ACTIVE' : 'STANDBY'}`}
           </Text>
         </>
-      )}
+      ))}
     </>
   );
 }
