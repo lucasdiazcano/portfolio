@@ -7,6 +7,8 @@ from playwright.sync_api import sync_playwright
 BASE=os.environ.get('PIPBOY_BASE','http://127.0.0.1:3225')
 OUT=pathlib.Path(os.environ.get('PIPBOY_PERF_OUT','/tmp/pipboy-perf-v2'))
 MOTIONS=os.environ.get('PERF_MOTIONS','reduce,no-preference').split(',')
+LOCALE=os.environ.get('PIPBOY_PERF_LOCALE','en')
+assert LOCALE in ('en','es')
 OUT.mkdir(parents=True,exist_ok=True)
 INIT="""(() => {
  const stats=window.__pipPassStats={calls:0,groups:{}};
@@ -61,7 +63,7 @@ with sync_playwright() as p:
   for w,h in [(1440,900),(390,844)]:
    page=b.new_page(viewport={'width':w,'height':h},reduced_motion=motion);page.add_init_script(INIT)
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   page.goto(BASE+'/en/pipboy',wait_until='domcontentloaded',timeout=30000)
+   page.goto(BASE+f'/{LOCALE}/pipboy',wait_until='domcontentloaded',timeout=30000)
    page.wait_for_selector('canvas[data-fit-distance][data-screen-ready=true]',timeout=45000)
    page.wait_for_timeout(3000)
    data=page.locator('canvas[data-fit-distance]').evaluate('(c)=>({...c.dataset})')

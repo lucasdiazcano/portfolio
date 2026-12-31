@@ -100,7 +100,7 @@ export default function Scene3DContent({ timeIndex, rainIntensity, resetView, re
       <group ref={device}>
         <PipBoyTerminal rainIntensity={rainIntensity} timeIndex={timeIndex} reducedMotion={reducedMotion} screenFocused={screenFocused} screenRef={screen} />
       </group>
-      <OrbitControls ref={controls} enabled={!screenFocused} enableZoom={!screenFocused} enablePan={false} enableDamping={!reducedMotion&&!screenFocused} minDistance={3} maxDistance={100} />
+      <OrbitControls ref={controls} enabled={!screenFocused} enableZoom={!screenFocused} enablePan={false} enableDamping={!reducedMotion&&!screenFocused} minDistance={3} maxDistance={100} onEnd={()=>{if(!screenFocused)canvas.setAttribute('data-orbit-end-position',camera.position.toArray().join(','));}} />
     </>
   );
 }

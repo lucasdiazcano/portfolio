@@ -32,6 +32,8 @@ export interface PipBoyDeviceProps {
   showStraps?: boolean;
   showScrews?: boolean;
   showLED?: boolean;
+  interactiveKnobs?: boolean;
+  reducedMotion?: boolean;
 }
 
 export interface Scene3DProps {

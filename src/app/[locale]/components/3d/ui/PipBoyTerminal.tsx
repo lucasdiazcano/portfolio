@@ -18,6 +18,7 @@ import { focusedTabFromUv } from './pipBoyScreenFocus';
 import { compactFocused, compactItems, compactActionFromUv, stepCompact, compactCursorKey, compactCursorPage, withCompactCursor, type CompactCursors } from './pipBoyCompact';
 import { useDataTabContent, useProfileData } from '../hooks/usePortfolioData';
 import CompactTerminal from './CompactTerminal';
+import { pickKnob, activateKnob, gestureDistance, KNOB_GESTURE_PX, type KnobId } from '../models/pipBoyKnobs';
 
 const EMPTY_PROJECTS:PortfolioProject[]=[],EMPTY_SKILLS:PortfolioSkill[]=[];
 
@@ -34,6 +35,7 @@ interface PipBoyTerminalProps {
  * Incluye el dispositivo, pantalla con RenderTexture, luz emisiva y efectos de lluvia
  */
 export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
+  const groupRef=useRef<THREE.Group>(null);
   const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
   const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera);
   const {width,height}=useThree(state=>state.size);
@@ -108,7 +110,36 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
     canvas.addEventListener('click',click,{capture:true});
     return()=>{canvas.removeEventListener('pointerdown',pointerDown,{capture:true});canvas.removeEventListener('pointercancel',pointerCancel,{capture:true});canvas.removeEventListener('click',click,{capture:true});};
   },[screenFocused,screenRef,canvas,camera,viewWidth,compact]);
-  const groupRef = useRef<THREE.Group>(null);
+  // Device controls are real visible geometry, never a second overlay. Keep
+  // OrbitControls' normal pointer flow: only a completed small tap is consumed.
+  useEffect(()=>{
+    if(screenFocused)return;
+    type Gesture={id:KnobId;pointerId:number;origin:{x:number;y:number};max:number;released:boolean};
+    let gesture:Gesture|null=null;
+    const hit=(x:number,y:number)=>groupRef.current?pickKnob(groupRef.current,camera,canvas.getBoundingClientRect(),x,y):null;
+    const down=(event:PointerEvent)=>{
+      gesture=null;if(!event.isPrimary||event.button!==0)return;
+      const id=hit(event.clientX,event.clientY);
+      if(id)gesture={id,pointerId:event.pointerId,origin:{x:event.clientX,y:event.clientY},max:0,released:false};
+    };
+    const additional=(event:PointerEvent)=>{if(gesture&&event.pointerId!==gesture.pointerId)gesture=null;};
+    const move=(event:PointerEvent)=>{
+      if(!gesture||gesture.released||event.pointerId!==gesture.pointerId)return;
+      const points=[...(event.getCoalescedEvents?.()??[]),event].map(p=>({x:p.clientX,y:p.clientY}));
+      gesture.max=Math.max(gesture.max,gestureDistance(gesture.origin,points));
+    };
+    const up=(event:PointerEvent)=>{if(gesture?.pointerId===event.pointerId){move(event);if(gesture)gesture.released=true;}};
+    const cancel=()=>{gesture=null;};
+    const click=(event:MouseEvent)=>{
+      const candidate=gesture;gesture=null;
+      if(!candidate?.released||event.button!==0||candidate.max>KNOB_GESTURE_PX||gestureDistance(candidate.origin,[{x:event.clientX,y:event.clientY}])>KNOB_GESTURE_PX)return;
+      if(hit(event.clientX,event.clientY)!==candidate.id)return;
+      event.stopImmediatePropagation();activateKnob(usePipBoyStore.getState(),candidate.id,event.shiftKey);
+    };
+    canvas.addEventListener('pointerdown',down,{capture:true});canvas.addEventListener('click',click,{capture:true});
+    window.addEventListener('pointerdown',additional,{capture:true});window.addEventListener('pointermove',move,{capture:true});window.addEventListener('pointerup',up,{capture:true});window.addEventListener('pointercancel',cancel,{capture:true});window.addEventListener('blur',cancel);
+    return()=>{canvas.removeEventListener('pointerdown',down,{capture:true});canvas.removeEventListener('click',click,{capture:true});window.removeEventListener('pointerdown',additional,{capture:true});window.removeEventListener('pointermove',move,{capture:true});window.removeEventListener('pointerup',up,{capture:true});window.removeEventListener('pointercancel',cancel,{capture:true});window.removeEventListener('blur',cancel);};
+  },[screenFocused,canvas,camera]);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
   const crtMatRef = useRef<THREE.ShaderMaterial>(null);
   const [hovered, setHovered] = useState(false);
@@ -166,7 +197,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
       scale={1.5}
       rotation={[0.05, 0, 0]}
     >
-      <PipBoyDevice hovered={hovered} timeIndex={timeIndex}>
+      <PipBoyDevice hovered={hovered} timeIndex={timeIndex} interactiveKnobs={!screenFocused} reducedMotion={reducedMotion}>
         {/* Luz emitida por la pantalla - ilumina el entorno */}
         <rectAreaLight
           ref={screenLightRef}

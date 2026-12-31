@@ -2,12 +2,15 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Text3D, Center } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import {
-  MeshStandardMaterial, Material, InstancedMesh, Matrix4, Quaternion, Vector3, Euler,
+  MeshStandardMaterial, Material, InstancedMesh, Matrix4, Quaternion, Vector3, Euler, Group, type BufferGeometry,
 } from 'three';
 import { createRoundedPanelGeometry, createKnurlGeometry, createPanelBatchGeometry, PIPBOY_PANEL_BATCHES, type PanelSpec } from './pipBoyGeometry';
 import { PipBoyDeviceProps } from '../types';
 import { createEnamelTextures } from './pipBoyEnamel';
+import { usePipBoyStore } from '../store';
+import { KNOB_LAYOUT, KNOB_X, KNOB_Z, knobDetent, approachKnobAngle, type KnobId } from './pipBoyKnobs';
 
 type XYZ = [number, number, number];
 
@@ -51,9 +54,25 @@ function RepeatedPanels({ size, positions, radius, material, rotation }: {
   return <instancedMesh ref={ref} args={[geometry, material, positions.length]} receiveShadow />;
 }
 
+/** Existing meshes only: stationary carrier, rotating knurled rotor/cap/mark. */
+function PhysicalKnob({id,y,index,interactive,reduced,knurl,materials}:{id:KnobId;y:number;index:number;interactive:boolean;reduced:boolean;knurl:BufferGeometry;materials:{darkMetal:Material;knobRidge:Material;steel:Material;mark:Material}}){
+  const rotor=useRef<Group>(null);
+  const angle=usePipBoyStore(state=>interactive?knobDetent(id,state.currentTabIndex,state.selectedItemIndex,state.isViewingDetail):0);
+  useLayoutEffect(()=>{if(rotor.current&&(reduced||!interactive))rotor.current.rotation.z=angle;},[angle,reduced,interactive]);
+  useFrame((_,dt)=>{const r=rotor.current;if(r&&interactive&&!reduced&&r.rotation.z!==angle)r.rotation.z=approachKnobAngle(r.rotation.z,angle,dt,false);});
+  return <group position={[KNOB_X,y,KNOB_Z]} userData={{pipboyKnob:id}}>
+    <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.darkMetal}><cylinderGeometry args={[.14,.14,.055,24]}/></mesh>
+    <group ref={rotor}>
+      <mesh position={[0,0,.085]} rotation={[Math.PI/2,0,0]} geometry={knurl} material={materials.knobRidge}/>
+      <mesh position={[0,0,.155]} rotation={[Math.PI/2,0,0]} material={materials.steel}><cylinderGeometry args={[.086,.086,.025,24]}/></mesh>
+      <mesh position={[0,.068,.173]} material={materials.mark} rotation={[0,0,index*.5]}><boxGeometry args={[.028,.055,.009]}/></mesh>
+    </group>
+  </group>;
+}
+
 export default function PipBoyDevice({
   children, hovered, timeIndex = 1, showKnobs = true, showVents = true,
-  showStraps = true, showScrews = true, showLED = true,
+  showStraps = true, showScrews = true, showLED = true, interactiveKnobs=false, reducedMotion=false,
 }: PipBoyDeviceProps) {
   const isNight = timeIndex === 3;
   const textures = useMemo(() => createEnamelTextures(), []);
@@ -71,7 +90,7 @@ export default function PipBoyDevice({
     mark: new MeshStandardMaterial({ color: '#d1d5ba', roughness: .62, metalness: 0 }),
     slot: new MeshStandardMaterial({ color: '#263027', roughness: .76, metalness: 0 }),
   }), [textures]);
-  const knurl = useMemo(createKnurlGeometry, []);
+  const knurl = useMemo(() => createKnurlGeometry(), []);
   useEffect(() => () => {
     for (const material of Object.values(materials)) material.dispose();
     textures.dispose();
@@ -99,20 +118,7 @@ export default function PipBoyDevice({
       </group>
 
       {/* Three tactile front-facing controls in a separate machined side carrier. */}
-      {showKnobs && [-.78, 0, .78].map((y, i) => (
-        <group key={i} position={[-2.3, y, .25]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.darkMetal}>
-            <cylinderGeometry args={[.14, .14, .055, 24]} />
-          </mesh>
-          <mesh position={[0, 0, .085]} rotation={[Math.PI / 2, 0, 0]} geometry={knurl} material={materials.knobRidge} />
-          <mesh position={[0, 0, .155]} rotation={[Math.PI / 2, 0, 0]} material={materials.steel}>
-            <cylinderGeometry args={[.086, .086, .025, 24]} />
-          </mesh>
-          <mesh position={[0, .068, .173]} material={materials.mark} rotation={[0, 0, i * .5]}>
-            <boxGeometry args={[.028, .055, .009]} />
-          </mesh>
-        </group>
-      ))}
+      {showKnobs && KNOB_LAYOUT.map(({id,y},i)=><PhysicalKnob key={id} id={id} y={y} index={i} interactive={interactiveKnobs} reduced={reducedMotion} knurl={knurl} materials={materials}/>)}
 
       {/* Recess and physically separated louvers instead of black protruding blocks. */}
       {showVents && (

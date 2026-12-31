@@ -90,7 +90,7 @@ export default function Scene3DFullscreen() {
         shadows
       >
         <Suspense fallback={<PipBoyLoader />}>
-          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Interactive 3D terminal. Q/E, W/S and Enter to navigate.'} />
+          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?(screenFocused?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Terminal 3D interactiva. Perillas izquierda: pestaña, siguiente, detalle. Q/E, W/S y Enter para navegar.'):(screenFocused?'Interactive 3D terminal. Q/E, W/S and Enter to navigate.':'Interactive 3D terminal. Left knobs: tab, next item, inspect/back. Q/E, W/S and Enter to navigate.')} />
           
           {/* Post-processing effects - Sutiles para no afectar mucho el dispositivo */}
           <EffectComposer>
