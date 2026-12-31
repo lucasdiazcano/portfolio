@@ -1,140 +1,28 @@
 'use client';
-
+import {useLocale} from 'next-intl';
 import Text from '../PipBoyText';
-import { PIPBOY_COLORS } from '../../types';
-import { usePipBoyStore, selectSelectedIndex } from '../../store';
-import { useDataTabContent } from '../../hooks/usePortfolioData';
-import { 
-  SectionHeader, 
-  Divider, 
-  NavigationFooter,
-  LAYOUT,
-  TerminalBorder,
-} from './UIComponents';
+import {PIPBOY_COLORS as C} from '../../types';
+import {usePipBoyStore,selectSelectedIndex} from '../../store';
+import {useDataTabContent} from '../../hooks/usePortfolioData';
+import {DATA_LAYOUT as L,archiveItems,dataRowY,archiveDetailLines} from '../pipBoyDataLayout';
 
-/**
- * Vista de DATA - Educación, Idiomas, Contacto
- * Diseño mejorado con componentes UI reutilizables
- */
-export default function DataView() {
-  const data = useDataTabContent();
-  const selectedIndex = usePipBoyStore(selectSelectedIndex);
-  
-  const items = [
-    {
-      id: 'education',
-      icon: '▣',
-      title: 'EDUCATION',
-      line1: data.education.institution,
-      line2: data.education.period,
-    },
-    {
-      id: 'languages',
-      icon: '◇',
-      title: 'LANGUAGES',
-      line1: `${data.languages.spanish.name}: ${data.languages.spanish.level}`,
-      line2: `${data.languages.english.name}: ${data.languages.english.level}`,
-    },
-    {
-      id: 'contact',
-      icon: '◆',
-      title: 'CONTACT',
-      line1: 'Available for opportunities',
-      line2: 'github.com/lucasdiaz',
-      isLink: true,
-    },
-  ];
-
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Borde decorativo */}
-      <TerminalBorder width={4.6} height={2.8} position={[0, -0.35, 0]} />
-      
-      {/* Header */}
-      <SectionHeader position={[0, LAYOUT.contentTop, 0]}>
-        Data Archives
-      </SectionHeader>
-      
-      {/* Separador */}
-      <Divider position={[0, LAYOUT.contentTop - 0.12, 0]} />
-      
-      {/* Lista de items */}
-      <group position={[0, LAYOUT.contentTop - 0.35, 0]}>
-        {items.map((item, index) => {
-          const isSelected = index === selectedIndex;
-          const yPos = -index * 0.52;
-          
-          return (
-            <group key={item.id} position={[0, yPos, 0]}>
-              {/* Fondo de selección */}
-              {isSelected && (
-                <mesh position={[0.1, -0.08, -0.02]}>
-                  <planeGeometry args={[LAYOUT.contentWidth, 0.45]} />
-                  <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} transparent opacity={0.2} />
-                </mesh>
-              )}
-              
-              {/* Indicador */}
-              <Text
-                position={[LAYOUT.contentLeft - 0.1, 0, 0]}
-                fontSize={LAYOUT.fontSize.body}
-                color={isSelected ? PIPBOY_COLORS.screenText : 'transparent'}
-                anchorX="left"
-              >
-                {'▶'}
-              </Text>
-              
-              {/* Título con icono */}
-              <Text
-                position={[LAYOUT.contentLeft, 0, 0]}
-                fontSize={LAYOUT.fontSize.heading}
-                color={isSelected ? PIPBOY_COLORS.screenText : PIPBOY_COLORS.screenTextDim}
-                anchorX="left"
-              >
-                {`${item.icon} ${item.title}`}
-              </Text>
-              
-              {/* Línea 1 */}
-              <Text
-                position={[LAYOUT.contentLeft + 0.2, -0.16, 0]}
-                fontSize={LAYOUT.fontSize.small}
-                color={PIPBOY_COLORS.screenTextMuted}
-                anchorX="left"
-              >
-                {item.line1}
-              </Text>
-              
-              {/* Línea 2 */}
-              {item.line2 && (
-                <Text
-                  position={[LAYOUT.contentLeft + 0.2, -0.28, 0]}
-                  fontSize={LAYOUT.fontSize.micro}
-                  color={item.isLink ? PIPBOY_COLORS.screenText : PIPBOY_COLORS.screenAccent}
-                  anchorX="left"
-                >
-                  {item.line2}
-                </Text>
-              )}
-            </group>
-          );
-        })}
-      </group>
-      
-      {/* Decoración de transmisión */}
-      <group position={[0, -1.25, 0]}>
-        <Divider style="double" />
-        <Text
-          position={[0, -0.12, 0]}
-          fontSize={LAYOUT.fontSize.micro}
-          color={PIPBOY_COLORS.screenTextMuted}
-          anchorX="center"
-        >
-          {'<< KUKINO ENTERPRISES CERTIFIED ENGINEER >>'}
-        </Text>
-      </group>
-      
-      {/* Footer */}
-      <NavigationFooter instructions="[↑↓] Navigate  [ENTER] Select  [Q/E] Tab" />
-    </group>
-  );
+export default function DataView(){
+ const es=useLocale()==='es',data=useDataTabContent(),selected=usePipBoyStore(selectSelectedIndex),selectItem=usePipBoyStore(s=>s.selectItem);
+ const records=archiveItems(data,es),current=records[selected]??records[0],detail=archiveDetailLines(current);
+ return <group>
+  <Text position={[L.left,.99,0]} fontSize={.146} anchorX="left" color={C.screenText}>{es?'ARCHIVOS DE DATOS':'DATA ARCHIVES'}</Text>
+  <Text position={[L.right,.99,0]} fontSize={.135} anchorX="right" color={C.screenTextDim}>{String(selected+1).padStart(2,'0')} / 03</Text>
+  <mesh position={[0,.855,-.01]}><planeGeometry args={[L.right-L.left,.012]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+  <mesh position={[-.25,-.35,-.01]}><planeGeometry args={[.012,2.35]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+  {records.map((item,i)=>{const y=dataRowY(i),active=i===selected;return <group key={item.label} onClick={()=>selectItem(i)}>
+   <mesh position={[L.rowX,y,-.015]}><planeGeometry args={[L.rowWidth,L.rowHeight]}/><meshBasicMaterial color={active?C.screenAccent:C.screenBackground}/></mesh>
+   {active&&<mesh position={[L.left+.015,y,0]}><planeGeometry args={[.03,L.rowHeight]}/><meshBasicMaterial color={C.screenText}/></mesh>}
+   <Text position={[L.left+.07,y,0]} fontSize={.13} anchorX="left" color={active?C.screenText:C.screenTextMuted}>{String(i+1).padStart(2,'0')}</Text>
+   <Text position={[L.rowTitleX,y+.09,0]} fontSize={.155} anchorX="left" color={active?C.screenText:C.screenTextDim}>{item.label}</Text>
+   <Text position={[L.rowTitleX,y-.09,0]} fontSize={.123} anchorX="left" color={C.screenTextMuted}>{item.summary}</Text>
+  </group>})}
+  <Text position={[L.column,.73,0]} fontSize={.125} anchorX="left" color={C.screenTextMuted}>{current.label}</Text>
+  {detail.map((line,i)=><Text key={i} position={[line.x,line.y,0]} fontSize={line.size} anchorX="left" color={line.primary?C.screenText:C.screenTextDim}>{line.text}</Text>)}
+  <Text position={[L.left,L.footerY,0]} fontSize={.126} anchorX="left" color={C.screenTextMuted}>{es?'[W/S] SELECCIÓN':'[W/S] SELECTION'}</Text>
+ </group>;
 }

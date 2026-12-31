@@ -18,6 +18,7 @@ import { PIPBOY_COLORS } from '../types';
 import { PIPBOY_TABS, usePipBoyStore, type PortfolioProject, type PortfolioSkill } from '../store';
 import {skillSelectionFromUv} from './pipBoySkillLayout';
 import {statsSelectionFromUv} from './pipBoyStatsLayout';
+import {dataSelectionFromUv} from './pipBoyDataLayout';
 import {projectActionFromUv} from './pipBoyProjectLayout';
 import { focusedTabFromUv } from './pipBoyScreenFocus';
 import { compactFocused, compactItems, compactActionFromUv, stepCompact, compactCursorKey, compactCursorPage, withCompactCursor, type CompactCursors } from './pipBoyCompact';
@@ -118,6 +119,10 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
       }
       if(state.currentTab==='STATS'&&!state.isViewingDetail){
         const selected=statsSelectionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
+        if(selected!==null){event.stopImmediatePropagation();state.selectItem(selected);return;}
+      }
+      if(state.currentTab==='DATA'&&!state.isViewingDetail){
+        const selected=dataSelectionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
         if(selected!==null){event.stopImmediatePropagation();state.selectItem(selected);return;}
       }
       if(state.isViewingDetail)return;
