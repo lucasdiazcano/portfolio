@@ -65,6 +65,7 @@ float groundVisibility(vec2 p){
 }
 void main(){
  vec3 base=vAlbedo;vec3 n=normalize(gl_FrontFacing?vN:-vN);vec2 p=vWorld.xz;
+ float sheetMetal=0.,sheetRough=.75;
  if(uScanType>.5){
   if(uScanType<1.5){vec4 leaf=texture2D(uShrubMap,vRoad);if(vMaterial>.5&&leaf.a<.45)discard;base=leaf.rgb*vec3(.93,.92,.84);}
   else base=texture2D(uScanRockMap,vRoad).rgb;
@@ -86,7 +87,31 @@ void main(){
   base*=1.-uRain*.24;
  }
  if(uScanType<.5&&uRoad<.5&&uTerrain<.5){
-  if(vMaterial>1.5){
+  if(vMaterial>3.5){
+   // Oxidation clusters follow the corrugated fold and gravity runoff, while
+   // intact zinc/steel responds to the same real directional key as the world.
+   vec2 m=vec2(vWorld.x,-vWorld.z);
+   float oxide=smoothstep(.44,.76,.68*fb2(m*.77)+.32*noise2(vec2(m.x*3.3,m.y*.62)));
+   base=mix(vec3(.35,.33,.29),vec3(.29,.135,.065),oxide);
+   base*=mix(.91,1.08,noise2(m*4.));
+   sheetMetal=mix(.72,.06,oxide);sheetRough=mix(.38,.84,oxide);
+  }else if(vMaterial>2.5){
+   // Exposed structural CMU: 40cm × 20cm staggered courses, ~12mm
+   // mortar seam; analytic derivative coverage prevents distance alias.
+   vec2 m=abs(n.z)>abs(n.x)?vec2(vWorld.x,vWorld.y):vec2(vWorld.z,vWorld.y);
+   if(abs(n.y)>.5)m=vec2(vWorld.x,-vWorld.z);
+   vec2 cell=vec2(m.x/.40,m.y/.20);
+   cell.x+=.5*mod(floor(cell.y),2.);
+   vec2 uv=fract(cell),dist=min(uv,1.-uv)*vec2(.40,.20);
+   vec2 aa=max(fwidth(m)*.8,vec2(.001));
+   float mortar=max(1.-smoothstep(.006-aa.x,.006+aa.x,dist.x),1.-smoothstep(.006-aa.y,.006+aa.y,dist.y));
+   vec3 stone=texture2D(uPlasterMap,m/1.8).rgb;
+   float lum=dot(stone,vec3(.2126,.7152,.0722));
+   float block=mix(.84,1.13,h2(floor(cell)));
+   vec3 masonry=vAlbedo*mix(.82,1.24,sqrt(max(lum,0.)))*block;
+   base=mix(masonry,vec3(.24,.225,.195),mortar*.78);
+   if(abs(n.y)>.5)base=masonry; // mortar courses are wall construction, not tiled slabs
+  }else if(vMaterial>1.5){
    vec2 m=abs(n.y)>.5?vec2(vWorld.x,-vWorld.z):vec2(vWorld.x+vWorld.z*.71,vWorld.y);
    float oxidation=smoothstep(.33,.72,.78*fb2(m*1.7)+.22*noise2(m*14.));
    base=mix(vec3(.18,.17,.15),vec3(.29,.15,.075),oxidation);base*=.84+.30*noise2(m*7.);
@@ -108,6 +133,20 @@ void main(){
  if(uTerrain>.5||uRoad>.5){float direct=groundVisibility(p);ndl*=direct;base*=.92+.08*direct;}
  float hemisphere=.55+.45*max(n.y,0.);
  vec3 rgb=base*(uAmbient*uFill*hemisphere+uSun*uGain*ndl);
+ if(sheetMetal>0.){
+   // Energy-aware local GGX lobe for actual thin sheet, not a global light.
+   vec3 view=normalize(uEye-vWorld),halfV=normalize(view+uSunDir);
+   float nv=max(dot(n,view),.001),nh=max(dot(n,halfV),0.),vh=max(dot(view,halfV),0.);
+   float alpha=sheetRough*sheetRough,a2=alpha*alpha,den=nh*nh*(a2-1.)+1.;
+   float D=a2/max(3.14159265*den*den,.0001),k=(sheetRough+1.)*(sheetRough+1.)*.125;
+   float G=(nv/(nv*(1.-k)+k))*(ndl/(ndl*(1.-k)+k));
+   vec3 F0=mix(vec3(.04),base,sheetMetal),F=F0+(1.-F0)*pow(1.-vh,5.);
+   vec3 spec=D*G*F/max(4.*nv*ndl,.0001);
+   rgb=(base*(1.-sheetMetal)+F0*sheetMetal)*(uAmbient*uFill*hemisphere);
+   rgb+=base*(1.-sheetMetal)*uSun*uGain*ndl;
+   rgb+=uSun*uGain*ndl*spec*3.14159265;
+ }
+
  float distance=length(vWorld-uEye);float haze=1.-exp(-max(0.,distance-14.)*(.0085+uRain*.006));haze*=.89;
  rgb=mix(rgb,uFog,haze);
  gl_FragColor=vec4(rgb,1.);
@@ -156,7 +195,7 @@ export function configureMojaveTexture(t:THREE.Texture,index:number,anisotropy:n
  t.colorSpace=index<3||index===5||index===7?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=index>=6?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.max(1,Math.min(4,anisotropy));t.needsUpdate=true;return t;
 }
 
-export const MOJAVE_SHADOW_PATH='/pipboy/mojave-materials/object-visibility.rgba';
+export const MOJAVE_SHADOW_PATH='/pipboy/mojave-materials/object-visibility-v10b.rgba';
 export function mojaveShadowTexture(bytes:Uint8Array){
  if(bytes.length!==SHADOW_MAP_SIZE*SHADOW_MAP_SIZE*4)throw new Error('Invalid scenic visibility map');
  const t=new THREE.DataTexture(bytes,SHADOW_MAP_SIZE,SHADOW_MAP_SIZE,THREE.RGBAFormat,THREE.UnsignedByteType);

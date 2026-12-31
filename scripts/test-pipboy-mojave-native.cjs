@@ -48,7 +48,7 @@ async function instrument(p){
   };
   const del=W.deleteBuffer;W.deleteBuffer=function(v){state.deletes++;return del.call(this,v);};
   const linked=W.linkProgram;W.linkProgram=function(p){state.programs++;return linked.call(this,p);};
-  const draw=W.drawElements;W.drawElements=function(mode,count,...args){const d=dataFor(active.get(this));let name='device';if(d&&(d.scenic||d.sky)&&mode===this.TRIANGLES){name=d.sky?'sky':({25296:'terrain',1296:'road',2448:'architecture',2928:'props'})[count]||'other';state.draws[name]=(state.draws[name]||0)+1;state.latest[name]={count,modelViewMatrix:d.u.modelViewMatrix,projectionMatrix:d.u.projectionMatrix,eye:d.u.uEye};}record(this,d,name,count);return draw.call(this,mode,count,...args);};
+  const draw=W.drawElements;W.drawElements=function(mode,count,...args){const d=dataFor(active.get(this));let name='device';if(d&&(d.scenic||d.sky)&&mode===this.TRIANGLES){name=d.sky?'sky':({25296:'terrain',1296:'road',8064:'architecture',2928:'props'})[count]||'other';state.draws[name]=(state.draws[name]||0)+1;state.latest[name]={count,modelViewMatrix:d.u.modelViewMatrix,projectionMatrix:d.u.projectionMatrix,eye:d.u.uEye};}record(this,d,name,count);return draw.call(this,mode,count,...args);};
   const inst=W.drawElementsInstanced;W.drawElementsInstanced=function(mode,count,type,offset,instances){const d=dataFor(active.get(this));let name='device';if(d?.scenic&&mode===this.TRIANGLES){name=count===3579?'shrub':count===2700?'rock':'otherInstanced';state.draws[name]=(state.draws[name]||0)+1;state.latest[name]={count,instances,modelViewMatrix:d.u.modelViewMatrix,projectionMatrix:d.u.projectionMatrix,eye:d.u.uEye};}record(this,d,name,count);return inst.call(this,mode,count,type,offset,instances);};
   const arrays=W.drawArrays;W.drawArrays=function(mode,first,count){record(this,dataFor(active.get(this)),'device',count);return arrays.call(this,mode,first,count);};
   const arraysInst=W.drawArraysInstanced;W.drawArraysInstanced=function(mode,first,count,instances){record(this,dataFor(active.get(this)),'device',count);return arraysInst.call(this,mode,first,count,instances);};
@@ -70,7 +70,7 @@ async function run(browser,locale,width,height,touch){
   async function shot(name){
    await settle(p);const canvas=await c.evaluate(el=>({dataset:{...el.dataset},rect:el.getBoundingClientRect().toJSON(),fallback:[...document.querySelectorAll('[data-pipboy-wasteland] > div')].some(e=>getComputedStyle(e).backgroundImage.includes('mojave-wasteland.webp')&&getComputedStyle(e).display!=='none'),body:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]}));
    const gl=await p.evaluate(()=>window.__mojaveSnapshot());
-   assert.equal(canvas.dataset.mojaveReady,'true');assert.equal(canvas.fallback,false);assert.equal(+canvas.dataset.mojaveTriangles,24338);assert.ok(canvas.body[0]<=width&&canvas.body[1]<=height);
+   assert.equal(canvas.dataset.mojaveReady,'true');assert.equal(canvas.fallback,false);assert.equal(+canvas.dataset.mojaveTriangles,26210);assert.ok(canvas.body[0]<=width&&canvas.body[1]<=height);
    const markers={};for(const k of ['props','terrain']){const v=gl.vertices[k],d=gl.latest[k];assert(v&&d?.modelViewMatrix&&d?.projectionMatrix,`missing actual native draw/vertex ${k}`);markers[k]=project(v.point,d.modelViewMatrix,d.projectionMatrix);assert.ok(markers[k].depth>0);}
    const order=gl.orderWitness||[],sceneOrder=order.filter(e=>e.name!=='device'),names=sceneOrder.map(e=>e.name),firstScene=order.findIndex(e=>e.name!=='device');
    assert.deepEqual(names,['shrub','rock','architecture','props','road','terrain','sky']);
@@ -79,7 +79,7 @@ async function run(browser,locale,width,height,touch){
    assert.ok(sceneOrder.slice(0,-1).every(e=>e.depth&&e.mask),'actual scenery depth writes');
    assert.ok(sceneOrder.at(-1).depth&&!sceneOrder.at(-1).mask&&sceneOrder.at(-1).func===515,'actual sky GL_LEQUAL at depth1, no write');
    assert.ok(gl.skyDepth&&Math.max(gl.skyDepth.bits||0,gl.skyDepth.attachmentBits||0)>=24,`actual main depth precision insufficient: ${JSON.stringify(gl.skyDepth)}`);
-   assert.equal(gl.latest.sky.count,672);assert.equal(gl.latest.terrain.count,25296);assert.equal(gl.latest.road.count,1296);assert.equal(gl.latest.architecture.count,2448);assert.equal(gl.latest.props.count,2928);assert.equal(gl.latest.shrub.count,3579);assert.equal(gl.latest.shrub.instances,6);assert.equal(gl.latest.rock.count,2700);assert.equal(gl.latest.rock.instances,7);
+   assert.equal(gl.latest.sky.count,672);assert.equal(gl.latest.terrain.count,25296);assert.equal(gl.latest.road.count,1296);assert.equal(gl.latest.architecture.count,8064);assert.equal(gl.latest.props.count,2928);assert.equal(gl.latest.shrub.count,3579);assert.equal(gl.latest.shrub.instances,6);assert.equal(gl.latest.rock.count,2700);assert.equal(gl.latest.rock.instances,7);
    await p.screenshot({path:`${out}/${locale}-${width}-${name}.png`,timeout:90000});
    const entry={name,canvas:canvas.dataset,rect:canvas.rect,gl,markers};row.shots.push(entry);save();console.log('ACTUAL',locale,width,name,'eye',gl.latest.terrain.eye,'near/far NDC',markers.props.ndc,markers.terrain.ndc,'draws',gl.draws);return entry;
   }

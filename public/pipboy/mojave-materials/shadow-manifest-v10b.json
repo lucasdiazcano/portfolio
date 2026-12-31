@@ -1,0 +1,64 @@
+{
+  "file": "object-visibility-v10b.rgba",
+  "architectureSHA256": "492d1472bccb0ad8048522c3cdbd0e5590f8ab16b871de53b66c6cd26ff88a37",
+  "dimensions": [
+    512,
+    512
+  ],
+  "bytes": 1048576,
+  "sha256": "da084ccbd7942cf769e728f9cc1b73eb3bcf03e22b2f3af112d84a498d5befd3",
+  "format": "RGBA8 linear, row0=minZ, channels dawn/day/sunset/night",
+  "bounds": {
+    "minX": -28,
+    "maxX": 28,
+    "minZ": -48,
+    "maxZ": -2.8
+  },
+  "summary": [
+    {
+      "channel": 0,
+      "direction": [
+        -4,
+        0.9,
+        -3
+      ],
+      "dark": 26635,
+      "partial": 16400,
+      "lit": 219109
+    },
+    {
+      "channel": 1,
+      "direction": [
+        3.4,
+        3.2,
+        -1.8
+      ],
+      "dark": 11901,
+      "partial": 8972,
+      "lit": 241271
+    },
+    {
+      "channel": 2,
+      "direction": [
+        4,
+        0.75,
+        -5
+      ],
+      "dark": 29385,
+      "partial": 14661,
+      "lit": 218098
+    },
+    {
+      "channel": 3,
+      "direction": [
+        -4,
+        3,
+        -4
+      ],
+      "dark": 14370,
+      "partial": 12872,
+      "lit": 234902
+    }
+  ],
+  "method": "Actual procedural architecture/props triangle rasterized orthographic light-space max depth; same actual transformed scanned instances, foliage mip0 bilinear alpha cutoff .45; actual ground interpolation; visibility 3x3 PCF, depth bias.035m; excludes far terrain cast shadows/diffuse indirect lighting."
+}

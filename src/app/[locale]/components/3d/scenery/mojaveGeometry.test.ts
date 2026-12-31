@@ -109,8 +109,9 @@ test('actual public-domain DEM binary hash and uniform relative relief; beyond t
  for(const x of [-120,-60,0,45,118])for(const d of [50,62,80,110,140])near(terrainHeight(x,-d),actualDemHeight(x,d),1e-10);
 });
 test('baked visibility channels match actual geometric ray intersection on fully lit/dark ground samples (no invented drop-shadows)',()=>{
- const meta=JSON.parse(readFileSync('public/pipboy/mojave-materials/shadow-manifest.json','utf8')),bytes=readFileSync('public/pipboy/mojave-materials/'+meta.file);assert.equal(bytes.length,SHADOW_MAP_SIZE**2*4);assert.equal(createHash('sha256').update(bytes).digest('hex'),meta.sha256);
+ const meta=JSON.parse(readFileSync('public/pipboy/mojave-materials/shadow-manifest-v10b.json','utf8')),bytes=readFileSync('public/pipboy/mojave-materials/'+meta.file);assert.equal(bytes.length,SHADOW_MAP_SIZE**2*4);assert.equal(createHash('sha256').update(bytes).digest('hex'),meta.sha256);
  const g=makeMojaveGeometry(),scans=makeMojaveScans(),sc=scanCasterGeometries(scans),all=[g.architecture,g.props,...sc.shrub,...sc.rock],material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),meshes=all.map(v=>new THREE.Mesh(v,material)),alpha=readFileSync('public/pipboy/mojave-materials/shrub-atlas-mips.rgba').subarray(0,512*512*4),ray=new THREE.Raycaster(),b=SHADOW_MAP_BOUNDS;
+ const casterHash=createHash('sha256');for(const q of [...Object.values(g.architecture.attributes),g.architecture.index!])casterHash.update(Buffer.from(q.array.buffer,q.array.byteOffset,q.array.byteLength));assert.equal(casterHash.digest('hex'),meta.architectureSHA256);
  let n=0,match=0;
  for(const [c,dir] of SCENIC_LIGHT_DIRS.entries()){
   const sun=new THREE.Vector3(...dir).normalize(),counts=[0,0];let mine=0,ok=0;
@@ -130,7 +131,7 @@ test('actual original shrub and decimated scan archetypes, bounded instance geom
  const scans=makeMojaveScans(),g=makeMojaveGeometry(),sc=scanCasterGeometries(scans),meta=JSON.parse(readFileSync('public/pipboy/mojave-materials/scans-manifest.json','utf8'));
  assert.equal(scans.shrub.geometry.index!.count/3,1193);assert.equal(scans.rock.geometry.index!.count/3,900);assert.equal(scans.rock.geometry.attributes.position.count,582);assert.equal(scans.shrub.matrices.length,6);assert.equal(scans.rock.matrices.length,7);
  const total=Object.values(g).reduce((n,v)=>n+v.index!.count/3,224)+scans.shrub.geometry.index!.count/3*6+scans.rock.geometry.index!.count/3*7;
- assert.equal(total,24338);assert.ok(total<25000&&meta.rock.meshopt_relative_error<.03);
+ assert.equal(total,26210);assert.ok(total<26500&&meta.rock.meshopt_relative_error<.03);
  for(const v of [...Object.values(g),...sc.shrub,...sc.rock])assert.ok(Number.isFinite(v.attributes.position.array[0]));
  const alpha=readFileSync('public/pipboy/mojave-materials/'+meta.shrub.texture.file),rock=readFileSync('public/pipboy/mojave-materials/'+meta.rock.texture.file);
  assert.equal(createHash('sha256').update(alpha).digest('hex'),meta.shrub.texture.sha256);assert.equal(createHash('sha256').update(rock).digest('hex'),meta.rock.texture.sha256);
