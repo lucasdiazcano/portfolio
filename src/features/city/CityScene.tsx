@@ -15,6 +15,7 @@ import { Block, Sign } from './ScenePrimitives';
 import {makeGroundMaterial,applyMetricGroundUV} from './groundRender';
 import {buildDistrictFacades} from './facadeGeometry';
 import {FacadeWall,FacadeWindows} from './FacadeLayer';
+import {useFacadeMaps} from './useFacadeMaps';
 import { BUILDINGS, GALLERY, groundHeight, MUSEUM_ROOMS, nearbyExhibit, SPAWN, WORLD_BOUNDS, type MuseumRoom } from './world';
 
 export type CameraView = 'isometric' | 'third-person';
@@ -90,6 +91,7 @@ function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, '
   const surfaces=useMemo(()=>({road:makeGroundMaterial('asphalt'),sidewalk:makeGroundMaterial('concrete')}),[]);
   const facades=useMemo(()=>({isometric:buildDistrictFacades(BUILDINGS,'isometric'),'third-person':buildDistrictFacades(BUILDINGS,'third-person')}),[]);
   const facade=facades[view];
+  const facadeMaps=useFacadeMaps(view==='third-person',quality);
   useLayoutEffect(()=>{surfaces.road.setQuality(quality);surfaces.sidewalk.setQuality(quality)},[surfaces,quality]);
   useEffect(()=>()=>{surfaces.road.dispose();surfaces.sidewalk.dispose()},[surfaces]);
   return <>
@@ -112,7 +114,7 @@ function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, '
     {BUILDINGS.map((building, index) => {
       const b = { ...building, height: view === 'isometric' ? Math.min(building.height, 6) : building.height };
       return <group key={index}>
-      <FacadeWall key={view} data={facade.walls[index]} color={b.color} />
+      <FacadeWall key={view} data={facade.walls[index]} color={b.color} building={index} maps={facadeMaps} quality={quality} perspective={view==='third-person'} />
       <Block at={[b.x, b.height, b.z]} size={[b.width + 0.5, 0.35, b.depth + 0.5]} color="#b3b0a5" />
       <Block at={[b.x, 1.3, b.z + b.depth / 2 + 0.08]} size={[b.width, 2.6, 0.15]} color="#343e43" />
     </group>; })}

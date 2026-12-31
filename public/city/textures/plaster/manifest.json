@@ -1,0 +1,68 @@
+{
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "author": "Amal Kumar",
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "asset_api": "https://api.polyhaven.com/files/painted_plaster_wall",
+  "tile_m": 2,
+  "source_files": {
+    "diff": {
+      "md5": "15ba8c1f63a5ab412b1eabe31728540a",
+      "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c",
+      "bytes": 686726,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg"
+    },
+    "nor_gl": {
+      "md5": "43fff290583dbdfc9bfa088a2750e840",
+      "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d",
+      "bytes": 900461,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg"
+    },
+    "rough": {
+      "md5": "e076a6360329a2bc18c7397dc50c074a",
+      "sha256": "e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82",
+      "bytes": 354762,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_rough_1k.jpg"
+    }
+  },
+  "transform": "Neutral linear luminance modulator normalized to mean .65; 512 Lanczos; normal linear vector resample and renormalize; roughness linear scalar; lossless WebP. Not calibrated measured paint reflectance.",
+  "files": {
+    "albedo": {
+      "file": "albedo.webp",
+      "bytes": 134484,
+      "sha256": "7887c84e361506205d10db9cfb0a8b62256505cbd0c8125d92456908c1715fe1",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    "normal": {
+      "file": "normal.webp",
+      "bytes": 281868,
+      "sha256": "a642ed40b13451095c2a81d508168bb609952f969c35e7438a4e4bb3113b5a6e",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    "roughness": {
+      "file": "roughness.webp",
+      "bytes": 67286,
+      "sha256": "c1d5c23e505547a5e32639e5588a5ce70d7d7149ddab5033e04b6eadfd1cd122",
+      "dimensions": [
+        512,
+        512
+      ]
+    }
+  },
+  "statistics": {
+    "albedo_linear_mean": 0.64922895826131,
+    "albedo_linear_std": 0.03885992515484703,
+    "roughness_mean": 0.9188259199553845,
+    "roughness_range": [
+      0.8980392156862745,
+      0.9725490196078431
+    ],
+    "normal_vector_error_max": 0.0049856493129019075
+  }
+}
