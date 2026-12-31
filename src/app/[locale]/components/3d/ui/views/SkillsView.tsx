@@ -1,125 +1,55 @@
 'use client';
-
+import {useMemo,useEffect} from 'react';
+import {useLocale} from 'next-intl';
+import {BufferGeometry,Float32BufferAttribute,Color} from 'three';
 import Text from '../PipBoyText';
-import { PIPBOY_COLORS } from '../../types';
-import { usePipBoyStore, selectSkills, selectSelectedIndex, type PortfolioSkill } from '../../store';
-import { 
-  SectionHeader, 
-  ProgressBar,
-  Divider, 
-  NavigationFooter,
-  LAYOUT,
-  TerminalBorder,
-} from './UIComponents';
+import {PIPBOY_COLORS as C} from '../../types';
+import {usePipBoyStore,selectSkills,selectSelectedIndex} from '../../store';
+import {SKILL_LAYOUT as L,skillWindow,skillRowY,skillBarRects,skillLevelFraction} from '../pipBoySkillLayout';
 
-/**
- * Vista de SKILLS - Barras de progreso estilo S.P.E.C.I.A.L.
- * Diseño mejorado con componentes UI reutilizables
- */
-export default function SkillsView() {
-  const skills = usePipBoyStore(selectSkills);
-  const selectedIndex = usePipBoyStore(selectSelectedIndex);
-  
-  // Agrupar por categoría
-  const coreSkills = skills.filter((s: PortfolioSkill) => s.category === 'core').slice(0, 4);
-  const toolSkills = skills.filter((s: PortfolioSkill) => s.category === 'tools').slice(0, 3);
+const barColors={track:'#103625',fill:C.screenTextDim,active:C.screenText} as const;
+function SkillBars({levels,start,selected}:{levels:readonly number[];start:number;selected:number}){
+  const geometry=useMemo(()=>{
+    const pos:number[]=[],colors:number[]=[];
+    for(const rect of skillBarRects(levels,start,selected)){
+      const a=rect.x,b=a+rect.width,y0=rect.y-rect.height/2,y1=rect.y+rect.height/2,z=rect.z;
+      const color=new Color(barColors[rect.kind]);
+      pos.push(a,y0,z,b,y0,z,b,y1,z,a,y0,z,b,y1,z,a,y1,z);
+      for(let i=0;i<6;i++)colors.push(color.r,color.g,color.b);
+    }
+    const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('color',new Float32BufferAttribute(colors,3));g.computeBoundingSphere();return g;
+  },[levels,start,selected]);
+  useEffect(()=>()=>geometry.dispose(),[geometry]);
+  return <mesh geometry={geometry} raycast={()=>{}}><meshBasicMaterial vertexColors/></mesh>;
+}
 
-  // Índice global para selección
-  let globalIndex = 0;
-  
-  const renderSkillGroup = (
-    groupSkills: PortfolioSkill[], 
-    title: string, 
-    yOffset: number
-  ) => {
-    const startIndex = globalIndex;
-    const result = (
-      <group key={title} position={[0, yOffset, 0]}>
-        {/* Título de categoría */}
-        <Text
-          position={[LAYOUT.contentLeft, 0, 0]}
-          fontSize={LAYOUT.fontSize.micro}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="left"
-          letterSpacing={0.03}
-        >
-          {`◇ ${title}`}
-        </Text>
-        
-        {/* Skills */}
-        {groupSkills.map((skill: PortfolioSkill, index: number) => {
-          const actualIndex = startIndex + index;
-          const isSelected = actualIndex === selectedIndex;
-          
-          return (
-            <group key={skill.name} position={[0, -0.18 - index * 0.22, 0]}>
-              {/* Fondo de selección */}
-              {isSelected && (
-                <mesh position={[0.1, 0, -0.02]}>
-                  <planeGeometry args={[LAYOUT.contentWidth, 0.18]} />
-                  <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} transparent opacity={0.2} />
-                </mesh>
-              )}
-              
-              {/* Indicador */}
-              <Text
-                position={[LAYOUT.contentLeft - 0.1, 0, 0]}
-                fontSize={LAYOUT.fontSize.small}
-                color={isSelected ? PIPBOY_COLORS.screenText : 'transparent'}
-                anchorX="left"
-              >
-                {'▶'}
-              </Text>
-              
-              {/* Nombre */}
-              <Text
-                position={[LAYOUT.contentLeft, 0, 0]}
-                fontSize={LAYOUT.fontSize.small}
-                color={isSelected ? PIPBOY_COLORS.screenText : PIPBOY_COLORS.screenTextDim}
-                anchorX="left"
-              >
-                {skill.name}
-              </Text>
-              
-              {/* Barra de progreso */}
-              <ProgressBar 
-                value={skill.level} 
-                width={1.0}
-                isSelected={isSelected}
-                position={[0.4, 0, 0]}
-              />
-            </group>
-          );
-        })}
-      </group>
-    );
-    
-    globalIndex += groupSkills.length;
-    return result;
-  };
-
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Borde decorativo */}
-      <TerminalBorder width={4.6} height={2.8} position={[0, -0.35, 0]} />
-      
-      {/* Header */}
-      <SectionHeader position={[0, LAYOUT.contentTop, 0]}>
-        Skill Attributes
-      </SectionHeader>
-      
-      {/* Separador */}
-      <Divider position={[0, LAYOUT.contentTop - 0.12, 0]} />
-      
-      {/* Grupos de skills con spacing mejorado */}
-      {renderSkillGroup(coreSkills, 'TECHNICAL', LAYOUT.contentTop - 0.3)}
-      {renderSkillGroup(toolSkills, 'TOOLS', LAYOUT.contentTop - 1.25)}
-      
-      {/* Footer */}
-      <NavigationFooter 
-        position={[0, -1.55, 0]}
-        instructions="[↑↓] Navigate  [Q/E] Switch Tab" 
-      />
-    </group>
-  );
+export default function SkillsView(){
+ const es=useLocale()==='es',skills=usePipBoyStore(selectSkills),selected=usePipBoyStore(selectSelectedIndex),selectItem=usePipBoyStore(s=>s.selectItem);
+ const win=skillWindow(selected,skills.length);
+ const rows=useMemo(()=>skills.slice(win.start,win.start+win.count),[skills,win.start,win.count]);
+ const levels=useMemo(()=>rows.map(s=>s.level),[rows]);
+ const two=(n:number)=>String(n).padStart(2,'0');
+ const category=(kind:string)=>kind==='core'?(es?'Técnica':'Technical'):kind==='tools'?(es?'Herramientas':'Tools'):(es?'Profesional':'Professional');
+ if(!skills.length)return <Text fontSize={.18} color={C.screenTextDim}>{es?'Sin habilidades':'No skills'}</Text>;
+ return <group>
+  <Text position={[L.left,.99,0]} fontSize={.146} anchorX="left" color={C.screenText}>{es?'ATRIBUTOS':'SKILL ATTRIBUTES'}</Text>
+  <Text position={[L.right,.99,0]} fontSize={.135} anchorX="right" color={C.screenTextDim}>{two(win.start+1)}–{two(win.start+win.count)} / {two(skills.length)}</Text>
+  <mesh position={[0,.865,-.01]}><planeGeometry args={[L.right-L.left,.012]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+  <Text position={[L.categoryX,.79,0]} fontSize={.104} anchorX="left" color={C.screenTextMuted}>{es?'CATEGORÍA':'CATEGORY'}</Text>
+  <Text position={[L.barLeft,.79,0]} fontSize={.104} anchorX="left" color={C.screenTextMuted}>{es?'NIVEL / 100':'LEVEL / 100'}</Text>
+  {rows.map((s,i)=>{
+    const index=win.start+i,y=skillRowY(i),active=index===selected;
+    return <group key={s.name} onClick={()=>selectItem(index)}>
+      <mesh position={[0,y,-.015]}><planeGeometry args={[L.right-L.left,L.rowHeight]}/><meshBasicMaterial color={active?C.screenAccent:C.screenBackground}/></mesh>
+      {active&&<mesh position={[L.left+.015,y,0]}><planeGeometry args={[.03,L.rowHeight]}/><meshBasicMaterial color={C.screenText}/></mesh>}
+      <Text position={[L.indexX,y,0]} fontSize={.126} anchorX="left" color={active?C.screenText:C.screenTextMuted}>{two(index+1)}</Text>
+      <Text position={[L.nameX,y,0]} fontSize={L.nameSize} anchorX="left" color={active?C.screenText:C.screenTextDim}>{s.name}</Text>
+      <Text position={[L.categoryX,y,0]} fontSize={L.categorySize} anchorX="left" color={C.screenTextMuted}>{category(s.category)}</Text>
+      <Text position={[L.levelX,y,0]} fontSize={.142} anchorX="right" color={active?C.screenText:C.screenTextDim}>{Math.round(skillLevelFraction(s.level)*100)}%</Text>
+    </group>;
+  })}
+  <SkillBars levels={levels} start={win.start} selected={selected}/>
+  <Text position={[L.left,L.footerY,0]} fontSize={.126} anchorX="left" color={C.screenTextMuted}>{es?'[W/S] SELECCIÓN':'[W/S] SELECTION'}</Text>
+  <Text position={[L.right,L.footerY,0]} fontSize={.126} anchorX="right" color={C.screenTextMuted}>{es?'AUTOEVALUACIÓN':'SELF-ASSESSMENT'} · {two(selected+1)}/{two(skills.length)}</Text>
+ </group>;
 }
