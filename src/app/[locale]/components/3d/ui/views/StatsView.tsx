@@ -1,151 +1,40 @@
 'use client';
-
-import { useTexture } from '@react-three/drei';
+import {useLocale} from 'next-intl';
+import {useTexture} from '@react-three/drei';
 import Text from '../PipBoyText';
-import { PIPBOY_COLORS } from '../../types';
-import { useProfileData } from '../../hooks/usePortfolioData';
-import { usePipBoyStore, selectSelectedIndex } from '../../store';
-import { 
-  SectionHeader, 
-  DataRow, 
-  Divider, 
-  NavigationFooter,
-  LAYOUT,
-  TerminalBorder,
-  useLayout,
-  TypewriterText,
-} from './UIComponents';
+import {PIPBOY_COLORS as C} from '../../types';
+import {useProfileData} from '../../hooks/usePortfolioData';
+import {usePipBoyStore,selectSelectedIndex} from '../../store';
+import {STATS_LAYOUT as L,statsRows,statsDetails,statsRowY,containedPortrait} from '../pipBoyStatsLayout';
 
-/**
- * Componente de foto de perfil con efecto Pip-Boy
- */
-function ProfileImage({ position = [0, 0, 0] as [number, number, number] }) {
-  const texture = useTexture('/profile.png');
-  
-  return (
-    <group position={position}>
-      {/* Marco exterior */}
-      <mesh position={[0, 0, -0.02]}>
-        <planeGeometry args={[0.85, 0.85]} />
-        <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} transparent opacity={0.3} />
-      </mesh>
-      
-      {/* Borde interior */}
-      <mesh position={[0, 0, -0.01]}>
-        <planeGeometry args={[0.75, 0.75]} />
-        <meshBasicMaterial color="#001a00" />
-      </mesh>
-      
-      {/* Foto con tinte verde */}
-      <mesh position={[0, 0, 0]}>
-        <planeGeometry args={[0.7, 0.7]} />
-        <meshBasicMaterial 
-          map={texture} 
-          transparent
-          color={PIPBOY_COLORS.screenText}
-        />
-      </mesh>
-      
-      {/* Esquinas decorativas */}
-      {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, y], i) => (
-        <group key={i} position={[x * 0.38, y * 0.38, 0.01]}>
-          <mesh position={[-x * 0.03, 0, 0]}>
-            <planeGeometry args={[0.06, 0.012]} />
-            <meshBasicMaterial color={PIPBOY_COLORS.screenText} />
-          </mesh>
-          <mesh position={[0, -y * 0.03, 0]}>
-            <planeGeometry args={[0.012, 0.06]} />
-            <meshBasicMaterial color={PIPBOY_COLORS.screenText} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
+/** Real existing local portrait, enlarged and framed without a decorative
+ * per-frame overlay. Profile assets stay local. */
+function ProfileImage(){
+ const texture=useTexture('/profile.png');
+ const image=texture.image as {width:number;height:number};
+ const size=containedPortrait(image.width,image.height,L.photoSize);
+ return <group position={[L.photoX,L.photoY,0]}>
+  <mesh position={[0,0,-.012]}><planeGeometry args={[L.photoSize+.07,L.photoSize+.07]}/><meshBasicMaterial color={C.screenTextMuted}/></mesh>
+  <mesh position={[0,0,-.006]}><planeGeometry args={[L.photoSize,L.photoSize]}/><meshBasicMaterial color={C.screenBackground}/></mesh>
+  <mesh><planeGeometry args={[size.width,size.height]}/><meshBasicMaterial map={texture} transparent color={C.screenText}/></mesh>
+ </group>;
 }
-
-/**
- * Vista de STATS - Información del perfil estilo Fallout
- * Diseño mejorado con componentes UI reutilizables
- */
-export default function StatsView() {
-  const profile = useProfileData();
-  const selectedIndex = usePipBoyStore(selectSelectedIndex);
-  const layout = useLayout();
-  
-  const stats = [
-    { label: 'NAME', value: profile.name, highlight: false },
-    { label: 'ROLE', value: profile.employment.position, highlight: false },
-    { label: 'COMPANY', value: profile.employment.company, highlight: false },
-    { label: 'STATUS', value: 'AVAILABLE', highlight: true },
-  ];
-
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Borde decorativo */}
-      <TerminalBorder width={4.6} height={2.8} position={[0, -0.35, 0]} />
-      
-      {/* Header de sección */}
-      <SectionHeader position={[0, layout.contentTop, 0]}>
-        Personal Stats
-      </SectionHeader>
-      
-      {/* Foto de perfil - lado derecho */}
-      <ProfileImage position={[1.6, 0.2, 0]} />
-      
-      {/* Lista de stats - lado izquierdo */}
-      <group position={[-0.4, layout.contentTop - 0.35, 0]}>
-        {stats.map((stat, index) => (
-          <DataRow
-            key={stat.label}
-            label={stat.label}
-            value={stat.value}
-            isSelected={selectedIndex === index}
-            isHighlighted={stat.highlight}
-            position={[0, -index * layout.lineHeight, 0]}
-            valueMaxWidth={1.5}
-          />
-        ))}
-      </group>
-      
-      {/* Divider antes de la sección de empleo */}
-      <Divider position={[0, -0.75, 0]} style="double" />
-      
-      {/* Sección de empleo actual */}
-      <group position={[0, -0.95, 0]}>
-        <Text
-          position={[layout.contentLeft, 0, 0]}
-          fontSize={layout.fontSize.small}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="left"
-          letterSpacing={0.03}
-        >
-          {'◇ CURRENT EMPLOYMENT'}
-        </Text>
-        
-        <TypewriterText
-          position={[layout.contentLeft + 0.1, -0.18, 0]}
-          fontSize={layout.fontSize.small}
-          color={PIPBOY_COLORS.screenTextDim}
-          delay={0.3}
-          speed={0.025}
-          showCursor
-        >
-          {profile.employment.period}
-        </TypewriterText>
-        
-        <TypewriterText
-          position={[layout.contentLeft + 0.1, -0.35, 0]}
-          fontSize={layout.fontSize.micro}
-          color={PIPBOY_COLORS.screenTextMuted}
-          maxWidth={3.5}
-          delay={0.8}
-          speed={0.015}
-          showCursor
-        >
-          {profile.employment.description.slice(0, 120) + '...'}
-        </TypewriterText>
-      </group>
-      
-    </group>
-  );
+export default function StatsView(){
+ const es=useLocale()==='es',profile=useProfileData(),selected=usePipBoyStore(selectSelectedIndex),selectItem=usePipBoyStore(s=>s.selectItem);
+ const rows=statsRows(profile,es),detail=statsDetails(profile,es,selected);
+ return <group>
+  <Text position={[L.left,.99,0]} fontSize={.146} anchorX="left" color={C.screenText}>{es?'PERFIL PERSONAL':'PERSONAL STATS'}</Text>
+  <Text position={[L.right,.99,0]} fontSize={.135} anchorX="right" color={C.screenTextDim}>{String(selected+1).padStart(2,'0')} / 04</Text>
+  <mesh position={[0,.865,-.01]}><planeGeometry args={[L.right-L.left,.012]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+  <ProfileImage/>
+  {rows.map((row,i)=>{const y=statsRowY(i),active=i===selected;return <group key={row.label} onClick={()=>selectItem(i)}>
+   <mesh position={[(L.left+L.rowRight)/2,y,-.015]}><planeGeometry args={[L.rowRight-L.left,L.rowHeight]}/><meshBasicMaterial color={active?C.screenAccent:C.screenBackground}/></mesh>
+   {active&&<mesh position={[L.left+.015,y,0]}><planeGeometry args={[.03,L.rowHeight]}/><meshBasicMaterial color={C.screenText}/></mesh>}
+   <Text position={[L.labelX,y,0]} fontSize={.112} anchorX="left" color={active?C.screenText:C.screenTextMuted}>{row.label}</Text>
+   <Text position={[L.valueX,y,0]} fontSize={L.valueSize} anchorX="left" color={active?C.screenText:C.screenTextDim}>{row.value}</Text>
+  </group>})}
+  <mesh position={[0,L.dividerY,-.01]}><planeGeometry args={[L.right-L.left,.012]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+  <Text position={[L.left,L.detailHeadingY,0]} fontSize={.115} anchorX="left" color={C.screenTextMuted}>{detail.label}</Text>
+  {detail.lines.map((line,i)=><Text key={i} position={[line.x,line.y,0]} fontSize={line.size} anchorX="left" color={C.screenTextDim}>{line.text}</Text>)}
+ </group>;
 }
