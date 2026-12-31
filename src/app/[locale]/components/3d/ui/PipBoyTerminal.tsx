@@ -14,7 +14,6 @@ import TerminalContent from '../ui/TerminalContent';
 import { ScreenDroplets } from '../effects';
 import { crtViewWidth, CRT_VIEW_HEIGHT, CRT_SCANLINE_DEPTH, CRT_SCANLINE_CYCLES, CRT_FLICKER, CRT_VIGNETTE } from './pipBoyScreen';
 import { SCREEN_CONFIG } from '../config';
-import { PIPBOY_COLORS } from '../types';
 import { PIPBOY_TABS, usePipBoyStore, type PortfolioProject, type PortfolioSkill } from '../store';
 import {skillSelectionFromUv} from './pipBoySkillLayout';
 import {statsSelectionFromUv} from './pipBoyStatsLayout';
@@ -26,9 +25,12 @@ import { useDataTabContent, useProfileData } from '../hooks/usePortfolioData';
 import CompactTerminal from './CompactTerminal';
 import { pickKnob, activateKnob, gestureDistance, KNOB_GESTURE_PX, type KnobId } from '../models/pipBoyKnobs';
 
+import {DEFAULT_DISPLAY,PHOSPHORS,linearPhosphor,type DisplaySettings} from '../display/phosphor';
+
 const EMPTY_PROJECTS:PortfolioProject[]=[],EMPTY_SKILLS:PortfolioSkill[]=[];
 
 interface PipBoyTerminalProps {
+  displaySettings?:DisplaySettings;
   rainIntensity?: number;
   reducedMotion?: boolean;
   screenFocused?: boolean;
@@ -40,7 +42,7 @@ interface PipBoyTerminalProps {
  * Componente principal del terminal PipBoy
  * Incluye el dispositivo, pantalla con RenderTexture, luz emisiva y efectos de lluvia
  */
-export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
+export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
   const groupRef=useRef<THREE.Group>(null);
   const screenGeometry=useMemo(()=>createMkIVScreen(MKIV_LAYOUT.screen.width,MKIV_LAYOUT.screen.height,MKIV_LAYOUT.screen.radius),[]);
   useEffect(()=>()=>screenGeometry.dispose(),[screenGeometry]);
@@ -176,8 +178,19 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
     uFlickerIntensity: { value: CRT_FLICKER },
     uVignetteIntensity: { value: CRT_VIGNETTE },
     uTint: { value: new THREE.Vector3(0.96, 1.0, 0.98) },
+    uAlternatePhosphor: {value: false},
+    uPhosphor: {value:new THREE.Vector3(1,1,1)},
+    uBrightness: {value:1},
   }), []);
   
+  useLayoutEffect(()=>{
+    crtUniforms.uAlternatePhosphor.value=displaySettings.phosphor!=='green';
+    crtUniforms.uPhosphor.value.set(...linearPhosphor(displaySettings.phosphor));
+    crtUniforms.uBrightness.value=displaySettings.brightness;
+    canvas.dataset.phosphor=displaySettings.phosphor;
+    canvas.dataset.phosphorBrightness=String(displaySettings.brightness);
+  },[canvas,crtUniforms,displaySettings]);
+
   // Inicializar RectAreaLight helpers (necesario para que funcione correctamente)
   useEffect(() => {
     RectAreaLightUniformsLib.init();
@@ -206,7 +219,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
     // Efecto de parpadeo sutil en la luz de la pantalla
     if (screenLightRef.current) {
       const flicker = stationary ? 1 : 1 + Math.sin(state.clock.elapsedTime * 30) * 0.02;
-      screenLightRef.current.intensity = screenLightIntensity * flicker;
+      screenLightRef.current.intensity = screenLightIntensity * flicker * displaySettings.brightness;
     }
     if (crtMatRef.current) {
       crtMatRef.current.uniforms.uTime.value = stationary ? 0 : state.clock.elapsedTime;
@@ -228,8 +241,8 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
           position={[MKIV_LAYOUT.screen.center[0],MKIV_LAYOUT.screen.center[1],MKIV_LAYOUT.screen.center[2]+.045]}
           width={SCREEN_CONFIG.width * 0.9}
           height={SCREEN_CONFIG.height * 0.9}
-          color={PIPBOY_COLORS.screenText}
-          intensity={screenLightIntensity}
+          color={PHOSPHORS[displaySettings.phosphor]}
+          intensity={screenLightIntensity * displaySettings.brightness}
         />
         
         {/* Pantalla con contenido renderizado y shader CRT real */}
@@ -253,6 +266,9 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
               uniform float uFlickerIntensity;
               uniform float uVignetteIntensity;
               uniform vec3 uTint;
+              uniform bool uAlternatePhosphor;
+              uniform vec3 uPhosphor;
+              uniform float uBrightness;
               varying vec2 vUv;
               void main() {
                 // Undistorted coordinates are also the original interactive UVs.
@@ -267,6 +283,16 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
                 float vignette = 1.0 - uVignetteIntensity * 2.0 * dot(centered, centered);
                 float flicker = 1.0 + sin(uTime * 12.0) * uFlickerIntensity;
                 vec3 color = max(sampleColor.rgb, vec3(0.0)) * mask * vignette * flicker * uTint;
+                // Default green at 100% follows the exact legacy path.
+                if (uAlternatePhosphor || uBrightness != 1.0) {
+                  if (uAlternatePhosphor) {
+                    float Y = dot(color, vec3(.2126,.7152,.0722));
+                    color = Y * uPhosphor;
+                  }
+                  color *= uBrightness;
+                  // Uniform radiance compression preserves hue at high intensity.
+                  color /= max(1.0,max(color.r,max(color.g,color.b)));
+                }
                 gl_FragColor = vec4(color, 1.0);
                 #include <colorspace_fragment>
               }

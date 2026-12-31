@@ -25,6 +25,8 @@ import {
 } from './3d';
 import { useLocale } from 'next-intl';
 import styles from './PipBoyFullscreen.module.css';
+import DisplayControl from './3d/ui/DisplayControl';
+import {useDisplaySettings} from './3d/display/useDisplaySettings';
 import { PipBoyLoader, PipBoyLoaderOverlay } from './3d/ui/PipBoyLoader';
 
 /**
@@ -48,6 +50,7 @@ export default function Scene3DFullscreen() {
   const [isRaining, setIsRaining] = useState(false);
   const [resetView, setResetView] = useState(0);
   const [screenFocused,setScreenFocused]=useState(false);
+  const [displaySettings,setDisplaySettings]=useDisplaySettings();
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const locale = useLocale();
   useEffect(() => {
@@ -78,6 +81,7 @@ export default function Scene3DFullscreen() {
             {locale === 'es' ? 'CENTRAR' : 'CENTER'}
           </button>
           <button type="button" aria-pressed={screenFocused} aria-label={locale==='es'?'Pantalla: enfocar':'Screen: focus'} onClick={()=>setScreenFocused(value=>!value)} className="min-h-11 rounded border border-green-500/50 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300 aria-pressed:bg-green-900">{locale==='es'?'PANTALLA':'SCREEN'}</button>
+          <DisplayControl settings={displaySettings} onChange={setDisplaySettings}/>
         </div>
         <TimeControl timeIndex={timeIndex} onTimeChange={setTimeIndex} />
       </header>
@@ -90,7 +94,7 @@ export default function Scene3DFullscreen() {
         shadows
       >
         <Suspense fallback={<PipBoyLoader />}>
-          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?(screenFocused?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Terminal 3D interactiva. Controles derechos: selector de pestaña, siguiente elemento, abrir o volver. Q/E, W/S y Enter para navegar.'):(screenFocused?'Interactive 3D terminal. Q/E, W/S and Enter to navigate.':'Interactive 3D terminal. Right controls: mode selector, next item, open/back. Q/E, W/S and Enter to navigate.')} />
+          <Scene3DContent displaySettings={displaySettings} timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?(screenFocused?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Terminal 3D interactiva. Controles derechos: selector de pestaña, siguiente elemento, abrir o volver. Q/E, W/S y Enter para navegar.'):(screenFocused?'Interactive 3D terminal. Q/E, W/S and Enter to navigate.':'Interactive 3D terminal. Right controls: mode selector, next item, open/back. Q/E, W/S and Enter to navigate.')} />
           
           {/* Post-processing effects - Sutiles para no afectar mucho el dispositivo */}
           <EffectComposer>

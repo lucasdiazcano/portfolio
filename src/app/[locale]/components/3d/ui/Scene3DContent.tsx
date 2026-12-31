@@ -7,12 +7,14 @@ import { Box3, Group, PerspectiveCamera, Vector3, Mesh, InstancedMesh } from 'th
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { DynamicLighting, Rain } from '../effects';
 import PipBoyTerminal from './PipBoyTerminal';
+import type {DisplaySettings} from '../display/phosphor';
 import {fitScreenPlane,snapshotOrbit,restoredOrbit,type OrbitSnapshot} from './pipBoyScreenFocus';
 import {SCREEN_CONFIG} from '../config';
 
 // Three camera is a mutable renderer-owned object, not React state.
 function setPerspectiveAspect(camera:PerspectiveCamera,aspect:number){camera.aspect=aspect;}
 interface Scene3DContentProps {
+  displaySettings:DisplaySettings;
   timeIndex: number;
   rainIntensity: number;
   resetView: number;
@@ -21,7 +23,7 @@ interface Scene3DContentProps {
   screenLabel: string;
 }
 
-export default function Scene3DContent({ timeIndex, rainIntensity, resetView, reducedMotion, screenFocused, screenLabel }: Scene3DContentProps) {
+export default function Scene3DContent({ displaySettings,timeIndex, rainIntensity, resetView, reducedMotion, screenFocused, screenLabel }: Scene3DContentProps) {
   const device = useRef<Group>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const measured = useRef<Box3 | null>(null);
@@ -98,7 +100,7 @@ export default function Scene3DContent({ timeIndex, rainIntensity, resetView, re
       </Environment>
       <Rain intensity={rainIntensity} />
       <group ref={device}>
-        <PipBoyTerminal rainIntensity={rainIntensity} timeIndex={timeIndex} reducedMotion={reducedMotion} screenFocused={screenFocused} screenRef={screen} />
+        <PipBoyTerminal displaySettings={displaySettings} rainIntensity={rainIntensity} timeIndex={timeIndex} reducedMotion={reducedMotion} screenFocused={screenFocused} screenRef={screen} />
       </group>
       <OrbitControls ref={controls} enabled={!screenFocused} enableZoom={!screenFocused} enablePan={false} enableDamping={!reducedMotion&&!screenFocused} minDistance={3} maxDistance={100} onEnd={()=>{if(!screenFocused)canvas.setAttribute('data-orbit-end-position',camera.position.toArray().join(','));}} />
     </>
