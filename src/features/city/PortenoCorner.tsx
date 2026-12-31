@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { COMPANY_BRANDS } from './brands';
 import { Sign } from './ScenePrimitives';
-import { CORNER_BENCHES, STREET_LAMPS, type MuseumRoom } from './world';
+import { CORNER_BENCHES, type MuseumRoom } from './world';
+import HistoricLampLayer from './HistoricLampLayer';
 
 type Detail = { at: [number, number, number]; size: [number, number, number] };
 
@@ -54,17 +55,6 @@ const BRASS: Detail[] = [
   ]),
 ];
 
-const METAL: Detail[] = STREET_LAMPS.flatMap(([x, z]): Detail[] => [
-  { at: [x, 0.2, z], size: [0.4, 0.4, 0.4] },
-  { at: [x, 4.5, z], size: [0.65, 0.12, 0.65] },
-  { at: [x, 3.85, z], size: [0.55, 0.12, 0.55] },
-  ...[-1, 1].flatMap((side): Detail[] => [
-    { at: [x + side * 0.22, 4.17, z], size: [0.045, 0.6, 0.48] },
-  ]),
-]);
-
-const POLES: Detail[] = STREET_LAMPS.map(([x, z]) => ({ at: [x, 1.95, z], size: [0.14, 3.9, 0.14] }));
-const LANTERNS: Detail[] = STREET_LAMPS.map(([x, z]) => ({ at: [x, 4.17, z], size: [0.43, 0.5, 0.43] }));
 const WOOD: Detail[] = CORNER_BENCHES.flatMap(({ x, z }): Detail[] => [
   ...[-0.3, 0, 0.3].map((offset): Detail => ({ at: [x, 0.48, z + offset], size: [2.3, 0.1, 0.22] })),
   ...[0.78, 1.02].map((height): Detail => ({ at: [x, height, z - 0.4], size: [2.3, 0.16, 0.08] })),
@@ -72,7 +62,7 @@ const WOOD: Detail[] = CORNER_BENCHES.flatMap(({ x, z }): Detail[] => [
 const BENCH_LEGS: Detail[] = CORNER_BENCHES.flatMap(({ x, z }): Detail[] => [-0.8, 0.8].map((offset): Detail => ({ at: [x + offset, 0.3, z], size: [0.12, 0.6, 0.85] })));
 
 /** Batches repeated architectural details into one draw call per geometry/material. */
-function DetailBatch({ parts, material, cylinder = false }: { parts: Detail[]; material: THREE.Material; cylinder?: boolean }) {
+function DetailBatch({ parts, material }: { parts: Detail[]; material: THREE.Material }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
@@ -88,7 +78,7 @@ function DetailBatch({ parts, material, cylinder = false }: { parts: Detail[]; m
     }
   }, [parts]);
   return <instancedMesh ref={ref} args={[undefined, undefined, parts.length]} material={material} castShadow receiveShadow>
-    {cylinder ? <cylinderGeometry args={[0.5, 0.65, 1, 8]} /> : <boxGeometry args={[1, 1, 1]} />}
+    <boxGeometry args={[1, 1, 1]} />
   </instancedMesh>;
 }
 
@@ -154,7 +144,6 @@ export default function PortenoCorner({ rooms, spanish, cutaway }: { rooms: Muse
     brass: new THREE.MeshStandardMaterial({ color: '#b69455', roughness: 0.4, metalness: 0.65 }),
     metal: new THREE.MeshStandardMaterial({ color: '#283632', roughness: 0.65, metalness: 0.5 }),
     wood: new THREE.MeshStandardMaterial({ color: '#8d5437', roughness: 0.85 }),
-    lantern: new THREE.MeshStandardMaterial({ color: '#ffe3a4', emissive: '#ffd58e', emissiveIntensity: 1.2, roughness: 0.4 }),
   }), []);
   const pavement = useMemo(() => createPavement(), []);
   const brick = useMemo(() => createBrick(), []);
@@ -171,9 +160,7 @@ export default function PortenoCorner({ rooms, spanish, cutaway }: { rooms: Muse
     <DetailBatch parts={GLASS} material={materials.glass} />
     <DetailBatch parts={BRASS} material={materials.brass} />
     </group>
-    <DetailBatch parts={METAL} material={materials.metal} />
-    <DetailBatch parts={POLES} material={materials.metal} cylinder />
-    <DetailBatch parts={LANTERNS} material={materials.lantern} />
+    <HistoricLampLayer />
     <DetailBatch parts={WOOD} material={materials.wood} />
     <DetailBatch parts={BENCH_LEGS} material={materials.metal} />
     <group visible={!cutaway}>
