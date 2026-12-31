@@ -1,0 +1,63 @@
+{
+  "file": "object-visibility.rgba",
+  "dimensions": [
+    512,
+    512
+  ],
+  "bytes": 1048576,
+  "sha256": "9ae66524e3c0060ec4089cd8f80cebc677e5646982011d804527bb7f9a81f89e",
+  "format": "RGBA8 linear, row0=minZ, channels dawn/day/sunset/night",
+  "bounds": {
+    "minX": -28,
+    "maxX": 28,
+    "minZ": -48,
+    "maxZ": -2.8
+  },
+  "summary": [
+    {
+      "channel": 0,
+      "direction": [
+        -4,
+        0.9,
+        -3
+      ],
+      "dark": 25974,
+      "partial": 16088,
+      "lit": 220082
+    },
+    {
+      "channel": 1,
+      "direction": [
+        3.4,
+        3.2,
+        -1.8
+      ],
+      "dark": 12594,
+      "partial": 8595,
+      "lit": 240955
+    },
+    {
+      "channel": 2,
+      "direction": [
+        4,
+        0.75,
+        -5
+      ],
+      "dark": 29419,
+      "partial": 14502,
+      "lit": 218223
+    },
+    {
+      "channel": 3,
+      "direction": [
+        -4,
+        3,
+        -4
+      ],
+      "dark": 14918,
+      "partial": 12418,
+      "lit": 234808
+    }
+  ],
+  "method": "Actual procedural architecture/props triangle rasterized orthographic light-space max depth; same actual transformed scanned instances, foliage mip0 bilinear alpha cutoff .45; actual ground interpolation; visibility 3x3 PCF, depth bias.035m; excludes far terrain cast shadows/diffuse indirect lighting."
+}

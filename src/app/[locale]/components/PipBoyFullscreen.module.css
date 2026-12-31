@@ -88,6 +88,8 @@
  * Actual time grades animate opacity only, with reduced-motion opt out. */
 .wastelandBackdrop {position:absolute;inset:0;pointer-events:none;overflow:hidden;background:#141a20;}
 .wastelandImage {position:absolute;inset:0;background-image:url('/pipboy/mojave-wasteland.webp');background-size:cover;background-position:50% 56%;}
+/* The original photo is a boot/failure fallback only, not the live landscape. */
+.shell:has(canvas[data-mojave-ready="true"]) .wastelandImage {display:none;}
 .viewButtons [data-pipboy-display-control] {min-width:0;}
 .viewButtons [data-pipboy-display-control] > button {width:100%;gap:5px;}
 .screenShort {display:none;}

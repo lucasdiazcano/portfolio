@@ -1,0 +1,211 @@
+{
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "shrub": {
+    "source": "https://polyhaven.com/a/wild_rooibos_bush",
+    "author": "James Ray Cock (modeling), Jenelle van Heerden (photography)",
+    "species_note": "South African Karoo/Namaqualand dry shrub visual proxy; not native Mojave claim",
+    "variant": "e / mesh4",
+    "triangles": 1193,
+    "vertices": 1415,
+    "sourceWidth": 0.27761612832546234,
+    "sourceHeight": 0.3061641913373023,
+    "sourceBounds": [
+      [
+        -0.13257183134555817,
+        -0.0009769063908606768,
+        -0.04508111625909805
+      ],
+      [
+        0.14504429697990417,
+        0.30518728494644165,
+        0.12062276154756546
+      ]
+    ],
+    "files": {
+      "gltf": {
+        "include": {
+          "textures/wild_rooibos_bush_nor_gl_1k.jpg": {
+            "size": 463170,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_nor_gl_1k.jpg",
+            "md5": "78a6bd59ce4a2e21fb01cadf382a1338"
+          },
+          "textures/wild_rooibos_bush_diff_1k.jpg": {
+            "size": 374003,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_diff_1k.jpg",
+            "md5": "47ee13b7a87d2aff07c0ec708a33f6ab"
+          },
+          "textures/wild_rooibos_bush_arm_1k.jpg": {
+            "size": 367273,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_arm_1k.jpg",
+            "md5": "bd65f1b013b7df7d75ef87d9a66b669c"
+          },
+          "wild_rooibos_bush.bin": {
+            "size": 1236928,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wild_rooibos_bush/wild_rooibos_bush.bin",
+            "md5": "0d6c39ac444bac0381ecdff32a191a9c"
+          }
+        },
+        "size": 23122,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
+        "md5": "589911681acc2ebac68ff12ded20460d",
+        "sha256": "7f3fb17e4606e33d0bc4239c4901c9610b4bd17fe26b6780ba11ab4493f25d29"
+      },
+      "bin": {
+        "size": 1236928,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wild_rooibos_bush/wild_rooibos_bush.bin",
+        "md5": "0d6c39ac444bac0381ecdff32a191a9c",
+        "sha256": "7a3471b4d110fe9927f4a200191eae86fa3c0a08f8e8e797d22e94a1703322e1"
+      },
+      "diffuse": {
+        "size": 374003,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_diff_1k.jpg",
+        "md5": "47ee13b7a87d2aff07c0ec708a33f6ab",
+        "sha256": "d963cdaf769bc39bb57295d518b37cd9456168cf5e3b82fd59f58c98d3faf596"
+      },
+      "alpha": {
+        "size": 115572,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_alpha_1k.jpg",
+        "md5": "eceda19cdb5c6026a721b4bdb908a181",
+        "sha256": "c3d5f5b5ef36aa0c246daa113dee30fe43c595db9e3363370f9cc7aad03088ad"
+      }
+    },
+    "texture": {
+      "file": "shrub-atlas-mips.rgba",
+      "bytes": 1398100,
+      "sha256": "e8251c94ad6f2742740ffb3f15492e707a74943d34c9f943fa5e98eb849e6339",
+      "size": 512,
+      "format": "RGBA8 sRGB RGB, linear alpha, row0 bottom, 10 full mip levels concatenated",
+      "cutoff": 0.45,
+      "levels": [
+        {
+          "size": 512,
+          "alpha_scale": 1.0,
+          "coverage": 0.3842735290527344
+        },
+        {
+          "size": 256,
+          "alpha_scale": 1.0087684631347658,
+          "coverage": 0.3844451904296875
+        },
+        {
+          "size": 128,
+          "alpha_scale": 0.9663843154907228,
+          "coverage": 0.3846435546875
+        },
+        {
+          "size": 64,
+          "alpha_scale": 1.2365633964538576,
+          "coverage": 0.384521484375
+        },
+        {
+          "size": 32,
+          "alpha_scale": 1.5131585121154787,
+          "coverage": 0.3935546875
+        },
+        {
+          "size": 16,
+          "alpha_scale": 2.254899787902832,
+          "coverage": 0.38671875
+        },
+        {
+          "size": 8,
+          "alpha_scale": 3.382355499267578,
+          "coverage": 0.390625
+        },
+        {
+          "size": 4,
+          "alpha_scale": 1.0267828941345214,
+          "coverage": 0.4375
+        },
+        {
+          "size": 2,
+          "alpha_scale": 0.664741897583008,
+          "coverage": 0.5
+        },
+        {
+          "size": 1,
+          "alpha_scale": 1.2499982833862304,
+          "coverage": 1.0
+        }
+      ]
+    }
+  },
+  "rock": {
+    "source": "https://polyhaven.com/a/namaqualand_boulder_05",
+    "author": "Dario Barresi (photography), Jenelle van Heerden (modeling)",
+    "origin_note": "South African desert boulder proxy, not measured Mojave geology",
+    "original_triangles": 89618,
+    "triangles": 900,
+    "vertices": 582,
+    "meshopt_relative_error": 0.022616053000092506,
+    "sourceWidth": 1.3640307188034058,
+    "sourceHeight": 0.5383217036724091,
+    "sourceBounds": [
+      [
+        -0.6350750923156738,
+        -0.00982174277305603,
+        -0.39795854687690735
+      ],
+      [
+        0.7289556264877319,
+        0.528499960899353,
+        0.35002079606056213
+      ]
+    ],
+    "files": {
+      "gltf": {
+        "include": {
+          "textures/namaqualand_boulder_05_arm_1k.jpg": {
+            "size": 713844,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_arm_1k.jpg",
+            "md5": "aa40bbddb8be6e13b0e6cba68c99b3e0"
+          },
+          "textures/namaqualand_boulder_05_nor_gl_1k.jpg": {
+            "size": 1099873,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_nor_gl_1k.jpg",
+            "md5": "0337869f7d21c538f307792a927c8db2"
+          },
+          "namaqualand_boulder_05.bin": {
+            "size": 2015628,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+            "md5": "64bca194605dee7e361d43beabb3d4b7"
+          },
+          "textures/namaqualand_boulder_05_diff_1k.jpg": {
+            "size": 867775,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_diff_1k.jpg",
+            "md5": "de60e1accb73ea17db74fc2fedda85b5"
+          }
+        },
+        "size": 2872,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+        "md5": "93b2f39714f9b4d19197335eb22d9283",
+        "sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f"
+      },
+      "bin": {
+        "size": 2015628,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+        "md5": "64bca194605dee7e361d43beabb3d4b7",
+        "sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c"
+      },
+      "diffuse": {
+        "size": 867775,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_diff_1k.jpg",
+        "md5": "de60e1accb73ea17db74fc2fedda85b5",
+        "sha256": "58d1fba55e16a56fe2d6e016ac75bcddfbc3bb2273ca8c9127f1de497c54db2a"
+      }
+    },
+    "texture": {
+      "file": "scan-rock-albedo.webp",
+      "bytes": 79396,
+      "sha256": "d188ad289e8b7a608e4a2a9f4aeed9ce2152039da709c46c642746b7dac05fac",
+      "dimensions": [
+        512,
+        512
+      ],
+      "format": "sRGB WebP q88 original 1K diffuse Lanczos512"
+    }
+  },
+  "geometry_sha256": "19387f72dd90b6f9860be67dd95270086fa9f789de7e01c5e40452991763249e",
+  "uv": "Original glTF UV with v flipped (standard GL texture convention), original vertex normals; boulder meshopt attribute-aware decimation."
+}

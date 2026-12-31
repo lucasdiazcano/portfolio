@@ -1,0 +1,152 @@
+[
+  {
+    "file": "sand-albedo.webp",
+    "slug": "gravelly_sand",
+    "map": "Diffuse",
+    "author": "Dario Barresi",
+    "tile_m": 2.48,
+    "source_page": "https://polyhaven.com/a/gravelly_sand",
+    "license": "CC0",
+    "license_url": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_diff_1k.jpg",
+    "source_md5": "16b7593a26ce1bd43f1d95e61dc25f05",
+    "source_sha256": "bc1624594ce807f04eaa023f6f9df93ffefd20904570cd46ca302b954ef80eec",
+    "source_size": 1062525,
+    "source_dimensions": [
+      1024,
+      1024
+    ],
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "sha256": "bd492e72985278e990659c3f1b8488074fae14e2fea75065436ad3f2ea0a9a10",
+    "bytes": 358668,
+    "transform": "1K diffuse sRGB WebP quality86"
+  },
+  {
+    "file": "road-albedo.webp",
+    "slug": "asphalt_04",
+    "map": "Diffuse",
+    "author": "Sergej Majboroda (photography), Jenelle van Heerden (processing)",
+    "tile_m": 4.04,
+    "source_page": "https://polyhaven.com/a/asphalt_04",
+    "license": "CC0",
+    "license_url": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_diff_1k.jpg",
+    "source_md5": "729a3299145b25982a48f2f9e05e7f21",
+    "source_sha256": "837a78bb1e94864c221f847c85480484e953a9ee958772481dd2c501e18def2e",
+    "source_size": 880083,
+    "source_dimensions": [
+      1024,
+      1024
+    ],
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "sha256": "4e888b2cfaae83cd088a8882233514ec8afdb92b327dea5e2648ea5f73d70fd8",
+    "bytes": 332948,
+    "transform": "1K diffuse sRGB WebP quality86"
+  },
+  {
+    "file": "plaster-albedo.webp",
+    "slug": "worn_plaster_wall",
+    "map": "Diffuse",
+    "author": "Dimitrios Savva",
+    "tile_m": 1.8,
+    "source_page": "https://polyhaven.com/a/worn_plaster_wall",
+    "license": "CC0",
+    "license_url": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_plaster_wall/worn_plaster_wall_diff_1k.jpg",
+    "source_md5": "31aab3a5bf3859361cd423e15b9735bc",
+    "source_sha256": "f769bee35504ff713e89e89d2b64c1eb3c373dd184973ac8706310f19fd63efe",
+    "source_size": 750361,
+    "source_dimensions": [
+      1024,
+      1024
+    ],
+    "dimensions": [
+      512,
+      512
+    ],
+    "sha256": "438be4310fbde37872c447a43e27cd27112a9d9141dd380615785dfcbccd77f2",
+    "bytes": 42332,
+    "transform": "1K original diffuse Lanczos512 sRGB WebP quality86"
+  },
+  {
+    "file": "sand-normal.webp",
+    "slug": "gravelly_sand",
+    "map": "nor_gl",
+    "author": "Dario Barresi",
+    "tile_m": 2.48,
+    "source_page": "https://polyhaven.com/a/gravelly_sand",
+    "license": "CC0",
+    "license_url": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_nor_gl_1k.jpg",
+    "source_md5": "92053a3e135c938def2dc974c76e3763",
+    "source_sha256": "7ccb08525d46520a6d00262f4f73483b3569cc6cbc2908da069f033290d1c2f8",
+    "source_size": 1387739,
+    "source_dimensions": [
+      1024,
+      1024
+    ],
+    "dimensions": [
+      512,
+      512
+    ],
+    "sha256": "1d6c5d455075f1c61a8b0c0f595bdce86405277fd4f5898de01d9de6a5aee662",
+    "bytes": 523392,
+    "transform": "OpenGL normals LANCZOS512 vector normalized lossless WebP"
+  },
+  {
+    "file": "road-normal.webp",
+    "slug": "asphalt_04",
+    "map": "nor_gl",
+    "author": "Sergej Majboroda (photography), Jenelle van Heerden (processing)",
+    "tile_m": 4.04,
+    "source_page": "https://polyhaven.com/a/asphalt_04",
+    "license": "CC0",
+    "license_url": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_nor_gl_1k.jpg",
+    "source_md5": "a139f278feb78b7ac3136adbe8fe1b43",
+    "source_sha256": "18b91c2a6d83a8fbaa8d7fe84e80a66bd6451e4ec2774a09bf4429498c8f3912",
+    "source_size": 986045,
+    "source_dimensions": [
+      1024,
+      1024
+    ],
+    "dimensions": [
+      512,
+      512
+    ],
+    "sha256": "a22311d134a9cbba0502502e7a8422aea77014bcdbba2a99bbc9972e79ad4337",
+    "bytes": 316796,
+    "transform": "OpenGL normals LANCZOS512 vector normalized lossless WebP"
+  },
+  {
+    "file": "rock-albedo.webp",
+    "slug": "rocks_ground_05",
+    "map": "Diffuse",
+    "author": "Rob Tuytel",
+    "tile_m": 3.0,
+    "source_page": "https://polyhaven.com/a/rocks_ground_05",
+    "license": "CC0",
+    "license_url": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_05/rocks_ground_05_diff_1k.jpg",
+    "source_md5": "76bd7cba49ee86cdd1ad0b95f864a69a",
+    "source_sha256": "7dc4eb1e511588238368c5af73cd38bba528f02f4dff941da8282963c15b325d",
+    "source_size": 756710,
+    "source_dimensions": [
+      1024,
+      1024
+    ],
+    "dimensions": [
+      512,
+      512
+    ],
+    "sha256": "4dbf60c4d3446730d800caf6718cfaf73bbced82c3ed4800078be67d38011846",
+    "bytes": 96670,
+    "transform": "1K original diffuse Lanczos512 sRGB WebP quality86"
+  }
+]

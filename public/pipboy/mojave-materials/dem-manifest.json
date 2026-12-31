@@ -1,0 +1,69 @@
+{
+  "source": "USGS 3DEP Bare Earth DEM dynamic service",
+  "license": "US Government public domain",
+  "license_url": "https://data.usgs.gov/datacatalog/data/USGS%3A35f9c4d4-b113-4c8d-8691-47c428c29a5b",
+  "source_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-115.65,34.99,-115.38,35.23&bboxSR=4326&imageSR=4326&size=972,864&adjustAspectRatio=false&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+  "source_sha256": "6f950f47b9ad63fc28675f1710a63d581a366e9571b32f413d8972bbf4acade9",
+  "source_md5": "c390b12d0677392b8bfd4ae01c2da363",
+  "source_bytes": 3671270,
+  "source_dimensions": [
+    972,
+    864
+  ],
+  "source_crs": "EPSG:4326",
+  "bbox": [
+    -115.65,
+    34.99,
+    -115.38,
+    35.23
+  ],
+  "source_pixel_degrees": [
+    0.0002777777777777778,
+    0.0002777777777777778
+  ],
+  "source_elevation_m": [
+    643.31298828125,
+    1964.12646484375
+  ],
+  "source_nodata_tag": null,
+  "source_finite_pixels": 839808,
+  "utm_crs": "EPSG:32611",
+  "utm_cell_m": 30,
+  "utm_resample": "GDAL bilinear, float32; normalized Gaussian sigma1.35 cells and bilinear samples",
+  "origin_utm_m": [
+    637750.0,
+    3882250.0
+  ],
+  "origin_elevation_m": 1304.2326089465469,
+  "orientation": "15 degrees north of east forward (-z), orthogonal right (+x)",
+  "scenic_uniform_scale": 0.034,
+  "grid_dimensions": [
+    145,
+    65
+  ],
+  "grid_bounds_local_m": [
+    -145.0,
+    28.0,
+    145.0,
+    140.0
+  ],
+  "grid_elevation_actual_relative_m": [
+    -60.34438459514877,
+    435.9182680336853
+  ],
+  "grid_elevation_scenic_m": [
+    -2.0502000000000002,
+    14.820600000000002
+  ],
+  "quantization_actual_m": 0.1,
+  "grid_bytes": 18850,
+  "grid_sha256": "8f7b99f0dcda3f4d8a76fb74a467391fc5f74fce7108adb88e2f43529f06da9e",
+  "normal_file": "providence-dem-normal.webp",
+  "normal_sha256": "f2b06dcfd362370ea5905a77d4c148a036b524f3140f0e07dbeca108be9597e5",
+  "normal_bytes": 10442,
+  "normal_dimensions": [
+    145,
+    65
+  ],
+  "note": "Requested 1 arcsec from dynamic multiresolution service, not asserted native 1 arcsec source tile. Composite original foreground and true scaled relief beyond transition; not exact geographic reconstruction."
+}

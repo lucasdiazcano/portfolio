@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import {
   EffectComposer,
   Bloom,
@@ -23,6 +23,7 @@ import {
   useTabGlitch,
   GlitchEffect,
 } from './3d';
+import type {EffectComposer as ComposerInstance} from "postprocessing";
 import { useLocale } from 'next-intl';
 import styles from './PipBoyFullscreen.module.css';
 import DisplayControl from './3d/ui/DisplayControl';
@@ -53,6 +54,7 @@ export default function Scene3DFullscreen() {
   const [displaySettings,setDisplaySettings]=useDisplaySettings();
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const locale = useLocale();
+  const scenicComposer=useRef<ComposerInstance|null>(null);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => setReducedMotion(media.matches);
@@ -94,10 +96,10 @@ export default function Scene3DFullscreen() {
         shadows
       >
         <Suspense fallback={<PipBoyLoader />}>
-          <Scene3DContent scenicBackground displaySettings={displaySettings} timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?(screenFocused?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Terminal 3D interactiva. Controles derechos: selector de pestaña, siguiente elemento, abrir o volver. Q/E, W/S y Enter para navegar.'):(screenFocused?'Interactive 3D terminal. Q/E, W/S and Enter to navigate.':'Interactive 3D terminal. Right controls: mode selector, next item, open/back. Q/E, W/S and Enter to navigate.')} />
+          <Scene3DContent scenicBackground scenicComposer={scenicComposer} displaySettings={displaySettings} timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?(screenFocused?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Terminal 3D interactiva. Controles derechos: selector de pestaña, siguiente elemento, abrir o volver. Q/E, W/S y Enter para navegar.'):(screenFocused?'Interactive 3D terminal. Q/E, W/S and Enter to navigate.':'Interactive 3D terminal. Right controls: mode selector, next item, open/back. Q/E, W/S and Enter to navigate.')} />
           
           {/* Post-processing effects - Sutiles para no afectar mucho el dispositivo */}
-          <EffectComposer>
+          <EffectComposer ref={scenicComposer}>
             {/* Glitch - Efecto de interferencia durante el boot */}
             <GlitchEffect ref={reducedMotion ? undefined : glitchRef} duration={80} intensity={0.1} />
             
