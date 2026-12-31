@@ -5,7 +5,8 @@ import {useFrame,useThree} from '@react-three/fiber';
 import {Box3,Group,Matrix4,Mesh,InstancedMesh,PerspectiveCamera,SphereGeometry,Vector3,WebGLRenderer,Material,Texture,TextureLoader} from 'three';
 import {makeMojaveGeometry} from './mojaveGeometry';
 import {makeMojaveScans,scanCasterGeometries} from './mojaveScans';
-import {createMojaveMaterials,configureMojaveTexture,MOJAVE_TEXTURE_PATHS,MOJAVE_SHADOW_PATH,mojaveShadowTexture,MOJAVE_SHRUB_PATH,mojaveShrubTexture} from './mojaveMaterials';
+import {createMojaveMaterials,configureMojaveTexture,MOJAVE_TEXTURE_PATHS,MOJAVE_SHADOW_PATH,mojaveShadowTexture,MOJAVE_SHRUB_PATH,mojaveShrubTexture,getMojaveAtmosphereDayTop} from './mojaveMaterials';
+import {getMojaveAtmosphereMode,fetchVerifiedMojaveAtmosphere,makeMojaveAtmosphereTexture} from './mojaveAtmosphere';
 import {deviceFarDepth,localDepthBounds,sceneDepthAtEye,scenicScale,stageMatrix,updateVirtualCamera,virtualPose,SCENIC_FAR,SKY_RADIUS} from './mojaveStage';
 const noRaycast=()=>{};
 // Renderer owns mutable perspective camera; same pattern as existing fit helper.
@@ -16,9 +17,9 @@ function rememberProjection(cache:{previousWorld:Matrix4;previousAspect:number;p
 export default function MojaveDirectScenery({bounds,timeIndex,rainIntensity,screenFocused}:{bounds:RefObject<Box3|null>;timeIndex:number;rainIntensity:number;screenFocused:boolean}){
  const group=useRef<Group>(null),sky=useRef<Mesh>(null),shrub=useRef<InstancedMesh>(null),rock=useRef<InstancedMesh>(null);
  const actual=useThree(s=>s.camera),renderer=useThree(s=>s.gl),canvas=renderer.domElement;
- const data=useMemo(()=>{const g=makeMojaveGeometry(),m=createMojaveMaterials(),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]),dome=new SphereGeometry(SKY_RADIUS,16,8);
+ const data=useMemo(()=>{const g=makeMojaveGeometry(),physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]),dome=new SphereGeometry(SKY_RADIUS,16,8);
   for(const q of [...caster.shrub,...caster.rock])q.dispose();
-  return {g,m,scans,local,dome,virtual:new PerspectiveCamera(45,1,.1,500),eye:new Vector3(),target:new Vector3(),offset:new Vector3(),scratch:new Vector3(),scaleScratch:new Matrix4(),center:new Vector3(),extent:{min:0,max:0},previousWorld:new Matrix4(),previousAspect:0,previousFov:0};
+  return {g,m,scans,local,physicalAtmosphere,dome,virtual:new PerspectiveCamera(45,1,.1,500),eye:new Vector3(),target:new Vector3(),offset:new Vector3(),scratch:new Vector3(),scaleScratch:new Matrix4(),center:new Vector3(),extent:{min:0,max:0},previousWorld:new Matrix4(),previousAspect:0,previousFov:0};
  },[]);
  const last=useRef('');
  const health=useRef({programs:Array<unknown>(7).fill(null),ok:[false,false,false,false,false,false,false],failed:false,lost:false});
@@ -53,14 +54,20 @@ export default function MojaveDirectScenery({bounds,timeIndex,rainIntensity,scre
   return()=>{canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);canvas.removeAttribute('data-mojave-ready');};
  },[canvas]);
  useEffect(()=>{
-  let alive=true,loaded=0;const maps:Array<Texture>=[];const loader=new TextureLoader(),abort=new AbortController();
+  let alive=true,loaded=0,atmosphereDone=!data.physicalAtmosphere;const maps:Array<Texture>=[];const loader=new TextureLoader(),abort=new AbortController();
   mapsReady.current=false;const aniso=renderer.capabilities.getMaxAnisotropy();
   const failed=()=>{if(alive){health.current.failed=true;canvas.removeAttribute('data-mojave-ready');if(group.current)group.current.visible=false;}};
-  const accept=(i:number,t:Texture)=>{if(!alive){t.dispose();return;}maps[i]=t;loaded++;if(loaded===MOJAVE_TEXTURE_PATHS.length+2){data.m.setTextures(maps);mapsReady.current=true;last.current='';}};
+  const ready=()=>{if(loaded===MOJAVE_TEXTURE_PATHS.length+2&&atmosphereDone){data.m.setTextures(maps);mapsReady.current=true;last.current='';}};
+  const accept=(i:number,t:Texture)=>{if(!alive){t.dispose();return;}maps[i]=t;loaded++;ready();};
+  canvas.setAttribute('data-mojave-atmosphere',data.physicalAtmosphere?'loading':'off');
+  if(data.physicalAtmosphere)fetchVerifiedMojaveAtmosphere(abort.signal,getMojaveAtmosphereDayTop()).then(result=>{
+   if(!alive)return;const t=makeMojaveAtmosphereTexture(result.bits);maps[MOJAVE_TEXTURE_PATHS.length+2]=t;data.m.setAtmosphere(t,result.displayScale);canvas.setAttribute('data-mojave-atmosphere','physical-day');atmosphereDone=true;ready();
+  }).catch(()=>{if(!alive)return;canvas.setAttribute('data-mojave-atmosphere','fallback-original');atmosphereDone=true;ready();});
+
   for(const [i,url] of MOJAVE_TEXTURE_PATHS.entries())loader.load(url,t=>accept(i,configureMojaveTexture(t,i,aniso)),undefined,failed);
   fetch(MOJAVE_SHADOW_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic visibility missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length,mojaveShadowTexture(new Uint8Array(buffer))),failed).catch(failed);
   fetch(MOJAVE_SHRUB_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic plant atlas missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length+1,mojaveShrubTexture(new Uint8Array(buffer))),failed).catch(failed);
-  return()=>{alive=false;abort.abort();mapsReady.current=false;for(const t of maps)t?.dispose();};
+  return()=>{alive=false;abort.abort();mapsReady.current=false;for(const t of maps)t?.dispose();canvas.removeAttribute('data-mojave-atmosphere');};
  },[data,renderer,canvas]);
  useEffect(()=>()=>{Object.values(data.g).forEach(g=>g.dispose());data.dome.dispose();data.scans.shrub.geometry.dispose();data.scans.rock.geometry.dispose();data.m.dispose();},[data]);
  // Drei OrbitControls updates at -1; normal frame priority 0 runs before EffectComposer priority 1.

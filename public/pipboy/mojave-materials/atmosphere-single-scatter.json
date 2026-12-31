@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "width": 128,
+  "height": 64,
+  "layers": 4,
+  "gutter": 1,
+  "skySteps": 96,
+  "transSteps": 128,
+  "format": "RGBA16F little endian, linear; dawn/day/sunset raw single scattering and solar transmittance; one copied edge row at top/bottom of each layer",
+  "sha256": "6263af5fd5049e167053ed917d878972f6f1f4d2641d5729b197ce73dc1bd68f",
+  "sunDirections": [
+    [
+      -0.7873466591789563,
+      0.17715299831526518,
+      -0.5905099943842173
+    ],
+    [
+      0.6794566519308167,
+      0.6394886135819453,
+      -0.3597123451398442
+    ],
+    [
+      0.620453387463585,
+      0.1163350101494222,
+      -0.7755667343294813
+    ],
+    [
+      -0.6246950475544243,
+      0.4685212856658182,
+      -0.6246950475544243
+    ]
+  ],
+  "dayTop": "#326fa9",
+  "dayReferenceRadiance": [
+    0.005963801958438291,
+    0.009246633199970955,
+    0.015628475611328463
+  ],
+  "dayTargetLuminance": 0.14911561352525418,
+  "displayScale": 16.55098196186801,
+  "observerAltitude": 1360.1149618411764,
+  "earthRadius": 6371000.0,
+  "topAltitude": 80000.0,
+  "rayleighScale": 8000.0,
+  "aerosolScale": 1200.0,
+  "betaR": [
+    5.802e-06,
+    1.3558e-05,
+    3.31e-05
+  ],
+  "betaMExt": 0.00013806776226535605,
+  "betaMScat": 0.00012426098603882045,
+  "visualRange": 70000.0,
+  "g": 0.76,
+  "demScale": 0.034,
+  "lightSourceSHA256": "667ed35c1b7000fd42857718a7ff6ad7e1d78cc2b35eafaa282d534960b9e3df",
+  "materialSourceSHA256": "21e33aeb918939c6511b90de7459466ee710be46abdb90fe860e712dd25cf97d",
+  "minSky": 0.00023636297728081337,
+  "maxSky": 0.8039033616195758,
+  "elapsed": 0.4582401719999325,
+  "peakRSSKiB": 56928,
+  "limits": "Illustrative aerosol VISUAL_RANGE, three-band RGB, no ozone, no multiple scattering, no observed weather, no ground reflection, observer altitude tied to uniform DEM scenic scale; fictional near-road foreground."
+}
