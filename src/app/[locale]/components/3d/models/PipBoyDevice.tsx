@@ -6,9 +6,10 @@ import { useFrame } from '@react-three/fiber';
 import {
   MeshStandardMaterial, Material, InstancedMesh, Matrix4, Quaternion, Vector3, Euler, Group, type BufferGeometry,
 } from 'three';
-import { createRoundedPanelGeometry, createKnurlGeometry, createPanelBatchGeometry, PIPBOY_PANEL_BATCHES, type PanelSpec } from './pipBoyGeometry';
+import { createRoundedPanelGeometry, createKnurlGeometry, createPanelBatchGeometry, PIPBOY_PANEL_BATCHES, setWearAttribute, type PanelSpec } from './pipBoyGeometry';
 import { PipBoyDeviceProps } from '../types';
 import { createEnamelTextures } from './pipBoyEnamel';
+import { withEnamelWear } from './pipBoyWear';
 import { usePipBoyStore } from '../store';
 import { KNOB_LAYOUT, KNOB_X, KNOB_Z, knobDetent, approachKnobAngle, type KnobId } from './pipBoyKnobs';
 
@@ -24,21 +25,21 @@ function Panel({ size, at, radius, material, rotation, shadow = false }: {
 }
 
 /** Same-material static parts share one draw, retaining all original vertices. */
-function PanelBatch({ specs, material, shadow = false }: {
-  specs: readonly PanelSpec[]; material: Material; shadow?: boolean;
+function PanelBatch({ specs, material, shadow = false, wear }: {
+  specs: readonly PanelSpec[]; material: Material; shadow?: boolean; wear?:'paint'|'trim';
 }) {
-  const geometry = useMemo(() => createPanelBatchGeometry(specs), [specs]);
+  const geometry = useMemo(() => createPanelBatchGeometry(specs, wear), [specs, wear]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return <mesh geometry={geometry} material={material} castShadow={shadow} receiveShadow />;
 }
 
 /** Repeated details share one rounded geometry and one draw call. */
-function RepeatedPanels({ size, positions, radius, material, rotation }: {
-  size: XYZ; positions: XYZ[]; radius: number; material: Material; rotation?: XYZ;
+function RepeatedPanels({ size, positions, radius, material, rotation, wearSafe=false }: {
+  size: XYZ; positions: XYZ[]; radius: number; material: Material; rotation?: XYZ; wearSafe?:boolean;
 }) {
   const ref = useRef<InstancedMesh>(null);
   const [x, y, z] = size;
-  const geometry = useMemo(() => createRoundedPanelGeometry([x, y, z], radius), [x, y, z, radius]);
+  const geometry = useMemo(() => {const g=createRoundedPanelGeometry([x,y,z],radius);return wearSafe?setWearAttribute(g):g;}, [x,y,z,radius,wearSafe]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -77,11 +78,11 @@ export default function PipBoyDevice({
   const isNight = timeIndex === 3;
   const textures = useMemo(() => createEnamelTextures(), []);
   const materials = useMemo(() => ({
-    paint: new MeshStandardMaterial({
+    paint: withEnamelWear(new MeshStandardMaterial({
       map: textures.map, roughnessMap: textures.surface, bumpMap: textures.surface,
       bumpScale: .007, roughness: 1, metalness: 0,
-    }),
-    trim: new MeshStandardMaterial({ color: '#4b5547', roughness: .51, metalness: 0 }),
+    })),
+    trim: withEnamelWear(new MeshStandardMaterial({ color: '#4b5547', roughness: .51, metalness: 0 })),
     rubber: new MeshStandardMaterial({ color: '#353a33', roughness: .92, metalness: 0 }),
     recess: new MeshStandardMaterial({ color: '#171b18', roughness: .86, metalness: 0 }),
     steel: new MeshStandardMaterial({ color: '#a5aea5', roughness: .33, metalness: 1 }),
@@ -101,8 +102,8 @@ export default function PipBoyDevice({
     <group>
       {/* Layered enclosure and recessed display gasket. The original panels
           are batched only by identical surface material and shadow behavior. */}
-      <PanelBatch specs={PIPBOY_PANEL_BATCHES.paint} material={materials.paint} shadow />
-      <PanelBatch specs={PIPBOY_PANEL_BATCHES.trim} material={materials.trim} shadow />
+      <PanelBatch specs={PIPBOY_PANEL_BATCHES.paint} material={materials.paint} wear="paint" shadow />
+      <PanelBatch specs={PIPBOY_PANEL_BATCHES.trim} material={materials.trim} wear="trim" shadow />
       <PanelBatch specs={PIPBOY_PANEL_BATCHES.rubber} material={materials.rubber} />
       <PanelBatch specs={PIPBOY_PANEL_BATCHES.lips} material={materials.darkMetal} />
 
@@ -134,7 +135,7 @@ export default function PipBoyDevice({
       {showStraps && [-1, 1].map(sign => (
         <group key={sign} position={[0, sign * 1.70, -.20]} rotation={[sign * .2, 0, 0]}>
           <RepeatedPanels size={[.035, .29, .035]} positions={[-1.16, -.58, 0, .58, 1.16].map((x): XYZ => [x, 0, .087])}
-            radius={.010} material={materials.trim} />
+            radius={.010} material={materials.trim} wearSafe />
         </group>
       ))}
 

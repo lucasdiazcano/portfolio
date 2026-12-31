@@ -1,4 +1,4 @@
-import { CylinderGeometry, Matrix4, Quaternion, Vector3, Euler } from 'three';
+import { CylinderGeometry, Matrix4, Quaternion, Vector3, Euler, BufferAttribute, type BufferGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -42,10 +42,31 @@ export const PIPBOY_PANEL_BATCHES = {
   ],
 } as const satisfies Record<string, readonly PanelSpec[]>;
 
-export function createPanelBatchGeometry(specs: readonly PanelSpec[]) {
+export const WEAR_ATTRIBUTE='aPipWear';
+/** Convexity/contact proxy only, not a measured wear rate. Planar face normals
+ * are exactly zero; this value is computed before panel transforms at mesh creation. */
+export function wearExposure(normal:readonly [number,number,number],strength:number){
+  const [x,y,z]=normal,l=Math.hypot(x,y,z);if(!(l>0)||!Number.isFinite(strength))return 0;
+  const curved=Math.max(0,1-Math.max(Math.abs(x),Math.abs(y),Math.abs(z))/l);
+  const t=Math.max(0,Math.min(1,(curved-.025)/(.24-.025)));
+  return t*t*(3-2*t)*Math.max(0,Math.min(1,strength));
+}
+export function panelWearStrength(batch:'paint'|'trim'|undefined,at:readonly [number,number,number]){
+  if(batch==='paint')return .62;
+  if(batch==='trim')return Math.abs(at[0])>2?.96:.8;
+  return 0;
+}
+export function setWearAttribute<T extends BufferGeometry>(geometry:T,strength=0):T{
+  const normals=geometry.attributes.normal,weights=new Float32Array(normals.count);
+  if(strength>0)for(let i=0;i<normals.count;i++)weights[i]=wearExposure([normals.getX(i),normals.getY(i),normals.getZ(i)],strength);
+  geometry.setAttribute(WEAR_ATTRIBUTE,new BufferAttribute(weights,1));return geometry;
+}
+
+export function createPanelBatchGeometry(specs: readonly PanelSpec[],wear?:'paint'|'trim') {
   if (specs.length === 0) throw new Error('Empty panel batch');
   const inputs = specs.map(spec => {
     const g = createRoundedPanelGeometry(spec.size, spec.radius);
+    if(wear)setWearAttribute(g,panelWearStrength(wear,spec.at));
     const [rx, ry, rz] = spec.rotation ?? [0,0,0];
     const q = new Quaternion().setFromEuler(new Euler(rx,ry,rz));
     const m = new Matrix4().compose(new Vector3(...spec.at), q, new Vector3(1,1,1));
