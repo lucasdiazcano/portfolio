@@ -18,10 +18,10 @@ for(const locale of ['en','es']){
    if(j)assert(rows[j-1].y-r.y>=Math.max(r.size,rows[j-1].size)*.80,locale+': overlapping line');
   }
   const bottom=rows.at(-1).y-rows.at(-1).size*.5;
-  assert(bottom>L.detailButtonY+L.detailButtonHeight/2+.03,locale+' '+p.title+' bottom '+bottom);
+  assert(bottom>L.detailButtonY+L.detailButtonHeight/2+.08,locale+' '+p.title+' bottom '+bottom);
   const title=monoLines(p.title,2.70,.183),meta=monoLines([p.client,p.location,p.sector].filter(Boolean).join(' · '),2.7,.132),tech=monoLines(p.technologies.join(' / '),2.70,.132);
   const previewBottom=.72-title.length*.225-meta.length*.175-.22-tech.length*.165-.066;
-  assert(previewBottom>L.detailButtonY+L.detailButtonHeight/2+.035,locale+' preview overlap '+previewBottom);
+  assert(previewBottom>L.detailButtonY+L.detailButtonHeight/2+.085,locale+' preview overlap '+previewBottom);
   assert(projectListTitle(p.title).length<=2);
   for(let j=0;j<3;j++)assert.deepEqual(hit(L.rowX,L.rowY-j*L.rowStep,i,3),j===i?{kind:'open'}:{kind:'select',index:j});
   assert.deepEqual(hit(L.openX,L.detailButtonY,i,3),{kind:'open'});

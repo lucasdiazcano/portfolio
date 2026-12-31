@@ -1,11 +1,12 @@
 import type { PortfolioProject } from '../store/usePipBoyStore';
+import {CRT_TYPE, baselineAdvance} from './pipBoyTypography';
 import { wrapCompact } from './pipBoyCompact';
 
 /** Orthographic design coordinates on the actual CRT, not CSS. The local
  * DejaVu Sans Mono font has 0.602 em advance. A 4% horizontal reserve
  * accommodates screen clipping, glyph overhang and bilingual diacritics. */
 export const PROJECT_LAYOUT = {
-  left:-2.76, right:2.76, column:-.10, divider:-.25,
+  left:CRT_TYPE.left, right:CRT_TYPE.right, column:-.10, divider:-.25,
   rowX:-1.53, rowWidth:2.46, rowY:.60, rowHeight:.48, rowStep:.57,
   maxRows:4, titleX:-2.43, titleWidth:2.11, titleSize:.145,
   detailButtonY:-1.46, detailButtonHeight:.35, openX:1.30, openWidth:2.55,
@@ -28,10 +29,15 @@ export interface CRTLine {text:string; x:number;y:number;size:number;kind:'label
 export function projectDetailLines(p:PortfolioProject,es:boolean):CRTLine[]{
   const lines:CRTLine[]=[];
   const x=PROJECT_LAYOUT.left,width=PROJECT_LAYOUT.right-x;
-  let y=1.40;
+  let y=1.40, previous:CRTLine|undefined, pendingGap=0;
   const section=(text:string,size:number,kind:CRTLine['kind'],gap=0)=>{
-    for(const row of monoLines(text,width,size)){lines.push({text:row,x,y,size,kind});y-=size*1.21;}
-    y-=gap;
+    const rows=monoLines(text,width,size);
+    const leading=kind==='title'?CRT_TYPE.titleLeading:kind==='label'?CRT_TYPE.labelLeading:CRT_TYPE.bodyLeading;
+    for(const row of rows){
+      if(previous)y-=baselineAdvance(previous.size,size,leading)+pendingGap;
+      const line={text:row,x,y,size,kind};lines.push(line);previous=line;pendingGap=0;
+    }
+    pendingGap=gap;
   };
   section(p.title,.205,'title',.04);
   section([p.client,p.location,p.sector].filter(Boolean).join(' · '),.145,'body',.075);

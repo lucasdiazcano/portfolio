@@ -24,9 +24,9 @@ const vw=4.18*3.3/2.24,vh=4.18;
  const ds=await canvas.evaluate(c=>({rect:c.getBoundingClientRect().toJSON(),d:+c.dataset.fitDistance,size:c.dataset.focusScreenSize.split(',').map(Number)})),scale=ds.rect.height/(2*Math.tan(Math.PI/8)*ds.d);
  const click=async(x,y)=>{const px=ds.rect.x+ds.rect.width/2+x/vw*ds.size[0]*scale,py=ds.rect.y+ds.rect.height/2-y/vh*ds.size[1]*scale;if(touch)await page.touchscreen.tap(px,py);else await page.mouse.click(px,py)};
  await shot('focused-13');await key('s');await wait(0);await shot('focused-0');
- await click(0,.58-5*.37);await wait(5);await key('s');await wait(6);await shot('focused-6');
- await click(0,.58-5*.37);await wait(11);await key('s');await wait(12);await click(0,.58-.37);await wait(13);
- await click(0,.58-3*.37);await page.waitForTimeout(250);await wait(13);await key('s');await wait(0);await key('w');await wait(13);
+ await click(0,.51-4*.43);await wait(4);await key('s');await wait(5);await shot('focused-5');
+ await click(0,.51-4*.43);await wait(9);await key('s');await wait(10);await click(0,.51-3*.43);await wait(13);
+ await click(0,.51-4*.43);await page.waitForTimeout(250);await wait(13);await key('s');await wait(0);await key('w');await wait(13);
  }
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);rows.push({locale,motion,touch,arm,seen,firstDraws,errors,external});console.log('PASS',arm,locale,seen.length,firstDraws);await page.close();
  }

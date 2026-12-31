@@ -1,10 +1,11 @@
+import {CRT_TYPE} from './pipBoyTypography';
 import {monoLines} from './pipBoyProjectLayout';
 /** Four actual store items, matching the compact NAME/ROLE/EMPLOYMENT/STATUS
  * semantics. The full-width lower panel preserves long real portfolio data. */
 export const STATS_LAYOUT={
- left:-2.76,right:2.76,rowRight:1.12,rowY:.69,rowStep:.28,rowHeight:.25,
+ left:CRT_TYPE.left,right:CRT_TYPE.right,rowRight:1.12,rowY:.69,rowStep:.28,rowHeight:.25,
  labelX:-2.64,valueX:-1.59,valueSize:.145,photoX:1.86,photoY:.28,photoSize:1.06,
- dividerY:-.34,detailHeadingY:-.47,bodyY:-.66,bodySize:.135,lineStep:.158,
+ dividerY:-.34,detailHeadingY:-.45,bodyY:-.63,bodySize:.135,lineStep:.135*CRT_TYPE.bodyLeading,
 } as const;
 export interface StatsProfile {name:string;title:string;about:string;employment:{position:string;company:string;period:string;description:string};}
 export function statsRows(p:StatsProfile,es:boolean){
@@ -24,8 +25,16 @@ export function statsDetails(p:StatsProfile,es:boolean,index:number){
   case 2:label=es?'EMPLEO ACTUAL':'CURRENT EMPLOYMENT';fields=[p.employment.company+' · '+p.employment.period,p.employment.description];break;
   default:label=es?'ESTADO':'STATUS';fields=[es?'Disponible':'Available'];break;
  }
- const L=STATS_LAYOUT,lines=fields.flatMap(f=>monoLines(f,L.right-L.left,L.bodySize));
- return {label,lines:lines.map((text,i)=>({text,x:L.left,y:L.bodyY-i*L.lineStep,size:L.bodySize}))};
+ const L=STATS_LAYOUT;
+ let y=L.bodyY;
+ const lines=fields.flatMap((f,field)=>{
+   if(field) y-=CRT_TYPE.paragraphGap;
+   return monoLines(f,L.right-L.left,L.bodySize).map(text=>{
+     const line={text,x:L.left,y,size:L.bodySize,field};
+     y-=L.lineStep;return line;
+   });
+ });
+ return {label,lines};
 }
 export function statsSelectionFromUv(u:number,v:number,w:number,h:number):number|null{
  if(![u,v,w,h].every(Number.isFinite)||u<0||u>1||v<0||v>1||w<=0||h<=0)return null;

@@ -1,6 +1,8 @@
+import {registerHooks} from 'node:module';
+registerHooks({resolve(s,c,n){try{return n(s,c)}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND'&&s.startsWith('.')&&!s.endsWith('.ts'))return n(s+'.ts',c);throw e}}});
 import assert from 'node:assert/strict';
 import {PORTFOLIO_SKILLS} from '../src/app/[locale]/components/3d/hooks/pipBoySkillsData.ts';
-import {SKILL_LAYOUT as L,skillWindow,skillRowY,skillSelectionFromUv,skillLevelFraction,skillBarRects} from '../src/app/[locale]/components/3d/ui/pipBoySkillLayout.ts';
+const {SKILL_LAYOUT:L,skillWindow,skillRowY,skillSelectionFromUv,skillLevelFraction,skillBarRects}=await import('../src/app/[locale]/components/3d/ui/pipBoySkillLayout.ts');
 import {MKIV_LAYOUT} from '../src/app/[locale]/components/3d/models/mkIVLayout.ts';
 import {CRT_VIEW_HEIGHT,crtViewWidth} from '../src/app/[locale]/components/3d/ui/pipBoyScreen.ts';
 const vH=CRT_VIEW_HEIGHT,vW=crtViewWidth(MKIV_LAYOUT.screen.width,MKIV_LAYOUT.screen.height),advance=1233/2048;
@@ -29,7 +31,8 @@ for(let selected=0;selected<PORTFOLIO_SKILLS.length;selected++){
  if(win.count>1)assert.equal(hit(0,skillRowY(0)-L.rowStep/2,selected),null);
  if(win.count<L.rows)assert.equal(hit(0,skillRowY(win.count),selected),null);
 }
-assert.equal(seen.size,14);assert.deepEqual([...windows],['0:6','6:6','12:2']);assert.equal(maxTriangles,24);
+assert(.79-.104/2-(L.rowY+L.rowHeight/2)>=.05);assert(skillRowY(L.rows-1)-L.rowHeight/2-(L.footerY+.126/2)>=.08);
+assert.equal(seen.size,14);assert.deepEqual([...windows],['0:5','5:5','10:4']);assert.equal(maxTriangles,20);
 for(const label of ['Technical','Tools','Professional','Técnica','Herramientas','Profesional'])assert(L.categoryX+advance*L.categorySize*Array.from(label).length<=L.barLeft-.1,label);
 assert(L.barLeft+L.barWidth<=L.levelX-3*.142*advance-.1);assert.equal(skillLevelFraction(NaN),0);assert.equal(skillLevelFraction(-1),0);assert.equal(skillLevelFraction(101),1);
 assert.equal(skillSelectionFromUv(NaN,0,vW,vH,0,14),null);

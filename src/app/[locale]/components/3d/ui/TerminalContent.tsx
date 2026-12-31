@@ -6,6 +6,7 @@ import { useRef, useState, useEffect, useCallback, type ReactNode } from 'react'
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import gsap from 'gsap';
+import {CRT_TYPE} from './pipBoyTypography';
 import { PIPBOY_COLORS } from '../types';
 import { usePipBoyStore, PIPBOY_TABS, selectCurrentTab, selectIsViewingDetail, type PipBoyStore, type PipBoyTab } from '../store';
 import { StatsView, ProjectListView, ProjectDetailView, SkillsView, DataView } from './views';
@@ -316,8 +317,8 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
 
           {/* Footer */}
           <Text 
-            position={[0, -1.85, 0]} 
-            fontSize={0.12} 
+            position={[0, CRT_TYPE.statusY, 0]}
+            fontSize={CRT_TYPE.statusSize}
             color={PIPBOY_COLORS.screenAccent} 
             anchorX="center"
           >

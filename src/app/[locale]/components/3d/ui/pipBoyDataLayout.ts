@@ -1,8 +1,9 @@
+import {CRT_TYPE} from './pipBoyTypography';
 import {monoLines} from './pipBoyProjectLayout';
 /** Three existing compact/store archive categories, keeping public contact
  * information purely as display. No external navigation or fake credentials. */
 export const DATA_LAYOUT={
- left:-2.76,right:2.76,rowX:-1.53,rowWidth:2.46,rowY:.60,rowStep:.57,rowHeight:.48,
+ left:CRT_TYPE.left,right:CRT_TYPE.right,rowX:-1.53,rowWidth:2.46,rowY:.60,rowStep:.57,rowHeight:.48,
  rowTitleX:-2.36,column:-.10,detailWidth:2.76,footerY:-1.56,
 } as const;
 export interface ArchiveData{
@@ -21,7 +22,7 @@ export function archiveDetailLines(item:ReturnType<typeof archiveItems>[number])
  const L=DATA_LAYOUT;let y=.53;
  return item.fields.flatMap((field,i)=>{
   const size=i===0?.178:.149;
-  const rows=monoLines(field,L.detailWidth,size).map(text=>{const line={text,x:L.column,y,size,primary:i===0};y-=size*1.24;return line;});y-=.085;return rows;
+  const rows=monoLines(field,L.detailWidth,size).map(text=>{const line={text,x:L.column,y,size,primary:i===0};y-=size*CRT_TYPE.bodyLeading;return line;});y-=CRT_TYPE.sectionGap;return rows;
  });
 }
 export function dataSelectionFromUv(u:number,v:number,w:number,h:number):number|null{

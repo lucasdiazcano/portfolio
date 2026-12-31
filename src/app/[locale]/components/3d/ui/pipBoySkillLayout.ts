@@ -1,7 +1,8 @@
+import {CRT_TYPE} from './pipBoyTypography';
 /** Standard physical CRT skill rows, fixed pages so clicking a visible row
  * never causes that row to jump under the pointer. The compact UI is separate. */
 export const SKILL_LAYOUT={
-  left:-2.76,right:2.76,rowY:.58,rowStep:.37,rowHeight:.31,rows:6,
+  left:CRT_TYPE.left,right:CRT_TYPE.right,rowY:.51,rowStep:.43,rowHeight:.34,rows:5,
   indexX:-2.66,nameX:-2.30,categoryX:-.80,nameSize:.151,categorySize:.117,
   barLeft:.78,barWidth:1.36,barHeight:.105,levelX:2.66,
   footerY:-1.56,

@@ -2,6 +2,7 @@ import {registerHooks} from 'node:module';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 registerHooks({resolve(s,c,n){try{return n(s,c)}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND'&&s.startsWith('.')&&!s.endsWith('.ts'))return n(s+'.ts',c);throw e}}});
+const {CRT_TYPE,textBottom,textTop}=await import('../src/app/[locale]/components/3d/ui/pipBoyTypography.ts');
 const {STATS_LAYOUT:L,statsRows,statsDetails,statsRowY,statsSelectionFromUv,containedPortrait}=await import('../src/app/[locale]/components/3d/ui/pipBoyStatsLayout.ts');
 const {MKIV_LAYOUT}=await import('../src/app/[locale]/components/3d/models/mkIVLayout.ts');
 const {CRT_VIEW_HEIGHT,crtViewWidth}=await import('../src/app/[locale]/components/3d/ui/pipBoyScreen.ts');
@@ -25,7 +26,15 @@ for(const locale of ['en','es']){
   const detail=statsDetails(p,es,i),full=normalize(detail.lines.map(r=>r.text).join(' ')),expected=i===0?[p.title,p.about]:i===1?[p.employment.position]:i===2?[p.employment.company,p.employment.period,p.employment.description]:[es?'Disponible':'Available'];
   for(const f of expected)assert(full.includes(normalize(f)),locale+' missing '+f);
   for(const line of detail.lines)assert(line.x+advance*line.size*Array.from(line.text).length<=L.right);
-  const bottom=detail.lines.at(-1).y-L.bodySize/2;assert(bottom> -1.85+.06+.04,locale+' detail overlaps status');
+  const bottom=detail.lines.at(-1).y-L.bodySize/2;assert(bottom>textTop(CRT_TYPE.statusY,CRT_TYPE.statusSize)+CRT_TYPE.minimumClearance,locale+' detail overlaps status');
+  assert(textBottom(L.detailHeadingY,.115)-textTop(L.bodyY,L.bodySize)>=CRT_TYPE.minimumClearance);
+  assert(L.dividerY-.006-textTop(L.detailHeadingY,.115)>=CRT_TYPE.minimumClearance);
+  assert(textBottom(CRT_TYPE.statusY,CRT_TYPE.statusSize)>=-vh/2+.08);
+  for(let j=1;j<detail.lines.length;j++){
+    const prev=detail.lines[j-1],cur=detail.lines[j];
+    assert(prev.y-cur.y>=L.lineStep-1e-12);
+    if(cur.field!==prev.field)assert(prev.y-cur.y>=L.lineStep+CRT_TYPE.paragraphGap-1e-12);
+  }
   result.push({locale,index:i,fields:expected.length,lines:detail.lines.length,bottom});
  }
 }
