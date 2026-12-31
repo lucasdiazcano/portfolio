@@ -13,6 +13,8 @@ import type { BenchmarkTour } from './benchmark';
 import PortenoCorner from './PortenoCorner';
 import { Block, Sign } from './ScenePrimitives';
 import {makeGroundMaterial,applyMetricGroundUV} from './groundRender';
+import {buildDistrictFacades} from './facadeGeometry';
+import {FacadeWall,FacadeWindows} from './FacadeLayer';
 import { BUILDINGS, GALLERY, groundHeight, MUSEUM_ROOMS, nearbyExhibit, SPAWN, WORLD_BOUNDS, type MuseumRoom } from './world';
 
 export type CameraView = 'isometric' | 'third-person';
@@ -42,31 +44,6 @@ interface SceneProps {
   onReadRoom: (index: number) => void;
   onNavigate: (command: GameInput['command']) => void;
   onNavigationStatus: (status: NavigationStatus) => void;
-}
-
-/** Instances facade windows with one geometry and one material per building. */
-function Windows({ x, z, width, depth, height }: typeof BUILDINGS[number]) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const columns = Math.floor(width / 2);
-  const floors = Math.floor((height - 2) / 2.5);
-  useEffect(() => {
-    const dummy = new THREE.Object3D();
-    let index = 0;
-    for (let floor = 0; floor < floors; floor++) {
-      for (let column = 0; column < columns; column++) {
-        dummy.position.set(x - width / 2 + 1 + column * 2, 2.5 + floor * 2.5, z + depth / 2 + 0.02);
-        dummy.updateMatrix();
-        ref.current?.setMatrixAt(index++, dummy.matrix);
-      }
-    }
-    if (ref.current) {
-      ref.current.instanceMatrix.needsUpdate = true;
-      ref.current.computeBoundingSphere();
-    }
-  }, [columns, depth, floors, width, x, z]);
-  return <instancedMesh ref={ref} args={[undefined, undefined, columns * floors]}>
-    <boxGeometry args={[0.8, 1.1, 0.06]} /><meshStandardMaterial color="#ffc98c" emissive="#efaa63" emissiveIntensity={0.65} />
-  </instancedMesh>;
 }
 
 /** Instances repeating scenery blocks (road markings, crosswalks, skyline) into one draw call. */
@@ -111,6 +88,8 @@ function MetricGround({at,size,surface,quality}:{at:[number,number,number];size:
 /** Provides a readable, walkable district and a walkable museum of the owner’s career. */
 function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, 'rooms' | 'spanish' | 'view' | 'quality'> & { cutaway: boolean }) {
   const surfaces=useMemo(()=>({road:makeGroundMaterial('asphalt'),sidewalk:makeGroundMaterial('concrete')}),[]);
+  const facades=useMemo(()=>({isometric:buildDistrictFacades(BUILDINGS,'isometric'),'third-person':buildDistrictFacades(BUILDINGS,'third-person')}),[]);
+  const facade=facades[view];
   useLayoutEffect(()=>{surfaces.road.setQuality(quality);surfaces.sidewalk.setQuality(quality)},[surfaces,quality]);
   useEffect(()=>()=>{surfaces.road.dispose();surfaces.sidewalk.dispose()},[surfaces]);
   return <>
@@ -133,11 +112,11 @@ function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, '
     {BUILDINGS.map((building, index) => {
       const b = { ...building, height: view === 'isometric' ? Math.min(building.height, 6) : building.height };
       return <group key={index}>
-      <Block at={[b.x, b.height / 2, b.z]} size={[b.width, b.height, b.depth]} color={b.color} />
+      <FacadeWall key={view} data={facade.walls[index]} color={b.color} />
       <Block at={[b.x, b.height, b.z]} size={[b.width + 0.5, 0.35, b.depth + 0.5]} color="#b3b0a5" />
       <Block at={[b.x, 1.3, b.z + b.depth / 2 + 0.08]} size={[b.width, 2.6, 0.15]} color="#343e43" />
-      <Windows {...b} />
     </group>; })}
+    <FacadeWindows key={view} frames={facade.frames} panes={facade.panes} />
     <PortenoCorner rooms={rooms} spanish={spanish} cutaway={cutaway} />
     <MuseumRooms rooms={rooms} spanish={spanish} cutaway={cutaway} />
     <Sign text="DISTRITO" at={[-17, view === 'isometric' ? 5.3 : 10.2, 14.1]} size={1.2} color="#d7ffb1" />
