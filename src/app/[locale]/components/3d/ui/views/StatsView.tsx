@@ -1,5 +1,7 @@
 'use client';
 import {useLocale} from 'next-intl';
+import {useLayoutEffect} from 'react';
+import {useCrtInvalidation} from '../../render/crtInvalidationContext';
 import {useTexture} from '@react-three/drei';
 import Text from '../PipBoyText';
 import {PIPBOY_COLORS as C} from '../../types';
@@ -10,7 +12,8 @@ import {STATS_LAYOUT as L,statsRows,statsDetails,statsRowY,containedPortrait} fr
 /** Real existing local portrait, enlarged and framed without a decorative
  * per-frame overlay. Profile assets stay local. */
 function ProfileImage(){
- const texture=useTexture('/profile.png');
+ const texture=useTexture('/profile.png'),revisions=useCrtInvalidation();
+ useLayoutEffect(()=>{revisions?.mark();return()=>{revisions?.mark()}},[texture,revisions]);
  const image=texture.image as {width:number;height:number};
  const size=containedPortrait(image.width,image.height,L.photoSize);
  return <group position={[L.photoX,L.photoY,0]}>

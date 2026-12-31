@@ -4,6 +4,7 @@ import { useRef, useState, useEffect, useMemo, useLayoutEffect, type RefObject }
 import { useLocale } from 'next-intl';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RenderTexture, OrthographicCamera } from '@react-three/drei';
+import CrtRenderTexture from '../render/CrtRenderTexture';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 
@@ -44,6 +45,10 @@ interface PipBoyTerminalProps {
  */
 export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
   const groupRef=useRef<THREE.Group>(null);
+  const localScreenRef=useRef<THREE.Mesh>(null);
+  const actualScreenRef=screenRef??localScreenRef;
+  const [passMode]=useState(()=>typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('crtPass'));
+  const dreiReference=passMode==='drei',cached=passMode!=='continuous';
   const screenGeometry=useMemo(()=>createMkIVScreen(MKIV_LAYOUT.screen.width,MKIV_LAYOUT.screen.height,MKIV_LAYOUT.screen.radius),[]);
   useEffect(()=>()=>screenGeometry.dispose(),[screenGeometry]);
   const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
@@ -226,6 +231,21 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
     }
   });
 
+  const terminalScene=<>
+              <OrthographicCamera
+                makeDefault
+                manual
+                left={-viewWidth / 2}
+                right={viewWidth / 2}
+                top={CRT_VIEW_HEIGHT / 2}
+                bottom={-CRT_VIEW_HEIGHT / 2}
+                near={0.1}
+                far={100}
+                position={[0, 0, 5]}
+              />
+              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} compactRevision={compact?JSON.stringify([tab,detail,selected,page,item?.label,item?.pages[page],item?.pages.length,items.length,es]):''} compact={compact?<CompactTerminal es={es} tabIndex={PIPBOY_TABS.indexOf(tab)} detail={detail} project={tab==='PROJECTS'} item={item} index={selected} count={items.length} page={page}/>:null} />
+  </>;
+  const textureProps={attach:'uniforms-uTexture-value',anisotropy:16,width:SCREEN_CONFIG.resolution[0],height:SCREEN_CONFIG.resolution[1]};
   return (
     <group 
       ref={groupRef}
@@ -246,7 +266,7 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
         />
         
         {/* Pantalla con contenido renderizado y shader CRT real */}
-        <mesh ref={screenRef} position={MKIV_LAYOUT.screen.center} geometry={screenGeometry}>
+        <mesh ref={actualScreenRef} position={MKIV_LAYOUT.screen.center} geometry={screenGeometry}>
           <shaderMaterial
             ref={crtMatRef}
             uniforms={crtUniforms}
@@ -298,25 +318,9 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
               }
             `}
           >
-            <RenderTexture
-              attach="uniforms-uTexture-value"
-              anisotropy={16}
-              width={SCREEN_CONFIG.resolution[0]}
-              height={SCREEN_CONFIG.resolution[1]}
-            >
-              <OrthographicCamera
-                makeDefault
-                manual
-                left={-viewWidth / 2}
-                right={viewWidth / 2}
-                top={CRT_VIEW_HEIGHT / 2}
-                bottom={-CRT_VIEW_HEIGHT / 2}
-                near={0.1}
-                far={100}
-                position={[0, 0, 5]}
-              />
-              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} compact={compact?<CompactTerminal es={es} tabIndex={PIPBOY_TABS.indexOf(tab)} detail={detail} project={tab==='PROJECTS'} item={item} index={selected} count={items.length} page={page}/>:null} />
-            </RenderTexture>
+            {dreiReference
+              ? <RenderTexture {...textureProps}>{terminalScene}</RenderTexture>
+              : <CrtRenderTexture {...textureProps} screenRef={actualScreenRef} cached={cached}>{terminalScene}</CrtRenderTexture>}
           </shaderMaterial>
         </mesh>
         

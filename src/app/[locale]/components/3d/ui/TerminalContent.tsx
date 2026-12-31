@@ -2,10 +2,11 @@
 
 import Text from './PipBoyText';
 import {useLocale} from 'next-intl';
-import { useRef, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useRef, useState, useEffect, useCallback, useLayoutEffect, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import gsap from 'gsap';
+import {useCrtInvalidation} from '../render/crtInvalidationContext';
 import {CRT_TYPE} from './pipBoyTypography';
 import { PIPBOY_COLORS } from '../types';
 import { usePipBoyStore, PIPBOY_TABS, selectCurrentTab, selectIsViewingDetail, type PipBoyStore, type PipBoyTab } from '../store';
@@ -17,9 +18,12 @@ import { StatsView, ProjectListView, ProjectDetailView, SkillsView, DataView } f
 function PowerOnOverlay({ onComplete }: { onComplete: () => void }) {
   const overlayRef = useRef<THREE.Mesh>(null);
   const [bootText, setBootText] = useState('');
+  const revisions=useCrtInvalidation();
   
   useEffect(() => {
     if (!overlayRef.current) return;
+    const release=revisions?.beginAnimation();
+    let finalTween:gsap.core.Tween|undefined;
     
     const bootSequence = [
       'INITIALIZING...',
@@ -31,11 +35,11 @@ function PowerOnOverlay({ onComplete }: { onComplete: () => void }) {
     const tl = gsap.timeline({
       onComplete: () => {
         // Fade out final
-        gsap.to(overlayRef.current!, {
+        finalTween=gsap.to(overlayRef.current!, {
           visible: false,
           duration: 0,
           delay: 0.3,
-          onComplete,
+          onComplete:()=>{onComplete();release?.()},
         });
       }
     });
@@ -67,9 +71,9 @@ function PowerOnOverlay({ onComplete }: { onComplete: () => void }) {
     });
     
     return () => {
-      tl.kill();
+      tl.kill();finalTween?.kill();release?.();
     };
-  }, [onComplete]);
+  }, [onComplete,revisions]);
   
   return (
     <group position={[0, 0, 0.1]}>
@@ -94,6 +98,7 @@ interface TerminalContentProps {
   reducedMotion?: boolean;
   screenFocused?: boolean;
   compact?: ReactNode;
+  compactRevision?: string;
 }
 
 /**
@@ -167,6 +172,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
   const isViewingDetail = usePipBoyStore(selectIsViewingDetail);
   const contentRef = useRef<THREE.Group>(null);
   const [displayTab, setDisplayTab] = useState(currentTab);
+  const revisions=useCrtInvalidation();
   
   // Animación de transición entre tabs; detail never waits for decoration.
   useEffect(() => {
@@ -184,7 +190,8 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
     // Only tabs transition. Detail is real store state and appears immediately.
     if (displayTab !== currentTab) {
       const group=contentRef.current;
-      const tl = gsap.timeline();
+      const release=revisions?.beginAnimation();
+      const tl = gsap.timeline({onComplete:()=>release?.()});
       
       // Fade out + glitch
       tl.to(contentRef.current.position, {
@@ -218,9 +225,9 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
         duration: 0.1,
         ease: 'power2.out',
       });
-      return()=>{tl.kill();group.position.x=0;group.scale.set(1,1,1);group.visible=true};
+      return()=>{tl.kill();group.position.x=0;group.scale.set(1,1,1);group.visible=true;release?.()};
     }
-  }, [reducedMotion, currentTab, displayTab]);
+  }, [reducedMotion, currentTab, displayTab,revisions]);
   
   // Si estamos viendo detalle de proyecto
   const visibleTab=reducedMotion?currentTab:displayTab,visibleDetail=isViewingDetail;
@@ -259,7 +266,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
  * Contenido de la terminal que se renderiza dentro del RenderTexture
  * Ahora conectado al store de Zustand para navegación real
  */
-export default function TerminalContent({ hovered, reducedMotion = false, screenFocused = false, compact = null }: TerminalContentProps) {
+export default function TerminalContent({ hovered, reducedMotion = false, screenFocused = false, compact = null,compactRevision='' }: TerminalContentProps) {
   const es=useLocale()==='es';
   const [isPoweredOn, setIsPoweredOn] = useState(false);
   const poweredOn = useCallback(() => setIsPoweredOn(true), []);
@@ -274,6 +281,8 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
   const tab = usePipBoyStore(selectCurrentTab);
   const selected = usePipBoyStore(state => state.selectedItemIndex);
   const detail = usePipBoyStore(selectIsViewingDetail);
+  const revisions=useCrtInvalidation();
+  useLayoutEffect(()=>{revisions?.mark()},[revisions,hovered,reducedMotion,screenFocused,isPoweredOn,es,tab,selected,detail,compactRevision]);
   useEffect(() => {
     canvas.setAttribute('data-screen-ready',String(isPoweredOn || reducedMotion));
     canvas.setAttribute('data-terminal-tab',tab);
