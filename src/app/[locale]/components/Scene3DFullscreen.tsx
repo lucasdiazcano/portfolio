@@ -47,6 +47,7 @@ export default function Scene3DFullscreen() {
   // Estado de lluvia
   const [isRaining, setIsRaining] = useState(false);
   const [resetView, setResetView] = useState(0);
+  const [screenFocused,setScreenFocused]=useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const locale = useLocale();
   useEffect(() => {
@@ -73,9 +74,10 @@ export default function Scene3DFullscreen() {
         <div className="flex min-h-16 w-full flex-wrap items-center content-center gap-2 pr-[72px] sm:w-auto sm:pr-0">
           <BackButton />
           <RainControl isRaining={isRaining} onToggle={() => setIsRaining(prev => !prev)} />
-          <button type="button" aria-label={locale === 'es' ? 'Recentrar dispositivo' : 'Reset view'} onClick={() => setResetView(value => value + 1)} className="min-h-10 rounded border border-green-500/40 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300">
+          <button type="button" aria-label={locale === 'es' ? 'Recentrar dispositivo' : 'Reset view'} onClick={() => {setScreenFocused(false);setResetView(value => value + 1);}} className="min-h-10 rounded border border-green-500/40 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300">
             {locale === 'es' ? 'CENTRAR' : 'CENTER'}
           </button>
+          <button type="button" aria-pressed={screenFocused} aria-label={locale==='es'?'Pantalla: enfocar':'Screen: focus'} onClick={()=>setScreenFocused(value=>!value)} className="min-h-11 rounded border border-green-500/50 bg-black/70 px-3 py-2 font-mono text-xs text-green-200 hover:bg-green-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300 aria-pressed:bg-green-900">{locale==='es'?'PANTALLA':'SCREEN'}</button>
         </div>
         <TimeControl timeIndex={timeIndex} onTimeChange={setTimeIndex} />
       </header>
@@ -88,7 +90,7 @@ export default function Scene3DFullscreen() {
         shadows
       >
         <Suspense fallback={<PipBoyLoader />}>
-          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} />
+          <Scene3DContent timeIndex={timeIndex} rainIntensity={rainIntensity} resetView={resetView} reducedMotion={reducedMotion} screenFocused={screenFocused} screenLabel={locale==='es'?'Terminal 3D interactiva. Q/E, W/S y Enter para navegar.':'Interactive 3D terminal. Q/E, W/S and Enter to navigate.'} />
           
           {/* Post-processing effects - Sutiles para no afectar mucho el dispositivo */}
           <EffectComposer>
@@ -112,7 +114,7 @@ export default function Scene3DFullscreen() {
         </Suspense>
       </Canvas>
       </div>
-      <div className="relative z-20"><Instructions /></div>
+      <div className="relative z-20"><Instructions screenFocused={screenFocused} /></div>
     </div>
   );
 }

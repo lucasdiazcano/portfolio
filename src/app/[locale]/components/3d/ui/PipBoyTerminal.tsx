@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState, useEffect, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useRef, useState, useEffect, useMemo, useLayoutEffect, type RefObject } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { RenderTexture, OrthographicCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
@@ -12,10 +12,14 @@ import { ScreenDroplets } from '../effects';
 import { crtViewWidth, CRT_VIEW_HEIGHT, CRT_SCANLINE_DEPTH, CRT_SCANLINE_CYCLES, CRT_FLICKER, CRT_VIGNETTE } from './pipBoyScreen';
 import { SCREEN_CONFIG } from '../config';
 import { PIPBOY_COLORS } from '../types';
+import { PIPBOY_TABS, usePipBoyStore } from '../store';
+import { focusedTabFromUv } from './pipBoyScreenFocus';
 
 interface PipBoyTerminalProps {
   rainIntensity?: number;
   reducedMotion?: boolean;
+  screenFocused?: boolean;
+  screenRef?: RefObject<THREE.Mesh|null>;
   timeIndex?: number; // Para ajustar intensidad según hora del día
 }
 
@@ -23,8 +27,34 @@ interface PipBoyTerminalProps {
  * Componente principal del terminal PipBoy
  * Incluye el dispositivo, pantalla con RenderTexture, luz emisiva y efectos de lluvia
  */
-export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false }: PipBoyTerminalProps) {
+export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
   const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
+  const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera);
+  // Portal event priority can depend on which content currently occupies the texture.
+  // Capture only a matched focused tab from the actual physical CRT mesh, before
+  // any virtual-scene handlers get a chance to consume the same click.
+  useEffect(()=>{
+    if(!screenFocused || !screenRef)return;
+    const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+    let down: {x:number;y:number}|null=null;
+    function pointerDown(event:PointerEvent){down=event.isPrimary&&event.button===0?{x:event.clientX,y:event.clientY}:null;}
+    function pointerCancel(){down=null;}
+    function click(event:MouseEvent){
+      const origin=down;down=null;
+      if(!origin||Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>8||event.button!==0 || usePipBoyStore.getState().isViewingDetail || !screenRef?.current)return;
+      const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+      pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+      ray.setFromCamera(pointer,camera);
+      const [hit]=ray.intersectObject(screenRef.current,false);
+      if(!hit?.uv)return;
+      const index=focusedTabFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
+      if(index!==null){event.stopImmediatePropagation();usePipBoyStore.getState().setTab(PIPBOY_TABS[index]);}
+    }
+    canvas.addEventListener('pointerdown',pointerDown,{capture:true});
+    canvas.addEventListener('pointercancel',pointerCancel,{capture:true});
+    canvas.addEventListener('click',click,{capture:true});
+    return()=>{canvas.removeEventListener('pointerdown',pointerDown,{capture:true});canvas.removeEventListener('pointercancel',pointerCancel,{capture:true});canvas.removeEventListener('click',click,{capture:true});};
+  },[screenFocused,screenRef,canvas,camera,viewWidth]);
   const groupRef = useRef<THREE.Group>(null);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
   const crtMatRef = useRef<THREE.ShaderMaterial>(null);
@@ -49,21 +79,29 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
   // Más brillante de noche, más tenue de día
   const screenLightIntensity = timeIndex === 3 ? 2.2 : timeIndex === 0 ? 1.1 : timeIndex === 2 ? 1.4 : 0.8;
 
+  const stationary = reducedMotion || screenFocused;
+  // Child layout effect fixes the actual plane before the parent derives camera fit.
+  useLayoutEffect(() => {
+    if (!stationary || !groupRef.current) return;
+    groupRef.current.position.y = 0;
+    groupRef.current.rotation.set(0,0,0);
+    groupRef.current.updateWorldMatrix(true,true);
+  }, [stationary]);
   useFrame((state) => {
     if (groupRef.current) {
       // Movimiento flotante suave
-      groupRef.current.position.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.5) * 0.05;
-      groupRef.current.rotation.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.3) * 0.03;
-      groupRef.current.rotation.x = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.2) * 0.02;
+      groupRef.current.position.y = stationary ? 0 : Math.sin(state.clock.elapsedTime * 0.5) * 0.05;
+      groupRef.current.rotation.y = stationary ? 0 : Math.sin(state.clock.elapsedTime * 0.3) * 0.03;
+      groupRef.current.rotation.x = stationary ? 0 : Math.sin(state.clock.elapsedTime * 0.2) * 0.02;
     }
     
     // Efecto de parpadeo sutil en la luz de la pantalla
     if (screenLightRef.current) {
-      const flicker = reducedMotion ? 1 : 1 + Math.sin(state.clock.elapsedTime * 30) * 0.02;
+      const flicker = stationary ? 1 : 1 + Math.sin(state.clock.elapsedTime * 30) * 0.02;
       screenLightRef.current.intensity = screenLightIntensity * flicker;
     }
     if (crtMatRef.current) {
-      crtMatRef.current.uniforms.uTime.value = reducedMotion ? 0 : state.clock.elapsedTime;
+      crtMatRef.current.uniforms.uTime.value = stationary ? 0 : state.clock.elapsedTime;
     }
   });
 
@@ -87,7 +125,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
         />
         
         {/* Pantalla con contenido renderizado y shader CRT real */}
-        <mesh position={[0, 0, 0.15]}>
+        <mesh ref={screenRef} position={[0, 0, 0.15]}>
           <planeGeometry args={[SCREEN_CONFIG.width, SCREEN_CONFIG.height]} />
           <shaderMaterial
             ref={crtMatRef}
@@ -144,7 +182,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
                 far={100}
                 position={[0, 0, 5]}
               />
-              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} />
+              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} />
             </RenderTexture>
           </shaderMaterial>
         </mesh>

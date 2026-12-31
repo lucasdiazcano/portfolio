@@ -48,11 +48,11 @@ export function BackButton() {
   );
 }
 
-export function Instructions() {
+export function Instructions({screenFocused=false}:{screenFocused?:boolean}) {
   const es = useLocale() === 'es';
   return (
     <div className="px-3 py-2 text-center font-mono text-[10px] sm:text-xs text-[#d7ffe3] bg-[#07120f] pointer-events-none">
-      {es ? 'Arrastrá para girar · Pellizcá o usá la rueda para acercar · Q/E, W/S y Enter para navegar' : 'Drag to rotate · Pinch or scroll to zoom · Q/E, W/S and Enter to navigate'}
+      {screenFocused?(es?'Pantalla enfocada · Q/E, W/S y Enter para navegar · Pulsá PANTALLA otra vez para salir':'Screen focused · Q/E, W/S and Enter to navigate · Press SCREEN again to exit'):es ? 'Arrastrá para girar · Pellizcá o usá la rueda para acercar · Q/E, W/S y Enter para navegar' : 'Drag to rotate · Pinch or scroll to zoom · Q/E, W/S and Enter to navigate'}
     </div>
   );
 }

@@ -48,7 +48,7 @@ with sync_playwright() as p:
      rain.press('Space');assert rain.get_attribute('aria-pressed')=='false'
      night=page.locator('header button[aria-pressed]').last
      night.focus();night.press('Enter');assert night.get_attribute('aria-pressed')=='true'
-     day=page.locator('header button[aria-pressed]').nth(2)
+     day=page.get_by_role('button',name='DÍA' if locale=='es' else 'DAY',exact=True)
      day.click();assert day.get_attribute('aria-pressed')=='true'
      page.wait_for_timeout(1000)
      page.screenshot(path=str(out/f'{locale}-controls.png'),timeout=25000)

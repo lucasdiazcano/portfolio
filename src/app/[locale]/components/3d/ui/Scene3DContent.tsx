@@ -7,24 +7,32 @@ import { Box3, Group, PerspectiveCamera, Vector3, Mesh, InstancedMesh } from 'th
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { DynamicLighting, Rain } from '../effects';
 import PipBoyTerminal from './PipBoyTerminal';
-import { fitPipBoyDistance } from './pipBoyCameraFit';
+import {fitScreenPlane,snapshotOrbit,restoredOrbit,type OrbitSnapshot} from './pipBoyScreenFocus';
+import {SCREEN_CONFIG} from '../config';
 
+// Three camera is a mutable renderer-owned object, not React state.
+function setPerspectiveAspect(camera:PerspectiveCamera,aspect:number){camera.aspect=aspect;}
 interface Scene3DContentProps {
   timeIndex: number;
   rainIntensity: number;
   resetView: number;
   reducedMotion: boolean;
+  screenFocused: boolean;
+  screenLabel: string;
 }
 
-export default function Scene3DContent({ timeIndex, rainIntensity, resetView, reducedMotion }: Scene3DContentProps) {
+export default function Scene3DContent({ timeIndex, rainIntensity, resetView, reducedMotion, screenFocused, screenLabel }: Scene3DContentProps) {
   const device = useRef<Group>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const measured = useRef<Box3 | null>(null);
-  const previous = useRef<{ aspect: number; reset: number } | null>(null);
+  const previous = useRef<{ aspect: number; reset: number; focused:boolean } | null>(null);
+  const savedOrbit=useRef<OrbitSnapshot|null>(null);
+  const screen=useRef<Mesh>(null);
   const camera = useThree(state => state.camera);
   const { width, height } = useThree(state => state.size);
   const canvas = useThree(state => state.gl.domElement);
 
+  useLayoutEffect(()=>{canvas.setAttribute('tabindex','0');canvas.setAttribute('aria-label',screenLabel);return()=>{canvas.removeAttribute('tabindex');canvas.removeAttribute('aria-label')}},[canvas,screenLabel]);
   useLayoutEffect(() => {
     if (!device.current || !controls.current || !(camera instanceof PerspectiveCamera) || width <= 0 || height <= 0) return;
     if (!measured.current) {
@@ -44,39 +52,44 @@ export default function Scene3DContent({ timeIndex, rainIntensity, resetView, re
         triangles += copies * (geometry.index?.count ?? geometry.attributes.position.count) / 3;
       });
       // Scene-graph counts only, not renderer passes, shadows, or GPU timing.
-      canvas.dataset.deviceMeshes = String(meshes);
-      canvas.dataset.deviceInstances = String(instances);
-      canvas.dataset.deviceTriangles = String(triangles);
+      canvas.setAttribute('data-device-meshes',String(meshes));
+      canvas.setAttribute('data-device-instances',String(instances));
+      canvas.setAttribute('data-device-triangles',String(triangles));
     }
-    const bounds = measured.current;
-    const center = bounds.getCenter(new Vector3());
-    const orbit = controls.current;
-    const aspect = width / height;
-    const before = previous.current;
-    const reset = !before || before.reset !== resetView;
-    const offset = camera.position.clone().sub(orbit.target);
-    const direction = reset ? new Vector3(0, 0, 1) : offset.clone().normalize();
-    const relativeZoom = reset ? 1 : offset.length() / fitPipBoyDistance(bounds, direction, camera.up, before.aspect, camera.fov);
-    const fitted = fitPipBoyDistance(bounds, direction, camera.up, aspect, camera.fov);
-    const front = fitPipBoyDistance(bounds, new Vector3(0, 0, 1), camera.up, aspect, camera.fov);
-    orbit.minDistance = Math.min(3, front * 0.35);
-    orbit.maxDistance = Math.max(8, fitted * 2.5, front * 2.5);
-    orbit.target.copy(center);
-    camera.position.copy(center).addScaledVector(direction, Math.max(orbit.minDistance, Math.min(orbit.maxDistance, fitted * relativeZoom)));
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    orbit.update();
-    previous.current = { aspect, reset: resetView };
+    const bounds=measured.current,orbit=controls.current,aspect=width/height,before=previous.current;
+    const reset=!before||before.reset!==resetView;
+    const entering=screenFocused&&!before?.focused,leaving=!screenFocused&&!!before?.focused;
+    const defaultOrbit={direction:new Vector3(0,0,1),relativeZoom:1};
+    // Capture the previously visible orbit, not residual damping or a focus camera.
+    const snapshot=reset?defaultOrbit:snapshotOrbit(camera.position,orbit.target,bounds,before?.aspect??aspect,camera.fov);
+    if(entering){savedOrbit.current=snapshot;canvas.setAttribute('data-saved-orbit-direction',snapshot.direction.toArray().join(','));canvas.setAttribute('data-saved-orbit-zoom',String(snapshot.relativeZoom));const p=camera.position.clone(),t=orbit.target.clone();orbit.enableDamping=false;orbit.update();camera.position.copy(p);orbit.target.copy(t);}
+    setPerspectiveAspect(camera,aspect);
+    let fitted:number;
+    if(screenFocused){
+      if(!screen.current)return;
+      screen.current.updateWorldMatrix(true,false);
+      const fit=fitScreenPlane(screen.current.matrixWorld,SCREEN_CONFIG.width,SCREEN_CONFIG.height,aspect,camera.fov);
+      orbit.enabled=false;orbit.enableDamping=false;camera.up.copy(fit.up);camera.position.copy(fit.position);orbit.target.copy(fit.center);camera.lookAt(fit.center);camera.updateProjectionMatrix();
+      fitted=fit.distance;canvas.setAttribute('data-focus-screen-size',`${fit.width},${fit.height}`);
+    }else{
+      const chosen=reset?defaultOrbit:leaving?savedOrbit.current??defaultOrbit:snapshot;
+      const next=restoredOrbit(chosen,bounds,aspect,camera.fov);
+      camera.up.set(0,1,0);orbit.minDistance=next.min;orbit.maxDistance=next.max;orbit.target.copy(next.center);camera.position.copy(next.position);camera.updateProjectionMatrix();
+      orbit.enableDamping=false;orbit.update();orbit.enableDamping=!reducedMotion;orbit.enabled=true;
+      fitted=next.fitted;if(leaving)savedOrbit.current=null;canvas.removeAttribute('data-focus-screen-size');
+    }
+    canvas.setAttribute('data-view-mode',screenFocused?'screen':'device');canvas.setAttribute('data-view-position',camera.position.toArray().join(','));canvas.setAttribute('data-view-target',orbit.target.toArray().join(','));
+    previous.current={aspect,reset:resetView,focused:screenFocused};
     // Real measured extent and fit, useful for WebGL diagnostics; no per-frame sampling.
-    canvas.dataset.deviceBounds = [bounds.min.toArray(), bounds.max.toArray()].flat().join(',');
-    canvas.dataset.fitDistance = fitted.toFixed(6);
-    canvas.dataset.fitAspect = aspect.toFixed(6);
-  }, [camera, canvas, width, height, resetView]);
+    canvas.setAttribute('data-device-bounds',[bounds.min.toArray(),bounds.max.toArray()].flat().join(','));
+    canvas.setAttribute('data-fit-distance',fitted.toFixed(6));
+    canvas.setAttribute('data-fit-aspect',aspect.toFixed(6));
+  }, [camera, canvas, width, height, resetView, screenFocused, reducedMotion]);
 
   const envIntensity = timeIndex === 3 ? 0.43 : timeIndex === 0 ? 0.75 : timeIndex === 2 ? 0.65 : 1.0;
   return (
     <>
-      <DynamicLighting timeIndex={timeIndex} reducedMotion={reducedMotion} />
+      <DynamicLighting timeIndex={timeIndex} reducedMotion={reducedMotion || screenFocused} />
       {/* Static local studio reflection sources; no external HDR dependency. */}
       <Environment frames={1} resolution={128} background={false} environmentIntensity={envIntensity}>
         <Lightformer form="rect" intensity={2.8} position={[0, 5, 5]} scale={[7, 3, 1]} target={[0, 0, 0]} />
@@ -85,9 +98,9 @@ export default function Scene3DContent({ timeIndex, rainIntensity, resetView, re
       </Environment>
       <Rain intensity={rainIntensity} />
       <group ref={device}>
-        <PipBoyTerminal rainIntensity={rainIntensity} timeIndex={timeIndex} reducedMotion={reducedMotion} />
+        <PipBoyTerminal rainIntensity={rainIntensity} timeIndex={timeIndex} reducedMotion={reducedMotion} screenFocused={screenFocused} screenRef={screen} />
       </group>
-      <OrbitControls ref={controls} enableZoom enablePan={false} enableDamping={!reducedMotion} minDistance={3} maxDistance={100} />
+      <OrbitControls ref={controls} enabled={!screenFocused} enableZoom={!screenFocused} enablePan={false} enableDamping={!reducedMotion&&!screenFocused} minDistance={3} maxDistance={100} />
     </>
   );
 }

@@ -90,13 +90,13 @@ function PowerOnOverlay({ onComplete }: { onComplete: () => void }) {
 interface TerminalContentProps {
   hovered: boolean;
   reducedMotion?: boolean;
+  screenFocused?: boolean;
 }
 
 /**
  * Header con tabs navegables estilo Fallout
  */
-function TabHeader() {
-  const currentTab = usePipBoyStore(selectCurrentTab);
+function TabHeader({screenFocused=false}:{screenFocused?:boolean}) {
   const currentTabIndex = usePipBoyStore((state: PipBoyStore) => state.currentTabIndex);
   const setTab = usePipBoyStore((state: PipBoyStore) => state.setTab);
   const isViewingDetail = usePipBoyStore(selectIsViewingDetail);
@@ -125,7 +125,7 @@ function TabHeader() {
               fontSize={0.18}
               color={isActive ? PIPBOY_COLORS.screenText : PIPBOY_COLORS.screenTextMuted}
               anchorX="center"
-              onClick={() => setTab(tab)}
+              onClick={screenFocused ? undefined : () => setTab(tab)}
             >
               {tab}
             </Text>
@@ -169,13 +169,18 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
   useEffect(() => {
     if (!contentRef.current) return;
     if (reducedMotion) {
-      setDisplayTab(currentTab);
-      setDisplayDetail(isViewingDetail);
-      return;
+      // A focused screen displays the currently selected store values immediately.
+      // Keep the animation state synchronized for the next non-focused transition.
+      let live=true;
+      const group=contentRef.current;
+      group.position.x=0;group.scale.set(1,1,1);group.visible=true;
+      queueMicrotask(()=>{if(live){setDisplayTab(currentTab);setDisplayDetail(isViewingDetail)}});
+      return()=>{live=false};
     }
     
     // Si el tab o detalle cambió, hacer transición
     if (displayTab !== currentTab || displayDetail !== isViewingDetail) {
+      const group=contentRef.current;
       const tl = gsap.timeline();
       
       // Fade out + glitch
@@ -211,11 +216,13 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
         duration: 0.1,
         ease: 'power2.out',
       });
+      return()=>{tl.kill();group.position.x=0;group.scale.set(1,1,1);group.visible=true};
     }
   }, [reducedMotion, currentTab, isViewingDetail, displayTab, displayDetail]);
   
   // Si estamos viendo detalle de proyecto
-  if (displayDetail && displayTab === 'PROJECTS') {
+  const visibleTab=reducedMotion?currentTab:displayTab,visibleDetail=reducedMotion?isViewingDetail:displayDetail;
+  if (visibleDetail && visibleTab === 'PROJECTS') {
     return (
       <group ref={contentRef}>
         <ProjectDetailView />
@@ -225,7 +232,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
   
   // Renderizar vista según tab
   const renderView = () => {
-    switch (displayTab) {
+    switch (visibleTab) {
       case 'STATS':
         return <StatsView />;
       case 'PROJECTS':
@@ -250,7 +257,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
  * Contenido de la terminal que se renderiza dentro del RenderTexture
  * Ahora conectado al store de Zustand para navegación real
  */
-export default function TerminalContent({ hovered, reducedMotion = false }: TerminalContentProps) {
+export default function TerminalContent({ hovered, reducedMotion = false, screenFocused = false }: TerminalContentProps) {
   const [isPoweredOn, setIsPoweredOn] = useState(false);
   const poweredOn = useCallback(() => setIsPoweredOn(true), []);
   // GSAP's frame-based clock can lag substantially on a CPU-rendered/mobile GPU.
@@ -265,15 +272,15 @@ export default function TerminalContent({ hovered, reducedMotion = false }: Term
   const selected = usePipBoyStore(state => state.selectedItemIndex);
   const detail = usePipBoyStore(selectIsViewingDetail);
   useEffect(() => {
-    canvas.dataset.screenReady = String(isPoweredOn || reducedMotion);
-    canvas.dataset.terminalTab = tab;
-    canvas.dataset.terminalIndex = String(selected);
-    canvas.dataset.terminalDetail = String(detail);
+    canvas.setAttribute('data-screen-ready',String(isPoweredOn || reducedMotion));
+    canvas.setAttribute('data-terminal-tab',tab);
+    canvas.setAttribute('data-terminal-index',String(selected));
+    canvas.setAttribute('data-terminal-detail',String(detail));
     return () => {
-      delete canvas.dataset.screenReady;
-      delete canvas.dataset.terminalTab;
-      delete canvas.dataset.terminalIndex;
-      delete canvas.dataset.terminalDetail;
+      canvas.removeAttribute('data-screen-ready');
+      canvas.removeAttribute('data-terminal-tab');
+      canvas.removeAttribute('data-terminal-index');
+      canvas.removeAttribute('data-terminal-detail');
     };
   }, [canvas, isPoweredOn, reducedMotion, tab, selected, detail]);
   
@@ -294,7 +301,7 @@ export default function TerminalContent({ hovered, reducedMotion = false }: Term
       {(isPoweredOn || reducedMotion) && (
         <>
           {/* Header con tabs */}
-          <TabHeader />
+          <TabHeader screenFocused={screenFocused} />
 
           {/* Línea divisoria */}
           <mesh position={[0, 1.15, 0]}>
@@ -303,7 +310,7 @@ export default function TerminalContent({ hovered, reducedMotion = false }: Term
           </mesh>
 
           {/* Contenido dinámico según tab */}
-          <DynamicContent reducedMotion={reducedMotion} />
+          <DynamicContent reducedMotion={reducedMotion || screenFocused} />
 
           {/* Footer */}
           <Text 
