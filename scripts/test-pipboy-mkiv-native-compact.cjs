@@ -26,6 +26,19 @@ const vw=4.18*3.3/2.24,vh=4.18;
    await tap(2.18,-1.57);const listCursor=await waitState(s=>s.page===1&&s.index===first.index);
    await tap(0,-1.57);const start=await waitState(s=>s.detail&&s.page===0);assert(start.count>=5);await p.screenshot({path:`${out}/${locale}-${width}-detail.png`});
    await c.focus();await p.keyboard.press('s');await waitState(s=>s.detail&&s.page===1&&s.index===first.index);await p.keyboard.press('w');await waitState(s=>s.detail&&s.page===0);
+   // For a staged standard-only UI change, preserve the full default
+   // exhaustive test but allow a focused compact cross-path smoke witness.
+   if(process.env.PIPBOY_COMPACT_SMOKE==='1'){
+    await tap(0,-1.57);await waitState(s=>!s.detail&&s.index===first.index&&s.page===listCursor.page);
+    await tab(2,'SKILLS');await p.screenshot({path:`${out}/${locale}-${width}-skills.png`});
+    await tab(3,'DATA');await tap(2.18,-1.57);const beforeResize=await state();
+    await p.setViewportSize({width:1440,height:900});await waitState(s=>s.layout==='standard');assert.equal((await state()).tab,beforeResize.tab);
+    await p.setViewportSize({width,height});await waitState(s=>s.layout==='compact'&&s.page===beforeResize.page&&s.index===beforeResize.index);
+    await focus.click();await waitState(s=>s.layout==='standard');assert.equal((await state()).tab,beforeResize.tab);
+    const aria=await c.getAttribute('aria-label');assert(aria?.includes(locale==='es'?'Controles derechos':'Right controls'));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    results.push({locale,width,touch,smoke:true,detailPages:start.count,beforeResize,aria,errors,external});console.log('SMOKE PASS',locale,width,start.count);
+    continue;
+   }
    for(let i=1;i<start.count;i++){await tap(2.18,-1.57);await waitState(s=>s.page===i&&s.index===first.index&&s.detail);if(i===Math.floor(start.count/2))await p.screenshot({path:`${out}/${locale}-${width}-detail-middle.png`});}
    await tap(2.18,-1.57);assert.equal((await state()).page,start.count-1);assert.equal((await state()).index,first.index);
    await p.screenshot({path:`${out}/${locale}-${width}-detail-last.png`});await tap(0,-1.57);await waitState(s=>!s.detail&&s.index===first.index&&s.page===listCursor.page);

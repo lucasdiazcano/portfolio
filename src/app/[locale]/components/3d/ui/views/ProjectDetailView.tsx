@@ -1,175 +1,22 @@
 'use client';
-
+import {useLocale} from 'next-intl';
 import Text from '../PipBoyText';
-import { PIPBOY_COLORS } from '../../types';
-import { usePipBoyStore, type PipBoyStore } from '../../store';
-import { 
-  Divider, 
-  LAYOUT,
-  Badge,
-  TerminalBorder,
-  TypewriterText,
-} from './UIComponents';
+import {PIPBOY_COLORS as C} from '../../types';
+import {usePipBoyStore} from '../../store';
+import {PROJECT_LAYOUT as L,projectDetailLines} from '../pipBoyProjectLayout';
 
-/**
- * Vista de detalle de proyecto - Inspección de item estilo Fallout
- * Diseño mejorado con layout estructurado
- */
-export default function ProjectDetailView() {
-  const project = usePipBoyStore((state: PipBoyStore) => state.getCurrentProject());
-  const closeDetail = usePipBoyStore((state: PipBoyStore) => state.closeDetail);
-  
-  if (!project) return null;
-
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Borde decorativo */}
-      <TerminalBorder width={4.6} height={2.8} position={[0, -0.35, 0]} />
-      
-      {/* Header con título del proyecto */}
-      <group position={[0, LAYOUT.contentTop + 0.05, 0]}>
-        {/* Fondo del título */}
-        <mesh position={[0, 0, -0.02]}>
-          <planeGeometry args={[3.5, 0.28]} />
-          <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} transparent opacity={0.35} />
-        </mesh>
-        
-        {/* Icono */}
-        <Text
-          position={[LAYOUT.contentLeft + 0.05, 0, 0]}
-          fontSize={LAYOUT.fontSize.heading}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="left"
-        >
-          {'▣'}
-        </Text>
-        
-        {/* Título */}
-        <Text
-          position={[LAYOUT.contentLeft + 0.2, 0, 0]}
-          fontSize={LAYOUT.fontSize.heading}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="left"
-          maxWidth={3}
-        >
-          {project.title.toUpperCase()}
-        </Text>
-      </group>
-      
-      {/* Metadata en dos columnas */}
-      <group position={[0, LAYOUT.contentTop - 0.28, 0]}>
-        {/* Columna izquierda */}
-        <group position={[LAYOUT.contentLeft, 0, 0]}>
-          <Text fontSize={LAYOUT.fontSize.micro} color={PIPBOY_COLORS.screenTextMuted} anchorX="left">
-            CLIENT
-          </Text>
-          <Text position={[0, -0.12, 0]} fontSize={LAYOUT.fontSize.small} color={PIPBOY_COLORS.screenTextDim} anchorX="left">
-            {project.client}
-          </Text>
-        </group>
-        
-        {/* Columna derecha */}
-        <group position={[0.6, 0, 0]}>
-          <Text fontSize={LAYOUT.fontSize.micro} color={PIPBOY_COLORS.screenTextMuted} anchorX="left">
-            LOCATION
-          </Text>
-          <Text position={[0, -0.12, 0]} fontSize={LAYOUT.fontSize.small} color={PIPBOY_COLORS.screenTextDim} anchorX="left">
-            {project.location}
-          </Text>
-        </group>
-        
-        {/* Sector badge */}
-        <Badge variant="default" position={[1.45, -0.06, 0]}>
-          {project.sector}
-        </Badge>
-      </group>
-      
-      {/* English Communication badge si aplica */}
-      {project.englishCommunication && (
-        <Badge variant="highlight" position={[-0.8, LAYOUT.contentTop - 0.55, 0]}>
-          ENGLISH TEAM
-        </Badge>
-      )}
-      
-      {/* Separador */}
-      <Divider position={[0, LAYOUT.contentTop - 0.7, 0]} style="double" />
-      
-      {/* Descripción */}
-      <group position={[0, LAYOUT.contentTop - 0.9, 0]}>
-        <Text
-          position={[LAYOUT.contentLeft, 0, 0]}
-          fontSize={LAYOUT.fontSize.micro}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="left"
-          letterSpacing={0.03}
-        >
-          {'◇ DESCRIPTION'}
-        </Text>
-        
-        <TypewriterText
-          position={[LAYOUT.contentLeft, -0.15, 0]}
-          fontSize={LAYOUT.fontSize.small}
-          color={PIPBOY_COLORS.screenTextDim}
-          maxWidth={3.2}
-          delay={0.2}
-          speed={0.012}
-          showCursor
-        >
-          {project.description}
-        </TypewriterText>
-      </group>
-      
-      {/* Tech Stack */}
-      <group position={[0, -0.75, 0]}>
-        <Text
-          position={[LAYOUT.contentLeft, 0, 0]}
-          fontSize={LAYOUT.fontSize.micro}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="left"
-          letterSpacing={0.03}
-        >
-          {'◇ TECH STACK'}
-        </Text>
-        
-        <TypewriterText
-          position={[LAYOUT.contentLeft, -0.14, 0]}
-          fontSize={LAYOUT.fontSize.small}
-          color={PIPBOY_COLORS.screenTextDim}
-          maxWidth={3.2}
-          delay={0.8}
-          speed={0.02}
-          showCursor
-        >
-          {project.technologies.join('  •  ')}
-        </TypewriterText>
-      </group>
-      
-      {/* Context si existe */}
-      {project.context && (
-        <Text
-          position={[LAYOUT.contentLeft, -1.1, 0]}
-          fontSize={LAYOUT.fontSize.micro}
-          color={PIPBOY_COLORS.screenTextMuted}
-          anchorX="left"
-        >
-          {`▸ ${project.context}`}
-        </Text>
-      )}
-      
-      {/* Botón de volver */}
-      <group position={[0, -1.45, 0]} onClick={closeDetail}>
-        <mesh position={[0, 0, -0.01]}>
-          <planeGeometry args={[1.6, 0.22]} />
-          <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} transparent opacity={0.3} />
-        </mesh>
-        <Text
-          fontSize={LAYOUT.fontSize.small}
-          color={PIPBOY_COLORS.screenText}
-          anchorX="center"
-        >
-          {'[ESC] BACK TO LIST'}
-        </Text>
-      </group>
+/** Immediate full project data, including reduced-motion. No blank waiting
+ * for a decorative animation and no truncation of the source description. */
+export default function ProjectDetailView(){
+  const es=useLocale()==='es',project=usePipBoyStore(s=>s.getCurrentProject()),close=usePipBoyStore(s=>s.closeDetail);
+  if(!project)return null;
+  return <group>
+    <Text position={[L.left,1.77,0]} fontSize={.128} anchorX="left" color={C.screenTextMuted}>{es?'ARCHIVO / PROYECTO':'ARCHIVE / PROJECT'}</Text>
+    <mesh position={[0,1.56,-.01]}><planeGeometry args={[L.right-L.left,.012]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+    {projectDetailLines(project,es).map((line,i)=><Text key={i} position={[line.x,line.y,0]} fontSize={line.size} anchorX="left" color={line.kind==='label'?C.screenTextMuted:line.kind==='title'?C.screenText:C.screenTextDim}>{line.text}</Text>)}
+    <group position={[0,L.detailButtonY,0]} onClick={close}>
+      <mesh position={[0,0,-.012]}><planeGeometry args={[L.backWidth,L.detailButtonHeight]}/><meshBasicMaterial color={C.screenAccent}/></mesh>
+      <Text fontSize={.141} color={C.screenText}>{es?'[ESC] VOLVER':'[ESC] BACK TO LIST'}</Text>
     </group>
-  );
+  </group>;
 }

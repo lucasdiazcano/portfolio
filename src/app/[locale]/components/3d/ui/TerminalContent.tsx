@@ -1,6 +1,7 @@
 'use client';
 
 import Text from './PipBoyText';
+import {useLocale} from 'next-intl';
 import { useRef, useState, useEffect, useCallback, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
@@ -98,6 +99,7 @@ interface TerminalContentProps {
  * Header con tabs navegables estilo Fallout
  */
 function TabHeader({screenFocused=false}:{screenFocused?:boolean}) {
+  const es=useLocale()==='es';
   const currentTabIndex = usePipBoyStore((state: PipBoyStore) => state.currentTabIndex);
   const setTab = usePipBoyStore((state: PipBoyStore) => state.setTab);
   const isViewingDetail = usePipBoyStore(selectIsViewingDetail);
@@ -116,9 +118,9 @@ function TabHeader({screenFocused=false}:{screenFocused?:boolean}) {
           <group key={tab} position={[xPos, 0, 0]}>
             {/* Fondo activo */}
             {isActive && (
-              <mesh position={[0, 0, -0.01]}>
-                <planeGeometry args={[0.85, 0.3]} />
-                <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} transparent opacity={0.4} />
+              <mesh position={[0, -.16, -0.01]}>
+                <planeGeometry args={[0.85, 0.024]} />
+                <meshBasicMaterial color={PIPBOY_COLORS.screenText} />
               </mesh>
             )}
             
@@ -128,7 +130,7 @@ function TabHeader({screenFocused=false}:{screenFocused?:boolean}) {
               anchorX="center"
               onClick={screenFocused ? undefined : () => setTab(tab)}
             >
-              {tab}
+              {es?['PERFIL','PROY.','HAB.','DATOS'][i]:tab}
             </Text>
           </group>
         );
@@ -164,9 +166,8 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
   const isViewingDetail = usePipBoyStore(selectIsViewingDetail);
   const contentRef = useRef<THREE.Group>(null);
   const [displayTab, setDisplayTab] = useState(currentTab);
-  const [displayDetail, setDisplayDetail] = useState(isViewingDetail);
   
-  // Animación de transición entre tabs
+  // Animación de transición entre tabs; detail never waits for decoration.
   useEffect(() => {
     if (!contentRef.current) return;
     if (reducedMotion) {
@@ -175,12 +176,12 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
       let live=true;
       const group=contentRef.current;
       group.position.x=0;group.scale.set(1,1,1);group.visible=true;
-      queueMicrotask(()=>{if(live){setDisplayTab(currentTab);setDisplayDetail(isViewingDetail)}});
+      queueMicrotask(()=>{if(live){setDisplayTab(currentTab)}});
       return()=>{live=false};
     }
     
-    // Si el tab o detalle cambió, hacer transición
-    if (displayTab !== currentTab || displayDetail !== isViewingDetail) {
+    // Only tabs transition. Detail is real store state and appears immediately.
+    if (displayTab !== currentTab) {
       const group=contentRef.current;
       const tl = gsap.timeline();
       
@@ -203,7 +204,6 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
         duration: 0,
         onComplete: () => {
           setDisplayTab(currentTab);
-          setDisplayDetail(isViewingDetail);
         }
       })
       // Fade in
@@ -219,10 +219,10 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
       });
       return()=>{tl.kill();group.position.x=0;group.scale.set(1,1,1);group.visible=true};
     }
-  }, [reducedMotion, currentTab, isViewingDetail, displayTab, displayDetail]);
+  }, [reducedMotion, currentTab, displayTab]);
   
   // Si estamos viendo detalle de proyecto
-  const visibleTab=reducedMotion?currentTab:displayTab,visibleDetail=reducedMotion?isViewingDetail:displayDetail;
+  const visibleTab=reducedMotion?currentTab:displayTab,visibleDetail=isViewingDetail;
   if (visibleDetail && visibleTab === 'PROJECTS') {
     return (
       <group ref={contentRef}>
@@ -259,6 +259,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
  * Ahora conectado al store de Zustand para navegación real
  */
 export default function TerminalContent({ hovered, reducedMotion = false, screenFocused = false, compact = null }: TerminalContentProps) {
+  const es=useLocale()==='es';
   const [isPoweredOn, setIsPoweredOn] = useState(false);
   const poweredOn = useCallback(() => setIsPoweredOn(true), []);
   // GSAP's frame-based clock can lag substantially on a CPU-rendered/mobile GPU.
@@ -305,10 +306,10 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
           <TabHeader screenFocused={screenFocused} />
 
           {/* Línea divisoria */}
-          <mesh position={[0, 1.15, 0]}>
-            <planeGeometry args={[4.2, 0.015]} />
-            <meshBasicMaterial color={PIPBOY_COLORS.screenText} />
-          </mesh>
+          {!detail&&<mesh position={[0, 1.15, 0]}>
+            <planeGeometry args={[5.52, 0.012]} />
+            <meshBasicMaterial color={PIPBOY_COLORS.screenAccent} />
+          </mesh>}
 
           {/* Contenido dinámico según tab */}
           <DynamicContent reducedMotion={reducedMotion || screenFocused} />
@@ -320,7 +321,7 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
             color={PIPBOY_COLORS.screenAccent} 
             anchorX="center"
           >
-            {`// PIP-BOY 3000 MARK IV // STATUS: ${hovered ? 'ACTIVE' : 'STANDBY'}`}
+            {`// PIP-BOY 3000 MARK IV // ${es?'ESTADO':'STATUS'}: ${es?(hovered?'ACTIVO':'ESPERA'):(hovered?'ACTIVE':'STANDBY')}`}
           </Text>
         </>
       ))}

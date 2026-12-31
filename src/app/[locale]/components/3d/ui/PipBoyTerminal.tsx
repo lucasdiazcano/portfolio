@@ -16,6 +16,7 @@ import { crtViewWidth, CRT_VIEW_HEIGHT, CRT_SCANLINE_DEPTH, CRT_SCANLINE_CYCLES,
 import { SCREEN_CONFIG } from '../config';
 import { PIPBOY_COLORS } from '../types';
 import { PIPBOY_TABS, usePipBoyStore, type PortfolioProject, type PortfolioSkill } from '../store';
+import {projectActionFromUv} from './pipBoyProjectLayout';
 import { focusedTabFromUv } from './pipBoyScreenFocus';
 import { compactFocused, compactItems, compactActionFromUv, stepCompact, compactCursorKey, compactCursorPage, withCompactCursor, type CompactCursors } from './pipBoyCompact';
 import { useDataTabContent, useProfileData } from '../hooks/usePortfolioData';
@@ -104,6 +105,10 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
         else if(action.kind==='detail')state.toggleDetail();
         else stepRef.current(action.direction);
         return;
+      }
+      if(state.currentTab==='PROJECTS'){
+        const action=projectActionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT,state.selectedItemIndex,state.projects.length,state.isViewingDetail);
+        if(action){event.stopImmediatePropagation();if(action.kind==='select')state.selectItem(action.index);else if(action.kind==='open')state.openDetail();else state.closeDetail();return;}
       }
       if(state.isViewingDetail)return;
       const index=focusedTabFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
