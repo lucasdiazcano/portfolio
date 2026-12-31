@@ -7,7 +7,9 @@ import { RenderTexture, OrthographicCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 
-import PipBoyDevice from '../models/PipBoyDevice';
+import PipBoyDevice from '../models/PipBoyMkIVDevice';
+import { MKIV_LAYOUT } from '../models/mkIVLayout';
+import { createMkIVScreen } from '../models/mkIVGeometry';
 import TerminalContent from '../ui/TerminalContent';
 import { ScreenDroplets } from '../effects';
 import { crtViewWidth, CRT_VIEW_HEIGHT, CRT_SCANLINE_DEPTH, CRT_SCANLINE_CYCLES, CRT_FLICKER, CRT_VIGNETTE } from './pipBoyScreen';
@@ -36,6 +38,8 @@ interface PipBoyTerminalProps {
  */
 export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reducedMotion = false, screenFocused = false, screenRef }: PipBoyTerminalProps) {
   const groupRef=useRef<THREE.Group>(null);
+  const screenGeometry=useMemo(()=>createMkIVScreen(MKIV_LAYOUT.screen.width,MKIV_LAYOUT.screen.height,MKIV_LAYOUT.screen.radius),[]);
+  useEffect(()=>()=>screenGeometry.dispose(),[screenGeometry]);
   const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
   const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera);
   const {width,height}=useThree(state=>state.size);
@@ -116,7 +120,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
     if(screenFocused)return;
     type Gesture={id:KnobId;pointerId:number;origin:{x:number;y:number};max:number;released:boolean};
     let gesture:Gesture|null=null;
-    const hit=(x:number,y:number)=>groupRef.current?pickKnob(groupRef.current,camera,canvas.getBoundingClientRect(),x,y):null;
+    const hit=(x:number,y:number)=>groupRef.current?pickKnob(groupRef.current,camera,canvas.getBoundingClientRect(),x,y,MKIV_LAYOUT.controls):null;
     const down=(event:PointerEvent)=>{
       gesture=null;if(!event.isPrimary||event.button!==0)return;
       const id=hit(event.clientX,event.clientY);
@@ -194,14 +198,14 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
       ref={groupRef}
       onPointerOver={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
-      scale={1.5}
+      scale={MKIV_LAYOUT.scale}
       rotation={[0.05, 0, 0]}
     >
       <PipBoyDevice hovered={hovered} timeIndex={timeIndex} interactiveKnobs={!screenFocused} reducedMotion={reducedMotion}>
         {/* Luz emitida por la pantalla - ilumina el entorno */}
         <rectAreaLight
           ref={screenLightRef}
-          position={[0, 0, 0.2]}
+          position={[MKIV_LAYOUT.screen.center[0],MKIV_LAYOUT.screen.center[1],MKIV_LAYOUT.screen.center[2]+.045]}
           width={SCREEN_CONFIG.width * 0.9}
           height={SCREEN_CONFIG.height * 0.9}
           color={PIPBOY_COLORS.screenText}
@@ -209,8 +213,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
         />
         
         {/* Pantalla con contenido renderizado y shader CRT real */}
-        <mesh ref={screenRef} position={[0, 0, 0.15]}>
-          <planeGeometry args={[SCREEN_CONFIG.width, SCREEN_CONFIG.height]} />
+        <mesh ref={screenRef} position={MKIV_LAYOUT.screen.center} geometry={screenGeometry}>
           <shaderMaterial
             ref={crtMatRef}
             uniforms={crtUniforms}
@@ -272,7 +275,7 @@ export default function PipBoyTerminal({ rainIntensity = 0, timeIndex = 1, reduc
         </mesh>
         
         {/* Gotas de lluvia en la pantalla */}
-        <ScreenDroplets intensity={rainIntensity} />
+        <ScreenDroplets intensity={rainIntensity} screenCenter={MKIV_LAYOUT.screen.center} screenWidth={SCREEN_CONFIG.width} screenHeight={SCREEN_CONFIG.height} />
       </PipBoyDevice>
     </group>
   );

@@ -1,8 +1,8 @@
 /** The original UI Extents are approximately x∈[-2.8,2.4], y∈[-1.94,1.65].
- * A 4.06-high orthographic view preserves all content and enlarges it compared
+ * A 4.18-high orthographic view preserves all content and enlarges it compared
  * with the former 5-unit, 50° perspective view (4.663 high at the UI plane).
  */
-export const CRT_VIEW_HEIGHT = 4.06;
+export const CRT_VIEW_HEIGHT = 4.18;
 export function crtViewWidth(physicalWidth: number, physicalHeight: number) {
   if (!(physicalWidth > 0 && physicalHeight > 0)) throw new Error('Invalid CRT dimensions');
   return CRT_VIEW_HEIGHT * physicalWidth / physicalHeight;

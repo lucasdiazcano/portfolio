@@ -5,6 +5,7 @@ import { FontLoader, TextGeometry } from 'three-stdlib';
 import { Box3, Vector3, SRGBColorSpace, NoColorSpace } from 'three';
 import { enamelPixels, createEnamelTextures, ENAMEL_SIZE } from '../src/app/[locale]/components/3d/models/pipBoyEnamel.ts';
 import { createRoundedPanelGeometry, createKnurlGeometry, createPanelBatchGeometry, PIPBOY_PANEL_BATCHES } from '../src/app/[locale]/components/3d/models/pipBoyGeometry.ts';
+import { MKIV_LAYOUT } from '../src/app/[locale]/components/3d/models/mkIVLayout.ts';
 import { crtTransmission, CRT_VIEW_HEIGHT, crtViewWidth } from '../src/app/[locale]/components/3d/ui/pipBoyScreen.ts';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -79,6 +80,13 @@ const logoTris=n=>{const g=new TextGeometry('Lucas Diaz Cano',{font,size:.095,he
 const logoBefore=logoTris(8),logoAfter=logoTris(4);assert.ok(logoAfter<logoBefore*.6);
 const oldHeight=10*Math.tan(50*Math.PI/360);
 const uiScale=oldHeight/CRT_VIEW_HEIGHT;
-assert.ok(uiScale>1.14&&uiScale<1.16);
-assert.ok(crtViewWidth(3.5,2.2)/2>2.8&&CRT_VIEW_HEIGHT/2>1.94);
-console.log(JSON.stringify({textureSize:ENAMEL_SIZE,baseHash:hash(a.albedo),surfaceHash:hash(a.surface),albedoRanges:[0,1,2].map(c=>extrema(a.albedo,c)),roughnessRange:rough,mapBytes:a.albedo.byteLength+a.surface.byteLength,baseColorSpace:'srgb',surfaceColorSpace:'linear data',panels:dims.length,panelTriangles,maxBoxError,partCount,batchCount,batchTriangles,maxBatchPosition,maxBatchNormal,maxBatchUv,logoBefore,logoAfter,logoOutlineMaxError:outlineError,knurlRadius:[minRadius,maxRadius],crtRange:[min,max],crtMeanError:meanError,uiScale,virtualWidth:crtViewWidth(3.5,2.2)}));
+// Preserve the historical gain on its original 4.06-high virtual aperture.
+// Mk IV deliberately uses 4.18 high with the narrower real physical ratio;
+// assert the actual map and all existing/new UI extents, not the obsolete gain.
+assert.ok(oldHeight/4.06>1.14&&oldHeight/4.06<1.16);
+assert.equal(CRT_VIEW_HEIGHT,4.18);
+const physical=MKIV_LAYOUT.screen,virtualWidth=crtViewWidth(physical.width,physical.height);
+assert.ok(Math.abs(virtualWidth/CRT_VIEW_HEIGHT-physical.width/physical.height)<1e-12);
+assert.ok(virtualWidth/2>=3.02&&CRT_VIEW_HEIGHT/2>1.94);
+assert.ok(uiScale>1.11&&uiScale<1.12);
+console.log(JSON.stringify({textureSize:ENAMEL_SIZE,baseHash:hash(a.albedo),surfaceHash:hash(a.surface),albedoRanges:[0,1,2].map(c=>extrema(a.albedo,c)),roughnessRange:rough,mapBytes:a.albedo.byteLength+a.surface.byteLength,baseColorSpace:'srgb',surfaceColorSpace:'linear data',panels:dims.length,panelTriangles,maxBoxError,partCount,batchCount,batchTriangles,maxBatchPosition,maxBatchNormal,maxBatchUv,logoBefore,logoAfter,logoOutlineMaxError:outlineError,knurlRadius:[minRadius,maxRadius],crtRange:[min,max],crtMeanError:meanError,uiScale,virtualWidth}));

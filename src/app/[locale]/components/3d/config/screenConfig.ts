@@ -2,10 +2,12 @@
  * Configuración de la pantalla del PipBoy
  */
 
+import { MKIV_LAYOUT } from '../models/mkIVLayout';
+
 export const SCREEN_CONFIG = {
-  width: 3.5,
-  height: 2.2,
-  resolution: [1024, 640] as [number, number],
+  width: MKIV_LAYOUT.screen.width,
+  height: MKIV_LAYOUT.screen.height,
+  resolution: MKIV_LAYOUT.screen.resolution,
 } as const;
 
 export const RAIN_CONFIG = {

@@ -1,18 +1,26 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {COMPACT,compactFocused,compactTabX,compactActionFromUv,compactItems,wrapCompact,stepCompact,compactCursorKey,compactCursorPage,withCompactCursor} from '../src/app/[locale]/components/3d/ui/pipBoyCompact.ts';
-const vw=4.06*3.5/2.2,vh=4.06;
+import {MKIV_LAYOUT} from '../src/app/[locale]/components/3d/models/mkIVLayout.ts';
+import {CRT_VIEW_HEIGHT,crtViewWidth} from '../src/app/[locale]/components/3d/ui/pipBoyScreen.ts';
+const {width:physicalWidth,height:physicalHeight}=MKIV_LAYOUT.screen,aspect=physicalWidth/physicalHeight;
+const vw=crtViewWidth(physicalWidth,physicalHeight),vh=CRT_VIEW_HEIGHT;
 const u=x=>x/vw+.5,v=y=>y/vh+.5;
 // Actual local DejaVu Mono profile: unitsPerEm2048, advance1233, cap1493, x1120.
 const advance=1233/2048,cap=1493/2048,xheight=1120/2048;
-assert(COMPACT.maxChars*COMPACT.fontSize*advance<=vw-.4);
-assert(COMPACT.bodyLeft+COMPACT.maxChars*COMPACT.fontSize*advance<=vw/2-.12);
+// New physical 3.3×2.24 aperture has different lateral margins. Body
+// lines lie in the central unrounded part of the CRT. Require positive
+// margins in actual orthographic coordinates and >2.5 CSS px at 320.
+const leftMargin=COMPACT.bodyLeft+vw/2,rightMargin=vw/2-(COMPACT.bodyLeft+COMPACT.maxChars*COMPACT.fontSize*advance);
+assert(leftMargin>=.05&&rightMargin>=.07);
+assert(Math.min(leftMargin,rightMargin)*(320*.88/vw)>=2.5);
+assert(COMPACT.bodyY<=vh/2-.4&&COMPACT.bodyY-(COMPACT.lines-1)*COMPACT.lineHeight>=-vh/2+.4);
 const rows=[];
 for(const [width,height] of [[320,384],[390,588],[1440,750],[700,278]]){
- const projectedWidth=Math.min(width*.88,height*.88*3.5/2.2),pxPerUnit=projectedWidth/vw;
- const enabled=compactFocused(true,width,height,3.5/2.2);
- assert.equal(compactFocused(false,width,height,3.5/2.2),false);
- if(enabled&&width>=320){assert(COMPACT.tabHeight*pxPerUnit>=24);assert(COMPACT.footerHeight*pxPerUnit>=24);assert(COMPACT.fontSize*xheight*pxPerUnit>=11.9);}
+ const projectedWidth=Math.min(width*.88,height*.88*aspect),pxPerUnit=projectedWidth/vw;
+ const enabled=compactFocused(true,width,height,aspect);
+ assert.equal(compactFocused(false,width,height,aspect),false);
+ if(enabled&&width>=320){assert(COMPACT.tabHeight*pxPerUnit>=24);assert(COMPACT.footerHeight*pxPerUnit>=24);assert(Math.round(COMPACT.fontSize*xheight*pxPerUnit)>=13);}
  rows.push({width,height,enabled,projectedWidth,em:COMPACT.fontSize*pxPerUnit,cap:COMPACT.fontSize*pxPerUnit*cap,xheight:COMPACT.fontSize*pxPerUnit*xheight,tabTarget:[COMPACT.tabWidth*pxPerUnit,COMPACT.tabHeight*pxPerUnit],footerTarget:[COMPACT.footerWidth*pxPerUnit,COMPACT.footerHeight*pxPerUnit]});
 }
 assert.equal(rows[2].enabled,false);

@@ -14,13 +14,16 @@ interface Droplet {
 
 interface ScreenDropletsProps {
   intensity?: number;
+  screenCenter?:readonly [number,number,number];
+  screenWidth?:number;
+  screenHeight?:number;
 }
 
 /**
  * Efecto de gotas de lluvia en la pantalla del PipBoy
  * Crea pequeñas esferas de agua que caen por la pantalla
  */
-export default function ScreenDroplets({ intensity = 0 }: ScreenDropletsProps) {
+export default function ScreenDroplets({ intensity = 0, screenCenter=[0,0,.15], screenWidth=3.5, screenHeight=2.2 }: ScreenDropletsProps) {
   const dropletsRef = useRef<THREE.Group>(null);
   const [droplets, setDroplets] = useState<Droplet[]>([]);
   
@@ -33,8 +36,8 @@ export default function ScreenDroplets({ intensity = 0 }: ScreenDropletsProps) {
         setDroplets(prev => {
           const newDroplets = [...prev, {
             id: Date.now() + Math.random(),
-            x: (Math.random() - 0.5) * 3.2,
-            y: 1.0,
+            x: (Math.random() - 0.5) * screenWidth*.91,
+            y: screenHeight*.455,
             size: 0.02 + Math.random() * 0.04,
             speed: 0.3 + Math.random() * 0.5
           }];
@@ -45,7 +48,7 @@ export default function ScreenDroplets({ intensity = 0 }: ScreenDropletsProps) {
     }, 100);
     
     return () => clearInterval(interval);
-  }, [intensity]);
+  }, [intensity,screenWidth,screenHeight]);
   
   useFrame((_, delta) => {
     if (intensity === 0) return;
@@ -54,14 +57,14 @@ export default function ScreenDroplets({ intensity = 0 }: ScreenDropletsProps) {
         ? prev
         : prev
             .map(d => ({ ...d, y: d.y - d.speed * delta }))
-            .filter(d => d.y > -1.2)
+            .filter(d => d.y > -screenHeight*.545)
     );
   });
   
   if (intensity === 0) return null;
   
   return (
-    <group ref={dropletsRef} position={[0, 0, 0.16]}>
+    <group ref={dropletsRef} position={[screenCenter[0],screenCenter[1],screenCenter[2]+.025]}>
       {droplets.map(droplet => (
         <mesh key={droplet.id} position={[droplet.x, droplet.y, 0]}>
           <sphereGeometry args={[droplet.size, 8, 8]} />

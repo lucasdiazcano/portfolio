@@ -7,6 +7,7 @@ export const KNOB_X=-2.3,KNOB_Z=.25,KNOB_FRONT=.173;
 export const KNOB_SLOP_PX=12,KNOB_GESTURE_PX=8;
 export type KnobRect={left:number;top:number;width:number;height:number};
 export type KnobProjection={id:KnobId;x:number;y:number;visible:boolean};
+export type PhysicalKnobTarget={id:KnobId;anchor:readonly [number,number,number];frontAnchor:readonly [number,number,number];frontNormal:readonly [number,number,number];carrierHalf:readonly [number,number,number]};
 
 export function knobDetent(id:KnobId,tab:number,selected:number,detail:boolean){
   return id==='tab'?tab*Math.PI/2:id==='item'?selected*Math.PI/4:detail?Math.PI/2:0;
@@ -59,21 +60,22 @@ export function enlargedKnob(projections:KnobProjection[],rect:KnobRect,x:number
 }
 /** Resolve a real visible physical knob. Expansion, when permitted, uses the
  * central ray's actual occlusion check and never reaches through the CRT/body. */
-export function pickKnob(root:Object3D,camera:Camera,rect:KnobRect,x:number,y:number):KnobId|null{
+export function pickKnob(root:Object3D,camera:Camera,rect:KnobRect,x:number,y:number,targets?:readonly PhysicalKnobTarget[]):KnobId|null{
   if(rect.width<=0||rect.height<=0||!inside(rect,x,y))return null;
   root.updateWorldMatrix(true,true);camera.updateWorldMatrix(true,false);
   const ray=new Raycaster(),groups=new Map<KnobId,Object3D>();
   root.traverse(o=>{const id=o.userData.pipboyKnob;if(id==='inspect'||id==='item'||id==='tab')groups.set(id,o);});
   // Actual front sees +Z of the rotated physical dial, not a back-face shortcut.
-  const front=(g:Object3D)=>{const center=g.localToWorld(new Vector3(0,0,KNOB_FRONT)),normal=new Vector3(0,0,1).transformDirection(g.matrixWorld),toward=camera.getWorldPosition(new Vector3()).sub(center).normalize();return normal.dot(toward)>.08;};
+  const worldAnchor=(id:KnobId,g:Object3D)=>{const spec=targets?.find(k=>k.id===id);return spec?root.localToWorld(new Vector3(...spec.frontAnchor)):g.localToWorld(new Vector3(0,0,KNOB_FRONT));};
+  const front=(id:KnobId,g:Object3D)=>{const spec=targets?.find(k=>k.id===id),center=worldAnchor(id,g),normal=spec?new Vector3(...spec.frontNormal).transformDirection(root.matrixWorld):new Vector3(0,0,1).transformDirection(g.matrixWorld),toward=camera.getWorldPosition(new Vector3()).sub(center).normalize();return normal.dot(toward)>.08;};
   pointRay(ray,camera,rect,x,y);const hit=firstHit(ray,root);
   const id=hit?identify(hit.object,root):null;
-  if(id){const group=groups.get(id);return group&&front(group)?id:null;}
+  if(id){const group=groups.get(id);return group&&front(id,group)?id:null;}
   const projections:KnobProjection[]=[];
   for(const [id,g] of groups){
-    const ndc=g.localToWorld(new Vector3(0,0,KNOB_FRONT)).project(camera);
+    const ndc=worldAnchor(id,g).project(camera);
     const cx=rect.left+(ndc.x+1)*rect.width/2,cy=rect.top+(1-ndc.y)*rect.height/2;
-    if(!front(g)||ndc.z<-1||ndc.z>1||!inside(rect,cx,cy))continue;
+    if(!front(id,g)||ndc.z<-1||ndc.z>1||!inside(rect,cx,cy))continue;
     pointRay(ray,camera,rect,cx,cy);const central=firstHit(ray,root);
     projections.push({id,x:cx,y:cy,visible:!!central&&identify(central.object,root)===id});
   }
@@ -81,6 +83,8 @@ export function pickKnob(root:Object3D,camera:Camera,rect:KnobRect,x:number,y:nu
   if(!hit)return expanded; // neighbouring empty space is an enlarged touch target
   // Permit the immediate front carrier only; never any other surface, screen,
   // rear, hidden control, or the right-hand ventilation geometry.
-  const local=root.worldToLocal(hit.point.clone()),layout=KNOB_LAYOUT.find(k=>k.id===expanded)!;
+  const local=root.worldToLocal(hit.point.clone()),spec=targets?.find(k=>k.id===expanded);
+  if(spec){if(hit.object.userData.pipboyCarrier!==true)return null;const [ax,ay,az]=spec.anchor,[hx,hy,hz]=spec.carrierHalf;return Math.abs(local.x-ax)<=hx&&Math.abs(local.y-ay)<=hy&&local.z>=az-hz&&local.z<=az+.025?expanded:null;}
+  const layout=KNOB_LAYOUT.find(k=>k.id===expanded)!;
   return Math.abs(local.x-KNOB_X)<=.151&&Math.abs(local.y-layout.y)<=.28&&local.z>=.12&&local.z<=.251?expanded:null;
 }

@@ -1,0 +1,51 @@
+'use client';
+import {useEffect,useLayoutEffect,useMemo,useRef} from 'react';
+import {BufferAttribute,Color,Group,MeshStandardMaterial,type BufferGeometry} from 'three';
+import {useFrame} from '@react-three/fiber';
+import {useFont} from '@react-three/drei';
+import {MKIV_LAYOUT as M,type MkIVControl} from './mkIVLayout';
+import {usePipBoyStore} from '../store';
+import {knobDetent,approachKnobAngle} from './pipBoyKnobs';
+import {createMkIVCuff,createMkIVFrame,createMkIVLoft,createMkIVInstrumentBay,createMkIVScreen} from './mkIVGeometry';
+import {createRoundedPanelGeometry,createKnurlGeometry} from './pipBoyGeometry';
+import type {PipBoyDeviceProps} from '../types';
+import {createMkIVFastenerBatches,createMkIVLouverBatch,createMkIVClaspRibs,createMkIVGaugeTicks,createMkIVHingeBatches,createMkIVItemScale,createMkIVLabelBatch,gaugeCursorAngle} from './mkIVDetails';
+import {castWearGeometry,withMkIVCastMaterial} from './mkIVCastMaterial';
+function colourGeometry(g:BufferGeometry,colors:string[]){const tags=g.attributes.aMkIVSurface,linear=colors.map(c=>new Color(c)),out=new Float32Array(g.attributes.position.count*3);for(let i=0;i<g.attributes.position.count;i++)out.set(linear[Math.min(linear.length-1,Math.round(tags?.getX(i)??0))].toArray(),i*3);g.setAttribute('color',new BufferAttribute(out,3));return g;}
+function MkIVRotor({control,geometry,dark,steel,mark,interactive,reduced}:{control:MkIVControl;geometry:BufferGeometry;dark:MeshStandardMaterial;steel:MeshStandardMaterial;mark:MeshStandardMaterial;interactive:boolean;reduced:boolean}){
+ const rotor=useRef<Group>(null),barrel=control.id==='tab',push=control.id==='inspect',angle=usePipBoyStore(s=>interactive?knobDetent(control.id,s.currentTabIndex,s.selectedItemIndex,s.isViewingDetail):0),axis=barrel?'x':'z',offset=push&&angle>0?-.018:0;
+ useLayoutEffect(()=>{if(rotor.current&&(reduced||!interactive)){if(push)rotor.current.position.z=offset;else rotor.current.rotation[axis]=angle;}},[angle,axis,reduced,interactive,push,offset]);
+ useFrame((_,dt)=>{const r=rotor.current;if(!r||!interactive||reduced)return;if(push){r.position.z+=(offset-r.position.z)*(1-Math.exp(-18*Math.min(.12,dt)));}else if(r.rotation[axis]!==angle)r.rotation[axis]=approachKnobAngle(r.rotation[axis],angle,dt,false);});
+ if(push)return <group position={control.anchor} userData={{pipboyKnob:control.id}}><mesh material={dark} position={[0,0,.055]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.153,.153,.11,24]}/></mesh><group ref={rotor}><mesh material={steel} position={[0,0,.122]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.125,.137,.045,24]}/></mesh><mesh material={dark} position={[0,0,.151]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.104,.116,.038,24]}/></mesh></group></group>;
+ const rotation:[number,number,number]=barrel?[0,0,Math.PI/2]:[Math.PI/2,0,0],centered:[number,number,number]=barrel?[0,0,0]:[0,0,control.length/2];
+ return <group position={control.anchor} userData={{pipboyKnob:control.id}}>{barrel&&<mesh material={steel} position={[-control.length*.44,0,0]} rotation={rotation}><cylinderGeometry args={[control.radius*1.03,control.radius*1.03,.034,32]}/></mesh>}<group ref={rotor}>
+ <mesh geometry={geometry} material={dark} position={centered} rotation={rotation} scale={[control.radius/.13,control.length/.13,control.radius/.13]}/><mesh material={steel} position={barrel?[control.length/2,0,0]:[0,0,control.length]} rotation={rotation}><cylinderGeometry args={[control.radius*.65,control.radius*.65,.024,24]}/></mesh><mesh material={mark} position={barrel?[control.length*.16,0,control.radius*.99]:[0,control.radius*.43,control.length+.016]}><boxGeometry args={barrel?[.075,.045,.013]:[.025,.052,.012]}/></mesh></group></group>;
+}
+function ModeIndicator(){const tab=usePipBoyStore(s=>s.currentTabIndex);return <mesh position={[1.475,1.004-tab*.09,.712]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[.027,.027,.011]}/><meshStandardMaterial color="#ba8f4b" emissive="#b8722f" emissiveIntensity={.35} roughness={.47}/></mesh>;}
+function IndexGauge({ticks,dark,face,metal}:{ticks:BufferGeometry;dark:MeshStandardMaterial;face:MeshStandardMaterial;metal:MeshStandardMaterial}){
+ const selection=usePipBoyStore(s=>gaugeCursorAngle(s.selectedItemIndex,s.currentTab==='PROJECTS'?s.projects.length:s.currentTab==='SKILLS'?s.skills.length:s.currentTab==='STATS'?4:3));
+ return <group position={M.gauge.center}>
+  <mesh material={dark} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[M.gauge.radius,M.gauge.radius,.055,32]}/></mesh>
+  <mesh material={metal} position={[0,0,.025]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[M.gauge.radius*.91,M.gauge.radius*.91,.025,32]}/></mesh>
+  <mesh material={face} position={[0,0,.037]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[M.gauge.radius*.81,M.gauge.radius*.81,.012,32]}/></mesh>
+  <mesh geometry={ticks} material={dark}/>
+  <group position={[0,0,.048]} rotation={[0,0,selection]}><mesh position={[.058,0,0]}><boxGeometry args={[.139,.011,.005]}/><meshStandardMaterial color="#8c281e" roughness={.6}/></mesh></group>
+  <mesh material={metal} position={[0,0,.052]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.018,.018,.009,16]}/></mesh>
+  <mesh position={[0,0,.064]}><circleGeometry args={[M.gauge.radius*.79,32]}/><meshPhysicalMaterial color="#fff9e4" transparent opacity={.04} roughness={.15} metalness={0} clearcoat={.65} depthWrite={false}/></mesh>
+ </group>;
+}
+/** Original mechanically detailed private candidate; visual acceptance pending. */
+export default function PipBoyMkIVDevice({children,hovered,timeIndex=1,showKnobs=true,showLED=true,interactiveKnobs=false,reducedMotion=false}:PipBoyDeviceProps){
+ const font=useFont('/fonts/helvetiker_regular.typeface.json');
+ const g=useMemo(()=>{const hw=(y:number)=>{const t=Math.max(0,Math.min(1,(y-.12)/1.36));return .806+.11*t*t*(3-2*t);};const hinge=createMkIVHingeBatches(),screws=createMkIVFastenerBatches([[-2.405,1,hw(1)],[-2.405,-.84,hw(-.84)],[1.205,1,hw(1)],[1.205,-.84,hw(-.84)],[1.53,1.24,.705],[2.38,-1.15,.705]]);return {cuff:castWearGeometry(colourGeometry(createMkIVCuff(M.cuff),['#666c54','#292a25','#a2ab95']),'cuff'),chassis:castWearGeometry(createMkIVLoft(M.chassis),'shell'),hood:castWearGeometry(colourGeometry(createMkIVFrame(M.crtFrame),['#777a5d','#1f2924','#39433b']),'hood'),bay:castWearGeometry(createMkIVInstrumentBay(M.instrumentBay,M.gauge),'bay'),clasp:createRoundedPanelGeometry([.88,.40,.31],.055),knurl:createKnurlGeometry(),glass:createMkIVScreen(M.screen.width,M.screen.height,M.screen.radius),collars:screws.collars,heads:screws.heads,vents:createMkIVLouverBatch([2.20,.46,.725],4,.084,.32),ventFloor:createRoundedPanelGeometry([.37,.32,.036],.015),latchRibs:createMkIVClaspRibs([M.clasp.center[0],M.clasp.center[1]+.015,M.clasp.center[2]+.18]),gaugeTicks:createMkIVGaugeTicks(M.gauge.radius),hinge:hinge.hinge,hingePins:hinge.pins,itemScale:createMkIVItemScale([M.controls[1].anchor[0],M.controls[1].anchor[1],.708]),labels:createMkIVLabelBatch(font)};},[font]);
+ const mat=useMemo(()=>({cuff:withMkIVCastMaterial(new MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.72,metalness:0})),shell:withMkIVCastMaterial(new MeshStandardMaterial({color:'#66694c',roughness:.58,metalness:0})),hood:withMkIVCastMaterial(new MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.57,metalness:0})),bay:withMkIVCastMaterial(new MeshStandardMaterial({color:'#77765a',roughness:.64,metalness:0})),clasp:new MeshStandardMaterial({color:'#565b46',roughness:.58,metalness:0}),dark:new MeshStandardMaterial({color:'#30332c',roughness:.68,metalness:0}),steel:new MeshStandardMaterial({color:'#8b9383',roughness:.5,metalness:1}),gauge:new MeshStandardMaterial({color:'#a59978',roughness:.65,metalness:0}),mark:new MeshStandardMaterial({color:'#d8ce9f',roughness:.65,metalness:0})}),[]);
+ useEffect(()=>()=>{for(const a of Object.values(g))a.dispose();for(const a of Object.values(mat))a.dispose();},[g,mat]);
+ return <group><mesh geometry={g.cuff} material={mat.cuff} castShadow receiveShadow/><mesh geometry={g.hinge} material={mat.clasp}/><mesh geometry={g.hingePins} material={mat.steel}/><mesh geometry={g.chassis} material={mat.shell} castShadow receiveShadow/><mesh geometry={g.hood} material={mat.hood} castShadow receiveShadow/><mesh geometry={g.bay} material={mat.bay} castShadow receiveShadow userData={{pipboyCarrier:true}}/>
+ <mesh geometry={g.clasp} material={mat.clasp} position={M.clasp.center} castShadow receiveShadow/><mesh geometry={g.latchRibs} material={mat.steel}/><group position={M.clasp.center}><mesh material={mat.dark} position={[0,-.145,.175]}><boxGeometry args={[.54,.085,.08]}/></mesh><mesh material={mat.steel} position={[0,-.20,.20]}><boxGeometry args={[.48,.055,.10]}/></mesh>{[-1,1].map(sign=><mesh key={sign} material={mat.steel} position={[sign*.36,-.06,.17]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.065,.065,.12,20]}/></mesh>)}</group>
+ {showKnobs&&M.controls.map(control=><MkIVRotor key={control.id} control={control} geometry={g.knurl} dark={mat.dark} steel={mat.steel} mark={mat.mark} interactive={interactiveKnobs} reduced={reducedMotion}/>)}
+ <IndexGauge ticks={g.gaugeTicks} dark={mat.dark} face={mat.gauge} metal={mat.steel}/>
+ <mesh geometry={g.ventFloor} material={mat.dark} position={[2.20,.46,.708]}/><mesh geometry={g.vents} material={mat.steel}/><mesh geometry={g.collars} material={mat.dark}/><mesh geometry={g.heads} material={mat.steel}/><mesh geometry={g.itemScale} material={mat.mark}/><ModeIndicator/>
+ <mesh geometry={g.labels} material={mat.mark}/>
+ {showLED&&<group position={M.power.center}><mesh material={mat.dark} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[M.power.radius*1.3,M.power.radius*1.3,.045,20]}/></mesh><mesh position={[0,0,.026]}><sphereGeometry args={[M.power.radius,16,10]}/><meshStandardMaterial color="#b66b32" roughness={.31} emissive="#e57422" emissiveIntensity={hovered?1.1:timeIndex===3?.5:.32}/></mesh></group>}
+ {children}<mesh geometry={g.glass} position={[M.screen.center[0],M.screen.center[1],M.screen.center[2]+.015]} raycast={()=>{}}><meshPhysicalMaterial color="#d9e8dc" transparent opacity={.035} roughness={.17} metalness={0} ior={1.5} clearcoat={.45} clearcoatRoughness={.12} depthWrite={false}/></mesh></group>;
+}
