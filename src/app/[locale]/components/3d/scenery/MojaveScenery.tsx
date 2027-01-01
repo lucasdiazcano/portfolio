@@ -5,6 +5,7 @@ import {Box3,Color,InstancedMesh,Mesh,PerspectiveCamera,PlaneGeometry,Scene,Shad
 import type {EffectComposer} from 'postprocessing';
 import MojaveDirectScenery from './MojaveDirectScenery';
 import {makeMojaveGeometry} from './mojaveGeometry';
+import {poleLineEnabled,fetchVerifiedPoleShadow} from './mojavePoleLine';
 import {makeDistressedRoad,roadDistressEnabled} from './mojaveRoadDistress';
 import {makeMojaveScans,scanCasterGeometries} from './mojaveScans';
 import {createMojaveMaterials,configureMojaveTexture,MOJAVE_TEXTURE_PATHS,MOJAVE_SHADOW_PATH,mojaveShadowTexture,MOJAVE_SHRUB_PATH,mojaveShrubTexture,getMojaveAtmosphereDayTop} from './mojaveMaterials';
@@ -24,26 +25,29 @@ const freshHealth=()=>({programs:Array<unknown>(8).fill(null),ok:Array<boolean>(
 /** True live 3D B-camera rendering, dirty-revision cached in the SAME renderer.
  * On unsupported allocation/link, mount only the original true direct scene. */
 export default function MojaveScenery(props:Props){
- const [fallback,setFallback]=useState<string|null>(null);
+ const [fallback,setFallback]=useState<string|null>(null),[polesDisabled,setPolesDisabled]=useState(false);
+ const onFailure=(reason:string)=>{if(reason==='pole-shadow-load')setPolesDisabled(true);else setFallback(reason);};
  const canvas=useThree(s=>s.gl.domElement),reason=props.composer?fallback:'composer-unavailable';
  useLayoutEffect(()=>{canvas.setAttribute('data-mojave-mode',reason?'direct':'cached-3d');if(reason)canvas.setAttribute('data-mojave-fallback',reason);return()=>{canvas.removeAttribute('data-mojave-mode');canvas.removeAttribute('data-mojave-fallback')}},[canvas,reason]);
- return reason?<MojaveDirectScenery bounds={props.bounds} timeIndex={props.timeIndex} rainIntensity={props.rainIntensity} screenFocused={props.screenFocused}/>:<CachedMojaveScenery {...props} onFailure={setFallback}/>;
+ useLayoutEffect(()=>{canvas.setAttribute('data-mojave-poles',polesDisabled?'fallback-original':poleLineEnabled(window.location.search)?'detail':'original');return()=>canvas.removeAttribute('data-mojave-poles');},[canvas,polesDisabled]);
+ const key=polesDisabled?'original':'selected';
+ return reason?<MojaveDirectScenery key={key} bounds={props.bounds} timeIndex={props.timeIndex} rainIntensity={props.rainIntensity} screenFocused={props.screenFocused} allowPoles={!polesDisabled} onPoleFailure={setPolesDisabled}/>:<CachedMojaveScenery key={key} {...props} allowPoles={!polesDisabled} onFailure={onFailure}/>;
 }
-function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocused,onFailure}:Props&{onFailure:(reason:string)=>void}){
+function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocused,allowPoles,onFailure}:Props&{allowPoles:boolean;onFailure:(reason:string)=>void}){
  const quad=useRef<Mesh>(null),actual=useThree(s=>s.camera),renderer=useThree(s=>s.gl),canvas=renderer.domElement;
  const data=useMemo(()=>{
-  const roadDistress=roadDistressEnabled(typeof window==='undefined'?'':window.location.search),g=makeMojaveGeometry();if(roadDistress){const old=g.road;g.road=makeDistressedRoad(old);old.dispose();}
+  const search=typeof window==='undefined'?'':window.location.search,poleDetail=allowPoles&&poleLineEnabled(search),roadDistress=roadDistressEnabled(search),g=makeMojaveGeometry(undefined,poleDetail);if(roadDistress){const old=g.road;g.road=makeDistressedRoad(old);old.dispose();}
   const physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),cloudVolume=physicalAtmosphere&&getMojaveCloudVolumeMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere,cloudVolume,roadDistress),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]);for(const q of [...caster.shrub,...caster.rock])q.dispose();
   const scene=new Scene(),dome=new SphereGeometry(SKY_RADIUS,16,8),sky=new Mesh(dome,m.sky),terrain=new Mesh(g.terrain,m.terrain),road=new Mesh(g.road,m.road),architecture=new Mesh(g.architecture,m.solid),props=new Mesh(g.props,m.vegetation),shrub=new InstancedMesh(scans.shrub.geometry,m.scanShrub,scans.shrub.matrices.length),rock=new InstancedMesh(scans.rock.geometry,m.scanRock,scans.rock.matrices.length);
   for(const [mesh,scan] of [[shrub,scans.shrub],[rock,scans.rock]] as const){scan.matrices.forEach((mat,i)=>mesh.setMatrixAt(i,mat));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();}
   const meshes=[sky,terrain,road,architecture,props,shrub,rock],orders=[1000,50,40,30,35,10,20];for(const [i,mesh] of meshes.entries()){mesh.renderOrder=orders[i];mesh.frustumCulled=false;mesh.raycast=noRaycast;scene.add(mesh);}
   const target=makeScenicTarget(),plane=new PlaneGeometry(2,2),composite=new ShaderMaterial({uniforms:{uScenicColor:{value:target.texture},uScenicDepth:{value:target.depthTexture}},vertexShader:cacheVertex,fragmentShader:cacheFragment,toneMapped:false,depthTest:true,depthWrite:true,depthFunc:LessEqualDepth});
   const triangles=Object.values(g).reduce((n,q)=>n+(q.index?.count??0)/3,0)+(dome.index?.count??0)/3+(scans.shrub.geometry.index?.count??0)/3*scans.shrub.matrices.length+(scans.rock.geometry.index?.count??0)/3*scans.rock.matrices.length;
-  return {g,m,scans,local,physicalAtmosphere,cloudVolume,scene,dome,sky,meshes,target,plane,composite,triangles,virtual:new PerspectiveCamera(45,1,.1,500),eye:new Vector3(),look:new Vector3(),offset:new Vector3(),scratch:new Vector3(),center:new Vector3(),extent:{min:0,max:0},clear:new Color(),revision:new ScenicRevision()};
- },[]);
+  return {g,m,scans,local,physicalAtmosphere,cloudVolume,poleDetail,scene,dome,sky,meshes,target,plane,composite,triangles,virtual:new PerspectiveCamera(45,1,.1,500),eye:new Vector3(),look:new Vector3(),offset:new Vector3(),scratch:new Vector3(),center:new Vector3(),extent:{min:0,max:0},clear:new Color(),revision:new ScenicRevision()};
+ },[allowPoles]);
  const health=useRef(freshHealth()),mapsReady=useRef(false),cloudReady=useRef(false),hasEye=useRef(false),painted=useRef(0),alive=useRef(true),allocationValidated=useRef(false),pendingFailure=useRef<string|null>(null),activeTextures=useRef<Texture[]>([]);
  const callback=useRef(onFailure);useLayoutEffect(()=>{callback.current=onFailure;},[onFailure]);
- const fail=(reason:string)=>{if(health.current.failed)return;if(health.current.lost){if(reason==='asset-load')pendingFailure.current=reason;return;}health.current.failed=true;data.revision.invalidate();if(quad.current)quad.current.visible=false;canvas.removeAttribute('data-mojave-ready');queueMicrotask(()=>{if(alive.current)callback.current(reason);});};
+ const fail=(reason:string)=>{if(health.current.failed)return;if(health.current.lost){if(reason==='asset-load'||reason==='pole-shadow-load')pendingFailure.current=reason;return;}health.current.failed=true;data.revision.invalidate();if(quad.current)quad.current.visible=false;canvas.removeAttribute('data-mojave-ready');queueMicrotask(()=>{if(alive.current)callback.current(reason);});};
  const failureRef=useRef(fail);useLayoutEffect(()=>{failureRef.current=fail;});
  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
  useLayoutEffect(()=>{if(!(actual instanceof PerspectiveCamera))return;const previous=actual.far;setFar(actual,SCENIC_FAR);return()=>{setFar(actual,previous);canvas.removeAttribute('data-mojave-ready');};},[actual,canvas]);
@@ -87,7 +91,7 @@ function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocu
   }).catch(()=>{if(!active)return;canvas.setAttribute('data-mojave-atmosphere','fallback-original');atmosphereDone=true;if(data.cloudVolume)cloudFallback();else ready();});
 
   for(const [i,url] of MOJAVE_TEXTURE_PATHS.entries())loader.load(url,t=>accept(i,configureMojaveTexture(t,i,aniso)),undefined,failed);
-  fetch(MOJAVE_SHADOW_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic visibility missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length,mojaveShadowTexture(new Uint8Array(buffer))),failed).catch(failed);
+  (data.poleDetail?fetchVerifiedPoleShadow(abort.signal):fetch(MOJAVE_SHADOW_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic visibility missing');return response.arrayBuffer();})).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length,mojaveShadowTexture(new Uint8Array(buffer)))).catch(()=>{if(active)failureRef.current(data.poleDetail?'pole-shadow-load':'asset-load');});
   fetch(MOJAVE_SHRUB_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic plant atlas missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length+1,mojaveShrubTexture(new Uint8Array(buffer))),failed).catch(failed);
   return()=>{active=false;abort.abort();mapsReady.current=false;cloudReady.current=false;data.m.clearCloudVolume();data.revision.invalidate();for(const t of maps)t?.dispose();activeTextures.current=[];canvas.removeAttribute('data-mojave-atmosphere');canvas.removeAttribute('data-mojave-clouds');};
  },[data,renderer,canvas]);

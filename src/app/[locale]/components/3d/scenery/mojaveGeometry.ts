@@ -2,6 +2,7 @@
 // Units are virtual landscape metres; no copied map/model or measured geological claim.
 import * as THREE from 'three';
 import {actualDemHeight} from './mojaveDem';
+import {makeDetailedPoleLine,poleLineLayout} from './mojavePoleLine';
 import {makeCorrugatedSheet,makeShelterWallShell} from './mojaveRuin';
 export const MOJAVE_NEAR=2.8;
 export const MOJAVE_FAR=140;
@@ -92,7 +93,7 @@ class Batches{
  }
  finish(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('aMaterial',new THREE.Float32BufferAttribute(this.tags,1));g.setIndex(this.i);g.computeBoundingBox();g.computeBoundingSphere();return g;}
 }
-export function makeRoadside(seed=MOJAVE_SEED){
+export function makeRoadside(seed=MOJAVE_SEED,poleDetail=false){
  const architecture=new Batches(),props=new Batches();
  // Low roadside concrete/stucco shell, real openings and partial slanted metal roof.
  const shelter=(x:number,z:number,w:number,d:number,h:number,roof:boolean)=>{
@@ -186,6 +187,7 @@ export function makeRoadside(seed=MOJAVE_SEED){
   architecture.box([px,py+.10,pz],[.20+.19*hash(j,29,seed),.16,.23],'#8b7b67',.3*hash(j,32,seed),1);}
 
  // Actual 3D utility poles and sagging wire runs following the cracked road.
+ if(poleDetail){for(const part of makeDetailedPoleLine(poleLineLayout(roadCenter,(x,z)=>sampleTerrainSurface(x,z,seed))))props.add(part.g,[0,0,0],part.color);}else{
  const poles:V[]=[];
  for(const [i,z] of [-14,-27,-43,-64,-88].entries()){
   const x=roadCenter(z)-8.1,y=sampleTerrainSurface(x,z,seed),h=5.9+(i%3)*.22;
@@ -197,6 +199,7 @@ export function makeRoadside(seed=MOJAVE_SEED){
  for(let i=0;i<poles.length-1;i++)for(const s of [-1,1]){const a=poles[i],b=poles[i+1];let previous:V=[a[0]+s*.91,a[1],a[2]];
   for(let j=1;j<=7;j++){const t=j/7,next:V=[THREE.MathUtils.lerp(a[0],b[0],t)+s*.91,THREE.MathUtils.lerp(a[1],b[1],t)-1.12*4*t*(1-t),THREE.MathUtils.lerp(a[2],b[2],t)];props.link(previous,next,.022,.022,'#655f58',3);previous=next;}
  }
+ }
  // Small mineral fragments only; the visually significant shrubs/boulders
  // are actual low-LOD scanned instances in mojaveScans, not angular toy proxies.
  for(let i=0;i<20;i++){
@@ -206,4 +209,4 @@ export function makeRoadside(seed=MOJAVE_SEED){
 
  return {architecture:architecture.finish(),props:props.finish()};
 }
-export function makeMojaveGeometry(seed=MOJAVE_SEED){return {...makeMojaveTerrain(seed),...makeRoadside(seed)};}
+export function makeMojaveGeometry(seed=MOJAVE_SEED,poleDetail=false){return {...makeMojaveTerrain(seed),...makeRoadside(seed,poleDetail)};}

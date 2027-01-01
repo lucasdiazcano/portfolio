@@ -44,8 +44,8 @@ export function sampleShrubAlpha(alpha:Uint8Array,u:number,v:number){
  const get=(xx:number,yy:number)=>alpha[(yy*512+xx)*4+3]/255;
  return (get(i,j)*(1-a)+get(ix,j)*a)*(1-b)+(get(i,jy)*(1-a)+get(ix,jy)*a)*b;
 }
-export function bakeMojaveShadow(alpha:Uint8Array,size=SHADOW_MAP_SIZE){
- const g=makeMojaveGeometry(),scans=makeMojaveScans(),scan=scanCasterGeometries(scans),casters=[g.architecture,g.props,...scan.shrub,...scan.rock],bytes=new Uint8Array(size*size*4),b=SHADOW_MAP_BOUNDS;
+export function bakeMojaveShadow(alpha:Uint8Array,size=SHADOW_MAP_SIZE,poleDetail=false){
+ const g=makeMojaveGeometry(undefined,poleDetail),scans=makeMojaveScans(),scan=scanCasterGeometries(scans),casters=[g.architecture,g.props,...scan.shrub,...scan.rock],bytes=new Uint8Array(size*size*4),b=SHADOW_MAP_BOUNDS;
  const xs=new Float32Array(size),zs=new Float32Array(size),heights=new Float32Array(size*size);
  for(let i=0;i<size;i++){xs[i]=THREE.MathUtils.lerp(b.minX,b.maxX,(i+.5)/size);zs[i]=THREE.MathUtils.lerp(b.minZ,b.maxZ,(i+.5)/size);}
  for(let j=0;j<size;j++)for(let i=0;i<size;i++)heights[j*size+i]=sampleTerrainSurface(xs[i],zs[j])+.025;

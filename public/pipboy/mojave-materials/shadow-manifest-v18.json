@@ -1,0 +1,65 @@
+{
+  "file": "object-visibility-v18.rgba",
+  "architectureSHA256": "492d1472bccb0ad8048522c3cdbd0e5590f8ab16b871de53b66c6cd26ff88a37",
+  "propsSHA256": "f70d58d04a0ffa6164b7c1be1a82e61941c9393d3c886bdc24a0d12acd7b1ca4",
+  "dimensions": [
+    512,
+    512
+  ],
+  "bytes": 1048576,
+  "sha256": "544320ec693b658f77ebeef9c04bff41c1cd62aabc46327939394374f30fb683",
+  "format": "RGBA8 linear, row0=minZ, channels dawn/day/sunset/night",
+  "bounds": {
+    "minX": -28,
+    "maxX": 28,
+    "minZ": -48,
+    "maxZ": -2.8
+  },
+  "summary": [
+    {
+      "channel": 0,
+      "direction": [
+        -4,
+        0.9,
+        -3
+      ],
+      "dark": 26642,
+      "partial": 16018,
+      "lit": 219484
+    },
+    {
+      "channel": 1,
+      "direction": [
+        3.4,
+        3.2,
+        -1.8
+      ],
+      "dark": 11909,
+      "partial": 9367,
+      "lit": 240868
+    },
+    {
+      "channel": 2,
+      "direction": [
+        4,
+        0.75,
+        -5
+      ],
+      "dark": 29385,
+      "partial": 14611,
+      "lit": 218148
+    },
+    {
+      "channel": 3,
+      "direction": [
+        -4,
+        3,
+        -4
+      ],
+      "dark": 14374,
+      "partial": 12793,
+      "lit": 234977
+    }
+  ],
+  "method": "Actual procedural architecture/props triangle rasterized orthographic light-space max depth; same actual transformed scanned instances, foliage mip0 bilinear alpha cutoff .45; actual ground interpolation; visibility 3x3 PCF, depth bias.035m; excludes far terrain cast shadows/diffuse indirect lighting."
+}

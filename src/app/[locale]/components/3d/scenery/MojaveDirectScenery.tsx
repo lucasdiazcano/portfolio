@@ -4,6 +4,7 @@ import type {RefObject} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import {Box3,Group,Matrix4,Mesh,InstancedMesh,PerspectiveCamera,SphereGeometry,Vector3,WebGLRenderer,Material,Texture,TextureLoader} from 'three';
 import {makeMojaveGeometry} from './mojaveGeometry';
+import {poleLineEnabled,fetchVerifiedPoleShadow} from './mojavePoleLine';
 import {makeMojaveScans,scanCasterGeometries} from './mojaveScans';
 import {createMojaveMaterials,configureMojaveTexture,MOJAVE_TEXTURE_PATHS,MOJAVE_SHADOW_PATH,mojaveShadowTexture,MOJAVE_SHRUB_PATH,mojaveShrubTexture,getMojaveAtmosphereDayTop} from './mojaveMaterials';
 import {getMojaveAtmosphereMode,fetchVerifiedMojaveAtmosphere,makeMojaveAtmosphereTexture} from './mojaveAtmosphere';
@@ -14,13 +15,13 @@ function setFar(camera:PerspectiveCamera,far:number){camera.far=far;camera.updat
 function rememberProjection(cache:{previousWorld:Matrix4;previousAspect:number;previousFov:number},camera:PerspectiveCamera){cache.previousWorld.copy(camera.matrixWorld);cache.previousAspect=camera.aspect;cache.previousFov=camera.fov;}
 // One genuine 3D scenic world, independently staged behind the instrument.
 // C_actual * S_uniform * inverse(B) reproduces B's perspective without a second render target.
-export default function MojaveDirectScenery({bounds,timeIndex,rainIntensity,screenFocused}:{bounds:RefObject<Box3|null>;timeIndex:number;rainIntensity:number;screenFocused:boolean}){
+export default function MojaveDirectScenery({bounds,timeIndex,rainIntensity,screenFocused,allowPoles,onPoleFailure}:{bounds:RefObject<Box3|null>;timeIndex:number;rainIntensity:number;screenFocused:boolean;allowPoles:boolean;onPoleFailure:(disabled:true)=>void}){
  const group=useRef<Group>(null),sky=useRef<Mesh>(null),shrub=useRef<InstancedMesh>(null),rock=useRef<InstancedMesh>(null);
  const actual=useThree(s=>s.camera),renderer=useThree(s=>s.gl),canvas=renderer.domElement;
- const data=useMemo(()=>{const g=makeMojaveGeometry(),physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]),dome=new SphereGeometry(SKY_RADIUS,16,8);
+ const data=useMemo(()=>{const poleDetail=allowPoles&&poleLineEnabled(typeof window==='undefined'?'':window.location.search),g=makeMojaveGeometry(undefined,poleDetail),physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]),dome=new SphereGeometry(SKY_RADIUS,16,8);
   for(const q of [...caster.shrub,...caster.rock])q.dispose();
-  return {g,m,scans,local,physicalAtmosphere,dome,virtual:new PerspectiveCamera(45,1,.1,500),eye:new Vector3(),target:new Vector3(),offset:new Vector3(),scratch:new Vector3(),scaleScratch:new Matrix4(),center:new Vector3(),extent:{min:0,max:0},previousWorld:new Matrix4(),previousAspect:0,previousFov:0};
- },[]);
+  return {g,m,scans,local,physicalAtmosphere,poleDetail,dome,virtual:new PerspectiveCamera(45,1,.1,500),eye:new Vector3(),target:new Vector3(),offset:new Vector3(),scratch:new Vector3(),scaleScratch:new Matrix4(),center:new Vector3(),extent:{min:0,max:0},previousWorld:new Matrix4(),previousAspect:0,previousFov:0};
+ },[allowPoles]);
  const last=useRef('');
  const health=useRef({programs:Array<unknown>(7).fill(null),ok:[false,false,false,false,false,false,false],failed:false,lost:false});
  const mapsReady=useRef(false);
@@ -65,10 +66,10 @@ export default function MojaveDirectScenery({bounds,timeIndex,rainIntensity,scre
   }).catch(()=>{if(!alive)return;canvas.setAttribute('data-mojave-atmosphere','fallback-original');atmosphereDone=true;ready();});
 
   for(const [i,url] of MOJAVE_TEXTURE_PATHS.entries())loader.load(url,t=>accept(i,configureMojaveTexture(t,i,aniso)),undefined,failed);
-  fetch(MOJAVE_SHADOW_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic visibility missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length,mojaveShadowTexture(new Uint8Array(buffer))),failed).catch(failed);
+  (data.poleDetail?fetchVerifiedPoleShadow(abort.signal):fetch(MOJAVE_SHADOW_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic visibility missing');return response.arrayBuffer();})).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length,mojaveShadowTexture(new Uint8Array(buffer)))).catch(()=>{if(alive){if(data.poleDetail)onPoleFailure(true);else failed();}});
   fetch(MOJAVE_SHRUB_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic plant atlas missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length+1,mojaveShrubTexture(new Uint8Array(buffer))),failed).catch(failed);
   return()=>{alive=false;abort.abort();mapsReady.current=false;for(const t of maps)t?.dispose();canvas.removeAttribute('data-mojave-atmosphere');};
- },[data,renderer,canvas]);
+ },[data,renderer,canvas,onPoleFailure]);
  useEffect(()=>()=>{Object.values(data.g).forEach(g=>g.dispose());data.dome.dispose();data.scans.shrub.geometry.dispose();data.scans.rock.geometry.dispose();data.m.dispose();},[data]);
  // Drei OrbitControls updates at -1; normal frame priority 0 runs before EffectComposer priority 1.
  useFrame(()=>{
