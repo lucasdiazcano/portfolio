@@ -3,9 +3,24 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pipBoyDemandRequested,pipBoyReferenceCRT,pipBoyStaticReady,pipBoyFrameLoop} from './pipBoyFramePolicy';
 import {CrtInvalidation} from './crtInvalidation';
-test('demand strictly opt-in, reduced-motion, completely dry, ready, cached CRT only',()=>{
+test('demand eligibility still requires reduced-motion, completely dry, ready, cached CRT only',()=>{
  const values=[false,true];let n=0;for(const requested of values)for(const reducedMotion of values)for(const isRaining of values)for(const ready of values)for(const referenceCrt of values)for(const rainIntensity of [0,.000001,.5,1]){const p={requested,reducedMotion,isRaining,ready,referenceCrt,rainIntensity};const expected=requested&&reducedMotion&&!isRaining&&ready&&!referenceCrt&&rainIntensity===0;assert.equal(pipBoyFrameLoop(p),expected?'demand':'always');n++;}assert.equal(n,128);
- assert.equal(pipBoyDemandRequested(''),false);assert.equal(pipBoyDemandRequested('?renderMode=continuous'),false);assert.equal(pipBoyDemandRequested('?renderMode=demand'),true);assert.equal(pipBoyReferenceCRT('?crtPass=drei'),true);assert.equal(pipBoyReferenceCRT('?crtPass=continuous'),true);assert.equal(pipBoyReferenceCRT(''),false);
+ assert.equal(pipBoyReferenceCRT('?crtPass=drei'),true);assert.equal(pipBoyReferenceCRT('?crtPass=continuous'),true);assert.equal(pipBoyReferenceCRT(''),false);
+});
+test('no-query default eligibility, explicit alias and escape, malformed modes fail continuous',()=>{
+ const cases:Array<[string,boolean]>=[
+  ['',true],['?',true],['?foo=bar',true],['?crtPass=continuous',true],['?crtPass=drei',true],
+  ['?renderMode=demand',true],['?renderMode=%64emand',true],['?foo=bar&renderMode=demand',true],
+  ['?renderMode=continuous',false],['?renderMode=',false],['?renderMode',false],['?renderMode=unknown',false],['?renderMode=Demand',false],['?renderMode=%20demand',false],
+  ['?renderMode=demand&renderMode=continuous',false],['?renderMode=continuous&renderMode=demand',false],['?renderMode=demand&renderMode=demand',false],['?renderMode=continuous&renderMode=continuous',false],['?renderMode=demand&renderMode=',false],
+ ];
+ for(const [query,requested] of cases){
+  assert.equal(pipBoyDemandRequested(query),requested,query);
+  for(const reducedMotion of [false,true])for(const isRaining of [false,true])for(const ready of [false,true])for(const rainIntensity of [0,.000001,.5,1]){
+   const referenceCrt=pipBoyReferenceCRT(query),expected=requested&&reducedMotion&&!isRaining&&ready&&rainIntensity===0&&!referenceCrt;
+   assert.equal(pipBoyFrameLoop({requested:pipBoyDemandRequested(query),reducedMotion,isRaining,ready,rainIntensity,referenceCrt}),expected?'demand':'always',query);
+  }
+ }
 });
 test('actual boot/resource status and direct fallback readiness gate, no timer guesses',()=>{
  const d={screenReady:'true',mojaveReady:'true',mojaveMode:'cached-3d',mojaveClouds:'volume'};assert.equal(pipBoyStaticReady(d),true);
