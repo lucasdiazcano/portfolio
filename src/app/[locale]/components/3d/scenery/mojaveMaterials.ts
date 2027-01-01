@@ -59,6 +59,28 @@ vec3 terrainAlbedo(vec3 pos,vec3 n,vec3 tint){
  }
  return mix(sand,ridge,horizon);
 }
+#ifdef MOJAVE_ROAD_DISTRESS
+// Coverage of a metric crack interval over one projected pixel. Thin cracks
+// conserve approximate coverage instead of expanding into thick black lines.
+float crackCoverage(float signedDistance,float halfWidth){
+ float aa=max(.5*fwidth(signedDistance),.001);
+ return clamp((min(halfWidth,signedDistance+aa)-max(-halfWidth,signedDistance-aa))/(2.*aa),0.,1.);
+}
+float crackSegment(float x,float a,float b){
+ return smoothstep(a,a+.12,x)*(1.-smoothstep(b-.12,b,x));
+}
+float roadCrack(vec2 uv){
+ float x=uv.x,d=-uv.y;
+ float a=crackCoverage(d-6.5-.075*sin(x*2.7)-.025*sin(x*8.2),.0065)*crackSegment(x,-2.5,.8);
+ float b=crackCoverage(d-14.1-.105*sin(x*2.2+.9)-.037*sin(x*7.7),.0095)*crackSegment(x,-.55,2.75);
+ float c=crackCoverage(d-23.3-.09*sin(x*3.5-1.1)-.035*sin(x*10.1),.0075)*crackSegment(x,-2.75,1.85);
+ float e=crackCoverage(d-31.7-.06*sin(x*2.1+.3),.006)*crackSegment(x,-1.25,2.6);
+ // Discontinuous longitudinal edge cracking near unsupported shoulders.
+ float l=crackCoverage(x+2.68-.07*sin(d*1.8)-.025*sin(d*7.4),.008)*max(crackSegment(d,4.1,7.9),crackSegment(d,18.9,22.6));
+ float r=crackCoverage(x-2.71+.083*sin(d*1.5+.5)+.031*sin(d*6.7),.007)*max(crackSegment(d,9.6,12.4),crackSegment(d,24.7,28.3));
+ return max(max(max(a,b),max(c,e)),max(l,r));
+}
+#endif
 float groundVisibility(vec2 p){
  vec2 uv=vec2((p.x+28.)/56.,(p.y+48.)/45.2);
  if(min(uv.x,uv.y)<=0.||max(uv.x,uv.y)>=1.)return 1.;
@@ -81,10 +103,21 @@ void main(){
  if(uRoad>.5){
   vec3 asp=texture2D(uRoadMap,vec2(p.x,-p.y)/4.04).rgb;
   float wear=fb2(p*.39),edge=smoothstep(2.48,3.11,abs(vRoad.x)+(noise2(p*.85)-.5)*.28);
+  #ifdef MOJAVE_ROAD_DISTRESS
+  // Existing single road mesh is physically clipped at the authored broken
+  // edge. Its scalar carries the actual remaining lateral clearance.
+  edge=1.-smoothstep(.018,.095,vMaterial);
+  #endif
   // Real photogrammetric aggregate and wear; no stylized giant Voronoi fissures.
   asp*=.78+.26*wear;
   float mark=(1.-smoothstep(.035,.064,abs(vRoad.x)))*smoothstep(.08,.14,fract(-vRoad.y/9.))*(1.-smoothstep(.52,.60,fract(-vRoad.y/9.)));
   base=mix(asp,vec3(.48,.40,.20),mark*.52*smoothstep(.36,.81,wear));float edgeLine=(1.-smoothstep(.025,.065,abs(abs(vRoad.x)-2.69)))*smoothstep(.44,.78,wear);base=mix(base,vec3(.43,.40,.33),edgeLine*.30);
+  #ifdef MOJAVE_ROAD_DISTRESS
+  float ravel=(1.-smoothstep(.075,.36,vMaterial))*(.30+.36*wear);
+  vec3 aggregate=texture2D(uRockMap,vec2(p.x,-p.y)/3.).rgb;
+  base=mix(base,aggregate*vec3(.94,.91,.85),ravel);
+  base*=1.-roadCrack(vRoad)*.58;
+  #endif
   float fade=max(edge,smoothstep(25.,36.,-p.y));base=mix(base,terrainAlbedo(vWorld,terrainNormal(n,p),vAlbedo),fade);
   vec3 an=texture2D(uRoadNormal,vec2(p.x,-p.y)/4.04).xyz*2.-1.,sn=texture2D(uSandNormal,vec2(p.x,-p.y)/2.48).xyz*2.-1.;
   n=mappedNormal(n,normalize(mix(an,sn,fade)),.70);
@@ -199,7 +232,7 @@ void main(){vec3 d=normalize(vRay);float h=max(0.,d.y);vec3 rgb=mix(uHorizon,uTo
  #include <colorspace_fragment>
 }
 `;
-export function createMojaveMaterials(physicalAtmosphere=false,volumeClouds=false){
+export function createMojaveMaterials(physicalAtmosphere=false,volumeClouds=false,roadDistress=false){
  volumeClouds=volumeClouds&&physicalAtmosphere;
  const color=(hex:string)=>({value:new THREE.Color(hex)}),dir={value:new THREE.Vector3()},eye={value:new THREE.Vector3()},rain={value:0};
  const blank=(normal:boolean)=>{const t=new THREE.DataTexture(new Uint8Array(normal?[128,128,255,255]:[128,128,128,255]),1,1);t.needsUpdate=true;return t;};
@@ -210,7 +243,7 @@ export function createMojaveMaterials(physicalAtmosphere=false,volumeClouds=fals
  if(atmosphereDefault)atmosphereDefault.needsUpdate=true;
  const atmosphereUniforms:Record<string,THREE.IUniform>=atmosphereDefault?{uAtmosphereMap:{value:atmosphereDefault as THREE.Texture},uAtmosphereScale:{value:1},uAtmosphereMode:{value:0}}:{};
 
- const material=(road:number,terrain:number,doubleSide=false,scanType=0)=>new THREE.ShaderMaterial({side:doubleSide?THREE.DoubleSide:THREE.FrontSide,vertexShader:vertex,fragmentShader:surfaceFragment,vertexColors:true,defines:physicalAtmosphere?{MOJAVE_ATMOSPHERE:1}:{},uniforms:{...common,...atmosphereUniforms,uRoad:{value:road},uTerrain:{value:terrain},uScanType:{value:scanType}}});
+ const material=(road:number,terrain:number,doubleSide=false,scanType=0)=>new THREE.ShaderMaterial({side:doubleSide?THREE.DoubleSide:THREE.FrontSide,vertexShader:vertex,fragmentShader:surfaceFragment,vertexColors:true,defines:{...(physicalAtmosphere?{MOJAVE_ATMOSPHERE:1}:{}),...(roadDistress&&road?{MOJAVE_ROAD_DISTRESS:1}:{})},uniforms:{...common,...atmosphereUniforms,uRoad:{value:road},uTerrain:{value:terrain},uScanType:{value:scanType}}});
  const cloudDefault=volumeClouds?makeEmptyCloudVolumeTexture():null;
  const cloudUniforms:Record<string,THREE.IUniform>=cloudDefault?{uCloudVolume:{value:cloudDefault as THREE.Texture},uCloudEye:eye,uCloudSteps:{value:CLOUD_STEPS},uCloudMode:{value:0},uCloudMin0:{value:new THREE.Vector3()},uCloudMax0:{value:new THREE.Vector3()},uCloudMin1:{value:new THREE.Vector3()},uCloudMax1:{value:new THREE.Vector3()}}:{};
  const uSky={uHorizon:color(PRESETS[1].h),uTop:color(PRESETS[1].top),uSun:common.uSun,uSunDir:dir,uNight:{value:0},uRain:rain,uTime:common.uTime,...atmosphereUniforms,...cloudUniforms};

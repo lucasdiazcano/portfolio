@@ -5,6 +5,7 @@ import {Box3,Color,InstancedMesh,Mesh,PerspectiveCamera,PlaneGeometry,Scene,Shad
 import type {EffectComposer} from 'postprocessing';
 import MojaveDirectScenery from './MojaveDirectScenery';
 import {makeMojaveGeometry} from './mojaveGeometry';
+import {makeDistressedRoad,roadDistressEnabled} from './mojaveRoadDistress';
 import {makeMojaveScans,scanCasterGeometries} from './mojaveScans';
 import {createMojaveMaterials,configureMojaveTexture,MOJAVE_TEXTURE_PATHS,MOJAVE_SHADOW_PATH,mojaveShadowTexture,MOJAVE_SHRUB_PATH,mojaveShrubTexture,getMojaveAtmosphereDayTop} from './mojaveMaterials';
 import {getMojaveCloudVolumeMode,fetchVerifiedMojaveCloudVolume,makeCloudVolumeTexture,CLOUD_D,CLOUD_W,CLOUD_H} from './mojaveCloudVolume';
@@ -31,7 +32,8 @@ export default function MojaveScenery(props:Props){
 function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocused,onFailure}:Props&{onFailure:(reason:string)=>void}){
  const quad=useRef<Mesh>(null),actual=useThree(s=>s.camera),renderer=useThree(s=>s.gl),canvas=renderer.domElement;
  const data=useMemo(()=>{
-  const g=makeMojaveGeometry(),physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),cloudVolume=physicalAtmosphere&&getMojaveCloudVolumeMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere,cloudVolume),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]);for(const q of [...caster.shrub,...caster.rock])q.dispose();
+  const roadDistress=roadDistressEnabled(typeof window==='undefined'?'':window.location.search),g=makeMojaveGeometry();if(roadDistress){const old=g.road;g.road=makeDistressedRoad(old);old.dispose();}
+  const physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),cloudVolume=physicalAtmosphere&&getMojaveCloudVolumeMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere,cloudVolume,roadDistress),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]);for(const q of [...caster.shrub,...caster.rock])q.dispose();
   const scene=new Scene(),dome=new SphereGeometry(SKY_RADIUS,16,8),sky=new Mesh(dome,m.sky),terrain=new Mesh(g.terrain,m.terrain),road=new Mesh(g.road,m.road),architecture=new Mesh(g.architecture,m.solid),props=new Mesh(g.props,m.vegetation),shrub=new InstancedMesh(scans.shrub.geometry,m.scanShrub,scans.shrub.matrices.length),rock=new InstancedMesh(scans.rock.geometry,m.scanRock,scans.rock.matrices.length);
   for(const [mesh,scan] of [[shrub,scans.shrub],[rock,scans.rock]] as const){scan.matrices.forEach((mat,i)=>mesh.setMatrixAt(i,mat));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();}
   const meshes=[sky,terrain,road,architecture,props,shrub,rock],orders=[1000,50,40,30,35,10,20];for(const [i,mesh] of meshes.entries()){mesh.renderOrder=orders[i];mesh.frustumCulled=false;mesh.raycast=noRaycast;scene.add(mesh);}
