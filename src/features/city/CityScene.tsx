@@ -14,6 +14,7 @@ import type { BenchmarkTour } from './benchmark';
 import PortenoCorner from './PortenoCorner';
 import { Block, Sign } from './ScenePrimitives';
 import {makeGroundMaterial,applyMetricGroundUV} from './groundRender';
+import {makeSidewalkCurbGeometry,sidewalkCenter,type SidewalkSide} from './sidewalkCurbGeometry';
 import {buildDistrictFacades} from './facadeGeometry';
 import {FacadeWall,FacadeWindows} from './FacadeLayer';
 import {useFacadeMaps} from './useFacadeMaps';
@@ -87,6 +88,17 @@ function MetricGround({at,size,surface,quality}:{at:[number,number,number];size:
   return <mesh position={at} material={quality==='low'?surface.lowMaterial:surface.material} castShadow receiveShadow><boxGeometry ref={geometry} args={size}/></mesh>;
 }
 
+const CURB_GEOMETRY={west:makeSidewalkCurbGeometry(-1),east:makeSidewalkCurbGeometry(1)};
+function MetricSidewalk({side,surface,quality}:{side:SidewalkSide;surface:ReturnType<typeof makeGroundMaterial>;quality:'low'|'high'}){
+ const data=side<0?CURB_GEOMETRY.west:CURB_GEOMETRY.east;
+ return <mesh position={sidewalkCenter(side)} material={quality==='low'?surface.lowMaterial:surface.material} castShadow receiveShadow><bufferGeometry>
+  <bufferAttribute attach="attributes-position" args={[data.positions,3]}/>
+  <bufferAttribute attach="attributes-normal" args={[data.normals,3]}/>
+  <bufferAttribute attach="attributes-uv" args={[data.uv,2]}/>
+  <bufferAttribute attach="attributes-color" args={[data.colors,3]}/>
+  <bufferAttribute attach="index" args={[data.indices,1]}/>
+ </bufferGeometry></mesh>;
+}
 /** Provides a readable, walkable district and a walkable museum of the owner’s career. */
 function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, 'rooms' | 'spanish' | 'view' | 'quality'> & { cutaway: boolean }) {
   const surfaces=useMemo(()=>({road:makeGroundMaterial('asphalt'),sidewalk:makeGroundMaterial('concrete')}),[]);
@@ -106,8 +118,8 @@ function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, '
     <hemisphereLight args={['#e4eaec', '#6c5a49', 1.55]} />
     <directionalLight position={[-15, 25, 18]} intensity={2.9} color="#ffd4a3" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-normalBias={0.04} shadow-bias={-0.0005} shadow-radius={2.5} />
     <MetricGround at={[0, -0.22, -5]} size={[100, 0.4, 120]} surface={surfaces.road} quality={quality} />
-    <MetricGround at={[-16, -0.02, -5]} size={[14, 0.3, 70]} surface={surfaces.sidewalk} quality={quality} />
-    <MetricGround at={[16, -0.02, -5]} size={[14, 0.3, 70]} surface={surfaces.sidewalk} quality={quality} />
+    <MetricSidewalk side={-1} surface={surfaces.sidewalk} quality={quality} />
+    <MetricSidewalk side={1} surface={surfaces.sidewalk} quality={quality} />
     <Block at={[0, -0.02, GALLERY.z]} size={[GALLERY.width, 0.22, GALLERY.depth]} color="#cec7b6" />
     <InstancedBlocks items={ROAD_DASHES} color="#cdc2a2" receiveShadow />
     {[-1, 1].map((side) => <Block key={side} at={[side * 8.8, 0.04, 7]} size={[0.08, 0.03, 30]} color="#d6bb88" />)}
