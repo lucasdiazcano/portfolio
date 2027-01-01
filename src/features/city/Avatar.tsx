@@ -1,10 +1,12 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
 import { FACE_TEXTURE } from './assets';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HumanAvatarRig, disposeHumanModel } from './avatarHumanRig';
+import { AvatarResourceOwner, OptionalAvatarResource } from './avatarResourceOwner';
 import { makeOriginalAvatarHead } from './avatarOriginalHead';
 import { makeAvatarTorso } from './avatarTorsoGeometry';
 import { makeAvatarFootwear } from './avatarFootwearGeometry';
@@ -38,7 +40,15 @@ function OriginalFootwear({side}:{side:-1|1}){
  return <mesh geometry={geometry} dispose={null} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={.88} metalness={0}/></mesh>;
 }
 function PortraitBadge(){
- const portrait=useTexture(FACE_TEXTURE);
+ const [portrait,setPortrait]=useState<THREE.Texture|null>(null);
+ useEffect(()=>{
+  const lease=new OptionalAvatarResource<THREE.Texture>();
+  void lease.load(()=>new THREE.TextureLoader().loadAsync(FACE_TEXTURE)).then(texture=>{
+   if(texture&&lease.isActive)setPortrait(texture);
+  });
+  return ()=>lease.dispose();
+ },[]);
+ if(!portrait)return null;
  return <mesh position={[.17,1.29,.190]}>
   <planeGeometry args={[.105,.105*557/384]}/>
   <meshBasicMaterial map={portrait} toneMapped={false} side={THREE.FrontSide}/>
@@ -67,8 +77,54 @@ function useContactShadowTexture() {
   return texture;
 }
 
+function releaseHuman(rig:HumanAvatarRig){
+  if(!rig.model.getObjectByName('CityPortraitBadge'))rig.badgeGeometry.dispose();
+  disposeHumanModel(rig.model);
+}
 /** Local articulated rig with world-anchored foot contacts, two-bone legs and a relaxed breathing idle. */
-export default function Avatar({ motion }: { motion: MutableRefObject<Motion> }) {
+export default function Avatar({ motion, quality, isometric }: { motion: MutableRefObject<Motion>; quality:'low'|'high'; isometric:boolean }) {
+  const width=useThree(state=>state.size.width);
+  const asset=quality==='low'||isometric||width<600?'/city/avatar/human-low.glb':'/city/avatar/human-mid.glb';
+  const [human,setHuman]=useState<HumanAvatarRig|null>(null);
+  const humanRef=useRef<HumanAvatarRig|null>(null);
+  const ownedHumans=useMemo(()=>new AvatarResourceOwner(releaseHuman),[]);
+
+  // Keep the previous loaded appearance during quality/camera changes. The
+  // controller remains mounted, so no position, phase or anchor reset occurs.
+  useEffect(()=>{
+    let active=true;
+    async function load(){
+      let scene:THREE.Object3D|undefined,rig:HumanAvatarRig|undefined,portrait:THREE.Texture|undefined;
+      try{
+        scene=(await new GLTFLoader().loadAsync(asset)).scene;
+        if(!active){disposeHumanModel(scene);return;}
+        rig=new HumanAvatarRig(scene);
+        try{
+          portrait=await new THREE.TextureLoader().loadAsync(FACE_TEXTURE);
+          portrait.colorSpace=THREE.SRGBColorSpace;
+        }catch{ /* The model remains usable if the local ID image is unavailable. */ }
+        if(!active){portrait?.dispose();rig.badgeGeometry.dispose();disposeHumanModel(scene);return;}
+        if(portrait){const badge=rig.makeBadge(portrait);badge.name='CityPortraitBadge';scene.add(badge);}
+        scene.name='CityLicensedHuman';scene.userData.avatarAsset=asset;scene.userData.avatarReach=rig.reach;
+        // Register before scheduling React state: even an uncommitted async
+        // result is owned and released during a superseding commit/unmount.
+        ownedHumans.register(rig);
+        setHuman(rig);
+      }catch(error){
+        if(!scene?.getObjectByName('CityPortraitBadge')){portrait?.dispose();rig?.badgeGeometry.dispose();}
+        if(scene)disposeHumanModel(scene);
+        if(active)console.warn('City human model unavailable; keeping the current avatar.',error);
+      }
+    }
+    void load();
+    return ()=>{active=false;};
+  },[asset,ownedHumans]);
+  useLayoutEffect(()=>{
+    humanRef.current=human;
+    if(human)ownedHumans.commit(human);
+    return ()=>{if(humanRef.current===human)humanRef.current=null;};
+  },[human,ownedHumans]);
+  useEffect(()=>()=>ownedHumans.disposeAll(),[ownedHumans]);
   const root = useRef<THREE.Group>(null);
   const torso = useRef<THREE.Group>(null);
   const hips = useRef<THREE.Group>(null);
@@ -98,6 +154,10 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
     if (root.current) {
       root.current.position.set(state.x, baseHeight, state.z);
       root.current.rotation.y = state.heading;
+    }
+    if(humanRef.current){
+      humanRef.current.pose(state,anchors.current,baseHeight,weight,run,stride,clock.current);
+      return;
     }
     if (hips.current) hips.current.rotation.y = 0;
     if (torso.current) {
@@ -140,6 +200,7 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
       <planeGeometry args={[1.05, 1.05]} />
       <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} />
     </mesh>
+    {human?<primitive object={human.model} dispose={null} />:<>
     <group ref={hips}>
       <Segment at={[0, 0.85, 0]} radius={0.18} length={0.08} color="#293f4c" />
       {[-1, 1].map((side, index) => <group key={side} ref={(value) => { thighs.current[index] = value; }} position={[side * 0.155, 0.86, 0]}>
@@ -154,7 +215,7 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
     </group>
     <group ref={torso}>
       <OriginalTorso />
-      <Suspense fallback={null}><PortraitBadge /></Suspense>
+      <PortraitBadge />
       <Segment at={[0, 1.53, 0]} radius={0.09} length={0.12} color="#c39a7d" />
       {[-1, 1].map((side, index) => <group key={side}>
         <group ref={(value) => { arms.current[index] = value; }} position={[side * 0.34, 1.39, 0]} rotation={[0, 0, side * 0.08]}>
@@ -167,5 +228,6 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
       </group>)}
       <OriginalHead />
     </group>
+    </>}
   </group>;
 }

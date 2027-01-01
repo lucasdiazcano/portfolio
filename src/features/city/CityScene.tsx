@@ -159,7 +159,7 @@ function PlanterTroughs(){
  </bufferGeometry><meshStandardMaterial vertexColors roughness={.91} metalness={0}/></mesh>;
 }
 /** Follows click routes or manual controls, opens rooms on arrival and preserves position across cameras. */
-function Player({ input, onExhibit, marker, rooms, onReadRoom, onNavigate, onNavigationStatus, onInside }: Omit<SceneProps, 'spanish' | 'view' | 'interactive'> & { onInside: (inside: boolean) => void }) {
+function Player({ input, onExhibit, marker, rooms, onReadRoom, onNavigate, onNavigationStatus, onInside, quality, view }: Omit<SceneProps, 'spanish' | 'interactive'> & { onInside: (inside: boolean) => void }) {
   const motion = useRef<Motion>({ ...SPAWN, vx: 0, vz: 0, heading: Math.PI, distance: 0, speed: 0 });
   const lastExhibit = useRef(-1);
   const lastView = useRef<CameraView | null>(null);
@@ -276,7 +276,7 @@ function Player({ input, onExhibit, marker, rooms, onReadRoom, onNavigate, onNav
     focus.current.lerp(target.current.set(x, 1.4, z), 1 - Math.exp(-16 * delta));
     camera.lookAt(focus.current);
   });
-  return <><Avatar motion={motion} /><group ref={destination} visible={false}>
+  return <><Avatar motion={motion} quality={quality} isometric={view==='isometric'} /><group ref={destination} visible={false}>
     <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.27, 0.34, 32]} /><meshBasicMaterial color="#d7ff9e" depthWrite={false} /></mesh>
   </group></>;
 }

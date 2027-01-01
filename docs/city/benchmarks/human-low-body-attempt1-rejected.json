@@ -1,0 +1,14 @@
+{
+  "sourceTriangles": 1906,
+  "sourceVertices": 1293,
+  "triangles": 1906,
+  "vertices": 1293,
+  "triangleReduction": 0,
+  "vertexReduction": 0,
+  "estimatedCombinedErrorMetres": 0,
+  "errorCapMetres": 0.0027,
+  "targetTriangles": 1524,
+  "lockedVertices": 1284,
+  "protectedFaces": 1852,
+  "protectedMissing": 0
+}

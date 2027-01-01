@@ -38,9 +38,16 @@ test('actual front, side and rear rays hit distinct opaque anatomical surfaces, 
 test('genuine local identity portrait remains byte-exact, native aspect in standalone badge',()=>{
  const portrait=readFileSync('public/city/textures/face-mask.webp');
  assert.equal(createHash('sha256').update(portrait).digest('hex'),'e7205306f717036cbfe73aec93ccfde0d756d96385f7cc72497990ad974b2b89');
- const source=readFileSync('src/features/city/Avatar.tsx','utf8');assert(source.includes('useTexture(FACE_TEXTURE)'));assert(source.includes('.105*557/384'));assert(source.includes('<PortraitBadge />'));assert(!source.includes('<FaceMask'));
+ const source=readFileSync('src/features/city/Avatar.tsx','utf8');assert(source.includes('new THREE.TextureLoader().loadAsync(FACE_TEXTURE)'));assert(source.includes('new OptionalAvatarResource<THREE.Texture>()'));assert(source.includes('.105*557/384'));assert(source.includes('<PortraitBadge />'));assert(!source.includes('<FaceMask'));
  const a=source.indexOf('  useFrame((_, elapsed)'),b=source.indexOf('  return <group ref={root}>',a);
- assert.equal(createHash('sha256').update(source.slice(a,b)).digest('hex'),'0c64830957f1247bf81a375c257d1f7122fd3902d1106df92bee8d4371055b1e','existing per-frame gait/rig implementation unchanged');
+ const licensedBranch=`    if(humanRef.current){
+      humanRef.current.pose(state,anchors.current,baseHeight,weight,run,stride,clock.current);
+      return;
+    }
+`;
+ const frame=source.slice(a,b);
+ assert.equal(frame.split(licensedBranch).length,2,'one measured human branch only');
+ assert.equal(createHash('sha256').update(frame.replace(licensedBranch,'')).digest('hex'),'0c64830957f1247bf81a375c257d1f7122fd3902d1106df92bee8d4371055b1e','existing legacy per-frame gait/rig fallback is byte-exact after excluding the explicit human branch');
 
 });
 

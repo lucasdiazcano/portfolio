@@ -96,9 +96,9 @@ export function advanceFeet(feet: Foot[], motion: Motion, delta: number): void {
  * Targets beyond the physical leg length are clamped rather than producing invalid rotations.
  * @returns Knee and reachable ankle positions relative to the hip, in meters.
  */
-export function solveLeg(x: number, y: number, z: number) {
+export function solveLeg(x: number, y: number, z: number, upper = UPPER_LEG, lower = LOWER_LEG) {
   const requested = Math.hypot(x, y, z);
-  const distance = Math.max(0.02, Math.min(UPPER_LEG + LOWER_LEG - 0.0001, requested));
+  const distance = Math.max(Math.max(0.02, Math.abs(upper - lower) + 0.0001), Math.min(upper + lower - 0.0001, requested));
   const dx = requested > 0 ? x / requested : 0;
   const dy = requested > 0 ? y / requested : -1;
   const dz = requested > 0 ? z / requested : 0;
@@ -109,8 +109,8 @@ export function solveLeg(x: number, y: number, z: number) {
   const bendLength = Math.hypot(bx, by, bz);
   if (bendLength < 0.0001) { bx = 0; by = 1; bz = 0; }
   else { bx /= bendLength; by /= bendLength; bz /= bendLength; }
-  const along = (UPPER_LEG ** 2 - LOWER_LEG ** 2 + distance ** 2) / (2 * distance);
-  const bend = Math.sqrt(Math.max(0, UPPER_LEG ** 2 - along ** 2));
+  const along = (upper ** 2 - lower ** 2 + distance ** 2) / (2 * distance);
+  const bend = Math.sqrt(Math.max(0, upper ** 2 - along ** 2));
   return {
     knee: [dx * along + bx * bend, dy * along + by * bend, dz * along + bz * bend] as [number, number, number],
     ankle: [dx * distance, dy * distance, dz * distance] as [number, number, number],
