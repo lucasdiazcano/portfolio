@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { COMPANY_BRANDS } from './brands';
 import { Sign } from './ScenePrimitives';
-import { CORNER_BENCHES, type MuseumRoom } from './world';
+import { CORNER_BENCHES, MUSEUM_WALLS, type MuseumRoom } from './world';
+import { makeMuseumFrontGeometry, type FrontMesh } from './museumFrontGeometry';
 import HistoricLampLayer from './HistoricLampLayer';
 
 type Detail = { at: [number, number, number]; size: [number, number, number] };
@@ -23,7 +24,6 @@ const STONE: Detail[] = [
     { at: [x, 4.4, -7.6], size: [0.7, 0.3, 0.65] },
   ]),
   ...[-5.8, 5.8].flatMap((x): Detail[] => [
-    { at: [x, 2.25, -8.02], size: [7.5, 4.5, 0.5] },
     { at: [x, 0.15, -7.6], size: [7.6, 0.3, 0.65] },
   ]),
 ];
@@ -135,18 +135,30 @@ function createBrick(): THREE.CanvasTexture {
   return texture;
 }
 
+const museumFront=makeMuseumFrontGeometry(MUSEUM_WALLS);
+function FrontWallSurface({ data, material }: { data: FrontMesh; material: THREE.Material }) {
+  return <mesh material={material} castShadow receiveShadow><bufferGeometry>
+    <bufferAttribute attach="attributes-position" args={[data.positions,3]} />
+    <bufferAttribute attach="attributes-normal" args={[data.normals,3]} />
+    <bufferAttribute attach="attributes-uv" args={[data.uv,2]} />
+    <bufferAttribute attach="index" args={[data.indices,1]} />
+  </bufferGeometry></mesh>;
+}
+
 /** Produces the gallery's porteño frontage, pavement, benches and coherent street lanterns. */
 export default function PortenoCorner({ rooms, spanish, cutaway }: { rooms: MuseumRoom[]; spanish: boolean; cutaway: boolean }) {
+  const brick = useMemo(() => createBrick(), []);
   const materials = useMemo(() => ({
+    plaster: new THREE.MeshStandardMaterial({ color: '#c8c2b4', roughness: 0.7, metalness: 0.15 }),
+    brick: new THREE.MeshStandardMaterial({ map: brick, roughness: 0.95 }),
     stone: new THREE.MeshStandardMaterial({ color: '#d8c7aa', roughness: 0.93 }),
     green: new THREE.MeshStandardMaterial({ color: '#24473e', roughness: 0.58, metalness: 0.15 }),
     glass: new THREE.MeshStandardMaterial({ color: '#476c68', roughness: 0.28, metalness: 0.5 }),
     brass: new THREE.MeshStandardMaterial({ color: '#b69455', roughness: 0.4, metalness: 0.65 }),
     metal: new THREE.MeshStandardMaterial({ color: '#283632', roughness: 0.65, metalness: 0.5 }),
     wood: new THREE.MeshStandardMaterial({ color: '#8d5437', roughness: 0.85 }),
-  }), []);
+  }), [brick]);
   const pavement = useMemo(() => createPavement(), []);
-  const brick = useMemo(() => createBrick(), []);
   useEffect(() => () => {
     Object.values(materials).forEach((material) => material.dispose());
     pavement.dispose();
@@ -156,6 +168,9 @@ export default function PortenoCorner({ rooms, spanish, cutaway }: { rooms: Muse
   return <group>
     <group visible={!cutaway}>
     <DetailBatch parts={STONE} material={materials.stone} />
+    <FrontWallSurface data={museumFront.plaster} material={materials.plaster} />
+    <FrontWallSurface data={museumFront.brick} material={materials.brick} />
+    <FrontWallSurface data={museumFront.stone} material={materials.stone} />
     <DetailBatch parts={JOINERY} material={materials.green} />
     <DetailBatch parts={GLASS} material={materials.glass} />
     <DetailBatch parts={BRASS} material={materials.brass} />
@@ -164,9 +179,6 @@ export default function PortenoCorner({ rooms, spanish, cutaway }: { rooms: Muse
     <DetailBatch parts={WOOD} material={materials.wood} />
     <DetailBatch parts={BENCH_LEGS} material={materials.metal} />
     <group visible={!cutaway}>
-    {[-5.8, 5.8].map((x) => <mesh key={x} position={[x, 2.3, -7.75]} receiveShadow>
-      <planeGeometry args={[6.3, 4.1]} /><meshStandardMaterial map={brick} roughness={0.95} />
-    </mesh>)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, -5.8]} receiveShadow>
       <planeGeometry args={[19.6, 4.3]} /><meshStandardMaterial map={pavement} roughness={0.95} />
     </mesh>

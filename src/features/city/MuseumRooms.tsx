@@ -3,11 +3,12 @@
 import { COMPANY_BRANDS } from './brands';
 import { Block, Sign } from './ScenePrimitives';
 import { MUSEUM_ROOMS, MUSEUM_WALLS, type MuseumRoom } from './world';
+import { isMuseumFrontWall } from './museumFrontGeometry';
 
 /** Builds five walkable career rooms from the same wall contract used by the controller. */
 export default function MuseumRooms({ rooms, spanish, cutaway }: { rooms: MuseumRoom[]; spanish: boolean; cutaway: boolean }) {
   return <group>
-    {MUSEUM_WALLS.map((wall, index) => <Block key={index} at={[wall.x, cutaway ? 0.55 : 2.5, wall.z]} size={[wall.width, cutaway ? 1.1 : 5, wall.depth]} color="#c8c2b4" />)}
+    {MUSEUM_WALLS.map((wall, index) => !cutaway && isMuseumFrontWall(wall) ? null : <Block key={index} at={[wall.x, cutaway ? 0.55 : 2.5, wall.z]} size={[wall.width, cutaway ? 1.1 : 5, wall.depth]} color="#c8c2b4" />)}
     {/* Continuous open spine connects every room; the entrance hall belongs to Globant. */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.093, -31.4]} receiveShadow>
       <planeGeometry args={[3.25, 30.5]} /><meshStandardMaterial color="#d2c6ae" roughness={0.95} />
