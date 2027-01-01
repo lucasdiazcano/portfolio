@@ -1,12 +1,13 @@
 'use client';
 
-import { OrbitControls, Environment, Lightformer } from '@react-three/drei';
+import { OrbitControls, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { Box3, Group, PerspectiveCamera, Vector3, Mesh, InstancedMesh } from 'three';
 import type {EffectComposer as ComposerInstance} from 'postprocessing';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { DynamicLighting, Rain } from '../effects';
+import StudioEnvironment from '../effects/StudioEnvironment';
 import PipBoyTerminal from './PipBoyTerminal';
 import type {DisplaySettings} from '../display/phosphor';
 import {fitScreenPlane,snapshotOrbit,restoredOrbit,type OrbitSnapshot} from './pipBoyScreenFocus';
@@ -100,11 +101,11 @@ export default function Scene3DContent({ scenicBackground=false,scenicComposer,d
       {scenicBackground&&<MojaveScenery composer={scenicComposer} bounds={measured} timeIndex={timeIndex} rainIntensity={rainIntensity} screenFocused={screenFocused}/>}
       <DynamicLighting showStars={!scenicBackground} timeIndex={timeIndex} reducedMotion={reducedMotion || screenFocused} />
       {/* Static local studio reflection sources; no external HDR dependency. */}
-      <Environment frames={1} resolution={128} background={false} environmentIntensity={envIntensity}>
+      <StudioEnvironment intensity={envIntensity}>
         <Lightformer form="rect" intensity={2.8} position={[0, 5, 5]} scale={[7, 3, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.5} position={[-5, 1, 3]} scale={[2, 6, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.0} position={[5, 2, -4]} scale={[3, 5, 1]} target={[0, 0, 0]} />
-      </Environment>
+      </StudioEnvironment>
       <Rain intensity={rainIntensity} />
       <group ref={device}>
         <PipBoyTerminal displaySettings={displaySettings} rainIntensity={rainIntensity} timeIndex={timeIndex} reducedMotion={reducedMotion} screenFocused={screenFocused} screenRef={screen} />
