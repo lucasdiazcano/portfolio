@@ -7,8 +7,8 @@ import { useTexture } from '@react-three/drei';
 import { FACE_TEXTURE } from './assets';
 import { makeOriginalAvatarHead } from './avatarOriginalHead';
 import { makeAvatarTorso } from './avatarTorsoGeometry';
+import { makeAvatarFootwear } from './avatarFootwearGeometry';
 import { RUN_SPEED, WALK_SPEED, type Motion } from './locomotion';
-import { Block } from './ScenePrimitives';
 import { advanceFeet, bodyHeight, createFeet, HIP_HEIGHT, solveLeg } from './gait';
 
 /** Rounded low-poly garment or limb, aligned vertically around its center. */
@@ -29,6 +29,13 @@ function OriginalTorso(){
  const geometry=useMemo(()=>makeAvatarTorso(),[]);
  useEffect(()=>()=>geometry.dispose(),[geometry]);
  return <mesh geometry={geometry} dispose={null} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={.87} metalness={0}/></mesh>;
+}
+/** Each original shoe remains under its existing independently animated foot
+ * transform. Only geometry/material changed, not gait or ground anchors. */
+function OriginalFootwear({side}:{side:-1|1}){
+ const geometry=useMemo(()=>makeAvatarFootwear(side),[side]);
+ useEffect(()=>()=>geometry.dispose(),[geometry]);
+ return <mesh geometry={geometry} dispose={null} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={.88} metalness={0}/></mesh>;
 }
 function PortraitBadge(){
  const portrait=useTexture(FACE_TEXTURE);
@@ -140,9 +147,7 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
         <group ref={(value) => { knees.current[index] = value; }} position={[0, -0.38, 0]}>
           <Segment at={[0, -0.19, 0]} radius={0.095} length={0.23} color="#243746" />
           <group ref={(value) => { feet.current[index] = value; }} position={[0, -0.37, 0]}>
-            <Block at={[0, -0.025, 0.075]} size={[0.23, 0.105, 0.37]} color="#e6ddc9" />
-            <Segment at={[0, 0.04, 0.06]} radius={0.105} length={0.015} color="#304944" />
-            <Block at={[0, 0.025, 0.19]} size={[0.19, 0.065, 0.12]} color="#faf0db" />
+            <OriginalFootwear side={side===-1?-1:1} />
           </group>
         </group>
       </group>)}
