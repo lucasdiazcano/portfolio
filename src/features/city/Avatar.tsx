@@ -3,7 +3,9 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
-import FaceMask from './FaceMask';
+import { useTexture } from '@react-three/drei';
+import { FACE_TEXTURE } from './assets';
+import { makeOriginalAvatarHead } from './avatarOriginalHead';
 import { RUN_SPEED, WALK_SPEED, type Motion } from './locomotion';
 import { Block } from './ScenePrimitives';
 import { advanceFeet, bodyHeight, createFeet, HIP_HEIGHT, solveLeg } from './gait';
@@ -13,6 +15,20 @@ function Segment({ at, radius, length, color, roughness = 0.88 }: { at: [number,
   return <mesh position={at} castShadow receiveShadow><capsuleGeometry args={[radius, length, 3, 8]} /><meshStandardMaterial color={color} roughness={roughness} /></mesh>;
 }
 
+/** Original authored stylized head. The known portrait is not stretched
+ * over unobserved skull geometry, and is shown separately as an ID badge. */
+function OriginalHead(){
+ const geometry=useMemo(()=>makeOriginalAvatarHead(),[]);
+ useEffect(()=>()=>geometry.dispose(),[geometry]);
+ return <mesh geometry={geometry} dispose={null} castShadow><meshStandardMaterial vertexColors roughness={.76} metalness={0}/></mesh>;
+}
+function PortraitBadge(){
+ const portrait=useTexture(FACE_TEXTURE);
+ return <mesh position={[.17,1.29,.190]}>
+  <planeGeometry args={[.105,.105*557/384]}/>
+  <meshBasicMaterial map={portrait} toneMapped={false} side={THREE.FrontSide}/>
+ </mesh>;
+}
 /** Creates a soft radial contact shadow texture once per avatar instance. */
 function useContactShadowTexture() {
   const texture = useMemo(() => {
@@ -126,7 +142,8 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
     <group ref={torso}>
       <mesh position={[0, 1.17, 0]} scale={[1.35, 1, 0.8]} castShadow><capsuleGeometry args={[0.22, 0.29, 4, 10]} /><meshStandardMaterial color="#b96846" roughness={0.9} /></mesh>
       <Block at={[0, 1.16, 0.18]} size={[0.025, 0.5, 0.025]} color="#e3b787" />
-      <Block at={[0.17, 1.29, 0.17]} size={[0.12, 0.12, 0.035]} color="#d29563" />
+      <Block at={[0.17, 1.29, 0.17]} size={[0.14, 0.18, 0.035]} color="#d29563" />
+      <Suspense fallback={null}><PortraitBadge /></Suspense>
       <Segment at={[0, 1.53, 0]} radius={0.09} length={0.12} color="#c39a7d" />
       <Block at={[0, 1.22, -0.22]} size={[0.4, 0.48, 0.22]} color="#304944" />
       <Block at={[0, 1.14, -0.35]} size={[0.32, 0.19, 0.07]} color="#263c37" />
@@ -141,9 +158,7 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
           </group>
         </group>
       </group>)}
-      <mesh position={[0, 1.72, 0]} castShadow><sphereGeometry args={[0.22, 12, 10]} /><meshStandardMaterial color="#c39a7d" /></mesh>
-      <mesh position={[0, 1.86, -0.01]} castShadow><sphereGeometry args={[0.23, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#243538" /></mesh>
-      <Suspense fallback={null}><FaceMask /></Suspense>
+      <OriginalHead />
     </group>
   </group>;
 }
