@@ -5,11 +5,17 @@ export type FacadeBuilding={x:number;z:number;width:number;depth:number;height:n
 export type FacadeView='isometric'|'third-person';
 export type FaceId='front'|'right'|'back'|'left';
 export type FaceFrame={id:FaceId;origin:Vec3;tangent:Vec3;normal:Vec3;length:number;height:number};
-export type Opening={building:number;face:FaceId;row:number;column:number;u0:number;u1:number;y0:number;y1:number;depth:number};
+export type Opening={building:number;face:FaceId;row:number;column:number;u0:number;u1:number;y0:number;y1:number;depth:number;kind?:'display'|'closed-entry'};
 export type FaceProof={building:number;face:FaceId;length:number;height:number;wallArea:number;apertureArea:number;openings:readonly Opening[]};
 export type FacadeMesh={positions:Float32Array;normals:Float32Array;indices:Uint16Array|Uint32Array;colors?:Float32Array;triangles:number};
 export type FacadeResult={walls:readonly FacadeMesh[];frames:FacadeMesh;panes:FacadeMesh;proof:readonly FaceProof[];openingCount:number;oldTriangles:number;newTriangles:number;triangleDelta:number};
 const DEPTH=.16,FRAME_DEPTH=.095,FRAME_WIDTH=.075,MULLION=.058,SILL=.10;
+// 20mm real sill above .13m sidewalk avoids coplanar bottom reveal/ground surfaces.
+export const STOREFRONT_Y0=.15,STOREFRONT_Y1=2.65;
+// Opaque storefront panels retain existing receiver-only pane batch. Their hidden
+// physical backing belongs to the existing caster wall at a distinct 20mm depth.
+// 40mm reveal overlap covers key light max slope 25/15 across this 20mm gap.
+export const STOREFRONT_BACK_DEPTH=.18,STOREFRONT_BACK_MARGIN=.04;
 const add=(a:Vec3,b:Vec3):Vec3=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 const sub=(a:Vec3,b:Vec3):Vec3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const mul=(a:Vec3,s:number):Vec3=>[a[0]*s,a[1]*s,a[2]*s];
@@ -18,6 +24,10 @@ const linear=(v:number)=>{const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055
 const tint=(rgb:Vec3):Vec3=>[linear(rgb[0]),linear(rgb[1]),linear(rgb[2])];
 const frameColors=([[62,66,62],[57,65,67],[69,62,55],[57,68,63],[61,63,70],[64,69,69]] as const).map(tint);
 const glassColors=([[66,84,94],[75,95,99],[68,82,91],[79,94,100],[61,78,87]] as const).map(tint);
+// Restrained original porteño shopfront joinery. Same existing materials; no invented interior.
+const shopFrames=([[106,105,91],[78,105,94],[111,95,77],[91,108,105],[101,95,103],[111,107,94]] as const).map(tint);
+const shopPanels=([[79,84,76],[62,87,77],[84,69,54],[72,89,87],[80,73,85],[84,83,73]] as const).map(tint);
+const shopGlass=([[80,103,111],[96,111,108],[85,100,110],[104,112,105],[79,102,95],[92,100,108]] as const).map(tint);
 function seed(building:number,face:FaceId,row:number,column:number){let h=Math.imul(building+1,0x9e3779b1)^Math.imul(row+1,0x85ebca77)^Math.imul(column+1,0xc2b2ae3d)^(['front','right','back','left'].indexOf(face)+3);h=Math.imul(h^(h>>>16),0x7feb352d);return (h^(h>>>15))>>>0;}
 class MeshBuilder{
  private p:number[]=[];private n:number[]=[];private c:number[]=[];private i:number[]=[];
@@ -54,6 +64,16 @@ export function signBand(building:number,view:FacadeView):readonly[number,number
 export function facadeOpenings(b:FacadeBuilding,building:number,face:FaceFrame,view:FacadeView):Opening[]{
  const roadFacing=b.x<0?'right':'left';if(face.id!=='front'&&face.id!==roadFacing)return [];
  const count=Math.floor(face.length/2.5),spacing=face.length/count,width=Math.min(1.32,spacing*.58),height=1.50,band=face.id==='front'?signBand(building,view):null,out:Opening[]=[];
+ // All new ground bays share one vertical interval: the existing wall partition
+ // matches complete rows to exact global y-cuts. A negative row leaves every old
+ // upper seed/column/order unchanged; only the road-facing side is opened.
+ if(face.id===roadFacing&&face.height>=STOREFRONT_Y1+.55){
+  const shopWidth=Math.min(1.92,spacing*.76,spacing-.85),entry=Math.floor(count/2);
+  for(let column=0;column<count;column++){
+   const u=-face.length/2+spacing*(column+.5);
+   out.push({building,face:face.id,row:-1,column,u0:u-shopWidth/2,u1:u+shopWidth/2,y0:STOREFRONT_Y0,y1:STOREFRONT_Y1,depth:DEPTH,kind:column===entry?'closed-entry':'display'});
+  }
+ }
  for(let row=0,center=4.1;center+height/2<=face.height-.55;row++,center=4.1+2.7*row){
   const y0=center-height/2,y1=center+height/2;if(band&&y0<band[1]&&y1>band[0])continue;
   for(let column=0;column<count;column++){const u=-face.length/2+spacing*(column+.5);out.push({building,face:face.id,row,column,u0:u-width/2,u1:u+width/2,y0,y1,depth:DEPTH});}
@@ -73,7 +93,27 @@ function reveal(wall:MeshBuilder,f:FaceFrame,w:Opening){
  wall.quad(p(u0,y0,0),p(u1,y0,0),p(u1,y0,d),p(u0,y0,d));
  wall.quad(p(u0,y1,0),p(u0,y1,d),p(u1,y1,d),p(u1,y1,0));
 }
+/** The existing frame and opaque dielectric pane batches also own each ground bay.
+ * Shallow true wall reveals surround the frame. Closed entry has two solid lower
+ * leaves; vitrine has a base kick plate and broad opaque glazing. All frame
+ * rectangles partition, rather than layering coplanar overlapping parts. */
+function shopParts(frames:MeshBuilder,panes:MeshBuilder,f:FaceFrame,w:Opening){
+ const {u0,u1,y0,y1}=w,border=.095,sill=.12,i0=u0+border,i1=u1-border,v0=y0+sill,v1=y1-border,m=(u0+u1)/2,a=m-.035,b=m+.035;
+ const fc=shopFrames[w.building%shopFrames.length],pc=shopPanels[w.building%shopPanels.length],gc=shopGlass[seed(w.building,w.face,w.row,w.column)%shopGlass.length];
+ const top=y1-.48,lower=w.kind==='closed-entry'?top-.035:y0+.57,part=(x0:number,x1:number,h0:number,h1:number,color:Vec3)=>rect(frames,f,x0,x1,h0,h1,FRAME_DEPTH,color);
+ rect(panes,f,u0,u1,y0,y1,w.depth,gc);
+ part(u0,i0,y0,y1,fc);part(i1,u1,y0,y1,fc);
+ part(i0,i1,y0,v0,fc);part(i0,i1,v1,y1,fc);
+ // Closed opaque leaves or broad low stone/painted kick panel.
+ if(w.kind==='closed-entry'){
+  part(i0,a,v0,lower,pc);part(b,i1,v0,lower,pc);part(a,b,v0,v1,fc);
+ }else{
+  part(i0,i1,v0,lower,pc);part(a,b,lower,v1,fc);
+ }
+ part(i0,a,top-.035,top+.035,fc);part(b,i1,top-.035,top+.035,fc);
+}
 function windowParts(frames:MeshBuilder,panes:MeshBuilder,f:FaceFrame,w:Opening){
+ if(w.kind){shopParts(frames,panes,f,w);return;}
  const {u0,u1,y0,y1}=w,fc=frameColors[w.building%frameColors.length],gc=glassColors[seed(w.building,w.face,w.row,w.column)%glassColors.length],i0=u0+FRAME_WIDTH,i1=u1-FRAME_WIDTH,v0=y0+SILL,v1=y1-FRAME_WIDTH,m=(u0+u1)/2,t=y0+.66*(y1-y0),a=m-MULLION/2,b=m+MULLION/2;
  // Pane is behind the actual wall and frame. Opaque tinted dielectric, not an invented room.
  rect(panes,f,u0,u1,y0,y1,w.depth,gc);
@@ -101,7 +141,7 @@ function wallFace(wall:MeshBuilder,frames:MeshBuilder,panes:MeshBuilder,f:FaceFr
  for(let i=0;i<rows.length;i++){
   const bottom=yCuts[i],top=yCuts[i+1],row=rows[i];
   if(!row.length){wallArea+=wallStrip(wall,f,bottom,top,cuts(rows[i-1]),cuts(rows[i+1]));continue;}
-  let u=ends[0];for(const o of row){wallArea+=rect(wall,f,u,o.u0,bottom,top);apertureArea+=(o.u1-o.u0)*(o.y1-o.y0);reveal(wall,f,o);windowParts(frames,panes,f,o);u=o.u1;}
+  let u=ends[0];for(const o of row){wallArea+=rect(wall,f,u,o.u0,bottom,top);apertureArea+=(o.u1-o.u0)*(o.y1-o.y0);reveal(wall,f,o);if(o.kind)rect(wall,f,o.u0-STOREFRONT_BACK_MARGIN,o.u1+STOREFRONT_BACK_MARGIN,o.y0-STOREFRONT_BACK_MARGIN,o.y1+STOREFRONT_BACK_MARGIN,STOREFRONT_BACK_DEPTH);windowParts(frames,panes,f,o);u=o.u1;}
   wallArea+=rect(wall,f,u,ends[1],bottom,top);
  }
  return {building,face:f.id,length:f.length,height:f.height,wallArea,apertureArea,openings};
