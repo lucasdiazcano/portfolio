@@ -1,0 +1,14 @@
+# Genuine open planters, isolated fallback
+The previous V3 detailed plant foliage passed native visual review but failed fixed native software ABBA both desktop and mobile; the lower-overdraw V4 hybrid passed source gates but native visual review showed opaque painted green lumps. Both remain private. This candidate isolates the already visibly useful container geometry without claiming improved foliage.
+Two original 1.8×4×0.8m planter footprints and all six original foliage meshes, positions, pigments and shadow behavior are preserved, as are navigation and collision. The new single merged vertex-color batch replaces two solid boxes: real 25mm bevel, 120mm lip, inner wall, recessed soil at0.68±.018m, physically matte dielectric roughness .91. Total232 triangle trough batch vs24 previous (+208); one fewer mesh and no texture, lights, alpha or new allocation path. Actual source rays verify each inset soil depth, rim and original outer wall. Visual, timing and integration native gates remain pending.
+
+## Actual clean-parent validation and bounded tradeoff
+
+Runtime c8d86b705dccbb781c31366ccfb798614d870659, tree 165d730d9bf05ea999813e1af73a09c16e431537, build 7e03-99vDlWO2DK2t5l_y, based on the exact accepted Cloud tree e84814a979ce58c813bfa865afab6716841092c7. Two independent art reviewers accepted the visible localized lip/recessed soil, not the unchanged stylized foliage. The actual 1000×700 high side view submits 170 vs171 calls, 22,808 vs22,380 triangles (including shadow pass); 390×844 low side 52 calls unchanged, 10,678 vs10,458 triangles. Native two arms/five actual screenshots, matching prior public City poses, no errors/warnings/external or scoped requests. Actual LOW→HIGH→LOW, isometric movement and third-person return, unmount navigation passed. No new texture.
+
+Fixed 15s warmed software ABBA at matching near-end poses (limits mean/p50≤15%, p95≤25%, not hardware FPS):
+- Desktop HIGH: baseline n156 vs candidate154, mean194.223→197.395ms (+1.63%), p50 200→200, p95 383.3→400 (+4.36%). PASS.
+- Mobile LOW: baseline n287 vs candidate265, mean104.874→113.832ms (+8.54%), p50 100→116.7 (+16.70%), p95 150→150.1 (+0.067%). **FORMAL FAIL**: p50 exceeds threshold by1.7 percentage points (one observed software display interval); both candidate medians were116.7. No rerun to pass. Release explicitly accepts this bounded measured software tradeoff for the visible localized container improvement; no claim all performance gates passed, no device/hardware FPS extrapolation.
+
+Full typecheck, City lint and clean build pass. Relevant City suite baseline 118/128 and candidate120/130, exact same ten inherited failures (eight walking/running contact/step cases, Hipotecario and Education route cases). Both new deterministic geometry/ray tests passed. No known new source test failure; inherited issues are outside this scope.
+

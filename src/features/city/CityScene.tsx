@@ -1,5 +1,6 @@
 'use client';
 
+import { CITY_PLANTERS, makeTroughGeometry } from './planterTroughGeometry';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef, useState, useMemo, useLayoutEffect, type MutableRefObject } from 'react';
 import * as THREE from 'three';
@@ -126,15 +127,25 @@ function District({ rooms, spanish, view, quality, cutaway }: Pick<SceneProps, '
     <Sign text="ESTUDIO" at={[17, 3.2, 16.1]} size={0.65} />
     <Sign text="LUCAS DIAZ CANO" at={[17, 2.2, 16.1]} size={0.25} color="#d7ffb1" />
     <Sign text="LABORATORIO" at={[18, 3.6, -1.4]} size={0.47} color="#d7ffb1" />
-    {[[-7, 7], [7, -2]].map(([x, z]) => <group key={`planter-${x}`}>
-      <Block at={[x, 0.4, z]} size={[1.8, 0.8, 4]} color="#747f78" />
-      {[0, 1, 2].map((n) => <mesh key={n} position={[x, 1.2, z - 1.2 + n * 1.2]} castShadow><icosahedronGeometry args={[0.85, 0]} /><meshStandardMaterial color="#586d55" /></mesh>)}
+    <PlanterTroughs />
+    {CITY_PLANTERS.map(([x,z]) => <group key={`planter-${x}`}>
+      {[0,1,2].map(n => <mesh key={n} position={[x,1.2,z-1.2+n*1.2]} castShadow><icosahedronGeometry args={[.85,0]}/><meshStandardMaterial color="#586d55"/></mesh>)}
     </group>)}
     {/* Distant silhouettes are scenery outside the accessible district (instanced, no shadows). */}
     <InstancedBlocks items={SKYLINE} color="#7e8589" />
   </>;
 }
 
+/** Two genuine open planters in one opaque batch; existing plants preserved. */
+const troughData=makeTroughGeometry();
+function PlanterTroughs(){
+ return <mesh castShadow receiveShadow><bufferGeometry>
+  <bufferAttribute attach="attributes-position" args={[troughData.positions,3]} />
+  <bufferAttribute attach="attributes-normal" args={[troughData.normals,3]} />
+  <bufferAttribute attach="attributes-color" args={[troughData.colors,3]} />
+  <bufferAttribute attach="index" args={[troughData.indices,1]} />
+ </bufferGeometry><meshStandardMaterial vertexColors roughness={.91} metalness={0}/></mesh>;
+}
 /** Follows click routes or manual controls, opens rooms on arrival and preserves position across cameras. */
 function Player({ input, onExhibit, marker, rooms, onReadRoom, onNavigate, onNavigationStatus, onInside }: Omit<SceneProps, 'spanish' | 'view' | 'interactive'> & { onInside: (inside: boolean) => void }) {
   const motion = useRef<Motion>({ ...SPAWN, vx: 0, vz: 0, heading: Math.PI, distance: 0, speed: 0 });
