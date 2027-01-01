@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { useTexture } from '@react-three/drei';
 import { FACE_TEXTURE } from './assets';
 import { makeOriginalAvatarHead } from './avatarOriginalHead';
+import { makeAvatarTorso } from './avatarTorsoGeometry';
 import { RUN_SPEED, WALK_SPEED, type Motion } from './locomotion';
 import { Block } from './ScenePrimitives';
 import { advanceFeet, bodyHeight, createFeet, HIP_HEIGHT, solveLeg } from './gait';
@@ -21,6 +22,13 @@ function OriginalHead(){
  const geometry=useMemo(()=>makeOriginalAvatarHead(),[]);
  useEffect(()=>()=>geometry.dispose(),[geometry]);
  return <mesh geometry={geometry} dispose={null} castShadow><meshStandardMaterial vertexColors roughness={.76} metalness={0}/></mesh>;
+}
+/** Fitted rigid garment/equipment assembly shares the existing torso group;
+ * geometry is generated once, with no per-frame skin/texture work. */
+function OriginalTorso(){
+ const geometry=useMemo(()=>makeAvatarTorso(),[]);
+ useEffect(()=>()=>geometry.dispose(),[geometry]);
+ return <mesh geometry={geometry} dispose={null} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={.87} metalness={0}/></mesh>;
 }
 function PortraitBadge(){
  const portrait=useTexture(FACE_TEXTURE);
@@ -140,16 +148,10 @@ export default function Avatar({ motion }: { motion: MutableRefObject<Motion> })
       </group>)}
     </group>
     <group ref={torso}>
-      <mesh position={[0, 1.17, 0]} scale={[1.35, 1, 0.8]} castShadow><capsuleGeometry args={[0.22, 0.29, 4, 10]} /><meshStandardMaterial color="#b96846" roughness={0.9} /></mesh>
-      <Block at={[0, 1.16, 0.18]} size={[0.025, 0.5, 0.025]} color="#e3b787" />
-      <Block at={[0.17, 1.29, 0.17]} size={[0.14, 0.18, 0.035]} color="#d29563" />
+      <OriginalTorso />
       <Suspense fallback={null}><PortraitBadge /></Suspense>
       <Segment at={[0, 1.53, 0]} radius={0.09} length={0.12} color="#c39a7d" />
-      <Block at={[0, 1.22, -0.22]} size={[0.4, 0.48, 0.22]} color="#304944" />
-      <Block at={[0, 1.14, -0.35]} size={[0.32, 0.19, 0.07]} color="#263c37" />
-      <Block at={[0, 1.27, -0.343]} size={[0.23, 0.035, 0.025]} color="#d7ffb1" emissive />
       {[-1, 1].map((side, index) => <group key={side}>
-        <Block at={[side * 0.21, 1.24, 0.15]} size={[0.065, 0.43, 0.055]} color="#304944" />
         <group ref={(value) => { arms.current[index] = value; }} position={[side * 0.34, 1.39, 0]} rotation={[0, 0, side * 0.08]}>
           <Segment at={[0, -0.14, 0]} radius={0.105} length={0.15} color="#b96846" />
           <group ref={(value) => { elbows.current[index] = value; }} position={[0, -0.29, 0]}>
