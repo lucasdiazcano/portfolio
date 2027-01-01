@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {SCENIC_LIGHT_DIRS,SHADOW_MAP_SIZE} from './mojaveLighting';
 import {atmosphereGLSL} from './mojaveAtmosphere';
+import {cloudVolumeGLSL,CLOUD_STEPS,CLOUD_MOBILE_STEPS,makeEmptyCloudVolumeTexture,type CloudVolumeBounds} from './mojaveCloudVolume';
 const PRESETS=[
  {h:'#e2b99a',top:'#62829f',fog:'#bfab9a',sun:'#ffcca3',ambient:'#8d9ba8',gain:1.12,fill:.58,dir:SCENIC_LIGHT_DIRS[0]},
  {h:'#bfc9c7',top:'#326fa9',fog:'#9eacb8',sun:'#ffe1b5',ambient:'#9db6d5',gain:1.62,fill:.30,dir:SCENIC_LIGHT_DIRS[1]},
@@ -171,6 +172,7 @@ uniform float uTime;
 #endif
 ${functions}
 ${atmosphereGLSL}
+${cloudVolumeGLSL}
 void main(){vec3 d=normalize(vRay);float h=max(0.,d.y);vec3 rgb=mix(uHorizon,uTop,pow(smoothstep(-.03,.65,d.y),.64));float sd=max(0.,dot(d,uSunDir));
  float glow=pow(sd,24.)*.16+pow(sd,180.)*.12;float disc=smoothstep(.99972,.99991,sd);rgb+=uSun*(glow+disc*1.7)*(1.-uRain*.75)*(1.-uNight*.83);
  #ifdef MOJAVE_ATMOSPHERE
@@ -183,14 +185,22 @@ void main(){vec3 d=normalize(vRay);float h=max(0.,d.y);vec3 rgb=mix(uHorizon,uTo
  vec2 uv=vec2(atan(d.x,-d.z),asin(clamp(d.y,-1.,1.)));float clouds=fb2(vec2(uv.x*2.8,uv.y*11.)+vec2(1.3,2.7));
  float veil=smoothstep(.39,.70,clouds)*smoothstep(.02,.12,h)*(1.-smoothstep(.55,.85,h));
  vec3 cloudTone=mix(vec3(.35,.41,.48),vec3(.78,.77,.70),smoothstep(.41,.71,clouds));
- rgb=mix(rgb,cloudTone,veil*.42*(1.-uNight*.8));vec2 cell=uv*vec2(260.,210.);float starSeed=h2(floor(cell));float star=(1.-smoothstep(.05,.16,length(fract(cell)-.5)))*step(.994,starSeed)*smoothstep(.0,.2,h);
+ vec3 artistCloud=mix(rgb,cloudTone,veil*.42*(1.-uNight*.8));
+ #if defined(MOJAVE_CLOUD_VOLUME) && defined(MOJAVE_ATMOSPHERE)
+ if(uAtmosphereMode>.5&&uCloudMode>.5&&uTime<2.5&&uRain<1.&&d.y>0.)rgb=mix(artistCloud,cloudVolumeSky(d,uSunDir,rgb),1.-clamp(uRain,0.,1.));
+ else rgb=artistCloud;
+ #else
+ rgb=artistCloud;
+ #endif
+ vec2 cell=uv*vec2(260.,210.);float starSeed=h2(floor(cell));float star=(1.-smoothstep(.05,.16,length(fract(cell)-.5)))*step(.994,starSeed)*smoothstep(.0,.2,h);
  rgb+=vec3(.65,.72,.94)*star*uNight*.85;rgb=mix(rgb,rgb*.53+vec3(.075,.08,.10),uRain*.43);
  gl_FragColor=vec4(rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }
 `;
-export function createMojaveMaterials(physicalAtmosphere=false){
+export function createMojaveMaterials(physicalAtmosphere=false,volumeClouds=false){
+ volumeClouds=volumeClouds&&physicalAtmosphere;
  const color=(hex:string)=>({value:new THREE.Color(hex)}),dir={value:new THREE.Vector3()},eye={value:new THREE.Vector3()},rain={value:0};
  const blank=(normal:boolean)=>{const t=new THREE.DataTexture(new Uint8Array(normal?[128,128,255,255]:[128,128,128,255]),1,1);t.needsUpdate=true;return t;};
  const defaults=[blank(false),blank(false),blank(false),blank(true),blank(true),blank(false),blank(true),blank(false),blank(false),blank(false)];
@@ -201,14 +211,19 @@ export function createMojaveMaterials(physicalAtmosphere=false){
  const atmosphereUniforms:Record<string,THREE.IUniform>=atmosphereDefault?{uAtmosphereMap:{value:atmosphereDefault as THREE.Texture},uAtmosphereScale:{value:1},uAtmosphereMode:{value:0}}:{};
 
  const material=(road:number,terrain:number,doubleSide=false,scanType=0)=>new THREE.ShaderMaterial({side:doubleSide?THREE.DoubleSide:THREE.FrontSide,vertexShader:vertex,fragmentShader:surfaceFragment,vertexColors:true,defines:physicalAtmosphere?{MOJAVE_ATMOSPHERE:1}:{},uniforms:{...common,...atmosphereUniforms,uRoad:{value:road},uTerrain:{value:terrain},uScanType:{value:scanType}}});
- const uSky={uHorizon:color(PRESETS[1].h),uTop:color(PRESETS[1].top),uSun:common.uSun,uSunDir:dir,uNight:{value:0},uRain:rain,uTime:common.uTime,...atmosphereUniforms};
- const sky=new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,defines:physicalAtmosphere?{MOJAVE_ATMOSPHERE:1}:{},uniforms:uSky,side:THREE.BackSide,depthWrite:false,depthTest:true,depthFunc:THREE.LessEqualDepth});
+ const cloudDefault=volumeClouds?makeEmptyCloudVolumeTexture():null;
+ const cloudUniforms:Record<string,THREE.IUniform>=cloudDefault?{uCloudVolume:{value:cloudDefault as THREE.Texture},uCloudEye:eye,uCloudSteps:{value:CLOUD_STEPS},uCloudMode:{value:0},uCloudMin0:{value:new THREE.Vector3()},uCloudMax0:{value:new THREE.Vector3()},uCloudMin1:{value:new THREE.Vector3()},uCloudMax1:{value:new THREE.Vector3()}}:{};
+ const uSky={uHorizon:color(PRESETS[1].h),uTop:color(PRESETS[1].top),uSun:common.uSun,uSunDir:dir,uNight:{value:0},uRain:rain,uTime:common.uTime,...atmosphereUniforms,...cloudUniforms};
+ const sky=new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,defines:physicalAtmosphere?{MOJAVE_ATMOSPHERE:1,...(volumeClouds?{MOJAVE_CLOUD_VOLUME:1}:{})}:{},uniforms:uSky,side:THREE.BackSide,depthWrite:false,depthTest:true,depthFunc:THREE.LessEqualDepth});
  const terrain=material(0,1),road=material(1,0),solid=material(0,0),vegetation=material(0,0,true),scanShrub=material(0,0,true,1),scanRock=material(0,0,false,2);
  function setTime(i:number){const p=PRESETS[Math.max(0,Math.min(3,i))];common.uFog.value.set(p.fog);common.uSun.value.set(p.sun);common.uAmbient.value.set(p.ambient);dir.value.set(p.dir[0],p.dir[1],p.dir[2]).normalize();common.uGain.value=p.gain;common.uFill.value=p.fill;common.uTime.value=i;uSky.uHorizon.value.set(p.h);uSky.uTop.value.set(p.top);uSky.uNight.value=i===3?1:0;}
  setTime(1);
  return {terrain,road,solid,vegetation,scanShrub,scanRock,sky,eye:eye.value,setAtmosphere(t:THREE.Texture,scale:number){if(atmosphereUniforms.uAtmosphereMap){atmosphereUniforms.uAtmosphereMap.value=t;atmosphereUniforms.uAtmosphereScale.value=scale;atmosphereUniforms.uAtmosphereMode.value=1;}},setRain(value:number){rain.value=value;},
+  setCloudVolume(t:THREE.Texture,bounds:CloudVolumeBounds[]){if(cloudUniforms.uCloudVolume){cloudUniforms.uCloudVolume.value=t;cloudUniforms.uCloudMin0.value.set(...bounds[0].min);cloudUniforms.uCloudMax0.value.set(...bounds[0].max);cloudUniforms.uCloudMin1.value.set(...bounds[1].min);cloudUniforms.uCloudMax1.value.set(...bounds[1].max);cloudUniforms.uCloudMode.value=1;}},
+  clearCloudVolume(){if(cloudUniforms.uCloudVolume){cloudUniforms.uCloudMode.value=0;cloudUniforms.uCloudVolume.value=cloudDefault;}},
+  setCloudQuality(width:number){if(cloudUniforms.uCloudSteps)cloudUniforms.uCloudSteps.value=width<600?CLOUD_MOBILE_STEPS:CLOUD_STEPS;},
   setTextures(textures:THREE.Texture[]){tex.uSandMap.value=textures[0];tex.uRoadMap.value=textures[1];tex.uPlasterMap.value=textures[2];tex.uSandNormal.value=textures[3];tex.uRoadNormal.value=textures[4];tex.uRockMap.value=textures[5];tex.uDemNormal.value=textures[6];tex.uScanRockMap.value=textures[7];tex.uShadowMap.value=textures[8];tex.uShrubMap.value=textures[9];},setTime,
-  dispose(){terrain.dispose();road.dispose();solid.dispose();vegetation.dispose();scanShrub.dispose();scanRock.dispose();sky.dispose();defaults.forEach(t=>t.dispose());atmosphereDefault?.dispose();}};
+  dispose(){terrain.dispose();road.dispose();solid.dispose();vegetation.dispose();scanShrub.dispose();scanRock.dispose();sky.dispose();defaults.forEach(t=>t.dispose());atmosphereDefault?.dispose();cloudDefault?.dispose();}};
 }
 
 export const MOJAVE_TEXTURE_PATHS=['sand-albedo.webp','road-albedo.webp','plaster-albedo.webp','sand-normal.webp','road-normal.webp','rock-albedo.webp','providence-dem-normal.webp','scan-rock-albedo.webp'].map(file=>'/pipboy/mojave-materials/'+file);
