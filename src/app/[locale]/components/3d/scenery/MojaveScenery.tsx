@@ -34,7 +34,7 @@ export default function MojaveScenery(props:Props){
  return reason?<MojaveDirectScenery key={key} bounds={props.bounds} timeIndex={props.timeIndex} rainIntensity={props.rainIntensity} screenFocused={props.screenFocused} allowPoles={!polesDisabled} onPoleFailure={setPolesDisabled}/>:<CachedMojaveScenery key={key} {...props} allowPoles={!polesDisabled} onFailure={onFailure}/>;
 }
 function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocused,allowPoles,onFailure}:Props&{allowPoles:boolean;onFailure:(reason:string)=>void}){
- const quad=useRef<Mesh>(null),actual=useThree(s=>s.camera),renderer=useThree(s=>s.gl),canvas=renderer.domElement;
+ const quad=useRef<Mesh>(null),actual=useThree(s=>s.camera),renderer=useThree(s=>s.gl),canvas=renderer.domElement,invalidate=useThree(s=>s.invalidate);
  const data=useMemo(()=>{
   const search=typeof window==='undefined'?'':window.location.search,poleDetail=allowPoles&&poleLineEnabled(search),roadDistress=roadDistressEnabled(search),g=makeMojaveGeometry(undefined,poleDetail);if(roadDistress){const old=g.road;g.road=makeDistressedRoad(old);old.dispose();}
   const physicalAtmosphere=getMojaveAtmosphereMode(typeof window==='undefined'?'':window.location.search),cloudVolume=physicalAtmosphere&&getMojaveCloudVolumeMode(typeof window==='undefined'?'':window.location.search),m=createMojaveMaterials(physicalAtmosphere,cloudVolume,roadDistress),scans=makeMojaveScans(),caster=scanCasterGeometries(scans),local=localDepthBounds([...Object.values(g),...caster.shrub,...caster.rock]);for(const q of [...caster.shrub,...caster.rock])q.dispose();
@@ -47,7 +47,7 @@ function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocu
  },[allowPoles]);
  const health=useRef(freshHealth()),mapsReady=useRef(false),cloudReady=useRef(false),hasEye=useRef(false),painted=useRef(0),alive=useRef(true),allocationValidated=useRef(false),pendingFailure=useRef<string|null>(null),activeTextures=useRef<Texture[]>([]);
  const callback=useRef(onFailure);useLayoutEffect(()=>{callback.current=onFailure;},[onFailure]);
- const fail=(reason:string)=>{if(health.current.failed)return;if(health.current.lost){if(reason==='asset-load'||reason==='pole-shadow-load')pendingFailure.current=reason;return;}health.current.failed=true;data.revision.invalidate();if(quad.current)quad.current.visible=false;canvas.removeAttribute('data-mojave-ready');queueMicrotask(()=>{if(alive.current)callback.current(reason);});};
+ const fail=(reason:string)=>{if(health.current.failed)return;if(health.current.lost){if(reason==='asset-load'||reason==='pole-shadow-load')pendingFailure.current=reason;return;}health.current.failed=true;data.revision.invalidate();if(quad.current)quad.current.visible=false;canvas.removeAttribute('data-mojave-ready');invalidate();queueMicrotask(()=>{if(alive.current)callback.current(reason);});};
  const failureRef=useRef(fail);useLayoutEffect(()=>{failureRef.current=fail;});
  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
  useLayoutEffect(()=>{if(!(actual instanceof PerspectiveCamera))return;const previous=actual.far;setFar(actual,SCENIC_FAR);return()=>{setFar(actual,previous);canvas.removeAttribute('data-mojave-ready');};},[actual,canvas]);
@@ -64,18 +64,18 @@ function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocu
  const retireRef=useRef(retireSceneGpu);useLayoutEffect(()=>{retireRef.current=retireSceneGpu;});
  useLayoutEffect(()=>{
   const lost=()=>{health.current.lost=true;retireRef.current();data.revision.invalidate();allocationValidated.current=false;canvas.removeAttribute('data-mojave-ready');if(quad.current)quad.current.visible=false;};
-  const restored=()=>{health.current=freshHealth();restoreSceneMeshes(data.scene,data.meshes);for(const t of activeTextures.current)if(t)t.needsUpdate=true;data.revision.invalidate();allocationValidated.current=false;const reason=pendingFailure.current;pendingFailure.current=null;if(reason)failureRef.current(reason);};
+  const restored=()=>{health.current=freshHealth();restoreSceneMeshes(data.scene,data.meshes);for(const t of activeTextures.current)if(t)t.needsUpdate=true;data.revision.invalidate();allocationValidated.current=false;const reason=pendingFailure.current;pendingFailure.current=null;if(reason)failureRef.current(reason);invalidate();};
   canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
   return()=>{canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);canvas.removeAttribute('data-mojave-ready');};
- },[data,canvas]);
+ },[data,canvas,invalidate]);
  useEffect(()=>{
   let active=true,loaded=0,atmosphereDone=!data.physicalAtmosphere;const maps:Array<Texture>=[],loader=new TextureLoader(),abort=new AbortController();activeTextures.current=maps;mapsReady.current=false;cloudReady.current=false;data.m.clearCloudVolume();
   const failed=()=>{if(active)failureRef.current('asset-load');};const aniso=renderer.capabilities.getMaxAnisotropy();
-  const ready=()=>{if(loaded===MOJAVE_TEXTURE_PATHS.length+2&&atmosphereDone&&!mapsReady.current){data.m.setTextures(maps);mapsReady.current=true;data.revision.invalidate();}};
+  const ready=()=>{if(loaded===MOJAVE_TEXTURE_PATHS.length+2&&atmosphereDone&&!mapsReady.current){data.m.setTextures(maps);mapsReady.current=true;data.revision.invalidate();invalidate();}};
   const accept=(i:number,t:Texture)=>{if(!active){t.dispose();return;}maps[i]=t;loaded++;ready();};
   canvas.setAttribute('data-mojave-atmosphere',data.physicalAtmosphere?'loading':'off');
   canvas.setAttribute('data-mojave-clouds',data.cloudVolume?'loading':'off');
-  const cloudFallback=()=>{if(!active)return;canvas.setAttribute('data-mojave-clouds','fallback-original');cloudReady.current=false;data.m.clearCloudVolume();ready();};
+  const cloudFallback=()=>{if(!active)return;canvas.setAttribute('data-mojave-clouds','fallback-original');cloudReady.current=false;data.m.clearCloudVolume();ready();invalidate();};
   const loadCloud=()=>{
    if(!data.cloudVolume)return;
    const gl=renderer.getContext();
@@ -83,7 +83,7 @@ function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocu
    if(!gl.isContextLost()){const cap=gl.getParameter(gl.MAX_3D_TEXTURE_SIZE) as number;if(!Number.isFinite(cap)||cap<Math.max(CLOUD_W,CLOUD_H,CLOUD_D)){cloudFallback();return;}}
    fetchVerifiedMojaveCloudVolume(abort.signal).then(result=>{
     if(!active)return;const t=makeCloudVolumeTexture(result.data);maps[MOJAVE_TEXTURE_PATHS.length+3]=t;data.m.setCloudVolume(t,result.bounds);
-    canvas.setAttribute('data-mojave-clouds','validated');cloudReady.current=true;data.revision.invalidate();
+    canvas.setAttribute('data-mojave-clouds','validated');cloudReady.current=true;data.revision.invalidate();invalidate();
    }).catch(cloudFallback);
   };
   if(data.physicalAtmosphere)fetchVerifiedMojaveAtmosphere(abort.signal,getMojaveAtmosphereDayTop()).then(result=>{
@@ -94,7 +94,7 @@ function CachedMojaveScenery({bounds,composer,timeIndex,rainIntensity,screenFocu
   (data.poleDetail?fetchVerifiedPoleShadow(abort.signal):fetch(MOJAVE_SHADOW_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic visibility missing');return response.arrayBuffer();})).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length,mojaveShadowTexture(new Uint8Array(buffer)))).catch(()=>{if(active)failureRef.current(data.poleDetail?'pole-shadow-load':'asset-load');});
   fetch(MOJAVE_SHRUB_PATH,{signal:abort.signal}).then(response=>{if(!response.ok)throw new Error('Scenic plant atlas missing');return response.arrayBuffer();}).then(buffer=>accept(MOJAVE_TEXTURE_PATHS.length+1,mojaveShrubTexture(new Uint8Array(buffer))),failed).catch(failed);
   return()=>{active=false;abort.abort();mapsReady.current=false;cloudReady.current=false;data.m.clearCloudVolume();data.revision.invalidate();for(const t of maps)t?.dispose();activeTextures.current=[];canvas.removeAttribute('data-mojave-atmosphere');canvas.removeAttribute('data-mojave-clouds');};
- },[data,renderer,canvas]);
+ },[data,renderer,canvas,invalidate]);
  useEffect(()=>{restoreSceneMeshes(data.scene,data.meshes);return()=>{for(const mesh of data.meshes)if(mesh instanceof InstancedMesh)mesh.dispose();data.scene.clear();Object.values(data.g).forEach(g=>g.dispose());data.dome.dispose();data.scans.shrub.geometry.dispose();data.scans.rock.geometry.dispose();data.m.dispose();data.target.dispose();data.plane.dispose();data.composite.dispose();canvas.removeAttribute('data-mojave-triangles');canvas.removeAttribute('data-mojave-paints');canvas.removeAttribute('data-mojave-cache-bytes');canvas.removeAttribute('data-mojave-cache-target');};},[canvas,data]);
  // Actual orbit control at -1, real B render transaction at 0, existing composer at 1.
  useFrame(()=>{

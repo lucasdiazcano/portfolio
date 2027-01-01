@@ -29,6 +29,7 @@ import styles from './PipBoyFullscreen.module.css';
 import DisplayControl from './3d/ui/DisplayControl';
 import {useDisplaySettings} from './3d/display/useDisplaySettings';
 import { PipBoyLoader, PipBoyLoaderOverlay } from './3d/ui/PipBoyLoader';
+import {pipBoyDemandRequested,pipBoyReferenceCRT,pipBoyStaticReady,pipBoyFrameLoop} from './3d/render/pipBoyFramePolicy';
 
 /**
  * Página fullscreen del PipBoy con ciclo día/noche y lluvia
@@ -63,6 +64,24 @@ export default function Scene3DFullscreen() {
     return () => media.removeEventListener('change', sync);
   }, []);
   const rainIntensity = useRainIntensity(isRaining);
+  const [renderSearch]=useState(()=>typeof window==='undefined'?'':window.location.search),demandRequested=pipBoyDemandRequested(renderSearch);
+  const [surface,setSurface]=useState<HTMLCanvasElement|null>(null),[staticReady,setStaticReady]=useState(false);
+  useEffect(()=>{
+    if(!surface||!demandRequested)return;
+    // Readiness disappears during context loss. Do not reconfigure the Canvas or
+    // rebuild composer passes while WebGL context attributes are unavailable.
+    // The actual restored event resumes readiness sampling and existing scene,
+    // CRT and lighting restore handlers invalidate the root.
+    const context=surface.getContext('webgl2');
+    const sync=()=>{if(context?.isContextLost())return;setStaticReady(pipBoyStaticReady(surface.dataset));};
+    const observer=new MutationObserver(sync);
+    observer.observe(surface,{attributes:true,attributeFilter:['data-screen-ready','data-mojave-ready','data-mojave-mode','data-mojave-clouds']});
+    surface.addEventListener('webglcontextrestored',sync);
+    sync();
+    return()=>{observer.disconnect();surface.removeEventListener('webglcontextrestored',sync);};
+  },[surface,demandRequested]);
+  const frameloop=pipBoyFrameLoop({requested:demandRequested,referenceCrt:pipBoyReferenceCRT(renderSearch),reducedMotion,isRaining,rainIntensity,ready:staticReady});
+  useEffect(()=>{if(!surface)return;surface.setAttribute('data-pipboy-frameloop',frameloop);return()=>surface.removeAttribute('data-pipboy-frameloop');},[surface,frameloop]);
   
   return (
     <div className={`${styles.shell} relative isolate grid h-[100dvh] w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden`}>
@@ -92,6 +111,8 @@ export default function Scene3DFullscreen() {
       <Canvas
         className="absolute inset-0"
         camera={{ position: [0, 0, 6], fov: 45 }}
+        frameloop={frameloop}
+        onCreated={state=>setSurface(state.gl.domElement)}
         style={{ background: 'transparent' }}
         shadows
       >
@@ -101,7 +122,7 @@ export default function Scene3DFullscreen() {
           {/* Post-processing effects - Sutiles para no afectar mucho el dispositivo */}
           <EffectComposer ref={scenicComposer}>
             {/* Glitch - Efecto de interferencia durante el boot */}
-            <GlitchEffect ref={reducedMotion ? undefined : glitchRef} duration={80} intensity={0.1} />
+            <GlitchEffect ref={reducedMotion ? undefined : glitchRef} enabled={frameloop!=='demand'} duration={80} intensity={0.1} />
             
             {/* Bloom - Glow verde estilo Pip-Boy */}
             <Bloom 

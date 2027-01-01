@@ -52,7 +52,7 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
   const screenGeometry=useMemo(()=>createMkIVScreen(MKIV_LAYOUT.screen.width,MKIV_LAYOUT.screen.height,MKIV_LAYOUT.screen.radius),[]);
   useEffect(()=>()=>screenGeometry.dispose(),[screenGeometry]);
   const viewWidth = crtViewWidth(SCREEN_CONFIG.width, SCREEN_CONFIG.height);
-  const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera);
+  const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera),invalidate=useThree(state=>state.invalidate);
   const {width,height}=useThree(state=>state.size);
   const compact=compactFocused(screenFocused,width,height,SCREEN_CONFIG.width/SCREEN_CONFIG.height);
   const es=useLocale()==='es',profile=useProfileData(),data=useDataTabContent();
@@ -192,9 +192,9 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
     crtUniforms.uAlternatePhosphor.value=displaySettings.phosphor!=='green';
     crtUniforms.uPhosphor.value.set(...linearPhosphor(displaySettings.phosphor));
     crtUniforms.uBrightness.value=displaySettings.brightness;
-    canvas.dataset.phosphor=displaySettings.phosphor;
-    canvas.dataset.phosphorBrightness=String(displaySettings.brightness);
-  },[canvas,crtUniforms,displaySettings]);
+    canvas.setAttribute('data-phosphor',displaySettings.phosphor);
+    canvas.setAttribute('data-phosphor-brightness',String(displaySettings.brightness));invalidate();
+  },[canvas,crtUniforms,displaySettings,invalidate]);
 
   // Inicializar RectAreaLight helpers (necesario para que funcione correctamente)
   useEffect(() => {
@@ -211,8 +211,9 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
     if (!stationary || !groupRef.current) return;
     groupRef.current.position.y = 0;
     groupRef.current.rotation.set(0,0,0);
-    groupRef.current.updateWorldMatrix(true,true);
-  }, [stationary]);
+    groupRef.current.updateWorldMatrix(true,true);invalidate();
+  }, [stationary,invalidate]);
+  useLayoutEffect(()=>{invalidate();},[invalidate,hovered,timeIndex,rainIntensity,screenFocused,reducedMotion]);
   useFrame((state) => {
     if (groupRef.current) {
       // Movimiento flotante suave

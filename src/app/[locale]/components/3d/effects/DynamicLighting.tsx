@@ -21,7 +21,7 @@ export default function DynamicLighting({ timeIndex, reducedMotion = false,showS
   const key = useRef<DirectionalLight>(null);
   const fill = useRef<DirectionalLight>(null);
   const rim = useRef<DirectionalLight>(null);
-  const canvas = useThree(state => state.gl.domElement);
+  const canvas = useThree(state => state.gl.domElement),invalidate=useThree(state=>state.invalidate);
   const pendingShadow = useRef(0);
   // With reduced motion the device's transform is stationary; the key's position
   // and direction never change. Its color/intensity and the view camera do not
@@ -30,7 +30,7 @@ export default function DynamicLighting({ timeIndex, reducedMotion = false,showS
     const shadow = key.current?.shadow;
     if (!shadow || !reducedMotion) return;
     const previous = shadow.autoUpdate;
-    const refresh = () => { shadow.needsUpdate = true; pendingShadow.current = 2; };
+    const refresh = () => { shadow.needsUpdate = true; pendingShadow.current = 2; invalidate(); };
     shadow.autoUpdate = false;
     refresh();
     canvas.addEventListener('webglcontextrestored', refresh);
@@ -40,7 +40,7 @@ export default function DynamicLighting({ timeIndex, reducedMotion = false,showS
       shadow.needsUpdate = true;
       pendingShadow.current = 0;
     };
-  }, [canvas, reducedMotion]);
+  }, [canvas, reducedMotion,invalidate]);
   const targetAmbient = timeIndex === 3 ? .15 : .30;
   const targetKey = timeIndex === 3 ? .65 : 1.05 + .55 * preset.sunIntensity;
   const targetFill = timeIndex === 3 ? .30 : .78;
@@ -48,7 +48,7 @@ export default function DynamicLighting({ timeIndex, reducedMotion = false,showS
   useFrame((_, delta) => {
     if (reducedMotion && pendingShadow.current > 0 && key.current) {
       key.current.shadow.needsUpdate = true;
-      pendingShadow.current--;
+      pendingShadow.current--;if(pendingShadow.current>0)invalidate();
     }
     const a = reducedMotion ? 1 : 1 - Math.exp(-2.8 * delta);
     if (ambient.current) ambient.current.intensity += a * (targetAmbient - ambient.current.intensity);

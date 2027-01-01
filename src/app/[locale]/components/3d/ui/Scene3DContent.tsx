@@ -37,6 +37,8 @@ export default function Scene3DContent({ scenicBackground=false,scenicComposer,d
   const camera = useThree(state => state.camera);
   const { width, height } = useThree(state => state.size);
   const canvas = useThree(state => state.gl.domElement);
+  const invalidate=useThree(state=>state.invalidate);
+  useLayoutEffect(()=>{invalidate();},[invalidate,displaySettings,timeIndex,rainIntensity,resetView,reducedMotion,screenFocused,width,height]);
 
   useLayoutEffect(()=>{canvas.setAttribute('tabindex','0');canvas.setAttribute('aria-label',screenLabel);return()=>{canvas.removeAttribute('tabindex');canvas.removeAttribute('aria-label')}},[canvas,screenLabel]);
   useLayoutEffect(() => {
@@ -89,8 +91,8 @@ export default function Scene3DContent({ scenicBackground=false,scenicComposer,d
     // Real measured extent and fit, useful for WebGL diagnostics; no per-frame sampling.
     canvas.setAttribute('data-device-bounds',[bounds.min.toArray(),bounds.max.toArray()].flat().join(','));
     canvas.setAttribute('data-fit-distance',fitted.toFixed(6));
-    canvas.setAttribute('data-fit-aspect',aspect.toFixed(6));
-  }, [camera, canvas, width, height, resetView, screenFocused, reducedMotion]);
+    canvas.setAttribute('data-fit-aspect',aspect.toFixed(6));invalidate();
+  }, [camera, canvas, width, height, resetView, screenFocused, reducedMotion,invalidate]);
 
   const envIntensity = timeIndex === 3 ? 0.43 : timeIndex === 0 ? 0.75 : timeIndex === 2 ? 0.65 : 1.0;
   return (

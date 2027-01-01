@@ -3,7 +3,9 @@ export class CrtInvalidation {
   private requested=1;
   private painted=0;
   private active=0;
-  readonly mark=()=>{this.requested++;};
+  private readonly wake:()=>void;
+  constructor(wake:()=>void=()=>{}){this.wake=wake;}
+  readonly mark=()=>{this.requested++;this.wake();};
   readonly beginAnimation=()=>{
     this.active++;
     this.mark();
@@ -23,5 +25,7 @@ export class CrtInvalidation {
   }
   didPaint(revision:number){
     if(revision>this.painted&&revision<=this.requested)this.painted=revision;
+    // An active tween may mutate again between frames; static content stops.
+    if(this.active>0||this.requested!==this.painted)this.wake();
   }
 }

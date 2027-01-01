@@ -16,10 +16,10 @@ interface CrtRenderTextureProps{
  * Explicit real screen mesh avoids dependency on private R3F texture-parent internals.
  * Stable portal and same FBO settings as current Drei RenderTexture. */
 export default function CrtRenderTexture({width,height,anisotropy,attach,screenRef,children,cached}:CrtRenderTextureProps){
- const dpr=useThree(s=>s.viewport.dpr),canvas=useThree(s=>s.gl.domElement);
+ const dpr=useThree(s=>s.viewport.dpr),canvas=useThree(s=>s.gl.domElement),invalidate=useThree(s=>s.invalidate);
  const target=useFBO(width*dpr,height*dpr,{samples:8,stencilBuffer:false,depthBuffer:true,generateMipmaps:false});
  const [scene]=useState(()=>new Scene());
- const [revisions]=useState(()=>new CrtInvalidation());
+ const [revisions]=useState(()=>new CrtInvalidation(invalidate));
  // useFBO owns allocation/resize. A new size or restored context invalidates
  // cached pixels; the actual portal commit below may mark additional work.
  useLayoutEffect(()=>{revisions.mark()},[revisions,target,width,height,dpr]);
@@ -41,7 +41,7 @@ export default function CrtRenderTexture({width,height,anisotropy,attach,screenR
    state.pointer.set(hit.uv.x*2-1,hit.uv.y*2-1);
    state.raycaster.setFromCamera(state.pointer,state.camera);
  },[screenRef]);
- useLayoutEffect(()=>{canvas.dataset.crtPass=cached?'cached':'continuous';revisions.mark();return()=>{delete canvas.dataset.crtPass}},[canvas,cached,revisions]);
+ useLayoutEffect(()=>{canvas.setAttribute('data-crt-pass',cached?'cached':'continuous');revisions.mark();return()=>{canvas.removeAttribute('data-crt-pass')}},[canvas,cached,revisions]);
  return <>
    {createPortal(<ContinuousPass target={target} revisions={revisions} cached={cached}><CrtInvalidationContext.Provider value={revisions}>{children}<group onPointerOver={()=>null}/></CrtInvalidationContext.Provider></ContinuousPass>,scene,{events:{compute,priority:0}})}
    <primitive object={target.texture} attach={attach} anisotropy={anisotropy}/>
