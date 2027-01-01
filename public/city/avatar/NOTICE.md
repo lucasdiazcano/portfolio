@@ -18,7 +18,7 @@ The local runtime assets are adapted from the public optimized GLB conversion:
 https://github.com/ch-bas/rocketbox-threejs/tree/f0203b991d1ec3267fd05284efdf3f16c5f256f5
 The deployed conversion bytes were individually hash-verified; the Git commit
 identifies the converter source and notices, not an asserted deployment SHA.
-See LICENSE-CONVERTER and LICENSE-ROCKETBOX-CONVERTER.md.
+See LICENSE-CONVERTER.txt and LICENSE-ROCKETBOX-CONVERTER.md.
 
 - https://ch-bas.github.io/rocketbox-threejs/Male_Adult_09.mid.glb
   1,112,096 bytes, SHA-256
