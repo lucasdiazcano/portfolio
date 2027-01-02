@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
+import {labProjects,labDirectoryEnabled} from '../ui/pipBoyLabDirectory';
 import { usePipBoyStore, type PortfolioProject, type PipBoyStore } from '../store';
 
 import {PORTFOLIO_SKILLS} from './pipBoySkillsData';
@@ -15,7 +16,7 @@ import {PORTFOLIO_SKILLS} from './pipBoySkillsData';
  * usePortfolioData();
  */
 export function usePortfolioData() {
-  const t = useTranslations();
+  const t = useTranslations(),locale=useLocale();
   const setProjects = usePipBoyStore((state: PipBoyStore) => state.setProjects);
   const setSkills = usePipBoyStore((state: PipBoyStore) => state.setSkills);
   
@@ -36,7 +37,7 @@ export function usePortfolioData() {
         englishCommunication: project.englishCommunication || false,
       }));
       
-      setProjects(projects);
+      setProjects(labDirectoryEnabled(typeof window==='undefined'?'':window.location.search)?[...projects,...labProjects(locale)]:projects);
     } catch (error) {
       console.warn('[usePortfolioData] Error loading projects:', error);
     }
@@ -44,7 +45,7 @@ export function usePortfolioData() {
     // Cargar skills (estáticas por ahora)
     setSkills(PORTFOLIO_SKILLS);
     
-  }, [t, setProjects, setSkills]);
+  }, [t, locale, setProjects, setSkills]);
 }
 
 /**

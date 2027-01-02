@@ -1,4 +1,5 @@
 import type { PortfolioProject, PortfolioSkill, PipBoyTab } from '../store/usePipBoyStore';
+import {labCase} from './pipBoyLabDirectory';
 
 /** The physical CRT stays 3.5 × 2.2; these are its existing orthographic units. */
 export const COMPACT = {
@@ -6,17 +7,18 @@ export const COMPACT = {
   tabY: 1.54, tabSpacing: 1.5, tabWidth: 1.40, tabHeight: .68,
   footerY: -1.57, footerX: 2.18, footerWidth: 1.64, footerHeight: .74,
   centerWidth: 2.40, bodyLeft: -3.02, bodyY: .42, lineHeight: .53,
-  metaY: .95,
+  metaY: .95, visitX:1.67, visitWidth:2.65, visitLabelX:-1.48,
 } as const;
 
-export type CompactAction = {kind:'tab'; index:number}|{kind:'step'; direction:-1|1}|{kind:'detail'};
+export type CompactAction = {kind:'tab'; index:number}|{kind:'step'; direction:-1|1}|{kind:'detail'}|{kind:'visit'};
 export function compactFocused(screenFocused:boolean, width:number,height:number,physicalAspect:number){
   return screenFocused && Math.min(width*.88,height*.88*physicalAspect)<COMPACT.thresholdPx;
 }
 export function compactTabX(i:number){return (i-1.5)*COMPACT.tabSpacing;}
-export function compactActionFromUv(u:number,v:number,viewWidth:number,viewHeight:number,detail:boolean,project:boolean):CompactAction|null{
+export function compactActionFromUv(u:number,v:number,viewWidth:number,viewHeight:number,detail:boolean,project:boolean,visit=false):CompactAction|null{
   if(![u,v,viewWidth,viewHeight].every(Number.isFinite)||u<0||u>1||v<0||v>1||viewWidth<=0||viewHeight<=0)return null;
   const x=(u-.5)*viewWidth,y=(v-.5)*viewHeight;
+  if(detail&&visit&&Math.abs(y-COMPACT.tabY)<=COMPACT.tabHeight/2&&Math.abs(x-COMPACT.visitX)<=COMPACT.visitWidth/2)return {kind:'visit'};
   if(!detail&&Math.abs(y-COMPACT.tabY)<=COMPACT.tabHeight/2){
     for(let i=0;i<4;i++)if(Math.abs(x-compactTabX(i))<=COMPACT.tabWidth/2)return {kind:'tab',index:i};
   }
@@ -67,9 +69,12 @@ export function compactItems(tab:PipBoyTab,detail:boolean,source:CompactSource,e
       compactItem(l('EMPLOYMENT','EMPLEO'),[p.employment.company,p.employment.period,p.employment.description]),
       compactItem(l('STATUS','ESTADO'),[l('Available','Disponible')]),
     ];
-    case 'PROJECTS':return source.projects.map(project=>compactItem(l('PROJECT','PROYECTO'),detail?[
+    case 'PROJECTS':return source.projects.map(project=>{
+      const c=labCase(project),locale=es?'es':'en';
+      if(c)return compactItem('LAB',detail?[c.title,c.thesis[locale],c.summary[locale],c.status[locale],...c.facts.map(([label,value])=>`${label[locale]}: ${value}`)]:[c.title,c.thesis[locale]]);
+      return compactItem(l('PROJECT','PROYECTO'),detail?[
       project.title,`${l('Client','Cliente')}: ${project.client}`,`${l('Location','Ubicación')}: ${project.location}`,`${l('Sector','Sector')}: ${project.sector}`,project.description,`${l('Technology','Tecnología')}: ${project.technologies.join(', ')}`,project.context||'',project.englishCommunication?l('English team','Equipo en inglés'):'',
-    ]:[project.title,project.sector]));
+    ]:[project.title,project.sector]);});
     case 'SKILLS':return source.skills.map(skill=>compactItem(l('SKILL','HABILIDAD'),[skill.name,`${l('Level','Nivel')}: ${skill.level}/100`,skill.category==='core'?l('Technical','Técnica'):skill.category==='tools'?l('Tools','Herramientas'):l('Professional','Profesional')]));
     case 'DATA':return [
       compactItem(l('EDUCATION','EDUCACIÓN'),[d.education.title,d.education.institution,d.education.period,d.education.focus]),

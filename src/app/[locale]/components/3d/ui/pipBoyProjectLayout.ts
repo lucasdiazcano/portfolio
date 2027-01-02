@@ -1,6 +1,7 @@
 import type { PortfolioProject } from '../store/usePipBoyStore';
 import {CRT_TYPE, baselineAdvance} from './pipBoyTypography';
 import { wrapCompact } from './pipBoyCompact';
+import {labCase} from './pipBoyLabDirectory';
 
 /** Orthographic design coordinates on the actual CRT, not CSS. The local
  * DejaVu Sans Mono font has 0.602 em advance. A 4% horizontal reserve
@@ -10,14 +11,21 @@ export const PROJECT_LAYOUT = {
   rowX:-1.53, rowWidth:2.46, rowY:.60, rowHeight:.48, rowStep:.57,
   maxRows:4, titleX:-2.43, titleWidth:2.11, titleSize:.145,
   detailButtonY:-1.46, detailButtonHeight:.35, openX:1.30, openWidth:2.55,
-  backWidth:2.40,
+  backWidth:2.40,labBackX:-1.43,labVisitX:1.43,labButtonWidth:2.55,labRowHeight:.43,labRowStep:.50,
 } as const;
 export function monoLines(text:string,width:number,fontSize:number){
   return wrapCompact(text,Math.max(1,Math.floor(width*.96/(fontSize*.602))));
 }
-export function projectWindow(selected:number,count:number){
-  const start=Math.max(0,Math.min(selected-1,count-PROJECT_LAYOUT.maxRows));
-  return {start,count:Math.min(PROJECT_LAYOUT.maxRows,count-start)};
+export function projectWindow(selected:number,count:number,boundary?:number){
+  // The existing three employment records retain their original rows. The
+  // four LAB cases have their own bounded list, not a mixed scrolling window.
+  const split=boundary!==undefined&&boundary>0&&boundary<count;
+  const begin=split&&selected>=boundary?boundary:0,end=split&&selected<boundary?boundary:count;
+  const start=Math.max(begin,Math.min(selected-1,end-PROJECT_LAYOUT.maxRows));
+  return {start,count:Math.min(PROJECT_LAYOUT.maxRows,end-start)};
+}
+export function projectRow(i:number,lab:boolean){
+ const L=PROJECT_LAYOUT;return {y:L.rowY-i*(lab?L.labRowStep:L.rowStep),height:lab?L.labRowHeight:L.rowHeight};
 }
 export function projectListTitle(text:string){
   const rows=monoLines(text,PROJECT_LAYOUT.titleWidth,PROJECT_LAYOUT.titleSize);
@@ -39,6 +47,16 @@ export function projectDetailLines(p:PortfolioProject,es:boolean):CRTLine[]{
     }
     pendingGap=gap;
   };
+  const lab=labCase(p);
+  if(lab){
+    const l=es?'es':'en';
+    section(lab.title,.205,'title',.035);
+    section(lab.thesis[l],.145,'body',.055);
+    section(lab.summary[l],.15,'body',.06);
+    section(lab.status[l],.125,'label',.04);
+    for(const [label,value] of lab.facts)section(`${label[l]}: ${value}`,.133,'body',.018);
+    return lines;
+  }
   section(p.title,.205,'title',.04);
   section([p.client,p.location,p.sector].filter(Boolean).join(' · '),.145,'body',.075);
   section(es?'DESCRIPCIÓN':'DESCRIPTION',.115,'label',.015);
@@ -49,16 +67,24 @@ export function projectDetailLines(p:PortfolioProject,es:boolean):CRTLine[]{
   if(p.englishCommunication)section(es?'EQUIPO EN INGLÉS':'ENGLISH-SPEAKING TEAM',.115,'label');
   return lines;
 }
-export type ProjectAction={kind:'select';index:number}|{kind:'open'}|{kind:'back'};
+export type ProjectAction={kind:'select';index:number}|{kind:'open'}|{kind:'back'}|{kind:'visit'};
 /** Focused standard screen hits use the same layout coordinates as geometry.
  * No overlay or competing virtual handlers: the native capture consumes them
  * only when a hit is inside these exact projected controls. */
-export function projectActionFromUv(u:number,v:number,w:number,h:number,selected:number,count:number,detail:boolean):ProjectAction|null{
+export function projectActionFromUv(u:number,v:number,w:number,h:number,selected:number,count:number,detail:boolean,boundary?:number,visit=false):ProjectAction|null{
   if(![u,v,w,h].every(Number.isFinite)||u<0||u>1||v<0||v>1||w<=0||h<=0||count<=0)return null;
   const x=(u-.5)*w,y=(v-.5)*h,L=PROJECT_LAYOUT;
-  if(detail)return Math.abs(x)<=L.backWidth/2&&Math.abs(y-L.detailButtonY)<=L.detailButtonHeight/2?{kind:'back'}:null;
-  const {start,count:rows}=projectWindow(selected,count);
-  for(let i=0;i<rows;i++)if(Math.abs(x-L.rowX)<=L.rowWidth/2&&Math.abs(y-(L.rowY-i*L.rowStep))<=L.rowHeight/2){
+  if(detail){
+    if(Math.abs(y-L.detailButtonY)>L.detailButtonHeight/2)return null;
+    if(visit){
+      if(Math.abs(x-L.labBackX)<=L.labButtonWidth/2)return {kind:'back'};
+      if(Math.abs(x-L.labVisitX)<=L.labButtonWidth/2)return {kind:'visit'};
+      return null;
+    }
+    return Math.abs(x)<=L.backWidth/2?{kind:'back'}:null;
+  }
+  const {start,count:rows}=projectWindow(selected,count,boundary),lab=boundary!==undefined&&selected>=boundary;
+  for(let i=0;i<rows;i++)if(Math.abs(x-L.rowX)<=L.rowWidth/2&&Math.abs(y-projectRow(i,lab).y)<=projectRow(i,lab).height/2){
     return start+i===selected?{kind:'open'}:{kind:'select',index:start+i};
   }
   return Math.abs(x-L.openX)<=L.openWidth/2&&Math.abs(y-L.detailButtonY)<=L.detailButtonHeight/2?{kind:'open'}:null;

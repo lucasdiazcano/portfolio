@@ -27,6 +27,8 @@ import type {EffectComposer as ComposerInstance} from "postprocessing";
 import { useLocale } from 'next-intl';
 import styles from './PipBoyFullscreen.module.css';
 import DisplayControl from './3d/ui/DisplayControl';
+import {usePipBoyStore} from './3d/store';
+import {labVisitPath} from './3d/ui/pipBoyLabDirectory';
 import {useDisplaySettings} from './3d/display/useDisplaySettings';
 import { PipBoyLoader, PipBoyLoaderOverlay } from './3d/ui/PipBoyLoader';
 import {pipBoyDemandRequested,pipBoyReferenceCRT,pipBoyStaticReady,pipBoyFrameLoop} from './3d/render/pipBoyFramePolicy';
@@ -55,6 +57,7 @@ export default function Scene3DFullscreen() {
   const [displaySettings,setDisplaySettings]=useDisplaySettings();
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const locale = useLocale();
+  const labVisit=usePipBoyStore(s=>labVisitPath(s,locale));
   const scenicComposer=useRef<ComposerInstance|null>(null);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -107,6 +110,9 @@ export default function Scene3DFullscreen() {
         <TimeControl timeIndex={timeIndex} onTimeChange={setTimeIndex} rainControl={<RainControl isRaining={isRaining} onToggle={()=>setIsRaining(prev=>!prev)}/>}/>
       </header>
       <div className="relative z-10 min-h-0 min-w-0" data-pipboy-stage>
+      {/* The visible CRT has the same deliberate action. A keyboard focusable
+          native same-origin link provides semantic access without extra layout. */}
+      {labVisit&&<a href={labVisit} className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:left-3 focus:top-3 focus:bg-black focus:p-3 focus:text-white">{locale==='es'?'Visitar proyecto del laboratorio':'Visit laboratory project'}</a>}
       {/* Canvas 3D a pantalla completa */}
       <Canvas
         className="absolute inset-0"

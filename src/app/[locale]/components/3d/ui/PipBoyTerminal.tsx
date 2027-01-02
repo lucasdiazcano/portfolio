@@ -20,6 +20,7 @@ import {skillSelectionFromUv} from './pipBoySkillLayout';
 import {statsSelectionFromUv} from './pipBoyStatsLayout';
 import {dataSelectionFromUv} from './pipBoyDataLayout';
 import {projectActionFromUv} from './pipBoyProjectLayout';
+import {careerBoundary,labCase,visitSelectedLab} from './pipBoyLabDirectory';
 import { focusedTabFromUv } from './pipBoyScreenFocus';
 import { compactFocused, compactItems, compactActionFromUv, stepCompact, compactCursorKey, compactCursorPage, withCompactCursor, type CompactCursors } from './pipBoyCompact';
 import { useDataTabContent, useProfileData } from '../hooks/usePortfolioData';
@@ -55,10 +56,11 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
   const canvas=useThree(state=>state.gl.domElement),camera=useThree(state=>state.camera),invalidate=useThree(state=>state.invalidate);
   const {width,height}=useThree(state=>state.size);
   const compact=compactFocused(screenFocused,width,height,SCREEN_CONFIG.width/SCREEN_CONFIG.height);
-  const es=useLocale()==='es',profile=useProfileData(),data=useDataTabContent();
+  const locale=useLocale(),es=locale==='es',profile=useProfileData(),data=useDataTabContent();
   const tab=usePipBoyStore(state=>compact?state.currentTab:'STATS'),selected=usePipBoyStore(state=>compact?state.selectedItemIndex:0),detail=usePipBoyStore(state=>compact&&state.isViewingDetail);
   const projects=usePipBoyStore(state=>compact?state.projects:EMPTY_PROJECTS),skills=usePipBoyStore(state=>compact?state.skills:EMPTY_SKILLS);
   const items=compact?compactItems(tab,detail,{profile,data,projects,skills},es):[];
+  const visit=compact&&detail&&tab==='PROJECTS'&&!!labCase(projects[selected]);
   const [cursors,setCursors]=useState<CompactCursors>({});
   const item=items[selected]??null,page=compactCursorPage(cursors,compactCursorKey(tab,detail,selected),item?.pages.length??0);
   const step=(direction:-1|1)=>{
@@ -96,51 +98,73 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
     if(!screenFocused || !screenRef)return;
     const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
     let down: {x:number;y:number}|null=null;
-    function pointerDown(event:PointerEvent){down=event.isPrimary&&event.button===0?{x:event.clientX,y:event.clientY}:null;}
-    function pointerCancel(){down=null;}
-    function click(event:MouseEvent){
-      const origin=down;down=null;
-      if(!origin||Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>8||event.button!==0 || !screenRef?.current)return;
-      const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-      pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
-      ray.setFromCamera(pointer,camera);
-      const [hit]=ray.intersectObject(screenRef.current,false);
-      if(!hit?.uv)return;
+    type VisitGesture={pointerId:number;origin:{x:number;y:number};max:number;released:boolean;projectId:string};
+    let visitGesture:VisitGesture|null=null;
+    function hitUv(x:number,y:number){
+      if(!screenRef?.current)return null;
+      const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;
+      pointer.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);ray.setFromCamera(pointer,camera);
+      return ray.intersectObject(screenRef.current,false)[0]?.uv??null;
+    }
+    function isVisitHit(x:number,y:number){
       const state=usePipBoyStore.getState();
+      if(state.currentTab!=='PROJECTS'||!state.isViewingDetail||!labCase(state.getCurrentProject()))return false;
+      const uv=hitUv(x,y);if(!uv)return false;
+      return (compact?compactActionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT,true,true,true):projectActionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT,state.selectedItemIndex,state.projects.length,true,careerBoundary(state.projects),true))?.kind==='visit';
+    }
+    function pointerDown(event:PointerEvent){
+      down=event.isPrimary&&event.button===0?{x:event.clientX,y:event.clientY}:null;visitGesture=null;
+      if(down&&isVisitHit(down.x,down.y)){const project=usePipBoyStore.getState().getCurrentProject();if(project)visitGesture={pointerId:event.pointerId,origin:down,max:0,released:false,projectId:project.id};}
+    }
+    function pointerCancel(){down=null;visitGesture=null;}
+    const additional=(event:PointerEvent)=>{if(visitGesture&&event.pointerId!==visitGesture.pointerId)visitGesture=null;};
+    const move=(event:PointerEvent)=>{if(!visitGesture||visitGesture.released||event.pointerId!==visitGesture.pointerId)return;
+      const points=[...(event.getCoalescedEvents?.()??[]),event].map(p=>({x:p.clientX,y:p.clientY}));visitGesture.max=Math.max(visitGesture.max,gestureDistance(visitGesture.origin,points));
+    };
+    const up=(event:PointerEvent)=>{if(visitGesture?.pointerId===event.pointerId){move(event);if(visitGesture){if(isVisitHit(event.clientX,event.clientY)&&visitGesture.projectId===usePipBoyStore.getState().getCurrentProject()?.id)visitGesture.released=true;else visitGesture=null;}}};
+    const cancelVisit=()=>{visitGesture=null;};
+    function click(event:MouseEvent){
+      const origin=down,gesture=visitGesture;down=null;visitGesture=null;
+      if(!origin||Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>8||event.button!==0 || !screenRef?.current)return;
+      const uv=hitUv(event.clientX,event.clientY);if(!uv)return;
+      const state=usePipBoyStore.getState();
+      const deliberate=!!gesture?.released&&gesture.projectId===state.getCurrentProject()?.id&&gesture.max<=KNOB_GESTURE_PX&&gestureDistance(gesture.origin,[{x:event.clientX,y:event.clientY}])<=KNOB_GESTURE_PX;
       if(compact){
-        const action=compactActionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT,state.isViewingDetail,state.currentTab==='PROJECTS'&&!!state.getCurrentProject());
+        const action=compactActionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT,state.isViewingDetail,state.currentTab==='PROJECTS'&&!!state.getCurrentProject(),!!labCase(state.getCurrentProject()));
         if(!action)return;
         event.stopImmediatePropagation();
         if(action.kind==='tab')state.setTab(PIPBOY_TABS[action.index]);
         else if(action.kind==='detail')state.toggleDetail();
+        else if(action.kind==='visit'){if(deliberate)visitSelectedLab(locale);}
         else stepRef.current(action.direction);
         return;
       }
       if(state.currentTab==='PROJECTS'){
-        const action=projectActionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT,state.selectedItemIndex,state.projects.length,state.isViewingDetail);
-        if(action){event.stopImmediatePropagation();if(action.kind==='select')state.selectItem(action.index);else if(action.kind==='open')state.openDetail();else state.closeDetail();return;}
+        const action=projectActionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT,state.selectedItemIndex,state.projects.length,state.isViewingDetail,careerBoundary(state.projects),!!labCase(state.getCurrentProject()));
+        if(action){event.stopImmediatePropagation();if(action.kind==='select')state.selectItem(action.index);else if(action.kind==='open')state.openDetail();else if(action.kind==='visit'){if(deliberate)visitSelectedLab(locale);}else state.closeDetail();return;}
       }
       if(state.currentTab==='SKILLS'&&!state.isViewingDetail){
-        const selected=skillSelectionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT,state.selectedItemIndex,state.skills.length);
+        const selected=skillSelectionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT,state.selectedItemIndex,state.skills.length);
         if(selected!==null){event.stopImmediatePropagation();state.selectItem(selected);return;}
       }
       if(state.currentTab==='STATS'&&!state.isViewingDetail){
-        const selected=statsSelectionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
+        const selected=statsSelectionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT);
         if(selected!==null){event.stopImmediatePropagation();state.selectItem(selected);return;}
       }
       if(state.currentTab==='DATA'&&!state.isViewingDetail){
-        const selected=dataSelectionFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
+        const selected=dataSelectionFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT);
         if(selected!==null){event.stopImmediatePropagation();state.selectItem(selected);return;}
       }
       if(state.isViewingDetail)return;
-      const index=focusedTabFromUv(hit.uv.x,hit.uv.y,viewWidth,CRT_VIEW_HEIGHT);
+      const index=focusedTabFromUv(uv.x,uv.y,viewWidth,CRT_VIEW_HEIGHT);
       if(index!==null){event.stopImmediatePropagation();usePipBoyStore.getState().setTab(PIPBOY_TABS[index]);}
     }
     canvas.addEventListener('pointerdown',pointerDown,{capture:true});
     canvas.addEventListener('pointercancel',pointerCancel,{capture:true});
     canvas.addEventListener('click',click,{capture:true});
-    return()=>{canvas.removeEventListener('pointerdown',pointerDown,{capture:true});canvas.removeEventListener('pointercancel',pointerCancel,{capture:true});canvas.removeEventListener('click',click,{capture:true});};
-  },[screenFocused,screenRef,canvas,camera,viewWidth,compact]);
+    window.addEventListener('pointerdown',additional,{capture:true});window.addEventListener('pointermove',move,{capture:true});window.addEventListener('pointerup',up,{capture:true});window.addEventListener('pointercancel',cancelVisit,{capture:true});window.addEventListener('blur',cancelVisit);
+    return()=>{canvas.removeEventListener('pointerdown',pointerDown,{capture:true});canvas.removeEventListener('pointercancel',pointerCancel,{capture:true});canvas.removeEventListener('click',click,{capture:true});window.removeEventListener('pointerdown',additional,{capture:true});window.removeEventListener('pointermove',move,{capture:true});window.removeEventListener('pointerup',up,{capture:true});window.removeEventListener('pointercancel',cancelVisit,{capture:true});window.removeEventListener('blur',cancelVisit);};
+  },[screenFocused,screenRef,canvas,camera,viewWidth,compact,locale]);
   // Device controls are real visible geometry, never a second overlay. Keep
   // OrbitControls' normal pointer flow: only a completed small tap is consumed.
   useEffect(()=>{
@@ -244,7 +268,7 @@ export default function PipBoyTerminal({ displaySettings=DEFAULT_DISPLAY,rainInt
                 far={100}
                 position={[0, 0, 5]}
               />
-              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} compactRevision={compact?JSON.stringify([tab,detail,selected,page,item?.label,item?.pages[page],item?.pages.length,items.length,es]):''} compact={compact?<CompactTerminal es={es} tabIndex={PIPBOY_TABS.indexOf(tab)} detail={detail} project={tab==='PROJECTS'} item={item} index={selected} count={items.length} page={page}/>:null} />
+              <TerminalContent hovered={hovered} reducedMotion={reducedMotion} screenFocused={screenFocused} compactRevision={compact?JSON.stringify([tab,detail,selected,page,item?.label,item?.pages[page],item?.pages.length,items.length,es,visit]):''} compact={compact?<CompactTerminal es={es} tabIndex={PIPBOY_TABS.indexOf(tab)} detail={detail} project={tab==='PROJECTS'} visit={visit} item={item} index={selected} count={items.length} page={page}/>:null} />
   </>;
   const textureProps={attach:'uniforms-uTexture-value',anisotropy:16,width:SCREEN_CONFIG.resolution[0],height:SCREEN_CONFIG.resolution[1]};
   return (

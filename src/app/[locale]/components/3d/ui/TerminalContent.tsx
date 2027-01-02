@@ -167,7 +167,7 @@ function TabHeader({screenFocused=false}:{screenFocused?:boolean}) {
  * Contenido dinámico según el tab seleccionado
  * Con efecto de transición animada
  */
-function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) {
+function DynamicContent({ reducedMotion = false,screenFocused=false }: { reducedMotion?: boolean;screenFocused?:boolean }) {
   const currentTab = usePipBoyStore(selectCurrentTab);
   const isViewingDetail = usePipBoyStore(selectIsViewingDetail);
   const contentRef = useRef<THREE.Group>(null);
@@ -234,7 +234,7 @@ function DynamicContent({ reducedMotion = false }: { reducedMotion?: boolean }) 
   if (visibleDetail && visibleTab === 'PROJECTS') {
     return (
       <group ref={contentRef}>
-        <ProjectDetailView />
+        <ProjectDetailView screenFocused={screenFocused}/>
       </group>
     );
   }
@@ -281,20 +281,24 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
   const tab = usePipBoyStore(selectCurrentTab);
   const selected = usePipBoyStore(state => state.selectedItemIndex);
   const detail = usePipBoyStore(selectIsViewingDetail);
+  const projectCount=usePipBoyStore(s=>s.projects.length),projectId=usePipBoyStore(s=>s.currentTab==='PROJECTS'?s.projects[s.selectedItemIndex]?.id??'':'');
   const revisions=useCrtInvalidation();
-  useLayoutEffect(()=>{revisions?.mark()},[revisions,hovered,reducedMotion,screenFocused,isPoweredOn,es,tab,selected,detail,compactRevision]);
+  useLayoutEffect(()=>{revisions?.mark()},[revisions,hovered,reducedMotion,screenFocused,isPoweredOn,es,tab,selected,detail,compactRevision,projectCount,projectId]);
   useEffect(() => {
     canvas.setAttribute('data-screen-ready',String(isPoweredOn || reducedMotion));
     canvas.setAttribute('data-terminal-tab',tab);
     canvas.setAttribute('data-terminal-index',String(selected));
     canvas.setAttribute('data-terminal-detail',String(detail));
+    canvas.setAttribute('data-terminal-project-count',String(projectCount));
+    if(projectId)canvas.setAttribute('data-terminal-project-id',projectId);else canvas.removeAttribute('data-terminal-project-id');
     return () => {
       canvas.removeAttribute('data-screen-ready');
       canvas.removeAttribute('data-terminal-tab');
       canvas.removeAttribute('data-terminal-index');
       canvas.removeAttribute('data-terminal-detail');
+      canvas.removeAttribute('data-terminal-project-count');canvas.removeAttribute('data-terminal-project-id');
     };
-  }, [canvas, isPoweredOn, reducedMotion, tab, selected, detail]);
+  }, [canvas, isPoweredOn, reducedMotion, tab, selected, detail,projectCount,projectId]);
   
   return (
     <>
@@ -322,7 +326,7 @@ export default function TerminalContent({ hovered, reducedMotion = false, screen
           </mesh>}
 
           {/* Contenido dinámico según tab */}
-          <DynamicContent reducedMotion={reducedMotion || screenFocused} />
+          <DynamicContent reducedMotion={reducedMotion || screenFocused} screenFocused={screenFocused}/>
 
           {/* Footer */}
           <Text 

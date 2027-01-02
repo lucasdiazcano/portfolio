@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type {CaseId} from '../../../../../features/observable/caseRegistry';
 
 /**
  * Tabs disponibles en el Pip-Boy (como en Fallout 4)
@@ -11,6 +12,7 @@ export type PipBoyTab = typeof PIPBOY_TABS[number];
  */
 export interface PortfolioProject {
   id: string;
+  labId?: CaseId;
   title: string;
   description: string;
   technologies: string[];

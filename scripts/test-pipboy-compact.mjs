@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {COMPACT,compactFocused,compactTabX,compactActionFromUv,compactItems,wrapCompact,stepCompact,compactCursorKey,compactCursorPage,withCompactCursor} from '../src/app/[locale]/components/3d/ui/pipBoyCompact.ts';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(specifier,context,next){try{return next(specifier,context)}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND'&&specifier.startsWith('.')&&!specifier.endsWith('.ts'))return next(specifier+'.ts',context);throw e}}});
+const {COMPACT,compactFocused,compactTabX,compactActionFromUv,compactItems,wrapCompact,stepCompact,compactCursorKey,compactCursorPage,withCompactCursor}=await import('../src/app/[locale]/components/3d/ui/pipBoyCompact.ts');
 import {MKIV_LAYOUT} from '../src/app/[locale]/components/3d/models/mkIVLayout.ts';
 import {CRT_VIEW_HEIGHT,crtViewWidth} from '../src/app/[locale]/components/3d/ui/pipBoyScreen.ts';
 const {width:physicalWidth,height:physicalHeight}=MKIV_LAYOUT.screen,aspect=physicalWidth/physicalHeight;

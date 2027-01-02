@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useCallback } from 'react';
+import {useLocale} from 'next-intl';
+import {visitSelectedLab} from '../ui/pipBoyLabDirectory';
 import { usePipBoyStore, type PipBoyStore } from '../store';
 
 /**
@@ -19,6 +21,7 @@ import { usePipBoyStore, type PipBoyStore } from '../store';
  * usePipBoyKeyboard();
  */
 export function usePipBoyKeyboard() {
+  const locale=useLocale();
   const nextTab = usePipBoyStore((state: PipBoyStore) => state.nextTab);
   const prevTab = usePipBoyStore((state: PipBoyStore) => state.prevTab);
   const nextItem = usePipBoyStore((state: PipBoyStore) => state.nextItem);
@@ -77,6 +80,11 @@ export function usePipBoyKeyboard() {
         }
         break;
         
+      case 'l':
+      case 'L':
+        if(!event.repeat&&visitSelectedLab(locale))event.preventDefault();
+        break;
+
       case 'Escape':
       case 'Backspace':
         event.preventDefault();
@@ -88,7 +96,7 @@ export function usePipBoyKeyboard() {
       default:
         break;
     }
-  }, [nextTab, prevTab, nextItem, prevItem, openDetail, closeDetail, isViewingDetail]);
+  }, [nextTab, prevTab, nextItem, prevItem, openDetail, closeDetail, isViewingDetail,locale]);
   
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
